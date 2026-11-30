@@ -729,6 +729,8 @@ export const CLAIM_FINAL_BILL_TEMPLATE_ALLOWED_FILE_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
 
+export const FILE_DELETED_MESSAGE = "{filename} has been deleted successfully";
+
 // Code the inquests API returns when an uploaded spreadsheet contains macros.
 export const MACROS_NOT_ALLOWED_REJECTION_CODE = "MACROS_NOT_ALLOWED";
 

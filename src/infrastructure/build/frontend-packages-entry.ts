@@ -14,6 +14,7 @@ import {
   CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES,
   CORONERS_LETTER_ERROR,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
+  FILE_DELETED_MESSAGE,
   INVALID_FILE_NAME,
   INVALID_FILE_NAME_REGEX,
 } from "#src/infrastructure/locales/constants.js";
@@ -21,6 +22,7 @@ import { escapeHtml } from "#src/utils/html.js";
 import { initialiseCoronersLetterUpload } from "#src/infrastructure/build/coronersLetterUpload.js";
 
 const COPY_RESET_DELAY_MS = 10000;
+const DELETE_ANNOUNCEMENT_DELAY_MS = 250;
 
 interface FileSizeLimit {
   maxFileSizeBytes: number;
@@ -30,6 +32,12 @@ interface FileSizeLimit {
 interface MultiFileUploadBehaviour {
   sizeLimit: FileSizeLimit;
   clearFailedRowsOnNewAttempt: boolean;
+}
+
+interface PendingDelete {
+  button: HTMLButtonElement;
+  fileName: string;
+  focusTarget: HTMLElement | null;
 }
 
 // Mirrors the row/error markup the widget renders for a server-rejected file, since the
@@ -50,6 +58,18 @@ function renderClientSideUploadError(
     .querySelector(".moj-multi-file-upload__list")
     ?.append($row);
   upload.$status.textContent = message;
+}
+
+function findNeighbouringDeleteButton(
+  button: HTMLButtonElement,
+): HTMLElement | null {
+  const $row = button.closest(".moj-multi-file-upload__row");
+  const $sibling =
+    $row?.nextElementSibling ?? $row?.previousElementSibling ?? null;
+  return (
+    $sibling?.querySelector<HTMLElement>(".moj-multi-file-upload__delete") ??
+    null
+  );
 }
 
 /* Clears the server-rendered "minimum/file required" validation error (summary banner, file
@@ -84,6 +104,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
   readonly #sizeLimit: FileSizeLimit;
   readonly #clearFailedRowsOnNewAttempt: boolean;
   readonly #pendingFiles: File[] = [];
+  #pendingDeletes: PendingDelete[] = [];
   #isUploading = false;
 
   constructor(
@@ -102,8 +123,11 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
       config: { hooks },
     } = this;
     if (hooks !== undefined) {
-      const { exitHook: originalExitHook, errorHook: originalErrorHook } =
-        hooks;
+      const {
+        exitHook: originalExitHook,
+        errorHook: originalErrorHook,
+        deleteHook: originalDeleteHook,
+      } = hooks;
       hooks.exitHook = (upload, file, xhr, textStatus): void => {
         originalExitHook?.(upload, file, xhr, textStatus);
         clearStaleValidationError(this.$root);
@@ -113,7 +137,14 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
         originalErrorHook?.(upload, file, xhr, textStatus);
         this.#onUploadComplete();
       };
+      hooks.deleteHook = (upload, file, xhr, textStatus): void => {
+        originalDeleteHook?.(upload, file, xhr, textStatus);
+        this.#onDeleteComplete();
+      };
     }
+    this.$root.addEventListener("click", (event) => {
+      this.#recordPendingDelete(event);
+    });
   }
 
   // The widget interpolates filenames and server messages straight into innerHTML, so
@@ -190,6 +221,64 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
   #onUploadComplete(): void {
     this.#isUploading = false;
     this.#processNextFile();
+  }
+
+  #recordPendingDelete({ target }: Event): void {
+    if (
+      !(target instanceof HTMLButtonElement) ||
+      !target.classList.contains("moj-multi-file-upload__delete")
+    ) {
+      return;
+    }
+
+    const fileName =
+      target.querySelector(".govuk-visually-hidden")?.textContent.trim() ?? "";
+    this.#pendingDeletes.push({
+      button: target,
+      fileName,
+      focusTarget: findNeighbouringDeleteButton(target),
+    });
+  }
+
+  #onDeleteComplete(): void {
+    // A disconnected button means its row was removed, i.e. that delete succeeded.
+    // Matching this way stays correct when several deletes are in flight at once.
+    const completed = this.#pendingDeletes.filter(
+      ({ button }) => !button.isConnected,
+    );
+    const latest = completed.pop();
+    if (latest === undefined) {
+      return;
+    }
+
+    this.#pendingDeletes = this.#pendingDeletes.filter(
+      ({ button }) => button.isConnected,
+    );
+
+    this.#moveFocusAfterDelete(latest.focusTarget);
+    this.#announce(
+      FILE_DELETED_MESSAGE.replace("{filename}", () => latest.fileName),
+    );
+  }
+
+  #moveFocusAfterDelete(focusTarget: HTMLElement | null): void {
+    if (focusTarget?.isConnected === true) {
+      focusTarget.focus();
+    } else {
+      const $fallback =
+        this.$root.querySelector<HTMLElement>(
+          ".moj-multi-file-upload__delete",
+        ) ??
+        this.$root.querySelector<HTMLElement>(".moj-multi-file-upload__input");
+      $fallback?.focus();
+    }
+  }
+
+  #announce(message: string): void {
+    this.$status.textContent = "";
+    window.setTimeout(() => {
+      this.$status.textContent = message;
+    }, DELETE_ANNOUNCEMENT_DELAY_MS);
   }
 
   override uploadFile(file: File): void {

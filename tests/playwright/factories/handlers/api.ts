@@ -280,9 +280,14 @@ export const apiHandlers = [
         );
       }
 
+      const claimEvidenceId =
+        claimEvidenceFileName === evidenceFileName
+          ? evidenceFileId
+          : crypto.randomUUID();
+
       return HttpResponse.json(
         {
-          claimEvidenceId: evidenceFileId,
+          claimEvidenceId,
           claimEvidenceFileName,
         },
         { status: 201 },
