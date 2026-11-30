@@ -289,10 +289,10 @@ test.describe("Claim - final bill template", () => {
         .filter({ hasText: "cost-template.xlsx" }),
     ).toHaveCount(0);
     await expect(page.locator("#documents")).toBeVisible();
-    await expect(templateUpload(page).status()).toHaveText(
-      "cost-template.xlsx has been deleted successfully",
+    await templateUpload(page).expectDeleteAnnounced(
+      "cost-template.xlsx",
+      page.locator("#documents"),
     );
-    await expect(page.locator("#documents")).toBeFocused();
   });
 
   test("deletes the uploaded template using AJAX after reloading the page", async ({
@@ -334,10 +334,10 @@ test.describe("Claim - final bill template", () => {
         .filter({ hasText: "cost-template.xlsx" }),
     ).toHaveCount(0);
     await expect(page.locator("#documents")).toBeVisible();
-    await expect(templateUpload(page).status()).toHaveText(
-      "cost-template.xlsx has been deleted successfully",
+    await templateUpload(page).expectDeleteAnnounced(
+      "cost-template.xlsx",
+      page.locator("#documents"),
     );
-    await expect(page.locator("#documents")).toBeFocused();
   });
 
   test("announces the deleted template", async ({
@@ -351,8 +351,9 @@ test.describe("Claim - final bill template", () => {
 
     await template.remove("cost-template.xlsx");
 
-    await expect(template.status()).toHaveText(
-      "cost-template.xlsx has been deleted successfully",
+    await template.expectDeleteAnnounced(
+      "cost-template.xlsx",
+      page.locator("#documents"),
     );
     await checkAccessibility();
   });

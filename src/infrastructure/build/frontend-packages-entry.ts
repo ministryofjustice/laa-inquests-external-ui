@@ -22,7 +22,7 @@ import { escapeHtml } from "#src/utils/html.js";
 import { initialiseCoronersLetterUpload } from "#src/infrastructure/build/coronersLetterUpload.js";
 
 const COPY_RESET_DELAY_MS = 10000;
-// Lets the screen reader finish reading the newly focused control before the polite
+// Lets the screen reader finish reading the newly focused control before the
 // live region changes; otherwise VoiceOver can drop the delete announcement.
 const DELETE_ANNOUNCEMENT_DELAY_MS = 250;
 

@@ -324,8 +324,9 @@ test.describe("Claim - evidence", () => {
 
       await evidence.remove("test-evidence.pdf");
 
-      await expect(evidence.status()).toHaveText(
-        "test-evidence.pdf has been deleted successfully",
+      await evidence.expectDeleteAnnounced(
+        "test-evidence.pdf",
+        page.locator("#documents"),
       );
       await checkAccessibility();
     });
@@ -339,11 +340,9 @@ test.describe("Claim - evidence", () => {
 
       await evidence.remove("first-evidence.pdf");
 
-      await expect(
+      await evidence.expectDeleteAnnounced(
+        "first-evidence.pdf",
         page.getByRole("button", { name: "Delete second-evidence.pdf" }),
-      ).toBeFocused();
-      await expect(evidence.status()).toHaveText(
-        "first-evidence.pdf has been deleted successfully",
       );
     });
 
@@ -356,9 +355,10 @@ test.describe("Claim - evidence", () => {
 
       await evidence.remove("second-evidence.pdf");
 
-      await expect(
+      await evidence.expectDeleteAnnounced(
+        "second-evidence.pdf",
         page.getByRole("button", { name: "Delete first-evidence.pdf" }),
-      ).toBeFocused();
+      );
     });
 
     test("moves focus to the file input after deleting the only file", async ({
@@ -369,7 +369,10 @@ test.describe("Claim - evidence", () => {
 
       await evidence.remove("test-evidence.pdf");
 
-      await expect(page.locator("#documents")).toBeFocused();
+      await evidence.expectDeleteAnnounced(
+        "test-evidence.pdf",
+        page.locator("#documents"),
+      );
     });
 
     test("announces and moves focus when deleting a file listed on page load", async ({
@@ -381,10 +384,10 @@ test.describe("Claim - evidence", () => {
 
       await evidence.remove("test-evidence.pdf");
 
-      await expect(evidence.status()).toHaveText(
-        "test-evidence.pdf has been deleted successfully",
+      await evidence.expectDeleteAnnounced(
+        "test-evidence.pdf",
+        page.locator("#documents"),
       );
-      await expect(page.locator("#documents")).toBeFocused();
     });
   });
 });

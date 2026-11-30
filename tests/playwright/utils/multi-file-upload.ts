@@ -10,6 +10,7 @@ interface MultiFileUploadHelper {
   status: () => Locator;
   upload: (name: string) => Promise<void>;
   remove: (name: string) => Promise<void>;
+  expectDeleteAnnounced: (name: string, focused: Locator) => Promise<void>;
 }
 
 // Drives the MOJ multi-file upload widget on a page whose upload/delete routes live under routeBase.
@@ -19,9 +20,11 @@ export function multiFileUpload(
 ): MultiFileUploadHelper {
   const deleteButton = (name: string): Locator =>
     page.getByRole("button", { name: `Delete ${name}` });
+  const status = (): Locator =>
+    page.locator(".moj-multi-file-upload").getByRole("status");
 
   return {
-    status: () => page.locator(".moj-multi-file-upload").getByRole("status"),
+    status,
 
     upload: async (name) => {
       await Promise.all([
@@ -50,6 +53,14 @@ export function multiFileUpload(
         deleteButton(name).click(),
       ]);
       expect(response.status()).toBe(200);
+    },
+
+    // Screen reader users hear the newly focused control, then the polite status message.
+    expectDeleteAnnounced: async (name, focused) => {
+      await expect(status()).toHaveText(
+        `${name} has been deleted successfully`,
+      );
+      await expect(focused).toBeFocused();
     },
   };
 }
