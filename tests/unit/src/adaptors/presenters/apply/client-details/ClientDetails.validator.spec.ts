@@ -205,23 +205,23 @@ describe("ClientDetailsValidator", () => {
         });
       });
       const NOT_ALLOWED_IN_A_NAME = [
-        ["a formula prefix", "=cmd"],
-        ["a plus prefix", "+1"],
-        ["a hyphen prefix", "-1"],
-        ["an at prefix", "@SUM(A1)"],
-        ["a formula prefix behind a space", " =cmd"],
-        ["a full-width formula prefix", "＝cmd"],
-        ["an equals sign inside the name", "a=b"],
-        ["a digit", "Smith1"],
-        ["a full stop", "O.Brien"],
-        ["angle brackets", "<b>Smith</b>"],
-        ["a semicolon", "Jane;Doe"],
-        ["a double quote", 'Jane"'],
-        ["an ampersand", "Smith & Co"],
-        ["a newline", "Jane\nDoe"],
-        ["a zero-width character", "Smi\u200bth"],
+        ["=cmd", "a formula prefix"],
+        ["+1", "a plus prefix"],
+        ["-1", "a hyphen prefix"],
+        ["@SUM(A1)", "an at prefix"],
+        [" =cmd", "a formula prefix behind a space"],
+        ["＝cmd", "a full-width formula prefix"],
+        ["a=b", "an equals sign inside the name"],
+        ["Smith1", "a digit"],
+        ["O.Brien", "a full stop"],
+        ["<b>Smith</b>", "angle brackets"],
+        ["Jane;Doe", "a semicolon"],
+        ['Jane"', "a double quote"],
+        ["Smith & Co", "an ampersand"],
+        ["Jane\nDoe", "a newline"],
+        ["Smi\u200bth", "a zero-width character"],
       ];
-      NOT_ALLOWED_IN_A_NAME.forEach(([reason, value]) => {
+      NOT_ALLOWED_IN_A_NAME.forEach(([value, reason]) => {
         it(`adds error message for a first name containing ${reason}`, () => {
           const formValidator = new ClientDetailsValidator();
           const errorSummaries = formValidator.validateClientName({
@@ -341,7 +341,7 @@ describe("ClientDetailsValidator", () => {
             },
           });
         });
-        NOT_ALLOWED_IN_A_NAME.forEach(([reason, value]) => {
+        NOT_ALLOWED_IN_A_NAME.forEach(([value, reason]) => {
           it(`adds error message when it contains ${reason}`, () => {
             assert.deepEqual(validateBirthName(value), {
               noBirthNameSpecified: {
@@ -627,16 +627,16 @@ describe("ClientDetailsValidator", () => {
         });
       });
       [
-        ["a formula prefix", "=cmd"],
-        ["a leading hyphen", "-INQ-1"],
-        ["an underscore", "INQ_1"],
-        ["a comma", "INQ,001"],
-        ["a semicolon", "INQ;1"],
-        ["angle brackets", "<b>INQ</b>"],
-        ["a newline", "INQ\n1"],
-        ["an accented letter", "INQ-É1"],
-        ["a long s", "\u017F1"],
-      ].forEach(([reason, value]) => {
+        ["=cmd", "a formula prefix"],
+        ["-INQ-1", "a leading hyphen"],
+        ["INQ_1", "an underscore"],
+        ["INQ,001", "a comma"],
+        ["INQ;1", "a semicolon"],
+        ["<b>INQ</b>", "angle brackets"],
+        ["INQ\n1", "a newline"],
+        ["INQ-É1", "an accented letter"],
+        ["\u017F1", "a long s"],
+      ].forEach(([value, reason]) => {
         it(`adds error message if reference contains ${reason}`, () => {
           const formValidator = new ClientDetailsValidator();
           const errorSummaries = formValidator.validatePrevApplicationReference(
@@ -1581,16 +1581,16 @@ describe("ClientDetailsValidator", () => {
           });
 
           [
-            ["punctuation only", "..."],
-            ["an ampersand only", "&"],
-            ["a hyphen with spaces only", " - "],
-            ["a formula", "=SUM(A1)"],
-            ["angle brackets", "<b>Smith</b>"],
-            ["a tab inside the name", "Acme\tLtd"],
-            ["a newline inside the name", "Acme\nLtd"],
-            ["a non-breaking space inside the name", "Acme\u00a0Ltd"],
-            ["a zero-width character", "Acme\u200bLtd"],
-          ].forEach(([reason, value]) => {
+            ["...", "punctuation only"],
+            ["&", "an ampersand only"],
+            [" - ", "a hyphen with spaces only"],
+            ["=SUM(A1)", "a formula"],
+            ["<b>Smith</b>", "angle brackets"],
+            ["Acme\tLtd", "a tab inside the name"],
+            ["Acme\nLtd", "a newline inside the name"],
+            ["Acme\u00a0Ltd", "a non-breaking space inside the name"],
+            ["Acme\u200bLtd", "a zero-width character"],
+          ].forEach(([value, reason]) => {
             it(`adds error when the name contains ${reason}`, () => {
               assert.deepEqual(validate(value), {
                 [errorKey]: { text: invalid },

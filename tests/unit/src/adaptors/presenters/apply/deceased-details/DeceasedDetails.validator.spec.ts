@@ -121,11 +121,11 @@ describe("DeceasedDetails.validator", () => {
     });
 
     [
-      ["a formula prefix", "=cmd"],
-      ["a digit", "Smith1"],
-      ["angle brackets", "<b>Smith</b>"],
-      ["a newline", "Jane\nDoe"],
-    ].forEach(([reason, value]) => {
+      ["=cmd", "a formula prefix"],
+      ["Smith1", "a digit"],
+      ["<b>Smith</b>", "angle brackets"],
+      ["Jane\nDoe", "a newline"],
+    ].forEach(([value, reason]) => {
       it(`Adds errors when first and last name contain ${reason}`, () => {
         const errorSummaries = formValidator.validateName({
           "deceased-first-name": value,
@@ -579,13 +579,13 @@ describe("DeceasedDetails.validator", () => {
     });
 
     [
-      ["a formula prefix", "=cmd"],
-      ["a slash", "Husband/Wife"],
-      ["brackets", "Son (adopted)"],
-      ["angle brackets", "<b>Spouse</b>"],
-      ["a digit", "Aunt2"],
-      ["a newline", "Step\nfather"],
-    ].forEach(([reason, value]) => {
+      ["=cmd", "a formula prefix"],
+      ["Husband/Wife", "a slash"],
+      ["Son (adopted)", "brackets"],
+      ["<b>Spouse</b>", "angle brackets"],
+      ["Aunt2", "a digit"],
+      ["Step\nfather", "a newline"],
+    ].forEach(([value, reason]) => {
       it(`returns an error when relationship contains ${reason}`, () => {
         const errorSummaries = formValidator.validateClientRelationship({
           _csrf: "abcdefg",
@@ -677,16 +677,16 @@ describe("DeceasedDetails.validator", () => {
     });
 
     [
-      ["a formula prefix", "=cmd"],
-      ["a leading hyphen", "-COR-1"],
-      ["a leading full stop", ".COR-1"],
-      ["an underscore", "COR_1"],
-      ["a semicolon", "COR;1"],
-      ["angle brackets", "<script>alert(1)</script>"],
-      ["a newline", "COR\n1"],
-      ["an accented letter", "CÖR-1"],
-      ["a long s", "\u017F1"],
-    ].forEach(([reason, value]) => {
+      ["=cmd", "a formula prefix"],
+      ["-COR-1", "a leading hyphen"],
+      [".COR-1", "a leading full stop"],
+      ["COR_1", "an underscore"],
+      ["COR;1", "a semicolon"],
+      ["<script>alert(1)</script>", "angle brackets"],
+      ["COR\n1", "a newline"],
+      ["CÖR-1", "an accented letter"],
+      ["\u017F1", "a long s"],
+    ].forEach(([value, reason]) => {
       it(`returns an error when coroner reference contains ${reason}`, () => {
         const errorSummaries = formValidator.validateCoronerReference({
           _csrf: "abcdefg",
@@ -772,14 +772,14 @@ describe("DeceasedDetails.validator", () => {
     });
 
     [
-      ["a less-than sign", "a < b"],
-      ["a greater-than sign", "a > b"],
-      ["a script tag", "<script>alert(1)</script>"],
-      ["a control character", "bell\u0007"],
-      ["a null byte", "null\u0000byte"],
-      ["a zero-width character", "zero\u200bwidth"],
-      ["a right-to-left override", "\u202etxt.exe"],
-    ].forEach(([reason, value]) => {
+      ["a < b", "a less-than sign"],
+      ["a > b", "a greater-than sign"],
+      ["<script>alert(1)</script>", "a script tag"],
+      ["bell\u0007", "a control character"],
+      ["null\u0000byte", "a null byte"],
+      ["zero\u200bwidth", "a zero-width character"],
+      ["\u202etxt.exe", "a right-to-left override"],
+    ].forEach(([value, reason]) => {
       it(`returns an error when information contains ${reason}`, () => {
         const errorSummaries = formValidator.validateFurtherInformation({
           _csrf: "abcdefg",

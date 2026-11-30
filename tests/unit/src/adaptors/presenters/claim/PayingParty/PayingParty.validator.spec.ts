@@ -43,16 +43,16 @@ describe("PayingPartyValidator", () => {
     });
 
     [
-      ["a formula", "=SUM(A1)"],
-      ["angle brackets", "<b>Acme</b>"],
-      ["a semicolon", "Acme;Ltd"],
-      ["double quotes", 'Acme "Ltd"'],
-      ["brackets", "Acme (UK) Ltd"],
-      ["a newline", "Acme\nLtd"],
-      ["a zero-width character", "Acme\u200bLtd"],
-      ["only punctuation", "..."],
-      ["only an ampersand", "&"],
-    ].forEach(([reason, value]) => {
+      ["=SUM(A1)", "a formula"],
+      ["<b>Acme</b>", "angle brackets"],
+      ["Acme;Ltd", "a semicolon"],
+      ['Acme "Ltd"', "double quotes"],
+      ["Acme (UK) Ltd", "brackets"],
+      ["Acme\nLtd", "a newline"],
+      ["Acme\u200bLtd", "a zero-width character"],
+      ["...", "only punctuation"],
+      ["&", "only an ampersand"],
+    ].forEach(([value, reason]) => {
       it(`returns error when paying party contains ${reason}`, () => {
         const validator = new PayingPartyValidator();
 

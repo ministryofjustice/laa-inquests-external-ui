@@ -83,12 +83,12 @@ describe("CaseSearchValidator", () => {
     });
 
     [
-      ["a newline", "INQ\n1"],
-      ["a tab", "INQ\t1"],
-      ["a null byte", "INQ\u00001"],
-      ["a zero-width character", "INQ\u200b1"],
-      ["a right-to-left override", "\u202eINQ1"],
-    ].forEach(([reason, value]) => {
+      ["INQ\n1", "a newline"],
+      ["INQ\t1", "a tab"],
+      ["INQ\u00001", "a null byte"],
+      ["INQ\u200b1", "a zero-width character"],
+      ["\u202eINQ1", "a right-to-left override"],
+    ].forEach(([value, reason]) => {
       it(`returns error when case reference contains ${reason}`, () => {
         const validator = new CaseSearchValidator();
 
