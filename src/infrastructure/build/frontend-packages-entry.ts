@@ -22,8 +22,6 @@ import { escapeHtml } from "#src/utils/html.js";
 import { initialiseCoronersLetterUpload } from "#src/infrastructure/build/coronersLetterUpload.js";
 
 const COPY_RESET_DELAY_MS = 10000;
-// Lets the screen reader finish reading the newly focused control before the
-// live region changes; otherwise VoiceOver can drop the delete announcement.
 const DELETE_ANNOUNCEMENT_DELAY_MS = 250;
 
 interface FileSizeLimit {
@@ -62,7 +60,6 @@ function renderClientSideUploadError(
   upload.$status.textContent = message;
 }
 
-// Prefers the next row so focus continues down the list, falling back to the previous row.
 function findNeighbouringDeleteButton(
   button: HTMLButtonElement,
 ): HTMLElement | null {
@@ -140,15 +137,11 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
         originalErrorHook?.(upload, file, xhr, textStatus);
         this.#onUploadComplete();
       };
-      // The widget only calls this after a successful delete, once the row is removed.
       hooks.deleteHook = (upload, file, xhr, textStatus): void => {
         originalDeleteHook?.(upload, file, xhr, textStatus);
         this.#onDeleteComplete();
       };
     }
-
-    // Registered after the base class's own delete listener, so this runs while the
-    // clicked button is still in the DOM and its file name and neighbours can be read.
     this.$root.addEventListener("click", (event) => {
       this.#recordPendingDelete(event);
     });
@@ -238,8 +231,6 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
       return;
     }
 
-    // Server-rendered and widget-rendered delete buttons both hold the original file
-    // name in their visually hidden label.
     const fileName =
       target.querySelector(".govuk-visually-hidden")?.textContent.trim() ?? "";
     this.#pendingDeletes.push({
@@ -271,7 +262,6 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
   }
 
   #moveFocusAfterDelete(focusTarget: HTMLElement | null): void {
-    // The neighbour may itself have been deleted while this request was in flight.
     if (focusTarget?.isConnected === true) {
       focusTarget.focus();
     } else {
@@ -284,7 +274,6 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
     }
   }
 
-  // Clearing first makes screen readers re-announce identical consecutive messages.
   #announce(message: string): void {
     this.$status.textContent = "";
     window.setTimeout(() => {

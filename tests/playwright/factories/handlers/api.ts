@@ -280,7 +280,6 @@ export const apiHandlers = [
         );
       }
 
-      // Other file names get their own id so tests can hold several uploads at once.
       const claimEvidenceId =
         claimEvidenceFileName === evidenceFileName
           ? evidenceFileId
