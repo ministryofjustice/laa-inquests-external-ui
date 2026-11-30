@@ -1,7 +1,15 @@
+import type { Page } from "@playwright/test";
 import { CLAIM_EVIDENCE_ERROR } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../fixtures/index.js";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
+import { multiFileUpload } from "../../utils/multi-file-upload.js";
+
+const evidenceUpload = (page: Page) =>
+  multiFileUpload(page, {
+    routeBase: "/claim/evidence",
+    mimeType: "application/pdf",
+  });
 
 test.describe("Claim - evidence", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
@@ -302,5 +310,81 @@ test.describe("Claim - evidence", () => {
     ]);
 
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveCount(1);
+  });
+
+  test.describe("screen reader feedback when deleting with JavaScript", () => {
+    test("announces the deleted file name in the polite live region", async ({
+      page,
+      checkAccessibility,
+    }) => {
+      const evidence = evidenceUpload(page);
+      await evidence.upload("test-evidence.pdf");
+      await expect(evidence.status()).toHaveAttribute("aria-live", "polite");
+      await expect(evidence.status()).not.toContainText("deleted");
+
+      await evidence.remove("test-evidence.pdf");
+
+      await expect(evidence.status()).toHaveText(
+        "test-evidence.pdf has been deleted successfully",
+      );
+      await checkAccessibility();
+    });
+
+    test("moves focus to the next delete button after deleting a file", async ({
+      page,
+    }) => {
+      const evidence = evidenceUpload(page);
+      await evidence.upload("first-evidence.pdf");
+      await evidence.upload("second-evidence.pdf");
+
+      await evidence.remove("first-evidence.pdf");
+
+      await expect(
+        page.getByRole("button", { name: "Delete second-evidence.pdf" }),
+      ).toBeFocused();
+      await expect(evidence.status()).toHaveText(
+        "first-evidence.pdf has been deleted successfully",
+      );
+    });
+
+    test("moves focus to the previous delete button after deleting the last file in the list", async ({
+      page,
+    }) => {
+      const evidence = evidenceUpload(page);
+      await evidence.upload("first-evidence.pdf");
+      await evidence.upload("second-evidence.pdf");
+
+      await evidence.remove("second-evidence.pdf");
+
+      await expect(
+        page.getByRole("button", { name: "Delete first-evidence.pdf" }),
+      ).toBeFocused();
+    });
+
+    test("moves focus to the file input after deleting the only file", async ({
+      page,
+    }) => {
+      const evidence = evidenceUpload(page);
+      await evidence.upload("test-evidence.pdf");
+
+      await evidence.remove("test-evidence.pdf");
+
+      await expect(page.locator("#documents")).toBeFocused();
+    });
+
+    test("announces and moves focus when deleting a file listed on page load", async ({
+      page,
+    }) => {
+      const evidence = evidenceUpload(page);
+      await evidence.upload("test-evidence.pdf");
+      await page.reload();
+
+      await evidence.remove("test-evidence.pdf");
+
+      await expect(evidence.status()).toHaveText(
+        "test-evidence.pdf has been deleted successfully",
+      );
+      await expect(page.locator("#documents")).toBeFocused();
+    });
   });
 });

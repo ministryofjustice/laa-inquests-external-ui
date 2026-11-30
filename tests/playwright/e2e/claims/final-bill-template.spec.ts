@@ -2,10 +2,17 @@ import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
+import { multiFileUpload } from "../../utils/multi-file-upload.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
 const xlsxMimeType =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+const templateUpload = (page: Page) =>
+  multiFileUpload(page, {
+    routeBase: "/claim/final-bill-template",
+    mimeType: xlsxMimeType,
+  });
 
 async function goToFinalBillTemplate(page: Page): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
@@ -282,6 +289,10 @@ test.describe("Claim - final bill template", () => {
         .filter({ hasText: "cost-template.xlsx" }),
     ).toHaveCount(0);
     await expect(page.locator("#documents")).toBeVisible();
+    await expect(templateUpload(page).status()).toHaveText(
+      "cost-template.xlsx has been deleted successfully",
+    );
+    await expect(page.locator("#documents")).toBeFocused();
   });
 
   test("deletes the uploaded template using AJAX after reloading the page", async ({
@@ -323,6 +334,27 @@ test.describe("Claim - final bill template", () => {
         .filter({ hasText: "cost-template.xlsx" }),
     ).toHaveCount(0);
     await expect(page.locator("#documents")).toBeVisible();
+    await expect(templateUpload(page).status()).toHaveText(
+      "cost-template.xlsx has been deleted successfully",
+    );
+    await expect(page.locator("#documents")).toBeFocused();
+  });
+
+  test("announces the deleted template", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    const template = templateUpload(page);
+    await template.upload("cost-template.xlsx");
+    await expect(template.status()).toHaveAttribute("aria-live", "polite");
+    await expect(template.status()).not.toContainText("deleted");
+
+    await template.remove("cost-template.xlsx");
+
+    await expect(template.status()).toHaveText(
+      "cost-template.xlsx has been deleted successfully",
+    );
+    await checkAccessibility();
   });
 
   test("shows an error when uploading a second file while one is already uploaded", async ({
