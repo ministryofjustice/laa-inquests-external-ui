@@ -293,6 +293,48 @@ test.describe("Client details - name and dob", () => {
         CLIENT_DETAILS_ERROR.NON_NUMERIC_DATE,
       );
     });
+    test("shows dob error when a date part is not a whole number", async ({
+      page,
+    }) => {
+      await page.goto("/apply/client-details/name-and-dob");
+      const basicDetailsForm = await page.getByTestId("client-details-form");
+      const continueButton = await basicDetailsForm.getByRole("button");
+
+      await getAndUpdateFormFields(page, {
+        Day: "1.5",
+        Month: "1",
+        Year: "2000",
+      });
+
+      await continueButton.click();
+      await page.waitForLoadState("domcontentloaded");
+
+      const errorMessageElement = basicDetailsForm.locator("#dob-error");
+      await expect(errorMessageElement).toBeVisible();
+      await expect(errorMessageElement).toContainText(
+        CLIENT_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE,
+      );
+    });
+    test("shows dob error when year is not 4 digits", async ({ page }) => {
+      await page.goto("/apply/client-details/name-and-dob");
+      const basicDetailsForm = await page.getByTestId("client-details-form");
+      const continueButton = await basicDetailsForm.getByRole("button");
+
+      await getAndUpdateFormFields(page, {
+        Day: "1",
+        Month: "1",
+        Year: "100",
+      });
+
+      await continueButton.click();
+      await page.waitForLoadState("domcontentloaded");
+
+      const errorMessageElement = basicDetailsForm.locator("#dob-error");
+      await expect(errorMessageElement).toBeVisible();
+      await expect(errorMessageElement).toContainText(
+        CLIENT_DETAILS_ERROR.INVALID_YEAR,
+      );
+    });
     test("shows dob error when date is in the future", async ({ page }) => {
       await page.goto("/apply/client-details/name-and-dob");
       const basicDetailsForm = await page.getByTestId("client-details-form");

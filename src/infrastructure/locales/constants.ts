@@ -225,6 +225,7 @@ export const CLIENT_DETAILS_ERROR = {
   INVALID_DATE: "Please enter a valid date",
   NON_NUMERIC_DATE: "Please enter date of birth in the format expected",
   NOT_WHOLE_NUMBER_DATE: "Date of birth must be made up of whole numbers",
+  INVALID_YEAR: "Year of birth must include 4 numbers",
   MISSING_DOB_INPUT: "Please enter date of birth",
   FUTURE_DATE: "Date of birth must not be in the future",
   FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
@@ -358,12 +359,14 @@ export const DECEASED_DETAILS_ERROR = {
     "Please enter date of death in the format expected",
   NOT_WHOLE_NUMBER_DATE_OF_DEATH:
     "Date of death must be made up of whole numbers",
+  INVALID_YEAR_OF_DEATH: "Year of death must include 4 numbers",
   FUTURE_DATE_OF_DEATH: "Date of death must not be in the future",
   MISSING_DATE_OF_BIRTH_INPUT: "Please enter date of birth",
   NON_NUMERIC_DATE_OF_BIRTH:
     "Please enter date of birth in the format expected",
   NOT_WHOLE_NUMBER_DATE_OF_BIRTH:
     "Date of birth must be made up of whole numbers",
+  INVALID_YEAR_OF_BIRTH: "Year of birth must include 4 numbers",
   FUTURE_DATE_OF_BIRTH: "Date of birth must not be in the future",
   DATE_OF_BIRTH_AFTER_DATE_OF_DEATH:
     "Date of birth must not be after date of death",
@@ -395,6 +398,7 @@ export const END_DATE_ERROR = {
   NON_NUMERIC_END_DATE: "Enter the last working date in the format expected",
   NOT_WHOLE_NUMBER_END_DATE:
     "Last working date must be made up of whole numbers",
+  INVALID_YEAR_END_DATE: "Year of last working date must include 4 numbers",
   INVALID_END_DATE: "Enter a valid last working date",
   FUTURE_END_DATE: "Last working date must be today or in the past",
 };

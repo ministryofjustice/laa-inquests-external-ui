@@ -138,6 +138,10 @@ export class FormValidator {
     ]).isValid();
   }
 
+  protected checkDateYearIsFourDigits(year: string | undefined): boolean {
+    return /^[1-9]\d{3}$/v.test((year ?? "").trim());
+  }
+
   protected checkDatePartsArePositive(
     day: string | undefined,
     month: string | undefined,
@@ -158,6 +162,7 @@ export class FormValidator {
       missing: string;
       nonNumeric: string;
       notWholeNumber: string;
+      invalidYear: string;
       invalidDate: string;
       futureDate: string;
     },
@@ -180,6 +185,10 @@ export class FormValidator {
 
     if (!this.checkDateIsValid(day, month, year)) {
       return errors.invalidDate;
+    }
+
+    if (!this.checkDateYearIsFourDigits(year)) {
+      return errors.invalidYear;
     }
 
     const date = moment([

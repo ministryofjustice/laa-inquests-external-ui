@@ -10,6 +10,7 @@ class FormValidatorTestHarness extends FormValidator {
       missing: string;
       nonNumeric: string;
       notWholeNumber: string;
+      invalidYear: string;
       invalidDate: string;
       futureDate: string;
     },
@@ -25,6 +26,7 @@ describe("FormValidator - validateDateInput", () => {
     missing: "missing",
     nonNumeric: "nonNumeric",
     notWholeNumber: "notWholeNumber",
+    invalidYear: "invalidYear",
     invalidDate: "invalidDate",
     futureDate: "futureDate",
   };
@@ -110,6 +112,29 @@ describe("FormValidator - validateDateInput", () => {
       testCase: "returns notWholeNumber when a field has trailing characters",
       date: ["1abc", "1", "2000"],
       expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+
+    // Year length
+    {
+      testCase: "returns invalidYear when year has fewer than 4 digits",
+      date: ["1", "1", "100"],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
+    {
+      testCase: "returns invalidYear when year has more than 4 digits",
+      date: ["1", "1", "20000"],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
+    {
+      testCase: "returns invalidYear when year has a leading zero",
+      date: ["1", "1", "0999"],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
+    {
+      testCase:
+        "prioritises invalidDate over invalidYear when day is out of range",
+      date: ["32", "1", "100"],
+      expectedError: STANDARD_ERRORS.invalidDate,
     },
 
     // Invalid calendar dates

@@ -91,6 +91,36 @@ test.describe("Provider can", () => {
       );
     });
 
+    test("date of birth is not a whole number", async ({ page }) => {
+      await form.getByLabel("Day").fill("1.5");
+      await form.getByLabel("Month").fill("1");
+      await form.getByLabel("Year").fill("2000");
+
+      await continueToNextPage(form, page);
+      await expect(page.url()).toContain("/apply/deceased-details/dob");
+
+      const errorMessage = form.locator("#deceased-date-of-birth-error");
+      await expect(errorMessage).toBeVisible();
+      await expect(errorMessage).toContainText(
+        DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_BIRTH,
+      );
+    });
+
+    test("date of birth year is not 4 digits", async ({ page }) => {
+      await form.getByLabel("Day").fill("1");
+      await form.getByLabel("Month").fill("1");
+      await form.getByLabel("Year").fill("100");
+
+      await continueToNextPage(form, page);
+      await expect(page.url()).toContain("/apply/deceased-details/dob");
+
+      const errorMessage = form.locator("#deceased-date-of-birth-error");
+      await expect(errorMessage).toBeVisible();
+      await expect(errorMessage).toContainText(
+        DECEASED_DETAILS_ERROR.INVALID_YEAR_OF_BIRTH,
+      );
+    });
+
     test("date of birth is in the future", async ({ page }) => {
       const dayInput = form.getByLabel("Day");
       const monthInput = form.getByLabel("Month");

@@ -1,0 +1,62 @@
+import { test, expect } from "../../fixtures/index.js";
+import type { Page } from "playwright-core";
+import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+
+test.describe("Claim - end date", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/claim/end-date");
+  });
+
+  test("renders page heading", async ({ page, checkAccessibility }) => {
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "What was the last working date?",
+      }),
+    ).toBeVisible();
+
+    await checkAccessibility();
+  });
+
+  test.describe("shows validation errors when", () => {
+    const submitDate = async (
+      page: Page,
+      day: string,
+      month: string,
+      year: string,
+    ): Promise<void> => {
+      const form = page.getByTestId("end-date-form");
+      await form.getByLabel("Day").fill(day);
+      await form.getByLabel("Month").fill(month);
+      await form.getByLabel("Year").fill(year);
+      await form.getByRole("button", { name: "Continue" }).click();
+    };
+
+    test("a date part is not a whole number", async ({
+      page,
+      checkAccessibility,
+    }) => {
+      await submitDate(page, "1.5", "1", "2000");
+
+      const errorMessage = page.locator("#end-date-error");
+      await expect(errorMessage).toBeVisible();
+      await expect(errorMessage).toContainText(
+        END_DATE_ERROR.NOT_WHOLE_NUMBER_END_DATE,
+      );
+
+      await checkAccessibility();
+    });
+
+    test("the year is not 4 digits", async ({ page, checkAccessibility }) => {
+      await submitDate(page, "1", "1", "100");
+
+      const errorMessage = page.locator("#end-date-error");
+      await expect(errorMessage).toBeVisible();
+      await expect(errorMessage).toContainText(
+        END_DATE_ERROR.INVALID_YEAR_END_DATE,
+      );
+
+      await checkAccessibility();
+    });
+  });
+});
