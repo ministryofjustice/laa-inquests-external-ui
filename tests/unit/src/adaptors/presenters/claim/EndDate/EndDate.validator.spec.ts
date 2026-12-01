@@ -46,6 +46,34 @@ describe("EndDate validator", () => {
       });
     });
 
+    it("returns a not-whole-number error when a field contains a decimal", () => {
+      const validator = new EndDateValidator();
+
+      const errors = validator.validateEndDate({
+        "end-date-day": "1.5",
+        "end-date-month": "1",
+        "end-date-year": "2000",
+      });
+
+      assert.deepEqual(errors, {
+        endDateInputError: { text: END_DATE_ERROR.NOT_WHOLE_NUMBER_END_DATE },
+      });
+    });
+
+    it("returns an invalid year error when the year is not 4 digits", () => {
+      const validator = new EndDateValidator();
+
+      const errors = validator.validateEndDate({
+        "end-date-day": "1",
+        "end-date-month": "1",
+        "end-date-year": "100",
+      });
+
+      assert.deepEqual(errors, {
+        endDateInputError: { text: END_DATE_ERROR.INVALID_YEAR_END_DATE },
+      });
+    });
+
     it("returns an invalid date error when the date does not exist", () => {
       const validator = new EndDateValidator();
 

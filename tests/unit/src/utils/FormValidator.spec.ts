@@ -9,6 +9,8 @@ class FormValidatorTestHarness extends FormValidator {
     errors: {
       missing: string;
       nonNumeric: string;
+      notWholeNumber: string;
+      invalidYear: string;
       invalidDate: string;
       futureDate: string;
     },
@@ -23,6 +25,8 @@ describe("FormValidator - validateDateInput", () => {
   const STANDARD_ERRORS = {
     missing: "missing",
     nonNumeric: "nonNumeric",
+    notWholeNumber: "notWholeNumber",
+    invalidYear: "invalidYear",
     invalidDate: "invalidDate",
     futureDate: "futureDate",
   };
@@ -86,6 +90,51 @@ describe("FormValidator - validateDateInput", () => {
       testCase: "returns nonNumeric when values are undefined",
       date: [undefined, undefined, undefined],
       expectedError: STANDARD_ERRORS.nonNumeric,
+    },
+
+    // Non-whole numbers
+    {
+      testCase: "returns notWholeNumber when day is a decimal",
+      date: ["1.5", "1", "2000"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+    {
+      testCase: "returns notWholeNumber when month is a decimal",
+      date: ["1", "1.5", "2000"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+    {
+      testCase: "returns notWholeNumber when year is a decimal",
+      date: ["1", "1", "2000.5"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+    {
+      testCase: "returns notWholeNumber when a field has trailing characters",
+      date: ["1abc", "1", "2000"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+
+    // Year length
+    {
+      testCase: "returns invalidYear when year has fewer than 4 digits",
+      date: ["1", "1", "100"],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
+    {
+      testCase: "returns invalidYear when year has more than 4 digits",
+      date: ["1", "1", "20000"],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
+    {
+      testCase: "returns invalidYear when year has a leading zero",
+      date: ["1", "1", "0999"],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
+    {
+      testCase:
+        "prioritises invalidDate over invalidYear when day is out of range",
+      date: ["32", "1", "100"],
+      expectedError: STANDARD_ERRORS.invalidDate,
     },
 
     // Invalid calendar dates

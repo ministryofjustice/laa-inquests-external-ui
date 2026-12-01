@@ -83,6 +83,46 @@ describe("ClientDetailsValidator", () => {
           },
         });
       });
+      it("adds error when date contains a decimal", () => {
+        const formValidator = new ClientDetailsValidator();
+        const formBody = {
+          _csrf: "abcdefg",
+          "first-name": "",
+          "last-name": "fgdsfg",
+          "last-name-at-birth": "",
+          "dob-day": "1.5",
+          "dob-month": "1",
+          "dob-year": "2000",
+          "name-change": "false",
+        };
+        const errorSummaries = formValidator.validateClientDob(formBody);
+
+        assert.deepEqual(errorSummaries, {
+          dobInputError: {
+            text: CLIENT_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE,
+          },
+        });
+      });
+      it("adds error when year is not 4 digits", () => {
+        const formValidator = new ClientDetailsValidator();
+        const formBody = {
+          _csrf: "abcdefg",
+          "first-name": "",
+          "last-name": "fgdsfg",
+          "last-name-at-birth": "",
+          "dob-day": "1",
+          "dob-month": "1",
+          "dob-year": "100",
+          "name-change": "false",
+        };
+        const errorSummaries = formValidator.validateClientDob(formBody);
+
+        assert.deepEqual(errorSummaries, {
+          dobInputError: {
+            text: CLIENT_DETAILS_ERROR.INVALID_YEAR,
+          },
+        });
+      });
       it("adds error when date is in the future", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {
