@@ -119,6 +119,66 @@ describe("DeceasedDetails.validator", () => {
         },
       });
     });
+
+    [
+      ["=cmd", "a formula prefix"],
+      ["Smith1", "a digit"],
+      ["<b>Smith</b>", "angle brackets"],
+      ["Jane\nDoe", "a newline"],
+    ].forEach(([value, reason]) => {
+      it(`Adds errors when first and last name contain ${reason}`, () => {
+        const errorSummaries = formValidator.validateName({
+          "deceased-first-name": value,
+          "deceased-last-name": value,
+        });
+        assert.deepEqual(errorSummaries, {
+          firstNameInputError: {
+            text: DECEASED_DETAILS_ERROR.FIRST_NAME_INVALID_CHARACTERS,
+          },
+          lastNameInputError: {
+            text: DECEASED_DETAILS_ERROR.LAST_NAME_INVALID_CHARACTERS,
+          },
+        });
+      });
+    });
+
+    it("Adds missing errors when first and last name are only whitespace", () => {
+      const errorSummaries = formValidator.validateName({
+        "deceased-first-name": "  ",
+        "deceased-last-name": "\t",
+      });
+      assert.deepEqual(errorSummaries, {
+        firstNameInputError: {
+          text: DECEASED_DETAILS_ERROR.MISSING_FIRST_NAME,
+        },
+        lastNameInputError: { text: DECEASED_DETAILS_ERROR.MISSING_LAST_NAME },
+      });
+    });
+
+    [
+      "O'Brien",
+      "O\u2019Donald",
+      "Smith-Jones",
+      "Zoë",
+      "Jose\u0301",
+      "李明",
+    ].forEach((value) => {
+      it(`Accepts the name ${JSON.stringify(value)}`, () => {
+        const errorSummaries = formValidator.validateName({
+          "deceased-first-name": value,
+          "deceased-last-name": ` ${value} `,
+        });
+        assert.deepEqual(errorSummaries, {});
+      });
+    });
+
+    it("Accepts names of exactly 100 characters", () => {
+      const errorSummaries = formValidator.validateName({
+        "deceased-first-name": "a".repeat(100),
+        "deceased-last-name": "b".repeat(100),
+      });
+      assert.deepEqual(errorSummaries, {});
+    });
   });
 
   describe("validateDeceasedDateOfDeath", () => {
@@ -517,6 +577,80 @@ describe("DeceasedDetails.validator", () => {
         },
       });
     });
+
+    [
+      ["=cmd", "a formula prefix"],
+      ["Husband/Wife", "a slash"],
+      ["Son (adopted)", "brackets"],
+      ["<b>Spouse</b>", "angle brackets"],
+      ["Aunt2", "a digit"],
+      ["Step\nfather", "a newline"],
+    ].forEach(([value, reason]) => {
+      it(`returns an error when relationship contains ${reason}`, () => {
+        const errorSummaries = formValidator.validateClientRelationship({
+          _csrf: "abcdefg",
+          "deceased-has-client-relationship": "true",
+          "deceased-client-relationship": value,
+        });
+
+        assert.deepEqual(errorSummaries, {
+          clientRelationshipInputError: {
+            text: DECEASED_DETAILS_ERROR.RELATIONSHIP_INVALID_CHARACTERS,
+          },
+        });
+      });
+    });
+
+    it("returns a missing error when relationship is only whitespace", () => {
+      const errorSummaries = formValidator.validateClientRelationship({
+        _csrf: "abcdefg",
+        "deceased-has-client-relationship": "true",
+        "deceased-client-relationship": "   ",
+      });
+
+      assert.deepEqual(errorSummaries, {
+        clientRelationshipInputError: {
+          text: DECEASED_DETAILS_ERROR.RELATIONSHIP_REQUIRED_MIN_MAX,
+        },
+      });
+    });
+
+    [
+      "Spouse",
+      "Mother-in-law",
+      "Partner's brother",
+      "Child\u2019s guardian",
+    ].forEach((value) => {
+      it(`returns no error for the relationship ${JSON.stringify(value)}`, () => {
+        const errorSummaries = formValidator.validateClientRelationship({
+          _csrf: "abcdefg",
+          "deceased-has-client-relationship": "true",
+          "deceased-client-relationship": ` ${value} `,
+        });
+
+        assert.deepEqual(errorSummaries, {});
+      });
+    });
+
+    it("returns no error when relationship is exactly 70 characters", () => {
+      const errorSummaries = formValidator.validateClientRelationship({
+        _csrf: "abcdefg",
+        "deceased-has-client-relationship": "true",
+        "deceased-client-relationship": "a".repeat(70),
+      });
+
+      assert.deepEqual(errorSummaries, {});
+    });
+
+    it("ignores the relationship text when no is selected", () => {
+      const errorSummaries = formValidator.validateClientRelationship({
+        _csrf: "abcdefg",
+        "deceased-has-client-relationship": "false",
+        "deceased-client-relationship": "=cmd",
+      });
+
+      assert.deepEqual(errorSummaries, {});
+    });
   });
 
   describe("validateCoronerReference", () => {
@@ -539,6 +673,49 @@ describe("DeceasedDetails.validator", () => {
         coronerReferenceInputError: {
           text: DECEASED_DETAILS_ERROR.CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
         },
+      });
+    });
+
+    [
+      ["=cmd", "a formula prefix"],
+      ["-COR-1", "a leading hyphen"],
+      [".COR-1", "a leading full stop"],
+      ["COR_1", "an underscore"],
+      ["COR;1", "a semicolon"],
+      ["<script>alert(1)</script>", "angle brackets"],
+      ["COR\n1", "a newline"],
+      ["CÖR-1", "an accented letter"],
+      ["\u017F1", "a long s"],
+    ].forEach(([value, reason]) => {
+      it(`returns an error when coroner reference contains ${reason}`, () => {
+        const errorSummaries = formValidator.validateCoronerReference({
+          _csrf: "abcdefg",
+          "deceased-coroner-reference": value,
+        });
+
+        assert.deepEqual(errorSummaries, {
+          coronerReferenceInputError: {
+            text: DECEASED_DETAILS_ERROR.CORONER_REFERENCE_INVALID_CHARACTERS,
+          },
+        });
+      });
+    });
+
+    [
+      "COR-2025-001",
+      "2025/123",
+      "AB 12.34",
+      "a",
+      "  COR-1  ",
+      "a".repeat(50),
+    ].forEach((value) => {
+      it(`returns no error for the coroner reference ${JSON.stringify(value)}`, () => {
+        const errorSummaries = formValidator.validateCoronerReference({
+          _csrf: "abcdefg",
+          "deceased-coroner-reference": value,
+        });
+
+        assert.deepEqual(errorSummaries, {});
       });
     });
   });
@@ -592,6 +769,60 @@ describe("DeceasedDetails.validator", () => {
           text: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_MIN_MAX,
         },
       });
+    });
+
+    [
+      ["a < b", "a less-than sign"],
+      ["a > b", "a greater-than sign"],
+      ["<script>alert(1)</script>", "a script tag"],
+      ["bell\u0007", "a control character"],
+      ["null\u0000byte", "a null byte"],
+      ["zero\u200bwidth", "a zero-width character"],
+      ["\u202etxt.exe", "a right-to-left override"],
+    ].forEach(([value, reason]) => {
+      it(`returns an error when information contains ${reason}`, () => {
+        const errorSummaries = formValidator.validateFurtherInformation({
+          _csrf: "abcdefg",
+          "deceased-has-further-information": "true",
+          "deceased-further-information": value,
+        });
+
+        assert.deepEqual(errorSummaries, {
+          furtherInformationInputError: {
+            text: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_INVALID_CHARACTERS,
+          },
+        });
+      });
+    });
+
+    [
+      "Linked case INQ-123; the family member's inquest (see notes) & more.",
+      "line one\nline two",
+      "line one\r\nline two",
+      "column\tone",
+      "Zoë 李明 \u2019s case",
+      "=SUM(A1) +1 @x -2",
+      "a".repeat(500),
+    ].forEach((value) => {
+      it(`returns no error for the information ${JSON.stringify(value.slice(0, 40))}`, () => {
+        const errorSummaries = formValidator.validateFurtherInformation({
+          _csrf: "abcdefg",
+          "deceased-has-further-information": "true",
+          "deceased-further-information": value,
+        });
+
+        assert.deepEqual(errorSummaries, {});
+      });
+    });
+
+    it("ignores the information text when no is selected", () => {
+      const errorSummaries = formValidator.validateFurtherInformation({
+        _csrf: "abcdefg",
+        "deceased-has-further-information": "false",
+        "deceased-further-information": "<script>",
+      });
+
+      assert.deepEqual(errorSummaries, {});
     });
   });
 });
