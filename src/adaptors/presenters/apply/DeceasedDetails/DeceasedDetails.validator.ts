@@ -72,6 +72,7 @@ export class DeceasedDetailsValidator extends FormValidator {
       {
         missing: DECEASED_DETAILS_ERROR.MISSING_DATE_OF_DEATH_INPUT,
         nonNumeric: DECEASED_DETAILS_ERROR.NON_NUMERIC_DATE_OF_DEATH,
+        notWholeNumber: DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_DEATH,
         invalidDate: DECEASED_DETAILS_ERROR.INVALID_DATE,
         futureDate: DECEASED_DETAILS_ERROR.FUTURE_DATE_OF_DEATH,
       },
@@ -119,6 +120,7 @@ export class DeceasedDetailsValidator extends FormValidator {
       {
         missing: DECEASED_DETAILS_ERROR.MISSING_DATE_OF_BIRTH_INPUT,
         nonNumeric: DECEASED_DETAILS_ERROR.NON_NUMERIC_DATE_OF_BIRTH,
+        notWholeNumber: DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_BIRTH,
         invalidDate: DECEASED_DETAILS_ERROR.INVALID_DATE,
         futureDate: DECEASED_DETAILS_ERROR.FUTURE_DATE_OF_BIRTH,
       },

@@ -112,6 +112,16 @@ export class FormValidator {
     return isDayNaN || isMonthNaN || isYearNaN;
   }
 
+  protected checkDateIsWholeNumber(
+    day: string | undefined,
+    month: string | undefined,
+    year: string | undefined,
+  ): boolean {
+    return [day, month, year].every((part) =>
+      Number.isInteger(Number(part ?? "")),
+    );
+  }
+
   protected checkDateIsValid(
     day: string | undefined,
     month: string | undefined,
@@ -147,6 +157,7 @@ export class FormValidator {
     errors: {
       missing: string;
       nonNumeric: string;
+      notWholeNumber: string;
       invalidDate: string;
       futureDate: string;
     },
@@ -157,6 +168,10 @@ export class FormValidator {
 
     if (this.checkDateIsNotANumber(day, month, year)) {
       return errors.nonNumeric;
+    }
+
+    if (!this.checkDateIsWholeNumber(day, month, year)) {
+      return errors.notWholeNumber;
     }
 
     if (!this.checkDatePartsArePositive(day, month, year)) {

@@ -9,6 +9,7 @@ class FormValidatorTestHarness extends FormValidator {
     errors: {
       missing: string;
       nonNumeric: string;
+      notWholeNumber: string;
       invalidDate: string;
       futureDate: string;
     },
@@ -23,6 +24,7 @@ describe("FormValidator - validateDateInput", () => {
   const STANDARD_ERRORS = {
     missing: "missing",
     nonNumeric: "nonNumeric",
+    notWholeNumber: "notWholeNumber",
     invalidDate: "invalidDate",
     futureDate: "futureDate",
   };
@@ -86,6 +88,28 @@ describe("FormValidator - validateDateInput", () => {
       testCase: "returns nonNumeric when values are undefined",
       date: [undefined, undefined, undefined],
       expectedError: STANDARD_ERRORS.nonNumeric,
+    },
+
+    // Non-whole numbers
+    {
+      testCase: "returns notWholeNumber when day is a decimal",
+      date: ["1.5", "1", "2000"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+    {
+      testCase: "returns notWholeNumber when month is a decimal",
+      date: ["1", "1.5", "2000"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+    {
+      testCase: "returns notWholeNumber when year is a decimal",
+      date: ["1", "1", "2000.5"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
+    },
+    {
+      testCase: "returns notWholeNumber when a field has trailing characters",
+      date: ["1abc", "1", "2000"],
+      expectedError: STANDARD_ERRORS.notWholeNumber,
     },
 
     // Invalid calendar dates

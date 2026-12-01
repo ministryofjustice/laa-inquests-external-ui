@@ -92,6 +92,7 @@ export class ClientDetailsValidator extends FormValidator {
       {
         missing: CLIENT_DETAILS_ERROR.MISSING_DOB_INPUT,
         nonNumeric: CLIENT_DETAILS_ERROR.NON_NUMERIC_DATE,
+        notWholeNumber: CLIENT_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE,
         invalidDate: CLIENT_DETAILS_ERROR.INVALID_DATE,
         futureDate: CLIENT_DETAILS_ERROR.FUTURE_DATE,
       },

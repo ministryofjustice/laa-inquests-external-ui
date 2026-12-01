@@ -209,6 +209,11 @@ describe("DeceasedDetails.validator", () => {
         expectedError: DECEASED_DETAILS_ERROR.NON_NUMERIC_DATE_OF_DEATH,
       },
       {
+        testCase: "date contains a decimal",
+        date: "1.5/1/1990",
+        expectedError: DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_DEATH,
+      },
+      {
         testCase: "date is in year 3000",
         date: "1/1/3000",
         expectedError: DECEASED_DETAILS_ERROR.FUTURE_DATE_OF_DEATH,
@@ -284,6 +289,11 @@ describe("DeceasedDetails.validator", () => {
         testCase: "date is non-numeric",
         date: "abc/abc/abc",
         expectedError: DECEASED_DETAILS_ERROR.NON_NUMERIC_DATE_OF_BIRTH,
+      },
+      {
+        testCase: "date contains a decimal",
+        date: "1.5/1/1990",
+        expectedError: DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_BIRTH,
       },
       {
         testCase: "date is in year 3000",
