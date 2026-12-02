@@ -27,6 +27,7 @@ import {
 import { logger as appLogger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
+import { formatDateISOYYYYMMDD } from "#src/utils/dateFormatter.js";
 
 interface ConfirmAndSubmitUseCases {
   submitClaim: SubmitClaimUseCase;
@@ -196,6 +197,7 @@ export class ConfirmAndSubmitAdaptor {
     | "financialRecoveryInterest"
     | "payingParty"
     | "numberOfCounselInstructed"
+    | "lastWorkingDate"
   > {
     if (!isFinalOrNilBill) {
       return {
@@ -209,6 +211,7 @@ export class ConfirmAndSubmitAdaptor {
         financialRecoveryInterest: null,
         payingParty: null,
         numberOfCounselInstructed: null,
+        lastWorkingDate: null,
       };
     }
 
@@ -249,7 +252,25 @@ export class ConfirmAndSubmitAdaptor {
       numberOfCounselInstructed: isNilBill
         ? undefined
         : (this.#mapCounselNumberForApi(claim.counselNumber) ?? "0"),
+      lastWorkingDate: isNilBill ? null : this.#lastWorkingDateForApi(claim),
     };
+  }
+
+  #lastWorkingDateForApi(claim: Partial<ClaimSession>): string | null {
+    const { lastWorkingDateDay, lastWorkingDateMonth, lastWorkingDateYear } =
+      claim;
+    if (
+      typeof lastWorkingDateDay !== "string" ||
+      typeof lastWorkingDateMonth !== "string" ||
+      typeof lastWorkingDateYear !== "string"
+    ) {
+      return null;
+    }
+    return formatDateISOYYYYMMDD(
+      lastWorkingDateYear,
+      lastWorkingDateMonth,
+      lastWorkingDateDay,
+    );
   }
 
   #parseAmount(value: string | undefined): number | null {

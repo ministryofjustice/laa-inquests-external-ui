@@ -286,6 +286,7 @@ describe("SubmitClaimUseCase", () => {
       financialRecoveryInterest: 300,
       payingParty: "Acme Ltd",
       numberOfCounselInstructed: "2",
+      lastWorkingDate: "2026-03-05",
     });
 
     assert(claimSubmitPort.submitClaim.calledOnce);
@@ -304,6 +305,7 @@ describe("SubmitClaimUseCase", () => {
     assert.equal(body.financialRecoveryInterest, 300);
     assert.equal(body.payingParty, "Acme Ltd");
     assert.equal(body.numberOfCounselInstructed, "2");
+    assert.equal(body.lastWorkingDate, "2026-03-05");
   });
 
   it("returns SUCCESS with rejection reasons when the port returns REJECTED", async () => {

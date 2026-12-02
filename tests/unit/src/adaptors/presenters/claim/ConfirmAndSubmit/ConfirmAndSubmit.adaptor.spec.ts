@@ -538,6 +538,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(input.financialRecoveryInterest, null);
       assert.equal(input.payingParty, null);
       assert.equal(input.numberOfCounselInstructed, null);
+      assert.equal(input.lastWorkingDate, null);
     });
 
     it("maps final bill fields into submit payload and keeps evidence ids separate from cost template", async () => {
@@ -573,6 +574,9 @@ describe("ConfirmAndSubmit adaptor", () => {
         recoveryInterest: "300",
         recoveryPreCertificateCosts: "400",
         payingParty: "Acme Ltd",
+        lastWorkingDateDay: "5",
+        lastWorkingDateMonth: "3",
+        lastWorkingDateYear: "2026",
       };
       requestStub.session.providerEmail = "test@provider.co.uk";
 
@@ -599,6 +603,36 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(input.financialRecoveryInterest, 300);
       assert.equal(input.payingParty, "Acme Ltd");
       assert.equal(input.numberOfCounselInstructed, "MORE_THAN_6");
+      assert.equal(input.lastWorkingDate, "2026-03-05");
+    });
+
+    it("sends a null last working date when a final bill has no last working date in the session", async () => {
+      submitClaimUseCase.execute.resolves({
+        status: "SUCCESS",
+        data: { claimReference: "INQC-TEST-0099" },
+      });
+      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
+        submitClaim: submitClaimUseCase,
+      });
+
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+      requestStub.session.claim = {
+        caseReference: "1",
+        type: "FINAL_BILL",
+        grossTotal: "500",
+        counselNumber: "2",
+        counselBillsPaid: true,
+        fundingPostInquest: "NO",
+        inquestOutcomes: ["NATURAL_CAUSES"],
+        lastWorkingDateDay: "5",
+        lastWorkingDateMonth: "3",
+      };
+
+      await adaptor.processForm(requestStub, responseStub);
+
+      const [input] = submitClaimUseCase.execute.getCall(0).args;
+      assert.equal(input.lastWorkingDate, null);
     });
 
     it("excludes leftover POA cost values when submitting a final bill", async () => {
@@ -651,6 +685,9 @@ describe("ConfirmAndSubmit adaptor", () => {
         grossTotal: "0",
         inquestOutcomes: ["NATURAL_CAUSES"],
         fundingPostInquest: "NO",
+        lastWorkingDateDay: "5",
+        lastWorkingDateMonth: "3",
+        lastWorkingDateYear: "2026",
       };
 
       await adaptor.processForm(requestStub, responseStub);
@@ -665,6 +702,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(input.claimEvidenceIds, undefined);
       assert.equal(input.hasCounselBeenPaid, undefined);
       assert.equal(input.numberOfCounselInstructed, undefined);
+      assert.equal(input.lastWorkingDate, null);
     });
 
     it("defaults hasRecoveryCostsAwarded to false when funding is NO and recovery was never asked", async () => {

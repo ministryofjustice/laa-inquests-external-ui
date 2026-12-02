@@ -42,6 +42,7 @@ export const SubmitClaimRequestSchema = z.object({
   financialRecoveryInterest: z.number().optional().nullable(),
   payingParty: z.string().optional().nullable(),
   numberOfCounselInstructed: z.string().optional().nullable(),
+  lastWorkingDate: z.string().optional().nullable(),
 });
 
 const SubmitClaimResponseBaseSchema = z.object({
