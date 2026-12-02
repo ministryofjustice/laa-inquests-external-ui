@@ -30,7 +30,7 @@ describe("InquestOutcome adaptor", () => {
       assert.equal(viewModel.csrfToken, "test-token");
     });
 
-    it("renders the form with the back link set to end-date by default", () => {
+    it("renders the form with the back link set to last-working-date by default", () => {
       const adaptor = new InquestOutcomeAdaptor(
         new InquestOutcomeValidator(),
         new ClaimNavigationHelper(),
@@ -208,16 +208,16 @@ describe("InquestOutcome adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "FINAL_BILL",
-        endDateDay: "21",
-        endDateMonth: "3",
-        endDateYear: "2026",
+        lastWorkingDateDay: "21",
+        lastWorkingDateMonth: "3",
+        lastWorkingDateYear: "2026",
       };
       requestStub.body = { "inquest-outcome": "ACCIDENT_OR_MISADVENTURE" };
 
       adaptor.processForm(requestStub, responseStub);
 
       assert.equal(requestStub.session.claim.type, "FINAL_BILL");
-      assert.equal(requestStub.session.claim.endDateDay, "21");
+      assert.equal(requestStub.session.claim.lastWorkingDateDay, "21");
       assert.deepEqual(requestStub.session.claim.inquestOutcomes, [
         "ACCIDENT_OR_MISADVENTURE",
       ]);

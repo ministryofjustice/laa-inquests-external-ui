@@ -65,7 +65,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     ).toBeVisible();
   });
 
-  test("continues to the end date page when the checkbox is ticked", async ({
+  test("continues to the last working date page when the checkbox is ticked", async ({
     page,
   }) => {
     const form = page.getByTestId("counsel-pay-confirmation-form");

@@ -9,23 +9,23 @@
 {% block content %}
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-one-half">
-            {% if errorSummaries.endDateInputError %}
+            {% if errorSummaries.lastWorkingDateInputError %}
                 {{ govukErrorSummary({
                     titleText: "There is a problem",
                     errorList: [
                         {
-                            text: errorSummaries.endDateInputError.text,
-                            href: "#end-date"
+                            text: errorSummaries.lastWorkingDateInputError.text,
+                            href: "#last-working-date"
                         }
                     ]
                 }) }}
             {% endif %}
             <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
-            <form data-testid="end-date-form" action="/claim/end-date" method="post">
+            <form data-testid="last-working-date-form" action="/claim/end-date" method="post">
                 <input type="hidden" name="_csrf" value={{csrfToken}} />
                 {{ govukDateInput({
-                    id: "end-date",
-                    namePrefix: "end-date",
+                    id: "last-working-date",
+                    namePrefix: "last-working-date",
                     fieldset: {
                         legend: {
                             text: "Last working date",
@@ -35,22 +35,22 @@
                     hint: {
                         text: "For example, 21 3 2026"
                     },
-                    errorMessage: errorSummaries.endDateInputError,
+                    errorMessage: errorSummaries.lastWorkingDateInputError,
                     items: [
                         {
                             classes: "govuk-input--width-2",
                             name: "day",
-                            value: endDate.day
+                            value: lastWorkingDate.day
                         },
                         {
                             classes: "govuk-input--width-2",
                             name: "month",
-                            value: endDate.month
+                            value: lastWorkingDate.month
                         },
                         {
                             classes: "govuk-input--width-4",
                             name: "year",
-                            value: endDate.year
+                            value: lastWorkingDate.year
                         }
                     ]
                 }) }}

@@ -68,7 +68,7 @@ test.describe("Claim - counsel number", () => {
     ).toBeVisible();
   });
 
-  test("continues to end date page when 0 counsel is selected", async ({
+  test("continues to last working date page when 0 counsel is selected", async ({
     page,
   }) => {
     const form = page.getByTestId("counsel-number-form");

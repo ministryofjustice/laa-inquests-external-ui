@@ -380,7 +380,7 @@ export class ConfirmAndSubmitAdaptor {
     hasCounsel: boolean;
     counselNumber: string;
     counselPaid: string;
-    endDate: string;
+    lastWorkingDate: string;
   } {
     const show = claim?.type === CLAIM_TYPE_VALUE.FINAL_BILL && !isNilBill;
     const counselNumber = claim?.counselNumber;
@@ -393,10 +393,10 @@ export class ConfirmAndSubmitAdaptor {
       hasCounsel,
       counselNumber: this.#counselNumberLabel(counselNumber),
       counselPaid: claim?.counselBillsPaid === true ? "Yes" : "No",
-      endDate: this.#formatEndDate(
-        claim?.endDateDay,
-        claim?.endDateMonth,
-        claim?.endDateYear,
+      lastWorkingDate: this.#formatLastWorkingDate(
+        claim?.lastWorkingDateDay,
+        claim?.lastWorkingDateMonth,
+        claim?.lastWorkingDateYear,
       ),
     };
   }
@@ -485,7 +485,7 @@ export class ConfirmAndSubmitAdaptor {
     return options.find((option) => option.value === value)?.text ?? value;
   }
 
-  #formatEndDate(day?: string, month?: string, year?: string): string {
+  #formatLastWorkingDate(day?: string, month?: string, year?: string): string {
     if (
       typeof day !== "string" ||
       typeof month !== "string" ||
