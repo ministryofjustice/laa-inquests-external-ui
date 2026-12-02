@@ -143,6 +143,12 @@ export const CLAIM_SUBMIT_ERROR = {
     "Complete all final bill details before submitting your claim.",
   FINAL_BILL_DETAILS_NOT_ALLOWED:
     "Final bill details can only be provided for final bill and nil bill claims.",
+  MISSING_COUNSEL_DETAILS:
+    "Complete all counsel details before submitting your claim.",
+  COUNSEL_DETAILS_NOT_ALLOWED:
+    "Counsel details can only be provided for final bill claims.",
+  LAST_WORKING_DATE_IN_FUTURE:
+    "Last working date must be today or in the past.",
 };
 
 export const CLAIM_NET_TOTAL_VALUE = 1000;
