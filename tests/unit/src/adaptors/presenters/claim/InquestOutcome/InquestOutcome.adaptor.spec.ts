@@ -47,7 +47,7 @@ describe("InquestOutcome adaptor", () => {
 
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, unknown>;
-      assert.equal(viewModel.backHref, "/claim/end-date");
+      assert.equal(viewModel.backHref, "/claim/last-working-date");
     });
 
     it("renders the form with the back link set to check-your-answers when from=check-your-answers", () => {

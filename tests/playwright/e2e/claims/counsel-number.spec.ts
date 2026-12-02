@@ -76,7 +76,7 @@ test.describe("Claim - counsel number", () => {
     await form.getByLabel("0", { exact: true }).check();
     await form.getByRole("button", { name: "Continue" }).click();
 
-    await expect(page).toHaveURL("/claim/end-date");
+    await expect(page).toHaveURL("/claim/last-working-date");
 
     const backLink = page.getByRole("link", { name: "Back", exact: true });
     await expect(backLink).toHaveAttribute("href", "/claim/counsel-number");
@@ -116,7 +116,7 @@ test.describe("Claim - counsel number", () => {
 
     await form.getByLabel("0", { exact: true }).check();
     await form.getByRole("button", { name: "Continue" }).click();
-    await expect(page).toHaveURL("/claim/end-date");
+    await expect(page).toHaveURL("/claim/last-working-date");
 
     await page.goto("/claim/counsel-number?from=check-your-answers");
 

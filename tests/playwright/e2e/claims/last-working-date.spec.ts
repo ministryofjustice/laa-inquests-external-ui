@@ -4,7 +4,7 @@ import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.j
 
 test.describe("Claim - last working date", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/claim/end-date");
+    await page.goto("/claim/last-working-date");
   });
 
   test("renders page heading", async ({ page, checkAccessibility }) => {

@@ -21,7 +21,7 @@
                 }) }}
             {% endif %}
             <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
-            <form data-testid="last-working-date-form" action="/claim/end-date" method="post">
+            <form data-testid="last-working-date-form" action="/claim/last-working-date" method="post">
                 <input type="hidden" name="_csrf" value={{csrfToken}} />
                 {{ govukDateInput({
                     id: "last-working-date",

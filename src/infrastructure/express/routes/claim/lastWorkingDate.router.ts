@@ -6,14 +6,14 @@ export function createLastWorkingDateRouter(
   lastWorkingDateAdaptor: LastWorkingDateAdaptor,
 ): Router {
   lastWorkingDateRouter.get(
-    "/end-date",
+    "/last-working-date",
     (req: Request, res: Response): void => {
       lastWorkingDateAdaptor.renderForm(req, res);
     },
   );
 
   lastWorkingDateRouter.post(
-    "/end-date",
+    "/last-working-date",
     (req: Request, res: Response): void => {
       lastWorkingDateAdaptor.processForm(req, res);
     },

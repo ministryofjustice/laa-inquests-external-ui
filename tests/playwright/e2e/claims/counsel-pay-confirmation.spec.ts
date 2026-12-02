@@ -73,7 +73,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     await form.getByLabel("Yes, all counsel bills have been paid.").check();
     await form.getByRole("button", { name: "Continue" }).click();
 
-    await expect(page).toHaveURL("/claim/end-date");
+    await expect(page).toHaveURL("/claim/last-working-date");
   });
 
   test("returns to check your answers when changing the confirmation", async ({
