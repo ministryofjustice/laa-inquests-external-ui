@@ -1,10 +1,10 @@
 {% macro meritsDecisionTag(value) %}
   {%- set upperValue = value | upper -%}
   {%- if upperValue == "REFUSED" -%}
-    <strong class="govuk-tag govuk-tag--red">Refused</strong>
+    <strong class="govuk-tag govuk-tag--red">{{ t("common.meritsDecision.refused") }}</strong>
   {%- elif upperValue == "GRANTED" -%}
-    <strong class="govuk-tag govuk-tag--green">Granted</strong>
+    <strong class="govuk-tag govuk-tag--green">{{ t("common.meritsDecision.granted") }}</strong>
   {%- else -%}
-    <strong class="govuk-tag govuk-tag--blue">Pending</strong>
+    <strong class="govuk-tag govuk-tag--blue">{{ t("common.meritsDecision.pending") }}</strong>
   {%- endif -%}
 {% endmacro %}

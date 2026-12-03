@@ -6,14 +6,8 @@
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 
 {% block pageTitle %}
-  {% if errorSummaries %}
-    Error:
-  {% endif %}
-  {% if pageTitle %}
-    {{ pageTitle }} – {{ config.SERVICE_NAME }} – GOV.UK
-  {% else %}
-    {{ config.SERVICE_NAME }} – GOV.UK
-  {% endif %}
+  {%- set documentTitle = t("common.pageTitle", { pageTitle: pageTitle, serviceName: config.SERVICE_NAME }) if pageTitle else t("common.serviceTitle", { serviceName: config.SERVICE_NAME }) -%}
+  {{ t("common.titleWithError", { title: documentTitle }) if errorSummaries else documentTitle }}
 {% endblock %}
 
 {% block head %}
@@ -34,20 +28,20 @@
 {% set navigationListOpeningTag = '<ul class="moj-header__navigation-list">' %}
 {% set accountNameItem %}
 <li class="moj-header__navigation-item">
-  <span class="moj-header__navigation-link">{{ userName if userName else "Account name" }}</span>
+  <span class="moj-header__navigation-link">{{ userName if userName else t('navigation.header.defaultAccountName') }}</span>
 </li>
 {% endset %}
 {% set headerHtml %}
 {{ mojHeader({
   classes: "moj-header--no-border",
   organisationLabel: {
-    text: "Legal Aid Agency",
+    text: t('navigation.header.organisationLabel'),
     href: "/"
   },
   navigation: {
     label: t('navigation.header.accountNavigationLabel'),
     items: [{
-      text: "Sign out",
+      text: t('navigation.header.signOut'),
       href: "/auth/logout"
     }]
   }

@@ -6,19 +6,27 @@
     "remove": "Remove",
     "save": "Save",
     "cancel": "Cancel",
-    "signOut": "Sign out",
     "yes": "Yes",
     "no": "No",
     "continue": "Continue",
     "error": "Error",
     "warning": "Warning",
-    "errorSummaryTitle": "There is a problem"
+    "errorSummaryTitle": "There is a problem",
+    "pageTitle": "{pageTitle} – {serviceName} – GOV.UK",
+    "serviceTitle": "{serviceName} – GOV.UK",
+    "titleWithError": "Error: {title}",
+    "meritsDecision": {
+      "refused": "Refused",
+      "granted": "Granted",
+      "pending": "Pending"
+    }
   },
   "navigation": {
     "mainNav": {},
     "header": {
       "organisationLabel": "Legal Aid Agency",
       "accountNavigationLabel": "Account",
+      "defaultAccountName": "Account name",
       "signOut": "Sign out"
     },
     "footer": {
@@ -46,14 +54,11 @@
       "changeSettings": "change your cookie settings",
       "confirmationSuffix": "at any time.",
       "hide": "Hide cookie message"
-    },
-    "errorSummary": {
-      "title": "There is a problem"
     }
   },
   "pages": {
     "home": {
-      "defaultTemplate": "This is a default page template."
+      "defaultHeading": "This is a default page template."
     },
     "apply": {
       "coronersLetter": {
