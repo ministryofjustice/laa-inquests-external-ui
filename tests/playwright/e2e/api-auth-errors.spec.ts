@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { APPLY_PATHS } from "#src/infrastructure/express/routes/paths.js";
 import { loginAtStepWithParams } from "#tests/playwright/fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 async function expectNoAccessibilityViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page })
@@ -66,7 +67,9 @@ test.describe("Inquests API auth and failure handling", () => {
 
     expect(response?.status()).toBe(500);
     await expect(page.locator("h1")).toHaveText("500");
-    await expect(page.getByText("Internal Server Error")).toBeVisible();
+    await expect(
+      page.getByText(copy("pages.error.internalServerError")),
+    ).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
 });
@@ -118,7 +121,9 @@ test.describe("Provider offices auth and failure handling", () => {
 
     expect(response?.status()).toBe(500);
     await expect(page.locator("h1")).toHaveText("500");
-    await expect(page.getByText("Internal Server Error")).toBeVisible();
+    await expect(
+      page.getByText(copy("pages.error.internalServerError")),
+    ).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
 });

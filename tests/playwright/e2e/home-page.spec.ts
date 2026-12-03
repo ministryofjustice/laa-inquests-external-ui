@@ -11,7 +11,7 @@ test.describe("Home page", () => {
   });
 
   test("should have the correct title", async ({ page }) => {
-    await expect(page).toHaveTitle(pageTitle("What do you want to do?"));
+    await expect(page).toHaveTitle(pageTitle(copy("pages.home.title")));
   });
 
   test("should display correct navigation content", async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe("Home page", () => {
   }) => {
     await page
       .getByRole("radio", {
-        name: "Apply for inquest legal aid",
+        name: copy("pages.home.options.apply.label"),
       })
       .check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
@@ -58,7 +58,7 @@ test.describe("Home page", () => {
     await expect(page).toHaveURL("/");
     await expect(
       page.getByRole("heading", {
-        name: "What do you want to do?",
+        name: copy("pages.home.title"),
       }),
     ).toBeVisible();
   });
@@ -153,12 +153,27 @@ test.describe("Home page", () => {
     });
     await submitButton.click();
 
-    await expect(errorSummary).toHaveText(/Select what you need to do/);
+    await expect(errorSummary).toContainText(
+      copy("forms.home.errors.NO_JOURNEY_SELECTED"),
+    );
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
+  });
+
+  test("should display a hint for each journey option", async ({ page }) => {
+    await expect(
+      page.getByRole("heading", { level: 1, name: copy("pages.home.title") }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(copy("pages.home.options.apply.hint")),
+    ).toBeVisible();
+    await expect(
+      page.getByText(copy("pages.home.options.claim.hint")),
+    ).toBeVisible();
   });
 
   test("should go to /apply if Apply selected", async ({ page }) => {
     const applyRadio = page.getByRole("radio", {
-      name: "Apply for inquest legal aid",
+      name: copy("pages.home.options.apply.label"),
     });
     await applyRadio.check();
 
@@ -172,7 +187,7 @@ test.describe("Home page", () => {
 
   test("should go to /claim if Claim selected", async ({ page }) => {
     const claimRadio = page.getByRole("radio", {
-      name: "Make a claim against a certificate",
+      name: copy("pages.home.options.claim.label"),
     });
     await claimRadio.check();
 
@@ -217,10 +232,10 @@ test.describe("Home page", () => {
     }) => {
       await page.goto("/auth/test-login?role=application");
       const applyRadio = page.getByRole("radio", {
-        name: "Apply for inquest legal aid",
+        name: copy("pages.home.options.apply.label"),
       });
       const claimRadio = page.getByRole("radio", {
-        name: "Make a claim against a certificate",
+        name: copy("pages.home.options.claim.label"),
       });
 
       await expect(applyRadio).toBeVisible();
@@ -231,10 +246,10 @@ test.describe("Home page", () => {
     }) => {
       await page.goto("/auth/test-login?role=claims");
       const applyRadio = page.getByRole("radio", {
-        name: "Apply for inquest legal aid",
+        name: copy("pages.home.options.apply.label"),
       });
       const claimRadio = page.getByRole("radio", {
-        name: "Make a claim against a certificate",
+        name: copy("pages.home.options.claim.label"),
       });
 
       await expect(applyRadio).not.toBeVisible();

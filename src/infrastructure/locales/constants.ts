@@ -2,9 +2,6 @@
 
 export const MAX_CHARACTER_LENGTH = 100;
 
-export const SERVICE_UNAVAILABLE_MESSAGE =
-  "Service unavailable. Please try again later.";
-
 export const BEFORE_YOU_START_DECLARATION_ERROR =
   "Confirm you have read and agree to the declaration";
 
@@ -855,9 +852,3 @@ export const HTTP_INTERNAL_SERVER_ERROR = 500;
 export const HTTP_BAD_GATEWAY = 502;
 export const HTTP_SERVICE_UNAVAILABLE = 503;
 export const HTTP_GATEWAY_TIMEOUT = 504;
-
-export const ERROR_PAGE_MESSAGE = {
-  FORBIDDEN: "Forbidden",
-  NOT_FOUND: "Page not found",
-  INTERNAL_SERVER_ERROR: "Internal Server Error",
-};

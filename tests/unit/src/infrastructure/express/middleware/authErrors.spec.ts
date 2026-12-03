@@ -9,7 +9,6 @@ import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
 } from "#src/use-cases/common/ApplicationError.js";
-import { ERROR_PAGE_MESSAGE } from "#src/infrastructure/locales/constants.js";
 
 describe("handleAuthErrors", () => {
   let req: StubbedInstance<Request>;

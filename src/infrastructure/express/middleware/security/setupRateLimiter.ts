@@ -1,6 +1,6 @@
 import rateLimit, { type RateLimitRequestHandler } from "express-rate-limit";
 import type { Config } from "#src/infrastructure/config/config.types.js";
-import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { HTTP_TOO_MANY_REQUESTS } from "#src/infrastructure/locales/constants.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 
@@ -20,8 +20,8 @@ export const setupRateLimiter = (config: Config): RateLimitRequestHandler[] => {
         message: "Rate limit has been exceeded for global use",
       });
       res.status(HTTP_TOO_MANY_REQUESTS).render("main/error-rate-limit.njk", {
-        tryAgainMessage: en.pages.error.rateLimitError.tryAgainMessageGlobal,
-        rateLimitMessage: en.pages.error.rateLimitError.globalLimitMessage,
+        tryAgainMessage: t("pages.error.rateLimitError.tryAgainMessageGlobal"),
+        rateLimitMessage: t("pages.error.rateLimitError.globalLimitMessage"),
         config,
       });
     },
@@ -40,8 +40,8 @@ export const setupRateLimiter = (config: Config): RateLimitRequestHandler[] => {
         message: "Rate limit has been exceeded per Ip by user",
       });
       res.status(HTTP_TOO_MANY_REQUESTS).render("main/error-rate-limit.njk", {
-        tryAgainMessage: en.pages.error.rateLimitError.tryAgainMessageIp,
-        rateLimitMessage: en.pages.error.rateLimitError.IpLimitMessage,
+        tryAgainMessage: t("pages.error.rateLimitError.tryAgainMessageIp"),
+        rateLimitMessage: t("pages.error.rateLimitError.IpLimitMessage"),
         config,
       });
     },

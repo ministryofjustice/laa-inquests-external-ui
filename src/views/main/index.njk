@@ -3,13 +3,13 @@
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
-{% set title = "What do you want to do?" %}
+{% set title = t("pages.home.title") %}
 {% set pageTitle = title %}
 
 {% block content %}
     {% if errorSummaries.noJourneySelected %}
         {{ govukErrorSummary({
-        titleText: "There is a problem",
+        titleText: t("common.errorSummaryTitle"),
         errorList: [
             {
             text: errorSummaries.noJourneySelected.text,
@@ -34,23 +34,23 @@
             items: [
                 {
                     value: "Apply",
-                    html: "<strong>Apply for inquest legal aid</strong>",
+                    html: "<strong>" + t("pages.home.options.apply.label") + "</strong>",
                     hint: {
-                        text: "Start a new legal aid application for inquest proceedings"
+                        text: t("pages.home.options.apply.hint")
                     }
                 } if hasRole(appRoles.APPLICATION_USER),
                 {
                     value: "Claim",
-                    html: "<strong>Make a claim against a certificate</strong>",
+                    html: "<strong>" + t("pages.home.options.claim.label") + "</strong>",
                     hint: {
-                        text: "Submit a POA or final bill claim for an existing inquest"
+                        text: t("pages.home.options.claim.hint")
                     }
                 } if hasRole(appRoles.CLAIMS_USER)
             ]
             })
         }}
         {{ govukButton({
-            text: "Continue"
+            text: t("common.continue")
         }) }}
     </form>
 

@@ -9,6 +9,7 @@ import { CoronersLetterAdaptor } from "#src/adaptors/presenters/apply/CoronersLe
 import type { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/UploadCoronersLetter.useCase.js";
 import type { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import type { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import {
   CORONERS_LETTER_ERROR,
   HTTP_BAD_REQUEST,
@@ -373,7 +374,7 @@ describe("Coroners Letter adaptor", () => {
       assert.equal(responseStub.render.firstCall.args[0], "main/error");
       assert.deepEqual(responseStub.render.firstCall.args[1], {
         status: 500,
-        message: "Internal Server Error",
+        message: en.pages.error.internalServerError,
       });
     });
 
