@@ -1,14 +1,15 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
 
 test.describe("Claim - confirm success", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
     await searchAndSelectCase(page, "INQ-YYY-001");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Profit cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
     await authorizeStep("/claim/evidence");
     await page.goto("/claim/evidence");

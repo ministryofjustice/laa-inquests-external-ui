@@ -126,7 +126,7 @@ test.describe("Client details - home address", () => {
     await page.goto("/apply/client-details/home-address");
 
     await page.getByLabel("My client has no fixed abode").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -141,7 +141,7 @@ test.describe("Client details - home address", () => {
 
     await getAndUpdateFormFields(page, validHomeAddress);
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -161,7 +161,7 @@ test.describe("Client details - home address", () => {
       Postcode: "A1 1A",
     });
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -179,7 +179,7 @@ test.describe("Client details - home address", () => {
       Postcode: "sw1a 1aa",
     });
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -202,11 +202,15 @@ test.describe("Client details - home address", () => {
         Postcode: "SW1A 1AA",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.MISSING_HOME_ADDRESS_LINE_1,
       );
@@ -231,11 +235,15 @@ test.describe("Client details - home address", () => {
         "Address line 1": "A",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine1MinMax,
       );
@@ -260,11 +268,15 @@ test.describe("Client details - home address", () => {
         "Address line 1": "a".repeat(101),
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine1MinMax,
       );
@@ -291,11 +303,15 @@ test.describe("Client details - home address", () => {
         "Address line 1": "---",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine1RequiresAlphanumeric,
       );
@@ -320,11 +336,15 @@ test.describe("Client details - home address", () => {
         "Address line 1": "Flat 1@",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine1InvalidCharacters,
       );
@@ -351,11 +371,15 @@ test.describe("Client details - home address", () => {
         "Address line 2 (optional)": "A",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine2MinMax,
       );
@@ -380,11 +404,15 @@ test.describe("Client details - home address", () => {
         "Address line 2 (optional)": "a".repeat(101),
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine2MinMax,
       );
@@ -409,11 +437,15 @@ test.describe("Client details - home address", () => {
         "Address line 2 (optional)": "Flat 1@",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.addressLine2InvalidCharacters,
       );
@@ -438,11 +470,15 @@ test.describe("Client details - home address", () => {
         Postcode: "SW1A 1AA",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.MISSING_HOME_TOWN_OR_CITY,
       );
@@ -467,11 +503,15 @@ test.describe("Client details - home address", () => {
         "Town or city": "A",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.townOrCityMinMax,
       );
@@ -496,11 +536,15 @@ test.describe("Client details - home address", () => {
         "Town or city": "a".repeat(101),
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.townOrCityMinMax,
       );
@@ -525,11 +569,15 @@ test.describe("Client details - home address", () => {
         "Town or city": "London2",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.townOrCityInvalidCharacters,
       );
@@ -554,11 +602,15 @@ test.describe("Client details - home address", () => {
         "Town or city": "St. Albans",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.townOrCityInvalidCharacters,
       );
@@ -585,11 +637,15 @@ test.describe("Client details - home address", () => {
         "County (optional)": "AB",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.countyMinMax,
       );
@@ -612,11 +668,15 @@ test.describe("Client details - home address", () => {
         "County (optional)": "a".repeat(51),
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.countyMinMax,
       );
@@ -639,11 +699,15 @@ test.describe("Client details - home address", () => {
         "County (optional)": "Surrey2",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.countyInvalidCharacters,
       );
@@ -666,11 +730,15 @@ test.describe("Client details - home address", () => {
         "County (optional)": "St. Mary",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.countyInvalidCharacters,
       );
@@ -693,11 +761,15 @@ test.describe("Client details - home address", () => {
         "Town or city": "London",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.MISSING_HOME_POSTCODE,
       );
@@ -720,11 +792,15 @@ test.describe("Client details - home address", () => {
         Postcode: "A1 1",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.postcodeMinMax,
       );
@@ -747,11 +823,15 @@ test.describe("Client details - home address", () => {
         Postcode: "AA11 1AAA",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.postcodeMinMax,
       );
@@ -774,11 +854,15 @@ test.describe("Client details - home address", () => {
         Postcode: "SW1A-1AA",
       });
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedHomeAddressErrors.postcodeInvalidCharacters,
       );
@@ -806,12 +890,16 @@ test.describe("Client details - home address", () => {
       });
       await page.getByLabel("My client has no fixed abode").check();
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(page.url()).toContain("/apply/client-details/home-address");
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS,
       );
@@ -853,7 +941,9 @@ test.describe("Client details - home address", () => {
       });
       await page.getByLabel("My client has no fixed abode").check();
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(page.url()).toContain("/apply/client-details/home-address");
@@ -894,7 +984,9 @@ test.describe("Client details - home address", () => {
       });
       await page.getByLabel("My client has no fixed abode").check();
 
-      await addressForm.getByRole("button", { name: "Continue" }).click();
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(page.url()).toContain("/apply/client-details/home-address");

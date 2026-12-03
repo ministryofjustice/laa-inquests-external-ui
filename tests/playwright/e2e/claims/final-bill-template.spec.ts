@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import { multiFileUpload } from "../../utils/multi-file-upload.js";
-import { errorTitlePrefix } from "../../utils/copy.js";
+import { copy, errorTitlePrefix } from "../../utils/copy.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
 const xlsxMimeType =
@@ -18,10 +18,10 @@ const templateUpload = (page: Page) =>
 async function goToFinalBillTemplate(page: Page): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
   await page.getByLabel("Final bill").check();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await page.getByLabel("Enter the total gross amount").fill("1250.50");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");
 }
 
@@ -102,7 +102,9 @@ test.describe("Claim - final bill template", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("final-bill-template-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -113,7 +115,7 @@ test.describe("Claim - final bill template", () => {
   }) => {
     await page
       .getByTestId("final-bill-template-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/claim/final-bill-template");
@@ -127,7 +129,7 @@ test.describe("Claim - final bill template", () => {
   }) => {
     await page
       .getByTestId("final-bill-template-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page.locator(".govuk-error-summary")).toContainText(
@@ -247,7 +249,7 @@ test.describe("Claim - final bill template", () => {
 
     await page
       .getByTestId("final-bill-template-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/claim/evidence");

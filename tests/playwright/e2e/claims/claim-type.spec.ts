@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - claim type", () => {
   test.beforeEach(async ({ page }) => {
@@ -43,7 +44,9 @@ test.describe("Claim - claim type", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("claim-type-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -54,7 +57,7 @@ test.describe("Claim - claim type", () => {
   }) => {
     const form = page.getByTestId("claim-type-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/type");
     await expect(
@@ -73,7 +76,7 @@ test.describe("Claim - claim type", () => {
     const form = page.getByTestId("claim-type-form");
 
     await form.getByLabel("Payment on account (POA)").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/subtype");
   });
@@ -84,7 +87,7 @@ test.describe("Claim - claim type", () => {
     const form = page.getByTestId("claim-type-form");
 
     await form.getByLabel("Final bill").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
   });
@@ -95,7 +98,7 @@ test.describe("Claim - claim type", () => {
     const form = page.getByTestId("claim-type-form");
 
     await form.getByLabel("Final bill").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
 
     await page.goto("/claim/type");

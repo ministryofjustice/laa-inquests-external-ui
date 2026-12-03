@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - counsel pay confirmation", () => {
   test.beforeEach(async ({ page }) => {
@@ -44,7 +45,9 @@ test.describe("Claim - counsel pay confirmation", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("counsel-pay-confirmation-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -55,7 +58,7 @@ test.describe("Claim - counsel pay confirmation", () => {
   }) => {
     const form = page.getByTestId("counsel-pay-confirmation-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/counsel-pay-confirmation");
     await expect(
@@ -71,7 +74,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     const form = page.getByTestId("counsel-pay-confirmation-form");
 
     await form.getByLabel("Yes, all counsel bills have been paid.").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/end-date");
   });
@@ -84,7 +87,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     const form = page.getByTestId("counsel-pay-confirmation-form");
 
     await form.getByLabel("Yes, all counsel bills have been paid.").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/check-your-answers");
   });

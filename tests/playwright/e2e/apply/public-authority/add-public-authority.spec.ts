@@ -1,4 +1,5 @@
 import { test, expect } from "#tests/playwright/fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { validateBackButton } from "#tests/playwright/utils/govuk-validators.js";
 
 test.describe("Add interested party (public authority)", () => {
@@ -19,7 +20,7 @@ test.describe("Add interested party (public authority)", () => {
       "Select the parent department of any public authorities the coroner has identified as interested parties.",
     );
     const continueButton = page.getByRole("button", {
-      name: "Continue",
+      name: copy("common.continue"),
       exact: true,
     });
     const checkboxes = page.getByRole("checkbox");
@@ -41,7 +42,9 @@ test.describe("Add interested party (public authority)", () => {
 
     const checkboxes = page.getByRole("checkbox");
     await checkboxes.nth(0).check();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("button", { name: copy("common.continue"), exact: true })
+      .click();
 
     await expect(page).toHaveURL("/apply/upload-coroners-letter");
   });
@@ -54,7 +57,9 @@ test.describe("Add interested party (public authority)", () => {
     const checkboxes = page.getByRole("checkbox");
     await checkboxes.nth(0).check();
     await checkboxes.nth(1).check();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("button", { name: copy("common.continue"), exact: true })
+      .click();
 
     await expect(page).toHaveURL("/apply/upload-coroners-letter");
   });
@@ -64,7 +69,9 @@ test.describe("Add interested party (public authority)", () => {
   }) => {
     await page.goto("/apply/public-authority");
 
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("button", { name: copy("common.continue"), exact: true })
+      .click();
 
     const errorMessage = page.getByText(
       "Please select at least one interested party",

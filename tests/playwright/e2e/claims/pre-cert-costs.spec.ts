@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
 import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
@@ -11,7 +12,7 @@ async function answerRecoveryCostMadeAndContinue(
   await page.goto("/claim/inquest-outcome-recovery");
   const form = page.getByTestId("inquest-outcome-recovery-form");
   await form.getByLabel(answer, { exact: true }).check();
-  await form.getByRole("button", { name: "Continue" }).click();
+  await form.getByRole("button", { name: copy("common.continue") }).click();
 }
 
 test.describe("Claim - pre-certificate costs", () => {
@@ -29,7 +30,9 @@ test.describe("Claim - pre-certificate costs", () => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
     await recoveryForm.getByLabel("Yes", { exact: true }).check();
-    await recoveryForm.getByRole("button", { name: "Continue" }).click();
+    await recoveryForm
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
     await page.waitForLoadState("domcontentloaded");
 
     await page.goto("/claim/pre-cert-costs");
@@ -83,7 +86,9 @@ test.describe("Claim - pre-certificate costs", () => {
 
     test("renders continue button", async ({ page }) => {
       const form = page.getByTestId("pre-certificate-costs-form");
-      const continueButton = form.getByRole("button", { name: "Continue" });
+      const continueButton = form.getByRole("button", {
+        name: copy("common.continue"),
+      });
 
       await expect(continueButton).toBeVisible();
       await expect(continueButton).toHaveAttribute("type", "submit");
@@ -102,7 +107,9 @@ test.describe("Claim - pre-certificate costs", () => {
       }) => {
         const form = page.getByTestId("pre-certificate-costs-form");
 
-        await form.getByRole("button", { name: "Continue" }).click();
+        await form
+          .getByRole("button", { name: copy("common.continue") })
+          .click();
 
         await expect(page).toHaveURL("/claim/paying-party");
 
@@ -115,7 +122,9 @@ test.describe("Claim - pre-certificate costs", () => {
         const form = page.getByTestId("pre-certificate-costs-form");
 
         await form.getByLabel("Enter the total amount").fill("abc");
-        await form.getByRole("button", { name: "Continue" }).click();
+        await form
+          .getByRole("button", { name: copy("common.continue") })
+          .click();
 
         await expect(page).toHaveURL("/claim/pre-cert-costs");
         await expect(
@@ -131,7 +140,9 @@ test.describe("Claim - pre-certificate costs", () => {
         const form = page.getByTestId("pre-certificate-costs-form");
 
         await form.getByLabel("Enter the total amount").fill("400");
-        await form.getByRole("button", { name: "Continue" }).click();
+        await form
+          .getByRole("button", { name: copy("common.continue") })
+          .click();
 
         await expect(page).toHaveURL("/claim/paying-party");
 

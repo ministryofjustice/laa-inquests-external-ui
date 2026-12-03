@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Apply - check your answers", () => {
   test("renders linked case details summary list when details are provided", async ({
@@ -14,7 +15,7 @@ test.describe("Apply - check your answers", () => {
         "Enter details of any linked or bridged inquests you are aware of (optional)",
       )
       .fill("Linked case details provided");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await authorizeStep("/apply/check-your-answers");
 
@@ -62,7 +63,7 @@ test.describe("Apply - check your answers", () => {
           "Enter details of any linked or bridged inquests you are aware of (optional)",
         )
         .fill(payload);
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
 
       await authorizeStep("/apply/check-your-answers");
 
@@ -89,7 +90,7 @@ test.describe("Apply - check your answers", () => {
     await page.goto("/apply/deceased-details/further-information");
 
     await page.getByRole("radio", { name: "No", exact: true }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await authorizeStep("/apply/check-your-answers");
 
@@ -125,10 +126,10 @@ test.describe("Apply - check your answers", () => {
     await expect(pageInsetText).toBeVisible();
 
     const continueButton = page.getByRole("button", {
-      name: "Continue",
+      name: copy("common.continue"),
       exact: true,
     });
-    await expect(continueButton).toHaveText("Continue");
+    await expect(continueButton).toHaveText(copy("common.continue"));
 
     await continueButton.click();
     await page.waitForLoadState("domcontentloaded");
@@ -200,7 +201,7 @@ test.describe("Apply - check your answers", () => {
       })
       .check();
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/apply/check-your-answers");
 
     await expect(

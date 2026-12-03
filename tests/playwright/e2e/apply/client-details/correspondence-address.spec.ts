@@ -133,7 +133,7 @@ test.describe("Client details - correspondence address", () => {
 
     await getAndUpdateFormFields(page, validCorrespondenceAddress);
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -153,7 +153,7 @@ test.describe("Client details - correspondence address", () => {
       Postcode: "A1 1A",
     });
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -171,7 +171,7 @@ test.describe("Client details - correspondence address", () => {
       Postcode: "sw1a 1aa",
     });
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -194,11 +194,13 @@ test.describe("Client details - correspondence address", () => {
         Postcode: "SW1A 1AA",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_ADDRESS_LINE_1,
       );
@@ -223,11 +225,13 @@ test.describe("Client details - correspondence address", () => {
         "Address line 1": "A",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.addressLine1MinMax,
       );
@@ -254,11 +258,13 @@ test.describe("Client details - correspondence address", () => {
         "Address line 1": "---",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.addressLine1RequiresAlphanumeric,
       );
@@ -283,11 +289,13 @@ test.describe("Client details - correspondence address", () => {
         "Address line 1": "Flat 1@",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.addressLine1InvalidCharacters,
       );
@@ -314,11 +322,13 @@ test.describe("Client details - correspondence address", () => {
         "Address line 2 (optional)": "A",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.addressLine2MinMax,
       );
@@ -343,11 +353,13 @@ test.describe("Client details - correspondence address", () => {
         "Address line 2 (optional)": "Flat 1@",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.addressLine2InvalidCharacters,
       );
@@ -372,11 +384,13 @@ test.describe("Client details - correspondence address", () => {
         Postcode: "SW1A 1AA",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_TOWN_OR_CITY,
       );
@@ -401,11 +415,13 @@ test.describe("Client details - correspondence address", () => {
         "Town or city": "London2",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.townOrCityInvalidCharacters,
       );
@@ -430,11 +446,13 @@ test.describe("Client details - correspondence address", () => {
         "Town or city": "a".repeat(101),
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.townOrCityMinMax,
       );
@@ -461,11 +479,13 @@ test.describe("Client details - correspondence address", () => {
         "County (optional)": "AB",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.countyMinMax,
       );
@@ -488,7 +508,7 @@ test.describe("Client details - correspondence address", () => {
         "County (optional)": "Surrey2",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       const errorMessageElement = form.locator("#correspondence-county-error");
@@ -509,11 +529,13 @@ test.describe("Client details - correspondence address", () => {
         "Town or city": "London",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_POSTCODE,
       );
@@ -538,11 +560,13 @@ test.describe("Client details - correspondence address", () => {
         Postcode: "SW1A-1AA",
       });
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       await expect(errorSummary).toContainText(
         expectedCorrespondenceAddressErrors.postcodeInvalidCharacters,
       );

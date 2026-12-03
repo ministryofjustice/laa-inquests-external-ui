@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - confirm reject", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
@@ -9,7 +10,7 @@ test.describe("Claim - confirm reject", () => {
       .fill("force-rejected");
     await page
       .getByTestId("case-search-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
     await page.waitForURL("**/claim/results");
     await page
@@ -21,10 +22,10 @@ test.describe("Claim - confirm reject", () => {
 
     await page.waitForURL("**/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Profit cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
     await authorizeStep("/claim/evidence");
     await page.goto("/claim/evidence");

@@ -1,4 +1,5 @@
 import { loginAtStepWithParams } from "#tests/playwright/fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
 import { validateBackButton } from "../../utils/govuk-validators.js";
 
@@ -76,7 +77,7 @@ test.describe("Office accounts", () => {
     page,
   }) => {
     await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL(/\/apply\/client-details\/name-and-dob$/);
   });
@@ -88,7 +89,7 @@ test.describe("Office accounts", () => {
       name: /2 Test Street, Manchester/,
     });
     await manchesterOffice.check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL(/\/apply\/client-details\/name-and-dob$/);
 
     await page.getByRole("link", { name: "Back", exact: true }).click();
@@ -101,7 +102,7 @@ test.describe("Office accounts", () => {
     page,
     checkAccessibility,
   }) => {
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL(/\/apply\/office-accounts$/);
     const errorSummary = page.locator(".govuk-error-summary");
@@ -147,9 +148,9 @@ test.describe("Office accounts", () => {
         /You cannot continue with your application/,
       );
       await expect(page.getByRole("radio")).toHaveCount(0);
-      await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(
-        0,
-      );
+      await expect(
+        page.getByRole("button", { name: copy("common.continue") }),
+      ).toHaveCount(0);
 
       await panel
         .getByRole("link", { name: "Return to legal aid service" })

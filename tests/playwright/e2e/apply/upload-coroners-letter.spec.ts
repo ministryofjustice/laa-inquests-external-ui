@@ -1,7 +1,7 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "playwright-core";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
-import { errorTitlePrefix } from "../../utils/copy.js";
+import { copy, errorTitlePrefix } from "../../utils/copy.js";
 import {
   validateHeader,
   validateBackButton,
@@ -35,7 +35,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
     await page.goto("/apply/office-accounts");
     await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/apply/client-details/name-and-dob");
     await authorizeStep("/apply/upload-coroners-letter");
     await page.goto("/apply/upload-coroners-letter");
@@ -133,7 +133,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       page.getByRole("button", { name: "Upload file", exact: true }),
     ).toBeHidden();
     await expect(
-      page.getByRole("button", { name: "Continue", exact: true }),
+      page.getByRole("button", { name: copy("common.continue"), exact: true }),
     ).toBeVisible();
   });
 
@@ -157,7 +157,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     expect(response.status()).toBe(302);
     await expect(page).toHaveURL("/apply/upload-coroners-letter");
     await expect(page.getByTestId("uploaded-coroners-letter")).toBeVisible();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("button", { name: copy("common.continue"), exact: true })
+      .click();
     await expect(page).toHaveURL("/apply/check-your-answers");
     await expect(
       page.getByTestId("coroners-letter-summary-list"),
@@ -172,7 +174,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await page
       .getByRole("radio", { name: /2 Test Street, Manchester/ })
       .check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/apply/client-details/name-and-dob");
 
     await authorizeStep("/apply/upload-coroners-letter");
@@ -222,7 +224,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(fileInput).toBeEnabled();
     await fileInput.setInputFiles(file);
     await expect(page.getByTestId("uploaded-coroners-letter")).toBeVisible();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("button", { name: copy("common.continue"), exact: true })
+      .click();
     await expect(page).toHaveURL("/apply/check-your-answers");
     await expect(
       page.getByTestId("coroners-letter-summary-list"),
@@ -259,7 +263,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         uploadForm.getByRole("button", { name: "Upload file", exact: true }),
       ).toBeVisible();
       await expect(
-        uploadForm.getByRole("button", { name: "Continue", exact: true }),
+        uploadForm.getByRole("button", {
+          name: copy("common.continue"),
+          exact: true,
+        }),
       ).toHaveCount(0);
 
       const continueForm = page.getByTestId("upload-coroners-letter-form");
@@ -278,7 +285,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     test("renders a linked validation error when Continue is clicked without an upload", async ({
       page,
     }) => {
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page
+        .getByRole("button", { name: copy("common.continue"), exact: true })
+        .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       const errorSummary = page.getByRole("alert");
       await expect(errorSummary).toContainText(
@@ -309,7 +318,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         .getByRole("button", { name: "Upload file", exact: true })
         .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page
+        .getByRole("button", { name: copy("common.continue"), exact: true })
+        .click();
       await expect(page).toHaveURL("/apply/check-your-answers");
       await expect(
         page.getByTestId("coroners-letter-summary-list"),
@@ -399,7 +410,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         .getByRole("button", { name: "Upload file", exact: true })
         .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page
+        .getByRole("button", { name: copy("common.continue"), exact: true })
+        .click();
       await expect(page).toHaveURL("/apply/check-your-answers");
       await expect(
         page.getByTestId("coroners-letter-summary-list"),
@@ -460,12 +473,12 @@ test.describe("Apply - upload correspondence from the coroner", () => {
 
     await page
       .getByTestId("upload-coroners-letter-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/apply/upload-coroners-letter");
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       CORONERS_LETTER_ERROR.NO_FILE_CHOSEN,
     );
@@ -478,7 +491,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
 
     await page
       .getByTestId("upload-coroners-letter-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(errorSummary).toContainText(
@@ -527,7 +540,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
 
     await page
       .getByTestId("upload-coroners-letter-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/apply/check-your-answers");
@@ -590,7 +603,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     );
     expect(uploadRequests).toHaveLength(0);
     await expect(
-      page.getByRole("button", { name: "Continue", exact: true }),
+      page.getByRole("button", { name: copy("common.continue"), exact: true }),
     ).toBeEnabled();
     await checkAccessibility();
   });
@@ -620,7 +633,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     expect(uploadRequests).toHaveLength(0);
     await expect(input).toBeEnabled();
     await expect(
-      page.getByRole("button", { name: "Continue", exact: true }),
+      page.getByRole("button", { name: copy("common.continue"), exact: true }),
     ).toBeEnabled();
 
     const response = page.waitForResponse(

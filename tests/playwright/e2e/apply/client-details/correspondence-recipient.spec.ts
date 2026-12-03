@@ -54,11 +54,11 @@ test.describe("Client details - correspondence recipient", () => {
     await expect(errorSummary).not.toBeVisible();
 
     const form = page.getByTestId("correspondence-recipient-form");
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_NOT_SELECTED,
     );
@@ -118,12 +118,12 @@ test.describe("Client details - correspondence recipient", () => {
     await expect(errorSummary).not.toBeVisible();
 
     await page.getByLabel("Yes, a person").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME,
     );
@@ -150,11 +150,11 @@ test.describe("Client details - correspondence recipient", () => {
     await page
       .locator("#correspondence-recipient-person-name")
       .fill("a".repeat(101));
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(personNameTooLongMessage);
 
     const errorMessageElement = form.locator(
@@ -177,12 +177,12 @@ test.describe("Client details - correspondence recipient", () => {
     const form = page.getByTestId("correspondence-recipient-form");
     await page.getByLabel("Yes, a person").check();
     await page.locator("#correspondence-recipient-person-name").fill("John@");
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS,
     );
@@ -208,7 +208,7 @@ test.describe("Client details - correspondence recipient", () => {
     await page
       .locator("#correspondence-recipient-person-name")
       .fill("Jos\u00E9 \u0141ukasz");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain("/apply/proceeding");
@@ -220,7 +220,7 @@ test.describe("Client details - correspondence recipient", () => {
     await page.goto("/apply/client-details/correspondence-recipient");
 
     await page.getByLabel("No").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain("/apply/proceeding");
@@ -235,7 +235,7 @@ test.describe("Client details - correspondence recipient", () => {
     const form = page.getByTestId("correspondence-recipient-form");
 
     await page.getByLabel("Yes, an organisation").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(
@@ -264,7 +264,7 @@ test.describe("Client details - correspondence recipient", () => {
     const form = page.getByTestId("correspondence-recipient-form");
 
     await page.getByLabel("Yes, a person").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(

@@ -1,4 +1,5 @@
 import { test, expect } from "#tests/playwright/fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
 import {
   continueToNextPage,
@@ -126,7 +127,7 @@ test.describe("Provider can", () => {
 
     await page.goto("/apply/office-accounts");
     await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/apply/client-details/name-and-dob");
 
     await getAndUpdateFormFields(
@@ -249,7 +250,7 @@ test.describe("Provider can", () => {
     await expect(page.url()).toContain("/apply/public-authority");
 
     await page.getByLabel("Department for Transport", { exact: true }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
     await expect(page.url()).toContain("/apply/upload-coroners-letter");
 
@@ -257,7 +258,7 @@ test.describe("Provider can", () => {
     await continueNextPage("upload-coroners-letter-form");
     await expect(page.url()).toContain("/apply/check-your-answers");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
     await expect(page.url()).toContain(currentPage);
 
@@ -283,7 +284,7 @@ test.describe("Provider can", () => {
     await expect(page.url()).toContain(currentPage);
     const errorSummary = page.locator(".govuk-error-summary");
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       "You need to confirm the declaration to submit this application",
     );
