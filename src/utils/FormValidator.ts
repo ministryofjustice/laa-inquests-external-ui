@@ -1,6 +1,9 @@
 import moment from "moment";
 import {
   DATE_MONTH_INDEX_OFFSET,
+  MAX_DATE_DAY_LENGTH,
+  MAX_DATE_MONTH_LENGTH,
+  MAX_DATE_YEAR_LENGTH,
   MAX_CHARACTER_LENGTH,
   MINIMUM_DATE_PART_VALUE,
 } from "#src/infrastructure/locales/constants.js";
@@ -139,7 +142,10 @@ export class FormValidator {
   }
 
   protected checkDateYearIsFourDigits(year: string | undefined): boolean {
-    return /^[1-9]\d{3}$/v.test((year ?? "").trim());
+    return (
+      !this.exceedsMaxLength(year, MAX_DATE_YEAR_LENGTH) &&
+      /^[1-9]\d{3}$/v.test((year ?? "").trim())
+    );
   }
 
   protected checkDatePartsArePositive(
@@ -177,6 +183,14 @@ export class FormValidator {
 
     if (!this.checkDateIsWholeNumber(day, month, year)) {
       return errors.notWholeNumber;
+    }
+
+    if (this.exceedsMaxLength(day, MAX_DATE_DAY_LENGTH)) {
+      return errors.invalidDate;
+    }
+
+    if (this.exceedsMaxLength(month, MAX_DATE_MONTH_LENGTH)) {
+      return errors.invalidDate;
     }
 
     if (!this.checkDatePartsArePositive(day, month, year)) {

@@ -206,7 +206,7 @@ export class ClientDetailsValidator extends FormValidator {
       };
     }
 
-    const MAX_REF_LENGTH = 35;
+    const MAX_REF_LENGTH = 11;
     if (
       hasPrevApplication === "true" &&
       typeof prevApplicationRef === "string"

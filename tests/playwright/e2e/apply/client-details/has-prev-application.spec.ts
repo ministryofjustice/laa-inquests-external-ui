@@ -182,7 +182,15 @@ test.describe("Previous application", () => {
       "Enter the LAA reference for any previous applications (optional)",
     );
 
-    await prevApplicationRefInput.fill("a".repeat(36));
+    await expect(prevApplicationRefInput).toHaveAttribute("maxlength", "11");
+    await prevApplicationRefInput.fill("a".repeat(12));
+    await expect(prevApplicationRefInput).toHaveValue("a".repeat(11));
+
+    await prevApplicationRefInput.evaluate((input) =>
+      input.removeAttribute("maxlength"),
+    );
+
+    await prevApplicationRefInput.fill("a".repeat(12));
     await continueButton.click();
     await page.waitForLoadState("domcontentloaded");
 

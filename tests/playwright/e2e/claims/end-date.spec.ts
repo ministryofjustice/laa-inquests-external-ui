@@ -36,6 +36,16 @@ test.describe("Claim - end date", () => {
       page,
       checkAccessibility,
     }) => {
+      const form = page.getByTestId("end-date-form");
+      await form
+        .getByLabel("Day")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Month")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Year")
+        .evaluate((input) => input.removeAttribute("maxlength"));
       await submitDate(page, "1.5", "1", "2000");
 
       const errorMessage = page.locator("#end-date-error");

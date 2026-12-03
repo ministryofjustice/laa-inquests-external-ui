@@ -77,6 +77,20 @@ test.describe("Claim - pre-certificate costs", () => {
       );
     });
 
+    test("rejects pre-certificate costs longer than 35 characters", async ({
+      page,
+    }) => {
+      const form = page.getByTestId("pre-certificate-costs-form");
+
+      await form.getByLabel("Enter the total amount").fill("1".repeat(36));
+      await form.getByRole("button", { name: "Continue" }).click();
+
+      await expect(page).toHaveURL("/claim/pre-cert-costs");
+      await expect(page.locator("#pre-certificate-costs-error")).toContainText(
+        "35 characters or fewer",
+      );
+    });
+
     test("includes a csrf token in the form", async ({ page }) => {
       await validateCSRFToken(page.getByTestId("pre-certificate-costs-form"));
     });
