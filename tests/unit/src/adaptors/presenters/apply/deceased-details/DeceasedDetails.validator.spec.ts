@@ -1,7 +1,46 @@
 import { DeceasedDetailsValidator } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.validator.js";
 import { DeceasedDetailsFormData } from "#src/adaptors/presenters/apply/models/form.types.js";
-import { DECEASED_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH,
+  DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+  DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+  DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+  MAX_CHARACTER_LENGTH,
+} from "#src/infrastructure/locales/constants.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+import { copy } from "#tests/unit/helpers/copy.js";
 import assert from "assert";
+
+const limited = (code: string, limits: Record<string, number>): string =>
+  copy(`forms.deceasedDetails.errors.${code}`, limits);
+
+// Messages that state a limit are interpolated; the rest are read as written in en.json
+const DECEASED_DETAILS_ERROR = {
+  ...en.forms.deceasedDetails.errors,
+  FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+    { max: MAX_CHARACTER_LENGTH },
+  ),
+  LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+    { max: MAX_CHARACTER_LENGTH },
+  ),
+  RELATIONSHIP_REQUIRED_MIN_MAX: limited("RELATIONSHIP_REQUIRED_MIN_MAX", {
+    max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+  }),
+  RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH",
+    { max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH },
+  ),
+  CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+    { max: DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH },
+  ),
+  FURTHER_INFORMATION_MIN_MAX: limited("FURTHER_INFORMATION_MIN_MAX", {
+    min: DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+    max: DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+  }),
+};
 
 describe("DeceasedDetails.validator", () => {
   const formValidator = new DeceasedDetailsValidator();

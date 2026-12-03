@@ -231,56 +231,6 @@ export const CORRESPONDENCE_RECIPIENT_TYPE = {
   ORGANISATION: "ORGANISATION",
 } as const;
 
-export const DECEASED_DETAILS_ERROR = {
-  MISSING_FIRST_NAME: "Enter the deceased's first name",
-  MISSING_LAST_NAME: "Enter the deceased's last name",
-  FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "First name must be 100 characters or less",
-  LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Last name must be 100 characters or less",
-  FIRST_NAME_INVALID_CHARACTERS:
-    "First name must only include letters, spaces, hyphens and apostrophes",
-  LAST_NAME_INVALID_CHARACTERS:
-    "Last name must only include letters, spaces, hyphens and apostrophes",
-  MISSING_DATE_OF_DEATH_INPUT: "Please enter date of death",
-  NON_NUMERIC_DATE_OF_DEATH:
-    "Please enter date of death in the format expected",
-  NOT_WHOLE_NUMBER_DATE_OF_DEATH:
-    "Date of death must be made up of whole numbers",
-  INVALID_YEAR_OF_DEATH: "Year of death must include 4 numbers",
-  FUTURE_DATE_OF_DEATH: "Date of death must not be in the future",
-  MISSING_DATE_OF_BIRTH_INPUT: "Please enter date of birth",
-  NON_NUMERIC_DATE_OF_BIRTH:
-    "Please enter date of birth in the format expected",
-  NOT_WHOLE_NUMBER_DATE_OF_BIRTH:
-    "Date of birth must be made up of whole numbers",
-  INVALID_YEAR_OF_BIRTH: "Year of birth must include 4 numbers",
-  FUTURE_DATE_OF_BIRTH: "Date of birth must not be in the future",
-  DATE_OF_BIRTH_AFTER_DATE_OF_DEATH:
-    "Date of birth must not be after date of death",
-  DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH:
-    "Date of death must not be before date of birth",
-  INVALID_DATE: "Please enter a valid date",
-  RELATIONSHIP_SELECTION_REQUIRED:
-    "Select yes if your client meets the definition of a family member",
-  RELATIONSHIP_REQUIRED_MIN_MAX:
-    "Relationship to deceased must be a maximum of 70 characters and a minimum of 1.",
-  RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Relationship must be 70 characters or less",
-  RELATIONSHIP_INVALID_CHARACTERS:
-    "Relationship must only include letters, spaces, hyphens and apostrophes",
-  CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Coroner reference must be 50 characters or less",
-  CORONER_REFERENCE_INVALID_CHARACTERS:
-    "Coroner reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
-  FURTHER_INFORMATION_SELECTION_REQUIRED:
-    "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
-  FURTHER_INFORMATION_MIN_MAX:
-    "Linked case details must be between 2 and 500 characters",
-  FURTHER_INFORMATION_INVALID_CHARACTERS:
-    "Linked case details must not include < or > or control characters",
-};
-
 export const END_DATE_ERROR = {
   MISSING_END_DATE: "Enter the last working date",
   NON_NUMERIC_END_DATE: "Enter the last working date in the format expected",
@@ -403,15 +353,6 @@ export const INQUEST_OUTCOME_OPTIONS = [
 
 export type InquestOutcomeValue =
   (typeof INQUEST_OUTCOME_OPTIONS)[number]["value"];
-
-export const DECEASED_NAME_PAGE = {
-  HEADING: "What is the name of the deceased?",
-  FORM_PATH: "/apply/deceased-details/name",
-  BACK_PATH: "/apply/proceeding",
-  NEXT_PATH: "apply/deceased-details/dod",
-  FIRST_NAME_LABEL: "First name",
-  LAST_NAME_LABEL: "Last name",
-};
 
 export const PROCEEDING_ERROR = {
   NO_PROCEEDING_SPECIFIED: "Select what your client wants legal aid for",

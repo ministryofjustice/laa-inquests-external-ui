@@ -151,12 +151,47 @@
         }
       },
       "deceasedDetails": {
-        "furtherInformation": {
-          "yesRevealHint": "Selecting this option will reveal a field for details of linked or bridged inquests."
+        "name": {
+          "heading": "What is the name of the deceased?",
+          "firstNameLabel": "First name",
+          "lastNameLabel": "Last name"
+        },
+        "dateOfDeath": {
+          "heading": "What was their date of death?",
+          "legend": "Date of death"
+        },
+        "dateOfBirth": {
+          "heading": "What was their date of birth?",
+          "legend": "Date of birth"
+        },
+        "coronerReference": {
+          "heading": "Do you have a reference number from the coroner? (optional)",
+          "hint": "If your correspondence with the coroner has included a reference for this inquest, enter it here."
+        },
+        "familyMember": {
+          "requirement": "To qualify for legal aid, your client must be a family member of the deceased.",
+          "definitionIntro": "A family member is defined as:",
+          "relative": "a relative by either full or half blood, marriage, or civil partnership",
+          "parentalResponsibility": "someone with parental responsibility",
+          "cohabitant": "a cohabitant as defined in the Family Law Act 1996"
         },
         "clientRelationship": {
+          "heading": "Is your client a family member of the deceased?",
           "yesLabel": "Yes, my client is a family member",
-          "yesRevealHint": "Selecting this option will reveal a field for your client's relationship to the deceased."
+          "yesRevealHint": "Selecting this option will reveal a field for your client's relationship to the deceased.",
+          "relationshipLabel": "My client is the deceased's:",
+          "relationshipHint": "For example: mother, brother",
+          "noLabel": "No, my client has a different relationship"
+        },
+        "furtherInformation": {
+          "heading": "Are there any other inquests relating to this incident?",
+          "detailsLabel": "Enter details of any linked or bridged inquests you are aware of (optional)",
+          "dontKnow": "Don't know",
+          "yesRevealHint": "Selecting this option will reveal a field for details of linked or bridged inquests."
+        },
+        "notEligible": {
+          "heading": "Your client does not qualify for inquest legal aid",
+          "newApplicationButton": "Make a new application"
         }
       },
       "publicAuthority": {
@@ -432,6 +467,38 @@
         "MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME": "Please enter the organisation name",
         "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Organisation name must be {max} characters or less",
         "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS": "Organisation name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands"
+      }
+    },
+    "deceasedDetails": {
+      "errors": {
+        "MISSING_FIRST_NAME": "Enter the deceased's first name",
+        "MISSING_LAST_NAME": "Enter the deceased's last name",
+        "FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "First name must be {max} characters or less",
+        "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Last name must be {max} characters or less",
+        "FIRST_NAME_INVALID_CHARACTERS": "First name must only include letters, spaces, hyphens and apostrophes",
+        "LAST_NAME_INVALID_CHARACTERS": "Last name must only include letters, spaces, hyphens and apostrophes",
+        "MISSING_DATE_OF_DEATH_INPUT": "Please enter date of death",
+        "NON_NUMERIC_DATE_OF_DEATH": "Please enter date of death in the format expected",
+        "NOT_WHOLE_NUMBER_DATE_OF_DEATH": "Date of death must be made up of whole numbers",
+        "INVALID_YEAR_OF_DEATH": "Year of death must include 4 numbers",
+        "FUTURE_DATE_OF_DEATH": "Date of death must not be in the future",
+        "MISSING_DATE_OF_BIRTH_INPUT": "Please enter date of birth",
+        "NON_NUMERIC_DATE_OF_BIRTH": "Please enter date of birth in the format expected",
+        "NOT_WHOLE_NUMBER_DATE_OF_BIRTH": "Date of birth must be made up of whole numbers",
+        "INVALID_YEAR_OF_BIRTH": "Year of birth must include 4 numbers",
+        "FUTURE_DATE_OF_BIRTH": "Date of birth must not be in the future",
+        "DATE_OF_BIRTH_AFTER_DATE_OF_DEATH": "Date of birth must not be after date of death",
+        "DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH": "Date of death must not be before date of birth",
+        "INVALID_DATE": "Please enter a valid date",
+        "RELATIONSHIP_SELECTION_REQUIRED": "Select yes if your client meets the definition of a family member",
+        "RELATIONSHIP_REQUIRED_MIN_MAX": "Relationship to deceased must be a maximum of {max} characters and a minimum of 1.",
+        "RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH": "Relationship must be {max} characters or less",
+        "RELATIONSHIP_INVALID_CHARACTERS": "Relationship must only include letters, spaces, hyphens and apostrophes",
+        "CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Coroner reference must be {max} characters or less",
+        "CORONER_REFERENCE_INVALID_CHARACTERS": "Coroner reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
+        "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
+        "FURTHER_INFORMATION_MIN_MAX": "Linked case details must be between {min} and {max} characters",
+        "FURTHER_INFORMATION_INVALID_CHARACTERS": "Linked case details must not include < or > or control characters"
       }
     },
     "home": {

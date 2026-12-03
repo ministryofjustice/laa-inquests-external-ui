@@ -1,6 +1,6 @@
-import { DECEASED_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../../fixtures/index.js";
 import type { Locator, Page } from "playwright-core";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import {
   continueToNextPage,
   validateBackButton,
@@ -9,6 +9,9 @@ import {
   validateFormAttributes,
   validateHeader,
 } from "../../../utils/govuk-validators.js";
+
+const DECEASED_DETAILS_ERROR = copyGroup("forms.deceasedDetails.errors");
+const DATE_OF_DEATH = "pages.apply.deceasedDetails.dateOfDeath";
 
 test.describe("Provider can", () => {
   let form: Locator;
@@ -21,13 +24,16 @@ test.describe("Provider can", () => {
     page,
     checkAccessibility,
   }) => {
-    await validateHeader(page, "What was their date of death?", 1);
+    await validateHeader(page, copy(`${DATE_OF_DEATH}.heading`), 1);
     await validateBackButton(page, "/apply/deceased-details/name");
     await validateFormAttributes(form, "/apply/deceased-details/dod");
     await validateCSRFToken(form);
     await validateContinueButton(form);
 
-    const dateOfDeathInput = await form.getByText("Date of death");
+    const dateOfDeathInput = await form.getByText(
+      copy(`${DATE_OF_DEATH}.legend`),
+    );
+    await expect(page).toHaveTitle(pageTitle(copy(`${DATE_OF_DEATH}.heading`)));
     await expect(dateOfDeathInput).toBeVisible();
 
     await checkAccessibility();
