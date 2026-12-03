@@ -178,6 +178,8 @@ export const HOME_POSTCODE_MAX_LENGTH = 8;
 
 export const CORRESPONDENCE_TOWN_OR_CITY_MAX_LENGTH = 100;
 
+export const PREVIOUS_APPLICATION_REFERENCE_MAX_LENGTH = 35;
+
 export const HOME_ADDRESS_ALLOWED_CHARACTERS_REGEX =
   /^(?:[A-Z0-9\s'.,\/\-]|&)+$/iv;
 
@@ -217,117 +219,6 @@ export const MINIMUM_DATE_PART_VALUE = 0;
 export const EMPTY_ARR_LENGTH = 0;
 
 export const NIL_BILL_GROSS_TOTAL = 0;
-
-export const CLIENT_DETAILS_ERROR = {
-  INVALID_DATE: "Please enter a valid date",
-  NON_NUMERIC_DATE: "Please enter date of birth in the format expected",
-  NOT_WHOLE_NUMBER_DATE: "Date of birth must be made up of whole numbers",
-  INVALID_YEAR: "Year of birth must include 4 numbers",
-  MISSING_DOB_INPUT: "Please enter date of birth",
-  FUTURE_DATE: "Date of birth must not be in the future",
-  FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "First name(s) cannot exceed 100 characters",
-  LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Last name cannot exceed 100 characters",
-  FIRST_NAME_INVALID_CHARACTERS:
-    "First name(s) must only include letters, spaces, hyphens and apostrophes",
-  LAST_NAME_INVALID_CHARACTERS:
-    "Last name must only include letters, spaces, hyphens and apostrophes",
-  LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Last name at birth cannot exceed 100 characters",
-  LAST_NAME_AT_BIRTH_INVALID_CHARACTERS:
-    "Last name at birth must only include letters, spaces, hyphens and apostrophes",
-  MISSING_FIRST_NAME: "Please enter your client's first name",
-  MISSING_LAST_NAME: "Please enter your client's last name",
-  MISSING_LAST_NAME_AT_BIRTH: "Please enter the client's birth name",
-  NAME_CHANGE_NOT_SELECTED:
-    "Select yes if your client has ever changed their last name",
-  HAS_NINO_NOT_SELECTED:
-    "Select yes if your client has a National Insurance number",
-  HAS_PREV_APPLICATION_NOT_SELECTED:
-    "Select whether your client has applied for legal aid for an inquest before",
-  CORRESPONDENCE_ADDRESS_SOURCE_NOT_SELECTED:
-    "Select where we should send your client's correspondence",
-  CORRESPONDENCE_RECIPIENT_NOT_SELECTED:
-    "Select if you want to add a 'care of' recipient for your client's mail",
-  MISSING_NINO: "You must enter the client's National Insurance Number",
-  INVALID_NINO: "You must enter a valid National Insurance Number",
-  APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Application cannot exceed 35 characters",
-  APPLICATION_REFERENCE_INVALID_CHARACTERS:
-    "Reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
-  CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS:
-    "Either select if your client has no fixed abode or enter the client's home address",
-  MISSING_HOME_ADDRESS_LINE_1:
-    "Enter address line 1, typically the building and street",
-  HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH:
-    "Address line 1 must be between 2 and 100 characters",
-  HOME_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 1 must include at least 1 letter or number",
-  HOME_ADDRESS_LINE_1_INVALID_CHARACTERS:
-    "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH:
-    "Address line 2 must be between 2 and 100 characters",
-  HOME_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 2 must include at least 1 letter or number",
-  HOME_ADDRESS_LINE_2_INVALID_CHARACTERS:
-    "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  MISSING_HOME_TOWN_OR_CITY: "Enter town or city",
-  HOME_TOWN_OR_CITY_MIN_MAX_LENGTH:
-    "Town or city must be between 2 and 100 characters",
-  HOME_TOWN_OR_CITY_INVALID_CHARACTERS:
-    "Town or city must only include letters, spaces, hyphens and apostrophes",
-  HOME_COUNTY_MIN_MAX_LENGTH: "County must be between 3 and 50 characters",
-  HOME_COUNTY_INVALID_CHARACTERS:
-    "County must only include letters, spaces, hyphens and apostrophes",
-  MISSING_HOME_POSTCODE: "Enter postcode",
-  HOME_POSTCODE_MIN_MAX_LENGTH: "Postcode must be between 5 and 8 characters",
-  HOME_POSTCODE_INVALID_CHARACTERS:
-    "Postcode must only include letters, numbers and spaces",
-  INVALID_HOME_POSTCODE: "Please enter a valid UK postcode",
-  INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE:
-    "You cannot select your client's UK home address when they have no fixed abode",
-  MISSING_CORRESPONDENCE_ADDRESS_LINE_1: "Please enter address line 1",
-  CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH:
-    "Address line 1 must be between 2 and 100 characters",
-  CORRESPONDENCE_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 1 must include at least 1 letter or number",
-  CORRESPONDENCE_ADDRESS_LINE_1_INVALID_CHARACTERS:
-    "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH:
-    "Address line 2 must be between 2 and 100 characters",
-  CORRESPONDENCE_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 2 must include at least 1 letter or number",
-  CORRESPONDENCE_ADDRESS_LINE_2_INVALID_CHARACTERS:
-    "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  MISSING_CORRESPONDENCE_TOWN_OR_CITY: "Please enter town or city",
-  CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH:
-    "Town or city must be between 2 and 100 characters",
-  CORRESPONDENCE_TOWN_OR_CITY_INVALID_CHARACTERS:
-    "Town or city must only include letters, spaces, hyphens and apostrophes",
-  CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH:
-    "County must be between 3 and 50 characters",
-  CORRESPONDENCE_COUNTY_INVALID_CHARACTERS:
-    "County must only include letters, spaces, hyphens and apostrophes",
-  MISSING_CORRESPONDENCE_POSTCODE: "Please enter postcode",
-  CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH:
-    "Postcode must be between 5 and 8 characters",
-  CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS:
-    "Postcode must only include letters, numbers and spaces",
-  INVALID_CORRESPONDENCE_POSTCODE: "Please enter a valid UK postcode",
-  MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME:
-    "Please enter the person's name",
-  CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Person's name must be 100 characters or less",
-  CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS:
-    "Person's name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-  MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME:
-    "Please enter the organisation name",
-  CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Organisation name must be 100 characters or less",
-  CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS:
-    "Organisation name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-};
 
 export const CORRESPONDENCE_ADDRESS_SOURCE = {
   USE_CLIENT_HOME_ADDRESS: "USE_CLIENT_HOME_ADDRESS",

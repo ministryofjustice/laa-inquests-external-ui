@@ -1,6 +1,19 @@
 import { test, expect } from "../../../fixtures/index.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  HOME_ADDRESS_MAX_LENGTH,
+  HOME_ADDRESS_MIN_LENGTH,
+  HOME_COUNTY_MAX_LENGTH,
+  HOME_COUNTY_MIN_LENGTH,
+  HOME_POSTCODE_MAX_LENGTH,
+  HOME_POSTCODE_MIN_LENGTH,
+} from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CLIENT_DETAILS_ERROR = copyGroup("forms.clientDetails.errors");
+const ERRORS = "forms.clientDetails.errors";
+const ADDRESS = "pages.apply.clientDetails.address";
+const HOME_ADDRESS = "pages.apply.clientDetails.homeAddress";
 
 const validHomeAddress = {
   "Address line 1": "4 Privet Drive",
@@ -10,24 +23,54 @@ const validHomeAddress = {
   Postcode: "SW1A 1AA",
 };
 
+const addressLengthLimits = {
+  min: HOME_ADDRESS_MIN_LENGTH,
+  max: HOME_ADDRESS_MAX_LENGTH,
+};
+const countyLengthLimits = {
+  min: HOME_COUNTY_MIN_LENGTH,
+  max: HOME_COUNTY_MAX_LENGTH,
+};
+const postcodeLengthLimits = {
+  min: HOME_POSTCODE_MIN_LENGTH,
+  max: HOME_POSTCODE_MAX_LENGTH,
+};
+
 const expectedHomeAddressErrors = {
-  addressLine1MinMax: "Address line 1 must be between 2 and 100 characters",
-  addressLine1RequiresAlphanumeric:
-    "Address line 1 must include at least 1 letter or number",
-  addressLine1InvalidCharacters:
-    "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  addressLine2MinMax: "Address line 2 must be between 2 and 100 characters",
-  addressLine2InvalidCharacters:
-    "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  townOrCityMinMax: "Town or city must be between 2 and 100 characters",
-  townOrCityInvalidCharacters:
-    "Town or city must only include letters, spaces, hyphens and apostrophes",
-  countyMinMax: "County must be between 3 and 50 characters",
-  countyInvalidCharacters:
-    "County must only include letters, spaces, hyphens and apostrophes",
-  postcodeMinMax: "Postcode must be between 5 and 8 characters",
-  postcodeInvalidCharacters:
-    "Postcode must only include letters, numbers and spaces",
+  addressLine1MinMax: copy(
+    `${ERRORS}.HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH`,
+    addressLengthLimits,
+  ),
+  addressLine1RequiresAlphanumeric: copy(
+    `${ERRORS}.HOME_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER`,
+  ),
+  addressLine1InvalidCharacters: copy(
+    `${ERRORS}.HOME_ADDRESS_LINE_1_INVALID_CHARACTERS`,
+  ),
+  addressLine2MinMax: copy(
+    `${ERRORS}.HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH`,
+    addressLengthLimits,
+  ),
+  addressLine2InvalidCharacters: copy(
+    `${ERRORS}.HOME_ADDRESS_LINE_2_INVALID_CHARACTERS`,
+  ),
+  townOrCityMinMax: copy(
+    `${ERRORS}.HOME_TOWN_OR_CITY_MIN_MAX_LENGTH`,
+    addressLengthLimits,
+  ),
+  townOrCityInvalidCharacters: copy(
+    `${ERRORS}.HOME_TOWN_OR_CITY_INVALID_CHARACTERS`,
+  ),
+  countyMinMax: copy(
+    `${ERRORS}.HOME_COUNTY_MIN_MAX_LENGTH`,
+    countyLengthLimits,
+  ),
+  countyInvalidCharacters: copy(`${ERRORS}.HOME_COUNTY_INVALID_CHARACTERS`),
+  postcodeMinMax: copy(
+    `${ERRORS}.HOME_POSTCODE_MIN_MAX_LENGTH`,
+    postcodeLengthLimits,
+  ),
+  postcodeInvalidCharacters: copy(`${ERRORS}.HOME_POSTCODE_INVALID_CHARACTERS`),
 };
 
 test.describe("Client details - home address", () => {
@@ -37,29 +80,31 @@ test.describe("Client details - home address", () => {
   }) => {
     await page.goto("/apply/client-details/home-address");
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     const heading = await page.getByRole("heading", {
       level: 1,
-      name: "What is your client's home address?",
+      name: copy(`${HOME_ADDRESS}.heading`),
     });
 
     const addressForm = await page.getByTestId("home-address-form");
-    const addressLine1 = addressForm.getByLabel("Address line 1");
-    const addressLine2 = addressForm.getByLabel("Address line 2 (optional)");
-    const townOrCity = addressForm.getByLabel("Town or city");
-    const county = addressForm.getByLabel("County (optional)");
-    const postcode = addressForm.getByLabel("Postcode");
+    const addressLine1 = addressForm.getByLabel(copy(`${ADDRESS}.line1Label`));
+    const addressLine2 = addressForm.getByLabel(copy(`${ADDRESS}.line2Label`));
+    const townOrCity = addressForm.getByLabel(
+      copy(`${ADDRESS}.townOrCityLabel`),
+    );
+    const county = addressForm.getByLabel(copy(`${ADDRESS}.countyLabel`));
+    const postcode = addressForm.getByLabel(copy(`${ADDRESS}.postcodeLabel`));
     const hasNoFixedAbode = addressForm.getByLabel(
-      "My client has no fixed abode",
+      copy(`${HOME_ADDRESS}.noFixedAbodeLabel`),
     );
     const continueButton = addressForm.getByRole("button");
 
+    await expect(page).toHaveTitle(pageTitle(copy(`${HOME_ADDRESS}.heading`)));
     await expect(heading).toBeVisible();
-    await expect(
-      page.getByText(
-        "Enter your client's home address, or select 'my client has no fixed abode'.",
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(copy(`${HOME_ADDRESS}.hint`))).toBeVisible();
     await expect(backButton).toBeVisible();
     await expect(backButton).toHaveAttribute(
       "href",
@@ -71,7 +116,7 @@ test.describe("Client details - home address", () => {
     await expect(county).toBeVisible();
     await expect(postcode).toBeVisible();
     await expect(hasNoFixedAbode).toBeVisible();
-    await expect(continueButton).toHaveText("Continue");
+    await expect(continueButton).toHaveText(copy("common.continue"));
     await expect(continueButton).toHaveAttribute("type", "submit");
 
     await checkAccessibility();

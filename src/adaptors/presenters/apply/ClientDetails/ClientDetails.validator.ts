@@ -8,71 +8,25 @@ import type {
   ClientPrevApplicationRefError,
 } from "#src/adaptors/presenters/apply/models/form.types.js";
 import {
-  CLIENT_DETAILS_ERROR,
-  CORRESPONDENCE_TOWN_OR_CITY_MAX_LENGTH,
   CORRESPONDENCE_ADDRESS_SOURCE,
   CORRESPONDENCE_RECIPIENT_TYPE,
+  CORRESPONDENCE_TOWN_OR_CITY_MAX_LENGTH,
+  MAX_CHARACTER_LENGTH,
   NINO_REGEX,
+  PREVIOUS_APPLICATION_REFERENCE_MAX_LENGTH,
   REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 import { normaliseFreeText } from "#src/utils/textRules.js";
 import {
   validateAddressFields,
   validateNoFixedAbodeConflict,
 } from "#src/adaptors/presenters/apply/ClientDetails/addressValidation.js";
-
-const HOME_ADDRESS_VALIDATION_MESSAGES = {
-  line1Missing: CLIENT_DETAILS_ERROR.MISSING_HOME_ADDRESS_LINE_1,
-  line1MinMax: CLIENT_DETAILS_ERROR.HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH,
-  line1RequiresAlphanumeric:
-    CLIENT_DETAILS_ERROR.HOME_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER,
-  line1InvalidCharacters:
-    CLIENT_DETAILS_ERROR.HOME_ADDRESS_LINE_1_INVALID_CHARACTERS,
-  line2MinMax: CLIENT_DETAILS_ERROR.HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH,
-  line2RequiresAlphanumeric:
-    CLIENT_DETAILS_ERROR.HOME_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER,
-  line2InvalidCharacters:
-    CLIENT_DETAILS_ERROR.HOME_ADDRESS_LINE_2_INVALID_CHARACTERS,
-  townOrCityMissing: CLIENT_DETAILS_ERROR.MISSING_HOME_TOWN_OR_CITY,
-  townOrCityMinMax: CLIENT_DETAILS_ERROR.HOME_TOWN_OR_CITY_MIN_MAX_LENGTH,
-  townOrCityInvalidCharacters:
-    CLIENT_DETAILS_ERROR.HOME_TOWN_OR_CITY_INVALID_CHARACTERS,
-  countyMinMax: CLIENT_DETAILS_ERROR.HOME_COUNTY_MIN_MAX_LENGTH,
-  countyInvalidCharacters: CLIENT_DETAILS_ERROR.HOME_COUNTY_INVALID_CHARACTERS,
-  postcodeMissing: CLIENT_DETAILS_ERROR.MISSING_HOME_POSTCODE,
-  postcodeMinMax: CLIENT_DETAILS_ERROR.HOME_POSTCODE_MIN_MAX_LENGTH,
-  postcodeInvalidCharacters:
-    CLIENT_DETAILS_ERROR.HOME_POSTCODE_INVALID_CHARACTERS,
-};
-
-const CORRESPONDENCE_ADDRESS_VALIDATION_MESSAGES = {
-  line1Missing: CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_ADDRESS_LINE_1,
-  line1MinMax:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH,
-  line1RequiresAlphanumeric:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER,
-  line1InvalidCharacters:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_LINE_1_INVALID_CHARACTERS,
-  line2MinMax:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH,
-  line2RequiresAlphanumeric:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER,
-  line2InvalidCharacters:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_LINE_2_INVALID_CHARACTERS,
-  townOrCityMissing: CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_TOWN_OR_CITY,
-  townOrCityMinMax:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH,
-  townOrCityInvalidCharacters:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_TOWN_OR_CITY_INVALID_CHARACTERS,
-  countyMinMax: CLIENT_DETAILS_ERROR.CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH,
-  countyInvalidCharacters:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_COUNTY_INVALID_CHARACTERS,
-  postcodeMissing: CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_POSTCODE,
-  postcodeMinMax: CLIENT_DETAILS_ERROR.CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH,
-  postcodeInvalidCharacters:
-    CLIENT_DETAILS_ERROR.CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS,
-};
+import {
+  correspondenceAddressValidationMessages,
+  homeAddressValidationMessages,
+} from "#src/adaptors/presenters/apply/ClientDetails/addressMessages.js";
 
 export class ClientDetailsValidator extends FormValidator {
   validateClientDob(
@@ -90,12 +44,12 @@ export class ClientDetailsValidator extends FormValidator {
       dateOfBirthMonth,
       dateOfBirthYear,
       {
-        missing: CLIENT_DETAILS_ERROR.MISSING_DOB_INPUT,
-        nonNumeric: CLIENT_DETAILS_ERROR.NON_NUMERIC_DATE,
-        notWholeNumber: CLIENT_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE,
-        invalidYear: CLIENT_DETAILS_ERROR.INVALID_YEAR,
-        invalidDate: CLIENT_DETAILS_ERROR.INVALID_DATE,
-        futureDate: CLIENT_DETAILS_ERROR.FUTURE_DATE,
+        missing: t("forms.clientDetails.errors.MISSING_DOB_INPUT"),
+        nonNumeric: t("forms.clientDetails.errors.NON_NUMERIC_DATE"),
+        notWholeNumber: t("forms.clientDetails.errors.NOT_WHOLE_NUMBER_DATE"),
+        invalidYear: t("forms.clientDetails.errors.INVALID_YEAR"),
+        invalidDate: t("forms.clientDetails.errors.INVALID_DATE"),
+        futureDate: t("forms.clientDetails.errors.FUTURE_DATE"),
       },
     );
 
@@ -121,20 +75,28 @@ export class ClientDetailsValidator extends FormValidator {
     } = formBody;
 
     const firstNameError = this.validateWordsInput(firstName, {
-      missing: CLIENT_DETAILS_ERROR.MISSING_FIRST_NAME,
-      invalidCharacters: CLIENT_DETAILS_ERROR.FIRST_NAME_INVALID_CHARACTERS,
-      exceedsMaxLength:
-        CLIENT_DETAILS_ERROR.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t("forms.clientDetails.errors.MISSING_FIRST_NAME"),
+      invalidCharacters: t(
+        "forms.clientDetails.errors.FIRST_NAME_INVALID_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.clientDetails.errors.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     });
     if (firstNameError !== undefined) {
       errorSummaries.firstNameInputError = firstNameError;
     }
 
     const lastNameError = this.validateWordsInput(lastName, {
-      missing: CLIENT_DETAILS_ERROR.MISSING_LAST_NAME,
-      invalidCharacters: CLIENT_DETAILS_ERROR.LAST_NAME_INVALID_CHARACTERS,
-      exceedsMaxLength:
-        CLIENT_DETAILS_ERROR.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t("forms.clientDetails.errors.MISSING_LAST_NAME"),
+      invalidCharacters: t(
+        "forms.clientDetails.errors.LAST_NAME_INVALID_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.clientDetails.errors.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     });
     if (lastNameError !== undefined) {
       errorSummaries.lastNameInputError = lastNameError;
@@ -142,17 +104,20 @@ export class ClientDetailsValidator extends FormValidator {
 
     if (typeof hasNameChanged !== "string") {
       errorSummaries.noRadioSelected = {
-        text: CLIENT_DETAILS_ERROR.NAME_CHANGE_NOT_SELECTED,
+        text: t("forms.clientDetails.errors.NAME_CHANGE_NOT_SELECTED"),
       };
     }
 
     if (hasNameChanged === "true") {
       const lastNameAtBirthError = this.validateWordsInput(lastNameAtBirth, {
-        missing: CLIENT_DETAILS_ERROR.MISSING_LAST_NAME_AT_BIRTH,
-        invalidCharacters:
-          CLIENT_DETAILS_ERROR.LAST_NAME_AT_BIRTH_INVALID_CHARACTERS,
-        exceedsMaxLength:
-          CLIENT_DETAILS_ERROR.LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH,
+        missing: t("forms.clientDetails.errors.MISSING_LAST_NAME_AT_BIRTH"),
+        invalidCharacters: t(
+          "forms.clientDetails.errors.LAST_NAME_AT_BIRTH_INVALID_CHARACTERS",
+        ),
+        exceedsMaxLength: t(
+          "forms.clientDetails.errors.LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: MAX_CHARACTER_LENGTH },
+        ),
       });
       if (lastNameAtBirthError !== undefined) {
         errorSummaries.noBirthNameSpecified = lastNameAtBirthError;
@@ -170,7 +135,7 @@ export class ClientDetailsValidator extends FormValidator {
 
     if (typeof hasNino !== "string") {
       errorSummaries.noRadioSelected = {
-        text: CLIENT_DETAILS_ERROR.HAS_NINO_NOT_SELECTED,
+        text: t("forms.clientDetails.errors.HAS_NINO_NOT_SELECTED"),
       };
     }
 
@@ -179,11 +144,11 @@ export class ClientDetailsValidator extends FormValidator {
 
       if (nino === "") {
         errorSummaries.ninoInputError = {
-          text: CLIENT_DETAILS_ERROR.MISSING_NINO,
+          text: t("forms.clientDetails.errors.MISSING_NINO"),
         };
       } else if (!NINO_REGEX.test(nino)) {
         errorSummaries.ninoInputError = {
-          text: CLIENT_DETAILS_ERROR.INVALID_NINO,
+          text: t("forms.clientDetails.errors.INVALID_NINO"),
         };
       }
     }
@@ -202,11 +167,10 @@ export class ClientDetailsValidator extends FormValidator {
 
     if (typeof hasPrevApplication !== "string") {
       errorSummaries.noRadioSelected = {
-        text: CLIENT_DETAILS_ERROR.HAS_PREV_APPLICATION_NOT_SELECTED,
+        text: t("forms.clientDetails.errors.HAS_PREV_APPLICATION_NOT_SELECTED"),
       };
     }
 
-    const MAX_REF_LENGTH = 35;
     if (
       hasPrevApplication === "true" &&
       typeof prevApplicationRef === "string"
@@ -215,11 +179,21 @@ export class ClientDetailsValidator extends FormValidator {
 
       if (!REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX.test(reference)) {
         errorSummaries.referenceInputError = {
-          text: CLIENT_DETAILS_ERROR.APPLICATION_REFERENCE_INVALID_CHARACTERS,
+          text: t(
+            "forms.clientDetails.errors.APPLICATION_REFERENCE_INVALID_CHARACTERS",
+          ),
         };
-      } else if (this.exceedsMaxLength(reference, MAX_REF_LENGTH)) {
+      } else if (
+        this.exceedsMaxLength(
+          reference,
+          PREVIOUS_APPLICATION_REFERENCE_MAX_LENGTH,
+        )
+      ) {
         errorSummaries.referenceInputError = {
-          text: CLIENT_DETAILS_ERROR.APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
+          text: t(
+            "forms.clientDetails.errors.APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+            { max: PREVIOUS_APPLICATION_REFERENCE_MAX_LENGTH },
+          ),
         };
       }
     }
@@ -249,13 +223,15 @@ export class ClientDetailsValidator extends FormValidator {
     if (hasNoFixedAbode) {
       return validateNoFixedAbodeConflict(
         addressValues,
-        CLIENT_DETAILS_ERROR.CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS,
+        t(
+          "forms.clientDetails.errors.CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS",
+        ),
       );
     }
 
     return validateAddressFields(
       addressValues,
-      HOME_ADDRESS_VALIDATION_MESSAGES,
+      homeAddressValidationMessages(),
     );
   }
 
@@ -270,7 +246,9 @@ export class ClientDetailsValidator extends FormValidator {
 
     if (typeof correspondenceAddressSource !== "string") {
       errorSummaries.noRadioSelected = {
-        text: CLIENT_DETAILS_ERROR.CORRESPONDENCE_ADDRESS_SOURCE_NOT_SELECTED,
+        text: t(
+          "forms.clientDetails.errors.CORRESPONDENCE_ADDRESS_SOURCE_NOT_SELECTED",
+        ),
       };
       return errorSummaries;
     }
@@ -281,7 +259,9 @@ export class ClientDetailsValidator extends FormValidator {
       hasNoFixedAbode
     ) {
       errorSummaries.noRadioSelected = {
-        text: CLIENT_DETAILS_ERROR.INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE,
+        text: t(
+          "forms.clientDetails.errors.INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE",
+        ),
       };
     }
 
@@ -307,7 +287,7 @@ export class ClientDetailsValidator extends FormValidator {
         county,
         postcode,
       },
-      CORRESPONDENCE_ADDRESS_VALIDATION_MESSAGES,
+      correspondenceAddressValidationMessages(),
       { townOrCityMaxLength: CORRESPONDENCE_TOWN_OR_CITY_MAX_LENGTH },
     );
   }
@@ -324,7 +304,9 @@ export class ClientDetailsValidator extends FormValidator {
 
     if (typeof correspondenceRecipient !== "string") {
       errorSummaries.noRadioSelected = {
-        text: CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_NOT_SELECTED,
+        text: t(
+          "forms.clientDetails.errors.CORRESPONDENCE_RECIPIENT_NOT_SELECTED",
+        ),
       };
       return errorSummaries;
     }
@@ -360,12 +342,16 @@ export class ClientDetailsValidator extends FormValidator {
     personName: string | undefined,
   ): string | undefined {
     return this.validatePartyNameInput(personName, {
-      missing:
-        CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME,
-      invalidCharacters:
-        CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS,
-      exceedsMaxLength:
-        CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t(
+        "forms.clientDetails.errors.MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME",
+      ),
+      invalidCharacters: t(
+        "forms.clientDetails.errors.CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.clientDetails.errors.CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     })?.text;
   }
 
@@ -373,12 +359,16 @@ export class ClientDetailsValidator extends FormValidator {
     organisationName: string | undefined,
   ): string | undefined {
     return this.validatePartyNameInput(organisationName, {
-      missing:
-        CLIENT_DETAILS_ERROR.MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME,
-      invalidCharacters:
-        CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS,
-      exceedsMaxLength:
-        CLIENT_DETAILS_ERROR.CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t(
+        "forms.clientDetails.errors.MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME",
+      ),
+      invalidCharacters: t(
+        "forms.clientDetails.errors.CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.clientDetails.errors.CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     })?.text;
   }
 }

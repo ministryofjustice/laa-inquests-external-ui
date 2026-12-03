@@ -4,7 +4,7 @@
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Enter your client's details" %}
+{% set pageHeading = t("pages.apply.clientDetails.nameAndDob.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/office-accounts" %}
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-one-half">
       {% if errorSummaries %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.firstNameInputError.text,
@@ -46,7 +46,7 @@
         {{
           govukInput({
             label: {
-              text: "First name",
+              text: t("pages.apply.clientDetails.nameAndDob.firstNameLabel"),
               classes: "govuk-label--s"
             },
             id: "first-name",
@@ -54,12 +54,12 @@
             value: client.clientFirstName,
             errorMessage: errorSummaries.firstNameInputError,
             hint: {
-              text: "Character limit: 100"
+              text: t("pages.apply.clientDetails.nameAndDob.characterLimitHint", { max: limits.maxCharacterLength })
             }
         }) }}
         {{ govukInput({
           label: {
-            text: "Last name",
+            text: t("pages.apply.clientDetails.nameAndDob.lastNameLabel"),
             classes: "govuk-label--s"
           },
           id: "last-name",
@@ -67,7 +67,7 @@
           value: client.clientLastName,
           errorMessage: errorSummaries.lastNameInputError,
           hint: {
-              text: "Character limit: 100"
+              text: t("pages.apply.clientDetails.nameAndDob.characterLimitHint", { max: limits.maxCharacterLength })
             }
         }) }}
 
@@ -78,7 +78,7 @@
           errorMessage: errorSummaries.noRadioSelected,
           fieldset: {
             legend: {
-              text: "Has your client ever changed their last name?",
+              text: t("pages.apply.clientDetails.nameAndDob.nameChangedLegend"),
               classes: "govuk-fieldset__legend--s"
             }
           },
@@ -97,14 +97,14 @@
                   spellcheck: false,
                   classes: "govuk-!-width-one-half",
                   label: {
-                    text: "What was your client's last name at birth?"
+                    text: t("pages.apply.clientDetails.nameAndDob.lastNameAtBirthLabel")
                   }
                 })
               }
             },
             {
               value: "false",
-              text: "No"
+              text: t("common.no")
             }
           ]
         }) }}
@@ -114,12 +114,12 @@
           namePrefix: "dob",
           fieldset: {
             legend: {
-              text: "Date of birth",
+              text: t("pages.apply.clientDetails.nameAndDob.dobLegend"),
               classes: "govuk-fieldset__legend--s"
             }
           },
           hint: {
-            text: "For example 31 3 1980"
+            text: t("pages.apply.clientDetails.nameAndDob.dobHint")
           },
           errorMessage: errorSummaries.dobInputError,
           items: [
@@ -140,7 +140,7 @@
               }
         ]}) }}
         {{ govukButton({
-          text: "Continue"
+          text: t("common.continue")
         }) }}
 
       </form>

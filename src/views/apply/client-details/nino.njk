@@ -5,7 +5,7 @@
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
-{% set pageHeading = "Does your client have a National Insurance number?" %}
+{% set pageHeading = t("pages.apply.clientDetails.nino.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/client-details/name-and-dob" %}
@@ -15,7 +15,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.ninoInputError or errorSummaries.noRadioSelected %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.ninoInputError.text,
@@ -55,7 +55,7 @@
                   spellcheck: false,
                   classes: "govuk-!-width-one-half",
                   label: {
-                    text: "Enter your client's National Insurance number"
+                    text: t("pages.apply.clientDetails.nino.ninoLabel")
                   },
                   errorMessage: errorSummaries.ninoInputError,
                   value: client.clientNino
@@ -64,12 +64,12 @@
             },
             {
               value: "false",
-              text: "No"
+              text: t("common.no")
             }
           ]
         }) }}
         {{ govukButton({
-            text: "Continue"
+            text: t("common.continue")
           }) }}
       </form>
     </div>

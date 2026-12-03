@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Application } from "express";
 import { getLatestBuildFile } from "#src/infrastructure/build/getBuildInfo.js";
 import { nunjucksT } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
+import { MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
 
 // Sets up Nunjucks as the template engine
 export const setupNunjucks = (app: Application): void => {
@@ -34,4 +35,6 @@ export const setupNunjucks = (app: Application): void => {
 
   // Add global variables
   nunjucksEnv.addGlobal("t", nunjucksT);
+  // Validation limits that templates quote in copy, so hints and validation share one value
+  nunjucksEnv.addGlobal("limits", { maxCharacterLength: MAX_CHARACTER_LENGTH });
 };

@@ -1,6 +1,108 @@
 import { assert } from "chai";
 import { ClientDetailsValidator } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.validator.js";
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  CORRESPONDENCE_TOWN_OR_CITY_MAX_LENGTH,
+  HOME_ADDRESS_MAX_LENGTH,
+  HOME_ADDRESS_MIN_LENGTH,
+  HOME_COUNTY_MAX_LENGTH,
+  HOME_COUNTY_MIN_LENGTH,
+  HOME_POSTCODE_MAX_LENGTH,
+  HOME_POSTCODE_MIN_LENGTH,
+  HOME_TOWN_OR_CITY_MAX_LENGTH,
+  MAX_CHARACTER_LENGTH,
+  PREVIOUS_APPLICATION_REFERENCE_MAX_LENGTH,
+} from "#src/infrastructure/locales/constants.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+import { copy } from "#tests/unit/helpers/copy.js";
+
+const limited = (code: string, limits: Record<string, number>): string =>
+  copy(`forms.clientDetails.errors.${code}`, limits);
+const addressLength = {
+  min: HOME_ADDRESS_MIN_LENGTH,
+  max: HOME_ADDRESS_MAX_LENGTH,
+};
+const countyLength = {
+  min: HOME_COUNTY_MIN_LENGTH,
+  max: HOME_COUNTY_MAX_LENGTH,
+};
+const postcodeLength = {
+  min: HOME_POSTCODE_MIN_LENGTH,
+  max: HOME_POSTCODE_MAX_LENGTH,
+};
+const maxLength = { max: MAX_CHARACTER_LENGTH };
+
+// Messages that state a limit are interpolated; the rest are read as written in en.json
+const CLIENT_DETAILS_ERROR = {
+  ...en.forms.clientDetails.errors,
+  FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+    maxLength,
+  ),
+  LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+    maxLength,
+  ),
+  LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH",
+    maxLength,
+  ),
+  APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+    { max: PREVIOUS_APPLICATION_REFERENCE_MAX_LENGTH },
+  ),
+  CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
+    "CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+    maxLength,
+  ),
+  CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
+    limited(
+      "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+      maxLength,
+    ),
+  HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH: limited(
+    "HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH",
+    addressLength,
+  ),
+  HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH: limited(
+    "HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH",
+    addressLength,
+  ),
+  HOME_TOWN_OR_CITY_MIN_MAX_LENGTH: limited(
+    "HOME_TOWN_OR_CITY_MIN_MAX_LENGTH",
+    { min: HOME_ADDRESS_MIN_LENGTH, max: HOME_TOWN_OR_CITY_MAX_LENGTH },
+  ),
+  HOME_COUNTY_MIN_MAX_LENGTH: limited(
+    "HOME_COUNTY_MIN_MAX_LENGTH",
+    countyLength,
+  ),
+  HOME_POSTCODE_MIN_MAX_LENGTH: limited(
+    "HOME_POSTCODE_MIN_MAX_LENGTH",
+    postcodeLength,
+  ),
+  CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH: limited(
+    "CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH",
+    addressLength,
+  ),
+  CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH: limited(
+    "CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH",
+    addressLength,
+  ),
+  CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH: limited(
+    "CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH",
+    {
+      min: HOME_ADDRESS_MIN_LENGTH,
+      max: CORRESPONDENCE_TOWN_OR_CITY_MAX_LENGTH,
+    },
+  ),
+  CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH: limited(
+    "CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH",
+    countyLength,
+  ),
+  CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH: limited(
+    "CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH",
+    postcodeLength,
+  ),
+};
 
 describe("ClientDetailsValidator", () => {
   describe("methods", () => {

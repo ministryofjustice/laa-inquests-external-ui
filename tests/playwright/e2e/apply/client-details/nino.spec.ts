@@ -1,5 +1,13 @@
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../../fixtures/index.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+const CLIENT_DETAILS_ERROR = copyGroup("forms.clientDetails.errors");
+const NINO = "pages.apply.clientDetails.nino";
 
 test.describe("Client details - NINO page", () => {
   test("renders NINO page header and back link", async ({
@@ -8,18 +16,19 @@ test.describe("Client details - NINO page", () => {
   }) => {
     await page.goto("/apply/client-details/nino");
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     const ninoHeading = await page.getByRole("heading", {
       level: 1,
-      name: "Does your client have a National Insurance number?",
+      name: copy(`${NINO}.heading`),
     });
 
     const ninoForm = await page.getByTestId("nino-form");
-    const yesRadioLabel = ninoForm.getByLabel("Yes");
-    const noRadioLabel = ninoForm.getByLabel("No");
-    const yesInputLabel = ninoForm.getByLabel(
-      "Enter your client's National Insurance number",
-    );
+    const yesRadioLabel = ninoForm.getByLabel(copy("common.yes"));
+    const noRadioLabel = ninoForm.getByLabel(copy("common.no"));
+    const yesInputLabel = ninoForm.getByLabel(copy(`${NINO}.ninoLabel`));
     const errorSummary = await page.getByRole("alert");
     const continueButton = ninoForm.getByRole("button");
 
@@ -40,7 +49,7 @@ test.describe("Client details - NINO page", () => {
     await expect(yesInputLabel).toBeVisible();
     await yesInputLabel.fill("PC123456A");
 
-    await expect(continueButton).toHaveText("Continue");
+    await expect(continueButton).toHaveText(copy("common.continue"));
     await expect(continueButton).toHaveAttribute("type", "submit");
     await continueButton.click();
     await page.waitForLoadState("domcontentloaded");
@@ -50,6 +59,12 @@ test.describe("Client details - NINO page", () => {
     );
 
     await checkAccessibility();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await page.goto("/apply/client-details/nino");
+
+    await expect(page).toHaveTitle(pageTitle(copy(`${NINO}.heading`)));
   });
   test("includes the revealed field in the yes radio's accessible name", async ({
     page,
@@ -61,13 +76,13 @@ test.describe("Client details - NINO page", () => {
     const yesRadio = ninoForm.locator('input[name="has-nino"][value="true"]');
 
     await expect(yesRadio).toHaveAccessibleName(
-      /^Yes\s+\.\s+Selecting this option will reveal a field for your client's National Insurance number\.$/,
+      new RegExp(
+        `^${escapeRegExp(copy("common.yes"))}\\s+\\.\\s+${escapeRegExp(copy(`${NINO}.yesRevealHint`))}$`,
+      ),
     );
 
     await yesRadio.check();
-    await expect(
-      ninoForm.getByLabel("Enter your client's National Insurance number"),
-    ).toBeVisible();
+    await expect(ninoForm.getByLabel(copy(`${NINO}.ninoLabel`))).toBeVisible();
 
     await checkAccessibility();
   });
@@ -91,7 +106,7 @@ test.describe("Client details - NINO page", () => {
       await page.goto("/apply/client-details/nino");
       const ninoForm = await page.getByTestId("nino-form");
       const continueButton = ninoForm.getByRole("button");
-      const yesNinoChangedRadio = ninoForm.getByLabel("Yes");
+      const yesNinoChangedRadio = ninoForm.getByLabel(copy("common.yes"));
       await yesNinoChangedRadio.click();
 
       continueButton.click();
@@ -111,11 +126,9 @@ test.describe("Client details - NINO page", () => {
       await page.goto("/apply/client-details/nino");
       const ninoForm = await page.getByTestId("nino-form");
       const continueButton = ninoForm.getByRole("button");
-      const yesNinoChangedRadio = ninoForm.getByLabel("Yes");
+      const yesNinoChangedRadio = ninoForm.getByLabel(copy("common.yes"));
       await yesNinoChangedRadio.click();
-      const ninoInput = ninoForm.getByLabel(
-        "Enter your client's National Insurance number",
-      );
+      const ninoInput = ninoForm.getByLabel(copy(`${NINO}.ninoLabel`));
       await ninoInput.fill("123");
 
       continueButton.click();
@@ -142,7 +155,9 @@ test.describe("Client details - NINO page", () => {
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
 
       const noInputError = errorSummary.getByText(
         CLIENT_DETAILS_ERROR.HAS_NINO_NOT_SELECTED,

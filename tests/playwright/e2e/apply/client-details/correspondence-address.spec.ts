@@ -1,6 +1,20 @@
 import { test, expect } from "../../../fixtures/index.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  HOME_ADDRESS_MAX_LENGTH,
+  HOME_ADDRESS_MIN_LENGTH,
+  HOME_COUNTY_MAX_LENGTH,
+  HOME_COUNTY_MIN_LENGTH,
+  HOME_POSTCODE_MAX_LENGTH,
+  HOME_POSTCODE_MIN_LENGTH,
+} from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CLIENT_DETAILS_ERROR = copyGroup("forms.clientDetails.errors");
+const ERRORS = "forms.clientDetails.errors";
+const ADDRESS = "pages.apply.clientDetails.address";
+const CORRESPONDENCE_ADDRESS =
+  "pages.apply.clientDetails.correspondenceAddress";
 
 const validCorrespondenceAddress = {
   "Address line 1": "4 Privet Drive",
@@ -10,24 +24,58 @@ const validCorrespondenceAddress = {
   Postcode: "SW1A 1AA",
 };
 
+const addressLengthLimits = {
+  min: HOME_ADDRESS_MIN_LENGTH,
+  max: HOME_ADDRESS_MAX_LENGTH,
+};
+const countyLengthLimits = {
+  min: HOME_COUNTY_MIN_LENGTH,
+  max: HOME_COUNTY_MAX_LENGTH,
+};
+const postcodeLengthLimits = {
+  min: HOME_POSTCODE_MIN_LENGTH,
+  max: HOME_POSTCODE_MAX_LENGTH,
+};
+
 const expectedCorrespondenceAddressErrors = {
-  addressLine1MinMax: "Address line 1 must be between 2 and 100 characters",
-  addressLine1RequiresAlphanumeric:
-    "Address line 1 must include at least 1 letter or number",
-  addressLine1InvalidCharacters:
-    "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  addressLine2MinMax: "Address line 2 must be between 2 and 100 characters",
-  addressLine2InvalidCharacters:
-    "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  townOrCityMinMax: "Town or city must be between 2 and 100 characters",
-  townOrCityInvalidCharacters:
-    "Town or city must only include letters, spaces, hyphens and apostrophes",
-  countyMinMax: "County must be between 3 and 50 characters",
-  countyInvalidCharacters:
-    "County must only include letters, spaces, hyphens and apostrophes",
-  postcodeMinMax: "Postcode must be between 5 and 8 characters",
-  postcodeInvalidCharacters:
-    "Postcode must only include letters, numbers and spaces",
+  addressLine1MinMax: copy(
+    `${ERRORS}.CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH`,
+    addressLengthLimits,
+  ),
+  addressLine1RequiresAlphanumeric: copy(
+    `${ERRORS}.CORRESPONDENCE_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER`,
+  ),
+  addressLine1InvalidCharacters: copy(
+    `${ERRORS}.CORRESPONDENCE_ADDRESS_LINE_1_INVALID_CHARACTERS`,
+  ),
+  addressLine2MinMax: copy(
+    `${ERRORS}.CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH`,
+    addressLengthLimits,
+  ),
+  addressLine2InvalidCharacters: copy(
+    `${ERRORS}.CORRESPONDENCE_ADDRESS_LINE_2_INVALID_CHARACTERS`,
+  ),
+  townOrCityMinMax: copy(
+    `${ERRORS}.CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH`,
+    addressLengthLimits,
+  ),
+  townOrCityInvalidCharacters: copy(
+    `${ERRORS}.CORRESPONDENCE_TOWN_OR_CITY_INVALID_CHARACTERS`,
+  ),
+  countyMinMax: copy(
+    `${ERRORS}.CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH`,
+    countyLengthLimits,
+  ),
+  countyInvalidCharacters: copy(
+    `${ERRORS}.CORRESPONDENCE_COUNTY_INVALID_CHARACTERS`,
+  ),
+  postcodeMinMax: copy(
+    `${ERRORS}.CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH`,
+    postcodeLengthLimits,
+  ),
+  postcodeInvalidCharacters: copy(
+    `${ERRORS}.CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS`,
+  ),
 };
 
 test.describe("Client details - correspondence address", () => {
@@ -37,20 +85,26 @@ test.describe("Client details - correspondence address", () => {
   }) => {
     await page.goto("/apply/client-details/correspondence-address");
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     const heading = page.getByRole("heading", {
       level: 1,
-      name: "What is the address you want to send the correspondence to?",
+      name: copy(`${CORRESPONDENCE_ADDRESS}.heading`),
     });
 
     const form = page.getByTestId("correspondence-address-form");
-    const addressLine1 = form.getByLabel("Address line 1");
-    const addressLine2 = form.getByLabel("Address line 2 (optional)");
-    const townOrCity = form.getByLabel("Town or city");
-    const county = form.getByLabel("County (optional)");
-    const postcode = form.getByLabel("Postcode");
+    const addressLine1 = form.getByLabel(copy(`${ADDRESS}.line1Label`));
+    const addressLine2 = form.getByLabel(copy(`${ADDRESS}.line2Label`));
+    const townOrCity = form.getByLabel(copy(`${ADDRESS}.townOrCityLabel`));
+    const county = form.getByLabel(copy(`${ADDRESS}.countyLabel`));
+    const postcode = form.getByLabel(copy(`${ADDRESS}.postcodeLabel`));
     const continueButton = form.getByRole("button");
 
+    await expect(page).toHaveTitle(
+      pageTitle(copy(`${CORRESPONDENCE_ADDRESS}.heading`)),
+    );
     await expect(backButton).toBeVisible();
     await expect(heading).toBeVisible();
     await expect(form).toBeVisible();
@@ -59,8 +113,15 @@ test.describe("Client details - correspondence address", () => {
     await expect(townOrCity).toBeVisible();
     await expect(county).toBeVisible();
     await expect(postcode).toBeVisible();
-    await expect(form.getByLabel("Client has no fixed abode")).toHaveCount(0);
-    await expect(continueButton).toHaveText("Continue");
+    await expect(
+      form.getByText(copy(`${CORRESPONDENCE_ADDRESS}.postcodeHint`)),
+    ).toBeVisible();
+    await expect(
+      form.getByLabel(
+        copy("pages.apply.clientDetails.homeAddress.noFixedAbodeLabel"),
+      ),
+    ).toHaveCount(0);
+    await expect(continueButton).toHaveText(copy("common.continue"));
 
     await checkAccessibility();
   });

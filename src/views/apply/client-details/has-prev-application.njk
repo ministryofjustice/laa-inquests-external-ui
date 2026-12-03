@@ -5,7 +5,7 @@
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
-{% set pageHeading = "Has your client applied for legal aid for an inquest before?" %}
+{% set pageHeading = t("pages.apply.clientDetails.previousApplication.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/client-details/nino" %}
@@ -15,7 +15,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.referenceInputError or errorSummaries.noRadioSelected %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.referenceInputError.text,
@@ -41,7 +41,7 @@
             }
           },
           hint: {
-            html: "<p class=\"govuk-hint govuk-!-margin-top-0\">Let us know if your client has previously applied for legal aid for this, or any other inquests. Please answer even if they did not receive funding.</p><p class=\"govuk-hint govuk-!-margin-bottom-0\">You don't need to tell us about controlled work.</p>"
+            html: "<p class=\"govuk-hint govuk-!-margin-top-0\">" ~ (t("pages.apply.clientDetails.previousApplication.hintIntro") | escape) ~ "</p><p class=\"govuk-hint govuk-!-margin-bottom-0\">" ~ (t("pages.apply.clientDetails.previousApplication.hintControlledWork") | escape) ~ "</p>"
           },
           value: client.hasPrevApplication,
           errorMessage: errorSummaries.noRadioSelected,
@@ -58,7 +58,7 @@
                   spellcheck: false,
                   classes: "govuk-!-width-one-half",
                   label: {
-                    text: "Enter the LAA reference for any previous applications (optional)"
+                    text: t("pages.apply.clientDetails.previousApplication.referenceLabel")
                   },
                   value: client.prevLaaReference
                 })
@@ -66,16 +66,16 @@
             },
             {
               value: "false",
-              text: "No"
+              text: t("common.no")
             },
             {
               value: "false",
-              text: "Don't know"
+              text: t("pages.apply.clientDetails.previousApplication.dontKnow")
             }
           ]
         }) }}
         {{ govukButton({
-            text: "Continue"
+            text: t("common.continue")
           }) }}
       </form>
     </div>

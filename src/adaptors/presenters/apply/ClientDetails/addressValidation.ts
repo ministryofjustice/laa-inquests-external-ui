@@ -14,7 +14,7 @@ import {
   HOME_TOWN_OR_CITY_MAX_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 
-interface AddressValidationMessages {
+export interface AddressValidationMessages {
   line1Missing: string;
   line1MinMax: string;
   line1RequiresAlphanumeric: string;
