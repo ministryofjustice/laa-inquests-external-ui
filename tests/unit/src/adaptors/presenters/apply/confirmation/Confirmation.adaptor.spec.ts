@@ -8,6 +8,7 @@ import { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/appl
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import { v4 as uuidv4 } from "uuid";
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
+import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
 
 describe("Confirmation adaptor", () => {
   let confirmationFormatter: Formatter;
@@ -45,7 +46,33 @@ describe("Confirmation adaptor", () => {
   });
 
   describe("processCheckYourAnswersForm", () => {
+    it("re-renders check your answers with an error and does not redirect when the coroner's letter is missing", () => {
+      confirmationAdaptor.processCheckYourAnswersForm(
+        requestStub,
+        responseStub,
+      );
+
+      assert.equal(responseStub.redirect.callCount, 0);
+      assert.equal(responseStub.render.callCount, 1);
+
+      const renderArgs = responseStub.render.getCall(0).args;
+      assert.equal(renderArgs[0], "apply/check-your-answers");
+
+      const viewModel = renderArgs[1] as unknown as {
+        csrfToken: string;
+        errorSummaries: unknown;
+      };
+      assert.equal(viewModel.csrfToken, "abcdefg");
+      assert.deepEqual(viewModel.errorSummaries, {
+        coronersLetterError: {
+          text: VALIDATE_APPLICATION_ERROR.NO_CORONERS_LETTER,
+        },
+      });
+    });
+
     it("marks step complete and redirects to client declaration form", () => {
+      requestStub.session.coronersLetterId = testCoronersLetterId;
+
       confirmationAdaptor.processCheckYourAnswersForm(
         requestStub,
         responseStub,

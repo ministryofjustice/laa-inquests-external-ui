@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
 
 test.describe("Apply - check your answers", () => {
   test("renders linked case details summary list when details are provided", async ({
@@ -103,7 +104,11 @@ test.describe("Apply - check your answers", () => {
   test("renders check your answers page header and back link", async ({
     page,
   }) => {
-    await page.goto("/apply/check-your-answers");
+    await page.goto("/apply/upload-coroners-letter");
+    const coronersLetter = coronersLetterUpload(page);
+    await coronersLetter.upload();
+    await coronersLetter.clickContinue();
+    await expect(page).toHaveURL("/apply/check-your-answers");
 
     const backButton = page.getByRole("link", { name: "Back", exact: true });
     const checkYourAnswersHeading = await page.getByRole("heading", {
@@ -120,7 +125,7 @@ test.describe("Apply - check your answers", () => {
     );
 
     const pageInsetText = page.getByText(
-      "You cannot change the answers on this page once you  continue",
+      "You cannot change the answers on this page once you continue",
     );
     await expect(pageInsetText).toBeVisible();
 

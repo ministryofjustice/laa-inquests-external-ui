@@ -1,6 +1,6 @@
 import { test, expect } from "../../fixtures/index.js";
-import type { Page } from "playwright-core";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
+import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
 import {
   validateHeader,
   validateBackButton,
@@ -14,21 +14,6 @@ import {
 
 // The mock upload handler returns this fixed file name for any non-virus file.
 const MOCK_UPLOADED_FILE_NAME = "test_coroners_letter.pdf";
-
-const uploadCoronersLetter = async (
-  page: Page,
-  file: { name: string; mimeType: string; buffer: Buffer },
-): Promise<void> => {
-  await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.url().includes("/apply/upload-coroners-letter/upload") &&
-        response.request().method() === "POST" &&
-        response.status() === 302,
-    ),
-    page.setInputFiles('input[type="file"][name="documents"]', file),
-  ]);
-};
 
 test.describe("Apply - upload correspondence from the coroner", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
@@ -485,11 +470,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     );
     await expect(page).toHaveTitle(/^Error:/);
 
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
+    await coronersLetterUpload(page).upload();
 
     await expect(errorSummary).not.toBeVisible();
     await expect(page.locator(".govuk-form-group--error")).toHaveCount(0);
@@ -502,11 +483,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test("shows the automatically uploaded coroner's letter in the summary list", async ({
     page,
   }) => {
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
+    await coronersLetterUpload(page).upload();
 
     await expect(
       page
@@ -518,16 +495,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test("redirects to check your answers when continue is clicked with an uploaded file", async ({
     page,
   }) => {
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
-
-    await page
-      .getByTestId("upload-coroners-letter-form")
-      .getByRole("button", { name: "Continue" })
-      .click();
+    const coronersLetter = coronersLetterUpload(page);
+    await coronersLetter.upload();
+    await coronersLetter.clickContinue();
 
     await expect(page).toHaveURL("/apply/check-your-answers");
   });
@@ -535,11 +505,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test("deletes an automatically uploaded coroner's letter using the Delete form", async ({
     page,
   }) => {
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
+    await coronersLetterUpload(page).upload();
 
     const deleteButton = page.getByRole("button", {
       name: new RegExp(`Delete ${MOCK_UPLOADED_FILE_NAME}`, "i"),

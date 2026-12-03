@@ -11,6 +11,7 @@ import {
   type BuildCheckYourAnswersOutput,
 } from "#src/use-cases/apply/confirmation/BuildCheckYourAnswers.useCase.js";
 import { ConfirmationSessionStateMapper } from "#src/use-cases/apply/confirmation/ConfirmationSessionState.mapper.js";
+import { ValidateApplicationUseCase } from "#src/use-cases/apply/confirmation/ValidateApplication.useCase.js";
 import { ValidateClientDeclarationUseCase } from "#src/use-cases/apply/confirmation/ValidateClientDeclaration.useCase.js";
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
@@ -18,6 +19,7 @@ import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyS
 
 interface ConfirmationUseCases {
   buildCheckYourAnswers: BuildCheckYourAnswersUseCase;
+  validateApplication: ValidateApplicationUseCase;
   validateClientDeclaration: ValidateClientDeclarationUseCase;
   submitApplication: SubmitApplicationUseCase;
   confirmationSessionStateMapper: ConfirmationSessionStateMapper;
@@ -27,6 +29,7 @@ export class ConfirmationAdaptor {
   formatter: Formatter;
   sessionHelper: SessionHelper;
   buildCheckYourAnswersUseCase: BuildCheckYourAnswersUseCase;
+  validateApplicationUseCase: ValidateApplicationUseCase;
   validateClientDeclarationUseCase: ValidateClientDeclarationUseCase;
   submitApplicationUseCase: SubmitApplicationUseCase;
   confirmationSessionStateMapper: ConfirmationSessionStateMapper;
@@ -40,6 +43,7 @@ export class ConfirmationAdaptor {
     const resolvedUseCases = this.#resolveUseCases(applySubmitPort, useCases);
     const {
       buildCheckYourAnswers,
+      validateApplication,
       validateClientDeclaration,
       submitApplication,
       confirmationSessionStateMapper,
@@ -48,6 +52,7 @@ export class ConfirmationAdaptor {
     this.formatter = formatter;
     this.sessionHelper = sessionHelper;
     this.buildCheckYourAnswersUseCase = buildCheckYourAnswers;
+    this.validateApplicationUseCase = validateApplication;
     this.validateClientDeclarationUseCase = validateClientDeclaration;
     this.submitApplicationUseCase = submitApplication;
     this.confirmationSessionStateMapper = confirmationSessionStateMapper;
@@ -64,6 +69,7 @@ export class ConfirmationAdaptor {
     );
     const defaultUseCases: ConfirmationUseCases = {
       buildCheckYourAnswers: new BuildCheckYourAnswersUseCase(),
+      validateApplication: new ValidateApplicationUseCase(),
       validateClientDeclaration: defaultValidateClientDeclarationUseCase,
       submitApplication: defaultSubmitApplicationUseCase,
       confirmationSessionStateMapper: new ConfirmationSessionStateMapper(),
@@ -164,6 +170,25 @@ export class ConfirmationAdaptor {
   }
 
   processCheckYourAnswersForm(req: Request, res: Response): void {
+    //TODO: Consider using the existing render method to simplify this function
+    const confirmationState = this.#getConfirmationSessionState(req);
+    const result = this.validateApplicationUseCase.execute(confirmationState);
+
+    if (result.status === "VALIDATION_FAILED") {
+      const {
+        locals: { csrfToken },
+      } = res;
+      const checkYourAnswersData =
+        this.buildCheckYourAnswersUseCase.execute(confirmationState);
+
+      res.render("apply/check-your-answers", {
+        csrfToken,
+        ...this.#toCheckYourAnswersViewModel(checkYourAnswersData),
+        errorSummaries: result.errorSummaries,
+      });
+      return;
+    }
+
     completeStepAndRedirect(
       req,
       res,
