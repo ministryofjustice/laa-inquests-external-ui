@@ -1,6 +1,7 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "playwright-core";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
+import { errorTitlePrefix } from "../../utils/copy.js";
 import {
   validateHeader,
   validateBackButton,
@@ -483,7 +484,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(errorSummary).toContainText(
       CORONERS_LETTER_ERROR.NO_FILE_CHOSEN,
     );
-    await expect(page).toHaveTitle(/^Error:/);
+    await expect(page).toHaveTitle(errorTitlePrefix());
 
     await uploadCoronersLetter(page, {
       name: "test-coroners-letter.pdf",
@@ -496,7 +497,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(
       page.locator('input[type="file"][name="documents"]'),
     ).not.toHaveClass(/govuk-file-upload--error/);
-    await expect(page).not.toHaveTitle(/^Error:/);
+    await expect(page).not.toHaveTitle(errorTitlePrefix());
   });
 
   test("shows the automatically uploaded coroner's letter in the summary list", async ({

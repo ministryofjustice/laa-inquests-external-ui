@@ -1,6 +1,7 @@
 import { test, expect } from "../fixtures/index.js";
 import { validateMojHeader } from "#tests/playwright/utils/govuk-validators.js";
 import { PROVIDER_DISPLAY_NAME } from "#tests/playwright/constants/Provider.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 
 test.describe("Home page", () => {
   test.beforeEach(async ({ page, checkAccessibility }) => {
@@ -10,9 +11,7 @@ test.describe("Home page", () => {
   });
 
   test("should have the correct title", async ({ page }) => {
-    await expect(page).toHaveTitle(
-      "What do you want to do? – Legal aid at inquests – GOV.UK",
-    );
+    await expect(page).toHaveTitle(pageTitle("What do you want to do?"));
   });
 
   test("should display correct navigation content", async ({ page }) => {
@@ -45,7 +44,7 @@ test.describe("Home page", () => {
         name: "Apply for inquest legal aid",
       })
       .check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/apply");
 
@@ -84,7 +83,9 @@ test.describe("Home page", () => {
   });
 
   test("should have the correct link for sign out button", async ({ page }) => {
-    const signOutLink = page.getByRole("link", { name: "Sign out" });
+    const signOutLink = page.getByRole("link", {
+      name: copy("navigation.header.signOut"),
+    });
     await expect(signOutLink).toHaveAttribute("href", "/auth/logout");
   });
 
@@ -113,7 +114,7 @@ test.describe("Home page", () => {
     const navItems = navigation.getByRole("listitem");
 
     await expect(navItems.nth(0)).toHaveText(PROVIDER_DISPLAY_NAME);
-    await expect(navItems.nth(1)).toHaveText("Sign out");
+    await expect(navItems.nth(1)).toHaveText(copy("navigation.header.signOut"));
   });
 
   test("should display the authenticated user name in the header", async ({
@@ -138,7 +139,7 @@ test.describe("Home page", () => {
     const navLinks = navigation.getByRole("link");
 
     await expect(navLinks).toHaveCount(1);
-    await expect(navLinks.nth(0)).toHaveText("Sign out");
+    await expect(navLinks.nth(0)).toHaveText(copy("navigation.header.signOut"));
   });
 
   test("should show error summary if you do not select a journey type", async ({
@@ -147,7 +148,9 @@ test.describe("Home page", () => {
     const errorSummary = page.getByRole("alert");
     await expect(errorSummary).not.toBeVisible();
 
-    const submitButton = page.getByRole("button", { name: "Continue" });
+    const submitButton = page.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await submitButton.click();
 
     await expect(errorSummary).toHaveText(/Select what you need to do/);
@@ -159,7 +162,9 @@ test.describe("Home page", () => {
     });
     await applyRadio.check();
 
-    const submitButton = page.getByRole("button", { name: "Continue" });
+    const submitButton = page.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await submitButton.click();
 
     await expect(page).toHaveURL("/apply");
@@ -171,7 +176,9 @@ test.describe("Home page", () => {
     });
     await claimRadio.check();
 
-    const submitButton = page.getByRole("button", { name: "Continue" });
+    const submitButton = page.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await submitButton.click();
 
     await expect(page).toHaveURL("/claim");

@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import { multiFileUpload } from "../../utils/multi-file-upload.js";
+import { errorTitlePrefix } from "../../utils/copy.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
 const xlsxMimeType =
@@ -132,7 +133,7 @@ test.describe("Claim - final bill template", () => {
     await expect(page.locator(".govuk-error-summary")).toContainText(
       CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED,
     );
-    await expect(page).toHaveTitle(/^Error:/);
+    await expect(page).toHaveTitle(errorTitlePrefix());
 
     await Promise.all([
       page.waitForResponse(
@@ -153,7 +154,7 @@ test.describe("Claim - final bill template", () => {
     await expect(page.locator("#documents")).not.toHaveClass(
       /govuk-file-upload--error/,
     );
-    await expect(page).not.toHaveTitle(/^Error:/);
+    await expect(page).not.toHaveTitle(errorTitlePrefix());
   });
 
   test("uploads the template using the multi-file uploader", async ({

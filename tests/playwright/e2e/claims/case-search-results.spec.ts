@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "../../utils/copy.js";
 
 test.describe("Claim - case search results", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,13 +11,16 @@ test.describe("Claim - case search results", () => {
       .fill("INQ-YYY-001");
     await page
       .getByTestId("case-search-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
     await page.waitForURL("**/claim/results");
   });
 
   test("renders back link to case search", async ({ page }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/search");
@@ -67,6 +71,16 @@ test.describe("Claim - case search results", () => {
     await expect(rows).toHaveCount(2);
   });
 
+  test("renders the merits decision as a tag", async ({ page }) => {
+    const firstDataRow = page.getByRole("table").getByRole("row").nth(1);
+
+    await expect(
+      firstDataRow.locator(".govuk-tag", {
+        hasText: copy("common.meritsDecision.granted"),
+      }),
+    ).toBeVisible();
+  });
+
   test("renders reference as a link to select the case", async ({ page }) => {
     const firstDataRow = page.getByRole("table").getByRole("row").nth(1);
     const referenceLink = firstDataRow.getByRole("link");
@@ -82,7 +96,7 @@ test.describe("Claim - case search results", () => {
     page,
   }) => {
     await expect(
-      page.getByRole("heading", { name: "There is a problem" }),
+      page.getByRole("heading", { name: copy("common.errorSummaryTitle") }),
     ).toHaveCount(0);
   });
 
@@ -94,7 +108,7 @@ test.describe("Claim - case search results", () => {
 
     await expect(page).toHaveURL(/\/claim\/results\?selectionError=true$/);
     await expect(
-      page.getByRole("heading", { name: "There is a problem" }),
+      page.getByRole("heading", { name: copy("common.errorSummaryTitle") }),
     ).toBeVisible();
     await expect(
       page.getByText(

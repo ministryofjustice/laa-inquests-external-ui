@@ -4,6 +4,7 @@ import { test, expect } from "../../fixtures/index.js";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import { multiFileUpload } from "../../utils/multi-file-upload.js";
+import { errorTitlePrefix } from "../../utils/copy.js";
 
 const evidenceUpload = (page: Page) =>
   multiFileUpload(page, {
@@ -128,7 +129,7 @@ test.describe("Claim - evidence", () => {
     await expect(page.locator(".govuk-error-summary")).toContainText(
       CLAIM_EVIDENCE_ERROR.MINIMUM_ONE_FILE_REQUIRED,
     );
-    await expect(page).toHaveTitle(/^Error:/);
+    await expect(page).toHaveTitle(errorTitlePrefix());
 
     await Promise.all([
       page.waitForResponse(
@@ -149,7 +150,7 @@ test.describe("Claim - evidence", () => {
     await expect(page.locator("#documents")).not.toHaveClass(
       /govuk-file-upload--error/,
     );
-    await expect(page).not.toHaveTitle(/^Error:/);
+    await expect(page).not.toHaveTitle(errorTitlePrefix());
   });
 
   test("uploads evidence using multi-file uploader", async ({ page }) => {

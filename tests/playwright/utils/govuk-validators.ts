@@ -1,6 +1,7 @@
 import type { Page, Locator } from "playwright-core";
 import { expect } from "../fixtures/index.js";
 import { PROVIDER_DISPLAY_NAME } from "#tests/playwright/constants/Provider.js";
+import { copy } from "./copy.js";
 
 export async function validateHeader(
   page: Page,
@@ -18,7 +19,10 @@ export async function validateBackButton(
   page: Page,
   previousUrl: string,
 ): Promise<void> {
-  const backButton = page.getByRole("link", { name: "Back", exact: true });
+  const backButton = page.getByRole("link", {
+    name: copy("common.back"),
+    exact: true,
+  });
   await expect(backButton).toBeVisible();
   await expect(backButton).toHaveAttribute("href", previousUrl);
   await expect(page.locator("main .govuk-back-link")).toHaveCount(0);
@@ -34,10 +38,12 @@ export async function validateCSRFToken(form: Locator): Promise<void> {
 }
 
 export async function validateContinueButton(form: Locator): Promise<void> {
-  const continueButton = form.getByRole("button", { name: "Continue" });
+  const continueButton = form.getByRole("button", {
+    name: copy("common.continue"),
+  });
 
   await expect(continueButton).toBeVisible();
-  await expect(continueButton).toHaveText("Continue");
+  await expect(continueButton).toHaveText(copy("common.continue"));
   await expect(continueButton).toHaveAttribute("type", "submit");
 }
 
@@ -53,7 +59,9 @@ export async function continueToNextPage(
   form: Locator,
   page: Page,
 ): Promise<void> {
-  const continueButton = form.getByRole("button", { name: "Continue" });
+  const continueButton = form.getByRole("button", {
+    name: copy("common.continue"),
+  });
   await continueButton.click();
   await page.waitForLoadState("domcontentloaded");
 }
@@ -79,7 +87,9 @@ export async function validateMojHeader(page: Page): Promise<void> {
   await expect(header).toBeVisible();
 
   // Validate Legal Aid Agency organization label
-  const laaLink = header.getByRole("link", { name: "Legal Aid Agency" });
+  const laaLink = header.getByRole("link", {
+    name: copy("navigation.header.organisationLabel"),
+  });
   await expect(laaLink).toBeVisible();
 
   const serviceLink = page
@@ -89,7 +99,7 @@ export async function validateMojHeader(page: Page): Promise<void> {
 
   // Validate account navigation
   const navigation = header.getByRole("navigation", {
-    name: "Account",
+    name: copy("navigation.header.accountNavigationLabel"),
     exact: true,
   });
   await expect(navigation).toBeVisible();
@@ -100,6 +110,8 @@ export async function validateMojHeader(page: Page): Promise<void> {
   ).toHaveCount(0);
 
   // Validate sign out link
-  const signOutLink = navigation.getByRole("link", { name: "Sign out" });
+  const signOutLink = navigation.getByRole("link", {
+    name: copy("navigation.header.signOut"),
+  });
   await expect(signOutLink).toBeVisible();
 }
