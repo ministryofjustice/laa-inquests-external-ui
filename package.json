@@ -121,7 +121,8 @@
   },
   "resolutions": {
     "proxy-addr": "^2.0.8",
-    "follow-redirects": "^1.16.2"
+    "follow-redirects": "^1.16.2",
+    "tar": "^8.0.2"
   },
   "packageManager": "yarn@4.10.3"
 }
