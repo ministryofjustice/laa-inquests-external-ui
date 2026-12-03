@@ -36,6 +36,10 @@ and become an XHR-breaking HTML 500 or a full error page. The adapter still logs
 each outcome once at the boundary and Zod-validates the upstream payload
 (malformed → `UPLOAD_REJECTED`).
 
+## User-facing error messages
+
+Error text shown to users (validation messages, upload rejections, claim submit failures, fallbacks) lives in `en.json` under `forms.<form>.errors.<ERROR_CODE>`, never in `constants.ts`, use cases or outbound adapters. Expected outcomes carry a code; the presenter/validator resolves it with `t()`. See the `localisation` skill for key and interpolation rules.
+
 ## Application Errors
 
 - Define the application error contract in the application layer under

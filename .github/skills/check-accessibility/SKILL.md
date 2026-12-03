@@ -25,6 +25,17 @@ test("renders example page", async ({ page, checkAccessibility }) => {
 
 Piggyback on the test that asserts the page renders correctly.
 
+Expected page text comes from `en.json`, not a retyped literal (see the `localisation` skill):
+
+```ts
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+
+const heading = page.getByRole("heading", {
+  level: 1,
+  name: en.pages.example.heading,
+});
+```
+
 # Updating old pages
 
 Find tests that run against a page by searching for `page.goto("<PAGE_URL>");`. Review those tests to see if they call `checkAccessibility` before moving onto a new page.
