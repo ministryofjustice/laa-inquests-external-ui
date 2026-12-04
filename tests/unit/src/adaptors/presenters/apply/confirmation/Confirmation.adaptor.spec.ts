@@ -1,4 +1,5 @@
 import { strict as assert } from "assert";
+import sinon from "sinon";
 import { stubInterface, StubbedInstance } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ConfirmationAdaptor } from "#src/adaptors/presenters/apply/Confirmation/Confirmation.adaptor.js";
@@ -10,6 +11,10 @@ import { SessionHelper } from "#src/infrastructure/express/session/sessionHelper
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { v4 as uuidv4 } from "uuid";
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
+import {
+  SUBMISSION_WAIT_POLL_INTERVAL_MS,
+  SUBMISSION_WAIT_TIMEOUT_MS,
+} from "#src/infrastructure/locales/constants.js";
 
 describe("Confirmation adaptor", () => {
   let confirmationFormatter: Formatter;
@@ -403,36 +408,83 @@ describe("Confirmation adaptor", () => {
       ]);
     });
 
-    it("redirects to the success page without submitting when another submission is in progress", async () => {
-      requestStub.body["client-declaration-confirmation"] = "true";
-      submissionLockStub.tryAcquire.resolves(false);
+    describe("when the application is already being submitted", () => {
+      let clock: sinon.SinonFakeTimers;
 
-      await confirmationAdaptor.processClientDeclarationForm(
-        requestStub,
-        responseStub,
-      );
+      beforeEach(() => {
+        clock = sinon.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+        requestStub.body["client-declaration-confirmation"] = "true";
+        submissionLockStub.tryAcquire.resolves(false);
+      });
 
-      assert.equal(applySubmitPortStub.submitApplication.callCount, 0);
-      assert.equal(sessionHelper.clearFormData.callCount, 0);
-      assert.deepEqual(responseStub.redirect.getCall(0).args, [
-        "/apply/confirmation/success",
-      ]);
-    });
+      afterEach(() => {
+        clock.restore();
+      });
 
-    it("locks the submission to this session and application", async () => {
-      requestStub.body["client-declaration-confirmation"] = "true";
-      (requestStub as { sessionID: string }).sessionID = "session-id";
-      requestStub.session.applicationId = "application-id";
-      submissionLockStub.tryAcquire.resolves(false);
+      const processForm = async (waitMs: number): Promise<void> => {
+        const processing = confirmationAdaptor.processClientDeclarationForm(
+          requestStub,
+          responseStub,
+        );
+        await clock.tickAsync(waitMs);
+        await processing;
+      };
 
-      await confirmationAdaptor.processClientDeclarationForm(
-        requestStub,
-        responseStub,
-      );
+      it("redirects to the success page once the first submission has saved its reference", async () => {
+        sessionHelper.reloadSession.onFirstCall().resolves();
+        sessionHelper.reloadSession.onSecondCall().callsFake(async (req) => {
+          req.session.applicationReferenceNumber = "L-ABC-123";
+          await Promise.resolve();
+        });
 
-      assert.deepEqual(submissionLockStub.tryAcquire.getCall(0).args, [
-        "session-id:application-id",
-      ]);
+        await processForm(SUBMISSION_WAIT_POLL_INTERVAL_MS * 2);
+
+        assert.equal(applySubmitPortStub.submitApplication.callCount, 0);
+        assert.equal(sessionHelper.clearFormData.callCount, 0);
+        assert.equal(sessionHelper.reloadSession.callCount, 2);
+        assert.deepEqual(responseStub.redirect.getCall(0).args, [
+          "/apply/confirmation/success",
+        ]);
+      });
+
+      it("redirects back to the declaration form if the first submission does not finish in time", async () => {
+        sessionHelper.reloadSession.resolves();
+
+        await processForm(
+          SUBMISSION_WAIT_TIMEOUT_MS + SUBMISSION_WAIT_POLL_INTERVAL_MS,
+        );
+
+        assert.equal(applySubmitPortStub.submitApplication.callCount, 0);
+        assert.deepEqual(responseStub.redirect.getCall(0).args, [
+          "/apply/confirmation/client-declaration",
+        ]);
+      });
+
+      it("throws when the session cannot be reloaded", async () => {
+        const reloadError = new Error("session not found");
+        sessionHelper.reloadSession.rejects(reloadError);
+
+        await assert.rejects(
+          processForm(SUBMISSION_WAIT_POLL_INTERVAL_MS),
+          reloadError,
+        );
+        assert.equal(responseStub.redirect.callCount, 0);
+      });
+
+      it("uses the session and application ids as the lock key", async () => {
+        (requestStub as { sessionID: string }).sessionID = "session-id";
+        requestStub.session.applicationId = "application-id";
+        sessionHelper.reloadSession.callsFake(async (req) => {
+          req.session.applicationReferenceNumber = "L-ABC-123";
+          await Promise.resolve();
+        });
+
+        await processForm(SUBMISSION_WAIT_POLL_INTERVAL_MS);
+
+        assert.deepEqual(submissionLockStub.tryAcquire.getCall(0).args, [
+          "session-id:application-id",
+        ]);
+      });
     });
 
     it("re-renders declaration form with error when declaration checkbox is not selected", async () => {

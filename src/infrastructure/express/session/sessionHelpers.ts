@@ -1,4 +1,5 @@
 import type { Request } from "express";
+import { promisify } from "node:util";
 
 export class SessionHelper {
   storeSessionData(
@@ -22,6 +23,13 @@ export class SessionHelper {
 
   clearSessionData(req: Request, namespace: string): void {
     req.session[namespace] = undefined;
+  }
+
+  async reloadSession(req: Request): Promise<void> {
+    const reload = promisify((callback: (err: unknown) => void): void => {
+      req.session.reload(callback);
+    });
+    await reload();
   }
 
   clearFormData(req: Request): void {

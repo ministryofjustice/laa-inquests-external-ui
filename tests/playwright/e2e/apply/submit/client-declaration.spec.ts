@@ -280,30 +280,27 @@ test.describe("Provider can", () => {
     await expect(page.url()).toContain(nextPage);
   });
 
-  test("submitting the declaration again after it has been submitted shows confirmation success", async ({
+  test("submitting the declaration twice at the same time shows confirmation success", async ({
     page,
   }) => {
     await completeApplicationUpToClientDeclaration(page);
-    const csrfToken = await page
-      .getByTestId("client-declaration-form")
-      .locator('input[name="_csrf"]')
-      .inputValue();
-    const submitDeclaration = async () =>
-      await page.request.post(currentPage, {
-        form: { _csrf: csrfToken, "client-declaration-confirmation": "true" },
-        maxRedirects: 0,
-      });
+    const form = page.getByTestId("client-declaration-form");
+    const csrfToken = await form.locator('input[name="_csrf"]').inputValue();
 
-    const firstSubmission = await submitDeclaration();
-    const repeatSubmission = await submitDeclaration();
+    const inProgressSubmission = page.request.post(currentPage, {
+      form: { _csrf: csrfToken, "client-declaration-confirmation": "true" },
+      maxRedirects: 0,
+    });
+    await form
+      .getByRole("checkbox", {
+        name: "I confirm that I have read and agree to the declaration",
+      })
+      .check();
+    await form.getByRole("button", { name: "Submit" }).click();
 
-    expect(firstSubmission.status()).toBe(302);
-    expect(firstSubmission.headers().location).toBe(nextPage);
-    expect(repeatSubmission.status()).toBe(302);
-    expect(repeatSubmission.headers().location).toBe(nextPage);
-
-    await page.goto(nextPage);
+    await page.waitForURL(`**${nextPage}`);
     await expect(page.locator(".govuk-panel")).toContainText("INQ-YYY-123");
+    expect((await inProgressSubmission).status()).toBe(302);
   });
 
   test("sees validation error when declaration is not confirmed", async ({

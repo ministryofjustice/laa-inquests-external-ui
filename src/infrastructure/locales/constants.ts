@@ -4,6 +4,8 @@ export const MAX_CHARACTER_LENGTH = 100;
 
 export const SUBMISSION_LOCK_KEY_PREFIX = "inquests:submit-lock";
 export const SUBMISSION_LOCK_TTL_MS = 60000;
+export const SUBMISSION_WAIT_TIMEOUT_MS = 30000;
+export const SUBMISSION_WAIT_POLL_INTERVAL_MS = 250;
 
 export const SERVICE_UNAVAILABLE_MESSAGE =
   "Service unavailable. Please try again later.";
