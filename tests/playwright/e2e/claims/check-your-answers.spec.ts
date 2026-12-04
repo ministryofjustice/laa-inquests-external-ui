@@ -2,14 +2,37 @@ import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import assert from "assert";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
+import { CLAIM_SUBMIT_ERROR } from "#src/infrastructure/locales/constants.js";
 
 // Mirrors the ids/name returned by the mocked claim evidence endpoints in
 // tests/playwright/factories/handlers/api.ts
 const EVIDENCE_FILE_ID = "2f76cf9d-a90f-4f9c-8f27-bf22312c7138";
 const NOT_FOUND_EVIDENCE_ID = "00000000-0000-0000-0000-000000000404";
 
-async function uploadEvidence(page: Page): Promise<void> {
-  await page.goto("/claim/evidence");
+async function startClaimAndSelectCase(
+  page: Page,
+  caseReference: string,
+): Promise<void> {
+  await page.goto("/claim");
+  await page
+    .getByLabel("I confirm that I have read and agree to the declaration")
+    .check();
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page).toHaveURL("/claim/search");
+  await searchAndSelectCase(page, caseReference);
+}
+
+async function selectPoaExpertCost(page: Page): Promise<void> {
+  await page.goto("/claim/type");
+  await page.getByLabel("Payment on account (POA)").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/subtype");
+  await page.getByLabel("Expert cost").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/total-cost");
+}
+
+async function attachEvidenceFile(page: Page): Promise<void> {
   await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -25,16 +48,59 @@ async function uploadEvidence(page: Page): Promise<void> {
   ]);
 }
 
+async function uploadEvidence(page: Page): Promise<void> {
+  await page.goto("/claim/evidence");
+  await attachEvidenceFile(page);
+}
+
+async function attachFinalBillTemplate(page: Page): Promise<void> {
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().includes("/claim/final-bill-template/upload") &&
+        response.request().method() === "POST" &&
+        response.status() === 201,
+    ),
+    page.setInputFiles("#documents", {
+      name: "cost-template.xlsx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: Buffer.from("fake spreadsheet content"),
+    }),
+  ]);
+}
+
+// Starts on the claim type page and stops after the cost template upload.
+async function enterFinalBillCostAndTemplate(page: Page): Promise<void> {
+  await page.getByLabel("Final bill").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/total-cost");
+  await page.getByLabel("Enter the total gross amount").fill("1250.50");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/final-bill-template");
+  await attachFinalBillTemplate(page);
+}
+
+async function answerFunding(page: Page, answer: "Yes" | "No"): Promise<void> {
+  await page.goto("/claim/inquest-outcome");
+  await page.getByLabel("Accident or misadventure").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/funding-post-inquest");
+  await page.getByLabel(answer, { exact: true }).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+async function submitClaim(page: Page): Promise<void> {
+  await page
+    .getByTestId("confirm-and-submit-form")
+    .getByRole("button", { name: "Finish and submit claim" })
+    .click();
+}
+
 test.describe("Claim - confirm and submit", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
     await searchAndSelectCase(page, "INQ-YYY-001");
-    await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/total-cost");
+    await selectPoaExpertCost(page);
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
   });
@@ -117,19 +183,7 @@ test.describe("Claim - confirm and submit", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/evidence");
 
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/evidence/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "test-evidence.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("fake evidence content"),
-      }),
-    ]);
+    await attachEvidenceFile(page);
 
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/check-your-answers");
@@ -273,13 +327,7 @@ test.describe("Claim - confirm and submit", () => {
     page,
     authorizeStep,
   }) => {
-    await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect(page).toHaveURL("/claim/subtype");
-    await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await selectPoaExpertCost(page);
 
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
@@ -293,29 +341,7 @@ test.describe("Claim - confirm and submit", () => {
     page,
     authorizeStep,
   }) => {
-    await page.goto("/claim");
-    await page
-      .getByLabel("I confirm that I have read and agree to the declaration")
-      .check();
-    await page.getByRole("button", { name: "Start" }).click();
-    await expect(page).toHaveURL("/claim/search");
-    await page
-      .getByTestId("case-search-form")
-      .getByLabel("Enter the case reference number")
-      .fill("INQ-YYY-001");
-    await page
-      .getByTestId("case-search-form")
-      .getByRole("button", { name: "Continue" })
-      .click();
-    await page.waitForURL("**/claim/results");
-
-    await page
-      .getByRole("table")
-      .getByRole("row")
-      .nth(1)
-      .getByRole("link")
-      .click();
-    await page.waitForURL("**/claim/type");
+    await startClaimAndSelectCase(page, "INQ-YYY-001");
 
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
@@ -335,26 +361,11 @@ test.describe("Claim - confirm and submit", () => {
     await searchAndSelectCase(page, "INQ-YYY-001");
     await authorizeStep("/claim/evidence");
     await page.goto("/claim/evidence");
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/evidence/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "test-evidence.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("fake evidence content"),
-      }),
-    ]);
+    await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/check-your-answers");
 
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
-      .click();
+    await submitClaim(page);
 
     await expect(page).toHaveURL("/claim/confirmation/success");
   });
@@ -366,10 +377,7 @@ test.describe("Claim - confirm and submit", () => {
     await searchAndSelectCase(page, "INQ-YYY-001");
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
-      .click();
+    await submitClaim(page);
 
     await expect(page).toHaveURL("/claim/check-your-answers");
     await expect(
@@ -382,51 +390,15 @@ test.describe("Claim - confirm and submit", () => {
     page,
     authorizeStep,
   }) => {
-    await page.goto("/claim");
-    await page
-      .getByLabel("I confirm that I have read and agree to the declaration")
-      .check();
-    await page.getByRole("button", { name: "Start" }).click();
-    await expect(page).toHaveURL("/claim/search");
-    await page
-      .getByTestId("case-search-form")
-      .getByLabel("Enter the case reference number")
-      .fill("force-422");
-    await page
-      .getByTestId("case-search-form")
-      .getByRole("button", { name: "Continue" })
-      .click();
-    await page.waitForURL("**/claim/results");
-    await page
-      .getByRole("table")
-      .getByRole("row")
-      .nth(1)
-      .getByRole("link")
-      .click();
-    await page.waitForURL("**/claim/type");
+    await startClaimAndSelectCase(page, "force-422");
 
     await authorizeStep("/claim/evidence");
     await page.goto("/claim/evidence");
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/evidence/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "test-evidence.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("fake evidence content"),
-      }),
-    ]);
+    await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/check-your-answers");
 
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
-      .click();
+    await submitClaim(page);
 
     await expect(page).toHaveURL("/claim/check-your-answers");
     await expect(
@@ -441,13 +413,7 @@ test.describe("Claim - confirm and submit", () => {
     page,
     authorizeStep,
   }) => {
-    await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/total-cost");
+    await selectPoaExpertCost(page);
 
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
@@ -496,26 +462,7 @@ test.describe("Claim - confirm and submit", () => {
     checkAccessibility,
   }) => {
     await page.getByRole("link", { name: "Change type of claim" }).click();
-    await page.getByLabel("Final bill").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page).toHaveURL("/claim/total-cost");
-    await page.getByLabel("Enter the total gross amount").fill("1250.50");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page).toHaveURL("/claim/final-bill-template");
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/final-bill-template/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "cost-template.xlsx",
-        mimeType:
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        buffer: Buffer.from("fake spreadsheet content"),
-      }),
-    ]);
+    await enterFinalBillCostAndTemplate(page);
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page).toHaveURL("/claim/evidence");
@@ -528,25 +475,7 @@ test.describe("Claim - confirm and submit", () => {
     authorizeStep,
   }) => {
     await page.goto("/claim/type");
-    await page.getByLabel("Final bill").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByLabel("Enter the total gross amount").fill("1250.50");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page).toHaveURL("/claim/final-bill-template");
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/final-bill-template/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "cost-template.xlsx",
-        mimeType:
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        buffer: Buffer.from("fake spreadsheet content"),
-      }),
-    ]);
+    await enterFinalBillCostAndTemplate(page);
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
     await expect(page.getByTestId("cost-template-summary-list")).toBeVisible();
@@ -633,18 +562,6 @@ test.describe("Claim - confirm and submit", () => {
       await authorizeStep("/claim/check-your-answers");
       await page.goto("/claim/check-your-answers");
     });
-
-    async function answerFunding(
-      page: Page,
-      answer: "Yes" | "No",
-    ): Promise<void> {
-      await page.goto("/claim/inquest-outcome");
-      await page.getByLabel("Accident or misadventure").check();
-      await page.getByRole("button", { name: "Continue" }).click();
-      await page.waitForURL("**/claim/funding-post-inquest");
-      await page.getByLabel(answer, { exact: true }).check();
-      await page.getByRole("button", { name: "Continue" }).click();
-    }
 
     async function completeRecoveryJourney(page: Page): Promise<void> {
       await answerFunding(page, "Yes");
@@ -893,6 +810,70 @@ test.describe("Claim - confirm and submit", () => {
   });
 });
 
+test.describe("Claim - confirm and submit a final bill", () => {
+  async function startFinalBillWithEvidence(page: Page): Promise<void> {
+    await searchAndSelectCase(page, "INQ-YYY-001");
+    await enterFinalBillCostAndTemplate(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/claim/evidence");
+    await attachEvidenceFile(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/claim/counsel-number");
+    await page
+      .getByTestId("counsel-number-form")
+      .getByLabel("2", { exact: true })
+      .check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/claim/counsel-pay-confirmation");
+    const payForm = page.getByTestId("counsel-pay-confirmation-form");
+    await payForm.getByLabel("Yes, all counsel bills have been paid.").check();
+    await payForm.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/claim/last-working-date");
+  }
+
+  test("submits the last working date entered in the journey", async ({
+    page,
+  }) => {
+    await startFinalBillWithEvidence(page);
+    const form = page.getByTestId("last-working-date-form");
+    await form.getByLabel("Day").fill("5");
+    await form.getByLabel("Month").fill("3");
+    await form.getByLabel("Year").fill("2026");
+    await form.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/claim/inquest-outcome");
+    await answerFunding(page, "No");
+    await page.waitForURL("**/claim/check-your-answers");
+
+    await expect(page.getByTestId("counsel-summary-list")).toContainText(
+      "5/3/2026",
+    );
+
+    await submitClaim(page);
+
+    await expect(page).toHaveURL("/claim/confirmation/success");
+  });
+
+  test("shows the counsel details error when the API rejects a final bill without a last working date", async ({
+    page,
+    authorizeStep,
+  }) => {
+    await startFinalBillWithEvidence(page);
+    await authorizeStep("/claim/inquest-outcome");
+    await answerFunding(page, "No");
+    await page.waitForURL("**/claim/check-your-answers");
+
+    await submitClaim(page);
+
+    await expect(page).toHaveURL("/claim/check-your-answers");
+    await expect(
+      page.getByRole("heading", { name: "There is a problem" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(CLAIM_SUBMIT_ERROR.MISSING_COUNSEL_DETAILS),
+    ).toBeVisible();
+  });
+});
+
 test.describe("Claim - confirm and submit without a selected case", () => {
   test("redirects to the claim start page when no case has been selected", async ({
     page,
@@ -901,10 +882,7 @@ test.describe("Claim - confirm and submit without a selected case", () => {
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
 
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
-      .click();
+    await submitClaim(page);
 
     await expect(page).toHaveURL("/claim");
   });

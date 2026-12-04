@@ -151,6 +151,12 @@ export const CLAIM_SUBMIT_ERROR = {
     "Complete all final bill details before submitting your claim.",
   FINAL_BILL_DETAILS_NOT_ALLOWED:
     "Final bill details can only be provided for final bill and nil bill claims.",
+  MISSING_COUNSEL_DETAILS:
+    "Complete all counsel details before submitting your claim.",
+  COUNSEL_DETAILS_NOT_ALLOWED:
+    "Counsel details can only be provided for final bill claims.",
+  LAST_WORKING_DATE_IN_FUTURE:
+    "Last working date must be today or in the past.",
 };
 
 export const CLAIM_NET_TOTAL_VALUE = 1000;
@@ -404,14 +410,16 @@ export const DECEASED_DETAILS_ERROR = {
     "Linked case details must not include < or > or control characters",
 };
 
-export const END_DATE_ERROR = {
-  MISSING_END_DATE: "Enter the last working date",
-  NON_NUMERIC_END_DATE: "Enter the last working date in the format expected",
-  NOT_WHOLE_NUMBER_END_DATE:
+export const LAST_WORKING_DATE_ERROR = {
+  MISSING_LAST_WORKING_DATE: "Enter the last working date",
+  NON_NUMERIC_LAST_WORKING_DATE:
+    "Enter the last working date in the format expected",
+  NOT_WHOLE_NUMBER_LAST_WORKING_DATE:
     "Last working date must be made up of whole numbers",
-  INVALID_YEAR_END_DATE: "Year of last working date must include 4 numbers",
-  INVALID_END_DATE: "Enter a valid last working date",
-  FUTURE_END_DATE: "Last working date must be today or in the past",
+  INVALID_YEAR_LAST_WORKING_DATE:
+    "Year of last working date must include 4 numbers",
+  INVALID_LAST_WORKING_DATE: "Enter a valid last working date",
+  FUTURE_LAST_WORKING_DATE: "Last working date must be today or in the past",
 };
 
 export const INQUEST_OUTCOME_ERROR = {

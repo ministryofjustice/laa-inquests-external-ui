@@ -65,7 +65,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     ).toBeVisible();
   });
 
-  test("continues to the end date page when the checkbox is ticked", async ({
+  test("continues to the last working date page when the checkbox is ticked", async ({
     page,
   }) => {
     const form = page.getByTestId("counsel-pay-confirmation-form");
@@ -73,7 +73,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     await form.getByLabel("Yes, all counsel bills have been paid.").check();
     await form.getByRole("button", { name: "Continue" }).click();
 
-    await expect(page).toHaveURL("/claim/end-date");
+    await expect(page).toHaveURL("/claim/last-working-date");
   });
 
   test("returns to check your answers when changing the confirmation", async ({
