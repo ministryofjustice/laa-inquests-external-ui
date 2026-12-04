@@ -1,5 +1,6 @@
 import { test, expect } from "../../fixtures/index.js";
 import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
+import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
 
 test.describe("Apply - check your answers", () => {
   test("renders linked case details summary list when details are provided", async ({
@@ -486,5 +487,26 @@ test.describe("Apply - check your answers", () => {
     const fileNameRowTitle = coronersLetterSummaryList.getByText("File name");
 
     await expect(fileNameRowTitle).toBeVisible();
+  });
+
+  test("displays an error summary when continuing without a coroner's letter", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await page.goto("/apply/check-your-answers");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+
+    await expect(page).toHaveURL("/apply/check-your-answers");
+
+    const errorSummary = page.locator(".govuk-error-summary");
+    await expect(errorSummary).toBeVisible();
+    await expect(errorSummary).toContainText("There is a problem");
+    await expect(
+      errorSummary.getByRole("link", {
+        name: VALIDATE_APPLICATION_ERROR.NO_CORONERS_LETTER,
+      }),
+    ).toHaveAttribute("href", "#coroners-letter-change-link");
+
+    await checkAccessibility();
   });
 });
