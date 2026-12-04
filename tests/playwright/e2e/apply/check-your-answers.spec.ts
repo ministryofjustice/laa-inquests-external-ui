@@ -1,5 +1,13 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CYA = "pages.apply.checkYourAnswers";
+const FURTHER_INFORMATION = "pages.apply.deceasedDetails.furtherInformation";
+const row = (key: string): string => copy(`${CYA}.rows.${key}`);
+const card = (key: string): string => copy(`${CYA}.cards.${key}`);
+// The summary list component joins "Change" and the hidden text into the link name
+const changeLink = (key: string): string =>
+  `${copy("common.change")} ${copy(`${CYA}.changeHidden.${key}`)}`;
 
 test.describe("Apply - check your answers", () => {
   test("renders linked case details summary list when details are provided", async ({
@@ -9,11 +17,9 @@ test.describe("Apply - check your answers", () => {
   }) => {
     await page.goto("/apply/deceased-details/further-information");
 
-    await page.getByLabel("Yes").click();
+    await page.getByLabel(copy("common.yes")).click();
     await page
-      .getByLabel(
-        "Enter details of any linked or bridged inquests you are aware of (optional)",
-      )
+      .getByLabel(copy(`${FURTHER_INFORMATION}.detailsLabel`))
       .fill("Linked case details provided");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
@@ -28,11 +34,11 @@ test.describe("Apply - check your answers", () => {
     await expect(
       linkedCaseDetailsSummary.getByRole("heading", {
         level: 2,
-        name: "Linked case details",
+        name: card("linkedCaseDetails"),
       }),
     ).toBeVisible();
     await expect(
-      linkedCaseDetailsSummary.getByText("Details", { exact: true }),
+      linkedCaseDetailsSummary.getByText(row("details"), { exact: true }),
     ).toBeVisible();
     await expect(
       linkedCaseDetailsSummary.getByText("Linked case details provided"),
@@ -57,11 +63,9 @@ test.describe("Apply - check your answers", () => {
     }) => {
       await page.goto("/apply/deceased-details/further-information");
 
-      await page.getByLabel("Yes").click();
+      await page.getByLabel(copy("common.yes")).click();
       await page
-        .getByLabel(
-          "Enter details of any linked or bridged inquests you are aware of (optional)",
-        )
+        .getByLabel(copy(`${FURTHER_INFORMATION}.detailsLabel`))
         .fill(payload);
       await page.getByRole("button", { name: copy("common.continue") }).click();
 
@@ -89,7 +93,9 @@ test.describe("Apply - check your answers", () => {
   }) => {
     await page.goto("/apply/deceased-details/further-information");
 
-    await page.getByRole("radio", { name: "No", exact: true }).click();
+    await page
+      .getByRole("radio", { name: copy("common.no"), exact: true })
+      .click();
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await authorizeStep("/apply/check-your-answers");
@@ -106,13 +112,17 @@ test.describe("Apply - check your answers", () => {
   }) => {
     await page.goto("/apply/check-your-answers");
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     const checkYourAnswersHeading = await page.getByRole("heading", {
       level: 1,
-      name: "Check your answers",
+      name: copy(`${CYA}.heading`),
     });
 
     await expect(checkYourAnswersHeading).toBeVisible();
+    await expect(page).toHaveTitle(pageTitle(copy(`${CYA}.heading`)));
 
     await expect(backButton).toBeVisible();
     await expect(backButton).toHaveAttribute(
@@ -120,9 +130,7 @@ test.describe("Apply - check your answers", () => {
       "/apply/upload-coroners-letter",
     );
 
-    const pageInsetText = page.getByText(
-      "You cannot change the answers on this page once you  continue",
-    );
+    const pageInsetText = page.getByText(copy(`${CYA}.cannotChangeNotice`));
     await expect(pageInsetText).toBeVisible();
 
     const continueButton = page.getByRole("button", {
@@ -143,7 +151,7 @@ test.describe("Apply - check your answers", () => {
 
     const providerDetailsHeading = await page.getByRole("heading", {
       level: 2,
-      name: "Provider details",
+      name: copy(`${CYA}.sections.providerDetails`),
     });
 
     await expect(providerDetailsHeading).toBeVisible();
@@ -156,14 +164,14 @@ test.describe("Apply - check your answers", () => {
     const officeDetailsTableHeading =
       await providerDetailsSummaryList.getByRole("heading", {
         level: 2,
-        name: "Office details",
+        name: card("officeDetails"),
       });
     await expect(officeDetailsTableHeading).toBeVisible();
 
     const officeDetailsChangeLink = providerDetailsSummaryList.getByRole(
       "link",
       {
-        name: "Change",
+        name: copy("common.change"),
       },
     );
     await expect(officeDetailsChangeLink).toBeVisible();
@@ -174,7 +182,7 @@ test.describe("Apply - check your answers", () => {
     );
 
     const officeAccountNumberRowTitle = providerDetailsSummaryList.getByText(
-      "Office account number",
+      row("officeAccountNumber"),
       {
         exact: true,
       },
@@ -182,7 +190,7 @@ test.describe("Apply - check your answers", () => {
     await expect(officeAccountNumberRowTitle).toBeVisible();
 
     const officeAddressRowTitle = providerDetailsSummaryList.getByText(
-      "Office address",
+      row("officeAddress"),
       {
         exact: true,
       },
@@ -216,7 +224,7 @@ test.describe("Apply - check your answers", () => {
 
     const caseDetailsHeading = await page.getByRole("heading", {
       level: 2,
-      name: "Case details",
+      name: copy(`${CYA}.sections.caseDetails`),
     });
 
     await expect(caseDetailsHeading).toBeVisible();
@@ -230,14 +238,14 @@ test.describe("Apply - check your answers", () => {
       "heading",
       {
         level: 2,
-        name: "Client details",
+        name: card("clientDetails"),
       },
     );
     await expect(clientDetailsTableHeading).toBeVisible();
 
     await expect(
       clientDetailsSummaryList.getByRole("link", {
-        name: "Change first name",
+        name: changeLink("firstName"),
       }),
     ).toHaveAttribute(
       "href",
@@ -245,7 +253,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       clientDetailsSummaryList.getByRole("link", {
-        name: "Change last name",
+        name: changeLink("lastName"),
       }),
     ).toHaveAttribute(
       "href",
@@ -253,7 +261,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       clientDetailsSummaryList.getByRole("link", {
-        name: "Change date of birth",
+        name: changeLink("dateOfBirth"),
       }),
     ).toHaveAttribute(
       "href",
@@ -261,7 +269,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       clientDetailsSummaryList.getByRole("link", {
-        name: "Change home address",
+        name: changeLink("homeAddress"),
       }),
     ).toHaveAttribute(
       "href",
@@ -269,7 +277,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       clientDetailsSummaryList.getByRole("link", {
-        name: "Change correspondence address",
+        name: changeLink("correspondenceAddress"),
       }),
     ).toHaveAttribute(
       "href",
@@ -277,30 +285,36 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       clientDetailsSummaryList.getByRole("link", {
-        name: "Change care of recipient",
+        name: changeLink("careOfRecipient"),
       }),
     ).toHaveAttribute(
       "href",
       "/apply/client-details/correspondence-recipient?from=check-your-answers",
     );
 
-    const firstNameRowTitle = clientDetailsSummaryList.getByText("First name", {
-      exact: true,
-    });
-    const lastNameRowTitle = clientDetailsSummaryList.getByText("Last name", {
-      exact: true,
-    });
-    const dobRowTitle = clientDetailsSummaryList.getByText("Date of birth", {
+    const firstNameRowTitle = clientDetailsSummaryList.getByText(
+      row("firstName"),
+      {
+        exact: true,
+      },
+    );
+    const lastNameRowTitle = clientDetailsSummaryList.getByText(
+      row("lastName"),
+      {
+        exact: true,
+      },
+    );
+    const dobRowTitle = clientDetailsSummaryList.getByText(row("dateOfBirth"), {
       exact: true,
     });
     const homeAddressRowTitle = clientDetailsSummaryList.getByText(
-      "Home address",
+      row("homeAddress"),
       {
         exact: true,
       },
     );
     const correspondenceAddressRowTitle = clientDetailsSummaryList.getByText(
-      "Correspondence address",
+      row("correspondenceAddress"),
       {
         exact: true,
       },
@@ -317,7 +331,7 @@ test.describe("Apply - check your answers", () => {
 
     const inquestHeading = await page.getByRole("heading", {
       level: 2,
-      name: "Inquest",
+      name: copy(`${CYA}.sections.inquest`),
       exact: true,
     });
 
@@ -331,13 +345,13 @@ test.describe("Apply - check your answers", () => {
     const deceasedDetailsTableHeading =
       await deceasedDetailsSummaryList.getByRole("heading", {
         level: 2,
-        name: "Deceased details",
+        name: card("deceasedDetails"),
       });
     await expect(deceasedDetailsTableHeading).toBeVisible();
 
     await expect(
       deceasedDetailsSummaryList.getByRole("link", {
-        name: "Change deceased first name",
+        name: changeLink("deceasedFirstName"),
       }),
     ).toHaveAttribute(
       "href",
@@ -345,7 +359,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       deceasedDetailsSummaryList.getByRole("link", {
-        name: "Change deceased last name",
+        name: changeLink("deceasedLastName"),
       }),
     ).toHaveAttribute(
       "href",
@@ -353,7 +367,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       deceasedDetailsSummaryList.getByRole("link", {
-        name: "Change deceased date of birth",
+        name: changeLink("deceasedDateOfBirth"),
       }),
     ).toHaveAttribute(
       "href",
@@ -361,7 +375,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       deceasedDetailsSummaryList.getByRole("link", {
-        name: "Change deceased date of death",
+        name: changeLink("deceasedDateOfDeath"),
       }),
     ).toHaveAttribute(
       "href",
@@ -369,7 +383,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       deceasedDetailsSummaryList.getByRole("link", {
-        name: "Change client relationship",
+        name: changeLink("clientRelationship"),
       }),
     ).toHaveAttribute(
       "href",
@@ -377,7 +391,7 @@ test.describe("Apply - check your answers", () => {
     );
     await expect(
       deceasedDetailsSummaryList.getByRole("link", {
-        name: "Change coroner’s reference",
+        name: changeLink("coronerReference"),
       }),
     ).toHaveAttribute(
       "href",
@@ -385,28 +399,31 @@ test.describe("Apply - check your answers", () => {
     );
 
     const firstNameRowTitle = deceasedDetailsSummaryList.getByText(
-      "First name",
+      row("firstName"),
       {
         exact: true,
       },
     );
-    const lastNameRowTitle = deceasedDetailsSummaryList.getByText("Last name", {
+    const lastNameRowTitle = deceasedDetailsSummaryList.getByText(
+      row("lastName"),
+      {
+        exact: true,
+      },
+    );
+    const dodTitle = deceasedDetailsSummaryList.getByText(row("dateOfDeath"), {
       exact: true,
     });
-    const dodTitle = deceasedDetailsSummaryList.getByText("Date of death", {
-      exact: true,
-    });
-    const dobTitle = deceasedDetailsSummaryList.getByText("Date of birth", {
+    const dobTitle = deceasedDetailsSummaryList.getByText(row("dateOfBirth"), {
       exact: true,
     });
     const clientRelationshipTitle = deceasedDetailsSummaryList.getByText(
-      "Client relationship",
+      row("clientRelationship"),
       {
         exact: true,
       },
     );
     const inquestIdTitle = deceasedDetailsSummaryList.getByText(
-      "Coroner’s reference",
+      row("coronerReference"),
       {
         exact: true,
       },
@@ -429,7 +446,7 @@ test.describe("Apply - check your answers", () => {
       "heading",
       {
         level: 2,
-        name: "Proceedings",
+        name: card("proceedings"),
       },
     );
     await expect(proceedingsTableHeading).toBeVisible();
@@ -448,7 +465,7 @@ test.describe("Apply - check your answers", () => {
     const interestedPartiesTableHeading =
       await interestedPartiesSummaryList.getByRole("heading", {
         level: 2,
-        name: "Interested parties",
+        name: card("interestedParties"),
       });
     await expect(interestedPartiesTableHeading).toBeVisible();
 
@@ -466,7 +483,7 @@ test.describe("Apply - check your answers", () => {
     const coronersLetterTableHeading =
       await coronersLetterSummaryList.getByRole("heading", {
         level: 2,
-        name: "Coroner's letter",
+        name: card("coronersLetter"),
       });
     await expect(coronersLetterTableHeading).toBeVisible();
 
@@ -479,7 +496,9 @@ test.describe("Apply - check your answers", () => {
       "/apply/upload-coroners-letter?from=check-your-answers",
     );
 
-    const fileNameRowTitle = coronersLetterSummaryList.getByText("File name");
+    const fileNameRowTitle = coronersLetterSummaryList.getByText(
+      row("fileName"),
+    );
 
     await expect(fileNameRowTitle).toBeVisible();
   });

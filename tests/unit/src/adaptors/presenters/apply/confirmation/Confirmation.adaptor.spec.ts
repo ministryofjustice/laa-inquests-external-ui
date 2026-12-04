@@ -6,6 +6,7 @@ import { Formatter } from "#src/utils/Formatter.js";
 import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
 import { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 import { v4 as uuidv4 } from "uuid";
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
 
@@ -135,9 +136,12 @@ describe("Confirmation adaptor", () => {
         clientDob: "1/12/1990",
         clientAddress:
           "4 Privet DriveLittle Whinging Little Whinging Surrey B1 123b",
-        clientCorrespondenceAddress: "Same as client's home address",
-        clientCorrespondenceRecipient:
-          "Correspondence will be addressed to the client",
+        clientCorrespondenceAddress: copy(
+          "pages.apply.checkYourAnswers.values.sameAsHomeAddress",
+        ),
+        clientCorrespondenceRecipient: copy(
+          "pages.apply.clientDetails.correspondenceRecipient.noHint",
+        ),
       },
       deceasedDetails: {
         deceasedFirstName: "deceased first name",
@@ -198,6 +202,35 @@ describe("Confirmation adaptor", () => {
     assert.equal(renderModel.deceasedDetails.dateOfBirth, "");
   });
 
+  it("shows no fixed abode and the office address as the correspondence address when selected", () => {
+    requestStub.session.clientFirstName = "test name";
+    requestStub.session.clientLastName = "last name";
+    requestStub.session.clientDobDay = "1";
+    requestStub.session.clientDobMonth = "12";
+    requestStub.session.clientDobYear = "1990";
+    requestStub.session.clientHasNoFixedAbode = true;
+    requestStub.session.clientCorrespondenceAddressSource =
+      "USE_PROVIDER_ADDRESS";
+    requestStub.session.selectedPublicAuthorities = [];
+
+    confirmationAdaptor.renderCheckYourAnswers(requestStub, responseStub);
+
+    const renderModel = responseStub.render.getCall(0).args[1] as unknown as {
+      client: { clientAddress: string; clientCorrespondenceAddress: string };
+    };
+
+    assert.equal(
+      renderModel.client.clientAddress.trim(),
+      copy("pages.apply.checkYourAnswers.values.noFixedAbode"),
+    );
+    assert.equal(
+      renderModel.client.clientCorrespondenceAddress,
+      copy(
+        "pages.apply.clientDetails.correspondenceAddressSource.providerAddressLabel",
+      ),
+    );
+  });
+
   it("renders care of recipient as client when correspondence recipient is null", () => {
     requestStub.session.clientFirstName = "test name";
     requestStub.session.clientLastName = "last name";
@@ -240,7 +273,7 @@ describe("Confirmation adaptor", () => {
 
     assert.equal(
       renderModel.client.clientCorrespondenceRecipient,
-      "Correspondence will be addressed to the client",
+      copy("pages.apply.clientDetails.correspondenceRecipient.noHint"),
     );
   });
 

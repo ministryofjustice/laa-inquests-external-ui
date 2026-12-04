@@ -72,6 +72,75 @@
       }
     },
     "apply": {
+      "checkYourAnswers": {
+        "heading": "Check your answers",
+        "cannotChangeNotice": "You cannot change the answers on this page once you continue",
+        "sections": {
+          "providerDetails": "Provider details",
+          "caseDetails": "Case details",
+          "inquest": "Inquest"
+        },
+        "cards": {
+          "officeDetails": "Office details",
+          "clientDetails": "Client details",
+          "proceedings": "Proceedings",
+          "deceasedDetails": "Deceased details",
+          "linkedCaseDetails": "Linked case details",
+          "interestedParties": "Interested parties",
+          "coronersLetter": "Coroner's letter"
+        },
+        "rows": {
+          "officeAccountNumber": "Office account number",
+          "officeAddress": "Office address",
+          "firstName": "First name",
+          "lastName": "Last name",
+          "lastNameAtBirth": "Last name at birth",
+          "dateOfBirth": "Date of birth",
+          "nationalInsuranceNumber": "National Insurance number",
+          "previousLaaReference": "Previous LAA reference",
+          "homeAddress": "Home address",
+          "correspondenceAddress": "Correspondence address",
+          "careOfRecipient": "Care of recipient",
+          "dateOfDeath": "Date of death",
+          "clientRelationship": "Client relationship",
+          "coronerReference": "Coroner’s reference",
+          "details": "Details",
+          "fileName": "File name"
+        },
+        "changeHidden": {
+          "firstName": "first name",
+          "lastName": "last name",
+          "lastNameAtBirth": "last name at birth",
+          "dateOfBirth": "date of birth",
+          "nationalInsuranceNumber": "National Insurance number",
+          "previousLaaReference": "previous LAA reference",
+          "homeAddress": "home address",
+          "correspondenceAddress": "correspondence address",
+          "careOfRecipient": "care of recipient",
+          "deceasedFirstName": "deceased first name",
+          "deceasedLastName": "deceased last name",
+          "deceasedDateOfBirth": "deceased date of birth",
+          "deceasedDateOfDeath": "deceased date of death",
+          "clientRelationship": "client relationship",
+          "coronerReference": "coroner’s reference",
+          "linkedCaseDetails": "linked case details",
+          "proceeding": "proceeding",
+          "coronersLetter": "coroner's letter"
+        },
+        "values": {
+          "noFixedAbode": "No fixed abode",
+          "sameAsHomeAddress": "Same as client's home address"
+        }
+      },
+      "confirmSuccess": {
+        "heading": "Your application has been submitted",
+        "referenceLabel": "Application reference number",
+        "whatHappensNextHeading": "What happens next",
+        "emailSent": "We have sent you an email that contains details of the information you have entered.",
+        "printCopy": "You should print a copy of your application and ask your client to sign the declaration. Keep this on file in case it is requested by the Legal Aid Agency for audit purposes.",
+        "reviewed": "Your application will be reviewed by the Legal Aid Agency, and we will update you with our decision by email.",
+        "newApplicationButton": "Make a new application"
+      },
       "coronersLetter": {
         "title": "Upload correspondence from the coroner",
         "intro": "Your file should include details of the inquest, including specific reference to one or more public authorities being named as interested parties. We will use this evidence when assessing your claim.",

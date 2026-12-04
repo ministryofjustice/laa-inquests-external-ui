@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
-{% set pageHeading = "Check your answers" %}
+{% set pageHeading = t("pages.apply.checkYourAnswers.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = "/apply/upload-coroners-letter" %}
@@ -12,20 +12,20 @@
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
       {{ govukInsetText({
-        text: "You cannot change the answers on this page once you  continue"
+        text: t("pages.apply.checkYourAnswers.cannotChangeNotice")
       }) }}
-      <h2 class="govuk-heading-m">Provider details</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.apply.checkYourAnswers.sections.providerDetails") }}</h2>
         <div data-testid="provider-details-summary-list">
           {{ govukSummaryList({
             card: {
               title: {
-                text: "Office details"
+                text: t("pages.apply.checkYourAnswers.cards.officeDetails")
               },
               actions: {
                 items: [
                   {
                     href: "/apply/office-accounts?from=check-your-answers",
-                    text: "Change"
+                    text: t("common.change")
                   }
                 ]
               }
@@ -33,7 +33,7 @@
             rows: [
               {
                 key: {
-                  text: "Office account number"
+                  text: t("pages.apply.checkYourAnswers.rows.officeAccountNumber")
                 },
                 value: {
                   text: providerDetails.officeId
@@ -41,7 +41,7 @@
               },
               {
                 key: {
-                  text: "Office address"
+                  text: t("pages.apply.checkYourAnswers.rows.officeAddress")
                 },
                 value: {
                   text: providerDetails.officeAddress
@@ -50,18 +50,18 @@
             ]
           }) }}
         </div>
-      <h2 class="govuk-heading-m">Case details</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.apply.checkYourAnswers.sections.caseDetails") }}</h2>
         <div data-testid="client-details-summary-list">
           {{ govukSummaryList({
             card: {
               title: {
-                text: "Client details"
+                text: t("pages.apply.checkYourAnswers.cards.clientDetails")
               }
             },
             rows: [
               {
                 key: {
-                  text: "First name"
+                  text: t("pages.apply.checkYourAnswers.rows.firstName")
                 },
                 value: {
                   text: client.clientFirstName
@@ -70,15 +70,15 @@
                   items: [
                     {
                       href: "/apply/client-details/name-and-dob?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "first name"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.firstName")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Last name"
+                  text: t("pages.apply.checkYourAnswers.rows.lastName")
                 },
                 value: {
                   text: client.clientLastName
@@ -87,15 +87,15 @@
                   items: [
                     {
                       href: "/apply/client-details/name-and-dob?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "last name"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.lastName")
                     }
                   ]
                 }
               },
               ({
                 key: {
-                  text: "Last name at birth"
+                  text: t("pages.apply.checkYourAnswers.rows.lastNameAtBirth")
                 },
                 value: {
                   text: client.clientLastNameAtBirth
@@ -104,15 +104,15 @@
                   items: [
                     {
                       href: "/apply/client-details/name-and-dob?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "last name at birth"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.lastNameAtBirth")
                     }
                   ]
                 }
               } if client.clientLastNameAtBirth),
               {
                 key: {
-                  text: "Date of birth"
+                  text: t("pages.apply.checkYourAnswers.rows.dateOfBirth")
                 },
                 value: {
                   text: client.clientDob
@@ -121,15 +121,15 @@
                   items: [
                     {
                       href: "/apply/client-details/name-and-dob?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "date of birth"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.dateOfBirth")
                     }
                   ]
                 }
               },
               ({
                 key: {
-                  text: "National Insurance number"
+                  text: t("pages.apply.checkYourAnswers.rows.nationalInsuranceNumber")
                 },
                 value: {
                   text: client.clientNino
@@ -138,15 +138,15 @@
                   items: [
                     {
                       href: "/apply/client-details/nino?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "National Insurance number"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.nationalInsuranceNumber")
                     }
                   ]
                 }
               } if client.clientNino),
               ({
                 key: {
-                  text: "Previous LAA reference"
+                  text: t("pages.apply.checkYourAnswers.rows.previousLaaReference")
                 },
                 value: {
                   text: client.prevLaaReferenceInput
@@ -155,15 +155,15 @@
                   items: [
                     {
                       href: "/apply/client-details/has-prev-application?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "previous LAA reference"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.previousLaaReference")
                     }
                   ]
                 }
               } if client.prevLaaReferenceInput),
               {
                 key: {
-                  text: "Home address"
+                  text: t("pages.apply.checkYourAnswers.rows.homeAddress")
                 },
                 value: {
                   text: client.clientAddress
@@ -172,15 +172,15 @@
                   items: [
                     {
                       href: "/apply/client-details/home-address?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "home address"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.homeAddress")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Correspondence address"
+                  text: t("pages.apply.checkYourAnswers.rows.correspondenceAddress")
                 },
                 value: {
                   text: client.clientCorrespondenceAddress
@@ -189,15 +189,15 @@
                   items: [
                     {
                       href: "/apply/client-details/correspondence-address-source?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "correspondence address"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.correspondenceAddress")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Care of recipient"
+                  text: t("pages.apply.checkYourAnswers.rows.careOfRecipient")
                 },
                 value: {
                   text: client.clientCorrespondenceRecipient
@@ -206,8 +206,8 @@
                   items: [
                     {
                       href: "/apply/client-details/correspondence-recipient?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "care of recipient"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.careOfRecipient")
                     }
                   ]
                 }
@@ -215,12 +215,12 @@
             ]
           }) }}
         </div>
-        <h2 class="govuk-heading-m">Inquest</h2>
+        <h2 class="govuk-heading-m">{{ t("pages.apply.checkYourAnswers.sections.inquest") }}</h2>
         <div data-testid="proceedings-summary-list">
           {{ govukSummaryList({
             card: {
               title: {
-                text: "Proceedings"
+                text: t("pages.apply.checkYourAnswers.cards.proceedings")
               }
             },
             rows: [
@@ -230,8 +230,8 @@
                   items: [
                     {
                       href: "/apply/proceeding?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "proceeding"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.proceeding")
                     }
                   ]
                 }
@@ -243,13 +243,13 @@
           {{ govukSummaryList({
             card: {
               title: {
-                text: "Deceased details"
+                text: t("pages.apply.checkYourAnswers.cards.deceasedDetails")
               }
             },
             rows: [
               {
                 key: {
-                  text: "First name"
+                  text: t("pages.apply.checkYourAnswers.rows.firstName")
                 },
                 value: {
                   text: deceasedDetails.deceasedFirstName
@@ -258,15 +258,15 @@
                   items: [
                     {
                       href: "/apply/deceased-details/name?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "deceased first name"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.deceasedFirstName")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Last name"
+                  text: t("pages.apply.checkYourAnswers.rows.lastName")
                 },
                 value: {
                   text: deceasedDetails.deceasedLastName
@@ -275,15 +275,15 @@
                   items: [
                     {
                       href: "/apply/deceased-details/name?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "deceased last name"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.deceasedLastName")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Date of birth"
+                  text: t("pages.apply.checkYourAnswers.rows.dateOfBirth")
                 },
                 value: {
                   text: deceasedDetails.dateOfBirth
@@ -292,15 +292,15 @@
                   items: [
                     {
                       href: "/apply/deceased-details/dob?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "deceased date of birth"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.deceasedDateOfBirth")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Date of death"
+                  text: t("pages.apply.checkYourAnswers.rows.dateOfDeath")
                 },
                 value: {
                   text: deceasedDetails.dateOfDeath
@@ -309,15 +309,15 @@
                   items: [
                     {
                       href: "/apply/deceased-details/dod?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "deceased date of death"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.deceasedDateOfDeath")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Client relationship"
+                  text: t("pages.apply.checkYourAnswers.rows.clientRelationship")
                 },
                 value: {
                   text: deceasedDetails.deceasedClientRelationship
@@ -326,15 +326,15 @@
                   items: [
                     {
                       href: "/apply/deceased-details/client-relationship?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "client relationship"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.clientRelationship")
                     }
                   ]
                 }
               },
               {
                 key: {
-                  text: "Coroner’s reference"
+                  text: t("pages.apply.checkYourAnswers.rows.coronerReference")
                 },
                 value: {
                   text: deceasedDetails.deceasedCoronerReference
@@ -343,8 +343,8 @@
                   items: [
                     {
                       href: "/apply/deceased-details/coroner-reference?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "coroner’s reference"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.coronerReference")
                     }
                   ]
                 }
@@ -357,13 +357,13 @@
             {{ govukSummaryList({
               card: {
                 title: {
-                  text: "Linked case details"
+                  text: t("pages.apply.checkYourAnswers.cards.linkedCaseDetails")
                 }
               },
               rows: [
                 {
                   key: {
-                    text: "Details"
+                    text: t("pages.apply.checkYourAnswers.rows.details")
                   },
                   value: {
                     text: deceasedDetails.deceasedFurtherInformation
@@ -372,8 +372,8 @@
                     items: [
                       {
                         href: "/apply/deceased-details/further-information?from=check-your-answers",
-                        text: "Change",
-                        visuallyHiddenText: "linked case details"
+                        text: t("common.change"),
+                        visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.linkedCaseDetails")
                       }
                     ]
                   }
@@ -391,7 +391,7 @@
                 items: [
                   {
                     href: "/apply/public-authority?from=check-your-answers",
-                    text: "Change",
+                    text: t("common.change"),
                     visuallyHiddenText: publicAuthority.key.text
                   }
                 ]
@@ -401,7 +401,7 @@
           {{ govukSummaryList({
             card: {
               title: {
-                text: "Interested parties"
+                text: t("pages.apply.checkYourAnswers.cards.interestedParties")
               }
             },
             rows: interestedPartyRows
@@ -411,13 +411,13 @@
           {{ govukSummaryList({
             card: {
               title: {
-                text: "Coroner's letter"
+                text: t("pages.apply.checkYourAnswers.cards.coronersLetter")
               }
             },
             rows: [
               {
                 key: {
-                  text: "File name"
+                  text: t("pages.apply.checkYourAnswers.rows.fileName")
                 },
                 value: {
                   text: coronersLetterFileName
@@ -426,8 +426,8 @@
                   items: [
                     {
                       href: "/apply/upload-coroners-letter?from=check-your-answers",
-                      text: "Change",
-                      visuallyHiddenText: "coroner's letter"
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.coronersLetter")
                     }
                   ]
                 }
@@ -439,7 +439,7 @@
       <form method="post" action="/apply/check-your-answers">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}">
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           element: "button",
           type: "submit"
         }) }}

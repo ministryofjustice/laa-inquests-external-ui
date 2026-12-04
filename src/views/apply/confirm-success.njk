@@ -2,7 +2,7 @@
 {% from "govuk/components/panel/macro.njk" import govukPanel %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
-{% set pageHeading = "Your application has been submitted" %}
+{% set pageHeading = t("pages.apply.confirmSuccess.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% block content %}
@@ -11,21 +11,21 @@
   <div class="govuk-grid-row">
     {{ govukPanel({
       titleText: pageHeading,
-      html: "Application reference number<br><strong>" ~ (applicationReferenceNumber | escape) ~ "</strong>"
+      html: t("pages.apply.confirmSuccess.referenceLabel") ~ "<br><strong>" ~ (applicationReferenceNumber | escape) ~ "</strong>"
     }) }}
     <div class="govuk-grid-column-two-thirds">
-      <h2 class="govuk-heading-l govuk-!-padding-top-8">What happens next</h2>
+      <h2 class="govuk-heading-l govuk-!-padding-top-8">{{ t("pages.apply.confirmSuccess.whatHappensNextHeading") }}</h2>
       <p class="govuk-body">
-        We have sent you an email that contains details of the information you have entered.
+        {{ t("pages.apply.confirmSuccess.emailSent") }}
       </p>
       <p class="govuk-body">
-        You should print a copy of your application and ask your client to sign the declaration. Keep this on file in case it is requested by the Legal Aid Agency for audit purposes.
+        {{ t("pages.apply.confirmSuccess.printCopy") }}
       </p>
       <p class="govuk-body">
-        Your application will be reviewed by the Legal Aid Agency, and we will update you with our decision by email.
+        {{ t("pages.apply.confirmSuccess.reviewed") }}
       </p>
       {{ govukButton({
-        text: "Make a new application",
+        text: t("pages.apply.confirmSuccess.newApplicationButton"),
         href: "/apply",
         classes: "govuk-!-margin-top-6"
       }) }}

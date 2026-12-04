@@ -575,7 +575,7 @@ test.describe("Claim - final bill template", () => {
             r.url().includes("/claim/final-bill-template/upload") &&
             r.request().method() === "POST",
         ),
-        page.getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true }).click(),
+        page.getByRole("button", { name: "Upload file", exact: true }).click(),
       ]);
 
       expect(response.status()).toBe(400);

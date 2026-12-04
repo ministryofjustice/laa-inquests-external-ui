@@ -151,7 +151,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     page,
   }) => {
     await expect(
-      page.getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true }),
+      page.getByRole("button", {
+        name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+        exact: true,
+      }),
     ).toBeHidden();
     await expect(
       page.getByRole("button", { name: copy("common.continue"), exact: true }),
@@ -229,7 +232,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await page.goto("/apply/upload-coroners-letter");
     await expect(uploadedFile).toContainText(MOCK_UPLOADED_FILE_NAME);
     await expect(
-      uploadedFile.getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 }),
+      uploadedFile.getByRole("heading", {
+        name: copy(`${CORONERS_LETTER}.uploadedFiles`),
+        level: 2,
+      }),
     ).toBeVisible();
     await expect(uploadedFile.locator(".govuk-summary-list__row")).toHaveCount(
       1,
@@ -237,7 +243,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(fileInput).toBeDisabled();
     await uploadedFile
       .getByRole("button", {
-        name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
+        name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, {
+          filename: MOCK_UPLOADED_FILE_NAME,
+        }),
         exact: true,
       })
       .click();
@@ -283,7 +291,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         }),
       ).toHaveAttribute("name", "documents");
       await expect(
-        uploadForm.getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true }),
+        uploadForm.getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        }),
       ).toBeVisible();
       await expect(
         uploadForm.getByRole("button", {
@@ -338,7 +349,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         buffer: Buffer.from("coroners letter content"),
       });
       await page
-        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
+        .getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        })
         .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       await page
@@ -359,13 +373,19 @@ test.describe("Apply - upload correspondence from the coroner", () => {
           buffer: Buffer.from("coroners letter content"),
         });
       await page
-        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
+        .getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        })
         .click();
 
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       const uploadedFile = page.getByTestId("uploaded-coroners-letter");
       await expect(
-        uploadedFile.getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 }),
+        uploadedFile.getByRole("heading", {
+          name: copy(`${CORONERS_LETTER}.uploadedFiles`),
+          level: 2,
+        }),
       ).toBeVisible();
       await expect(
         uploadedFile.locator(".govuk-summary-list__row"),
@@ -377,7 +397,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       ).toBeVisible();
       await expect(
         page.getByRole("button", {
-          name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
+          name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, {
+            filename: MOCK_UPLOADED_FILE_NAME,
+          }),
           exact: true,
         }),
       ).toBeVisible();
@@ -394,11 +416,16 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       const input = page.locator('input[type="file"][name="documents"]');
       await input.setInputFiles(file);
       await page
-        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
+        .getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        })
         .click();
       await page
         .getByRole("button", {
-          name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
+          name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, {
+            filename: MOCK_UPLOADED_FILE_NAME,
+          }),
           exact: true,
         })
         .click();
@@ -406,7 +433,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       await expect(input).toBeEnabled();
       await input.setInputFiles(file);
       await page
-        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
+        .getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        })
         .click();
       await expect(page.getByTestId("uploaded-coroners-letter")).toContainText(
         MOCK_UPLOADED_FILE_NAME,
@@ -417,7 +447,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       page,
     }) => {
       await page
-        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
+        .getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        })
         .click();
       await expect(page.getByRole("alert")).toContainText(
         CORONERS_LETTER_ERROR.NO_FILE_CHOSEN,
@@ -432,7 +465,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         buffer: Buffer.from("coroners letter content"),
       });
       await page
-        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
+        .getByRole("button", {
+          name: copy(`${CORONERS_LETTER}.uploadFileButton`),
+          exact: true,
+        })
         .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       await page
@@ -458,7 +494,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     });
 
     await expect(
-      uploadedFile.getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 }),
+      uploadedFile.getByRole("heading", {
+        name: copy(`${CORONERS_LETTER}.uploadedFiles`),
+        level: 2,
+      }),
     ).toBeVisible();
     const row = uploadedFile.locator(".govuk-summary-list__row");
     await expect(row).toHaveCount(1);
@@ -467,7 +506,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     );
     await expect(
       row.getByRole("button", {
-        name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
+        name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, {
+          filename: MOCK_UPLOADED_FILE_NAME,
+        }),
         exact: true,
       }),
     ).toBeVisible();
@@ -476,7 +517,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       .getByText(copy(`${CORONERS_LETTER}.filenameRule`))
       .boundingBox();
     const uploadedFilesHeading = await page
-      .getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 })
+      .getByRole("heading", {
+        name: copy(`${CORONERS_LETTER}.uploadedFiles`),
+        level: 2,
+      })
       .boundingBox();
     const uploadLabel = await page
       .locator("label.govuk-label[for='documents']")
