@@ -1,4 +1,5 @@
 import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
+import type { SubmissionLockPort } from "#src/ports/source/SubmissionLock.port.js";
 import { SubmitApplicationRequestSchema } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.schema.js";
 import type { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
 import type { ConfirmationSessionState } from "#src/use-cases/apply/confirmation/models/confirmationSessionState.types.js";
@@ -10,25 +11,41 @@ import {
   CORRESPONDENCE_RECIPIENT_TYPE,
 } from "#src/infrastructure/locales/constants.js";
 
-interface SubmitApplicationSuccess {
-  laaReference: string;
-}
+export type SubmitApplicationResult =
+  | { status: "SUBMITTED"; laaReference: string }
+  | { status: "ALREADY_IN_PROGRESS" };
 
 export class SubmitApplicationUseCase {
   applySubmitPort: ApplySubmitPort;
+  submissionLockPort: SubmissionLockPort;
 
-  constructor(applySubmitPort: ApplySubmitPort) {
+  constructor(
+    applySubmitPort: ApplySubmitPort,
+    submissionLockPort: SubmissionLockPort,
+  ) {
     this.applySubmitPort = applySubmitPort;
+    this.submissionLockPort = submissionLockPort;
   }
 
   async execute(
     state: ConfirmationSessionState,
-  ): Promise<SubmitApplicationSuccess> {
-    const body = this.#generateSubmitBody(state);
-    return await this.applySubmitPort.submitApplication(
-      body,
-      state.accessToken,
-    );
+    lockKey: string,
+  ): Promise<SubmitApplicationResult> {
+    const acquired = await this.submissionLockPort.tryAcquire(lockKey);
+    if (!acquired) {
+      return { status: "ALREADY_IN_PROGRESS" };
+    }
+
+    try {
+      const body = this.#generateSubmitBody(state);
+      const { laaReference } = await this.applySubmitPort.submitApplication(
+        body,
+        state.accessToken,
+      );
+      return { status: "SUBMITTED", laaReference };
+    } finally {
+      await this.submissionLockPort.release(lockKey);
+    }
   }
 
   #generateSubmitBody(

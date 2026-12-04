@@ -108,6 +108,11 @@ import { DownloadEvidenceAdaptor } from "#src/adaptors/presenters/claim/Download
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { createApplicationDeclarationRouter } from "#src/infrastructure/express/routes/apply/applicationDeclaration.router.js";
 import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/ApplicationDeclaration/ApplicationDeclaration.adaptor.js";
+import { RedisSubmissionLockAdaptor } from "#src/adaptors/source/redis/SubmissionLock.adaptor.js";
+import { InMemorySubmissionLockAdaptor } from "#src/adaptors/source/memory/SubmissionLock.adaptor.js";
+import { getSharedRedisClient } from "#src/infrastructure/express/session/redisClient.js";
+import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
+import { SUBMISSION_LOCK_TTL_MS } from "#src/infrastructure/locales/constants.js";
 
 const DEV_AUTH_BYPASS_MODULE_PATH =
   "#public/src/infrastructure/express/middleware/auth/devAuthBypass.js";
@@ -260,11 +265,21 @@ const submitApplicationSource = new SubmitApplicationAdaptor(
   config.SUBMIT_PAYLOAD_DEBUG_ENABLED,
 );
 
+const sharedRedisClient = getSharedRedisClient();
+const submissionLock =
+  sharedRedisClient === undefined
+    ? new InMemorySubmissionLockAdaptor()
+    : new RedisSubmissionLockAdaptor(sharedRedisClient, SUBMISSION_LOCK_TTL_MS);
+
 const confirmationFormatter = new Formatter();
 const sessionHelper = new SessionHelper();
+const submitApplicationUseCase = new SubmitApplicationUseCase(
+  submitApplicationSource,
+  submissionLock,
+);
 const confirmationAdaptor = new ConfirmationAdaptor(
   confirmationFormatter,
-  submitApplicationSource,
+  submitApplicationUseCase,
   sessionHelper,
 );
 

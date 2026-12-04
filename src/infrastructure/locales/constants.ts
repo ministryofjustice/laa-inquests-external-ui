@@ -2,6 +2,10 @@
 
 export const MAX_CHARACTER_LENGTH = 100;
 
+export const SUBMISSION_LOCK_KEY_PREFIX = "inquests:submit-lock";
+// Must stay longer than the submit API call; it only matters if a release fails.
+export const SUBMISSION_LOCK_TTL_MS = 60000;
+
 export const SERVICE_UNAVAILABLE_MESSAGE =
   "Service unavailable. Please try again later.";
 
