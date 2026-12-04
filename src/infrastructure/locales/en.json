@@ -10,6 +10,7 @@
     "yes": "Yes",
     "no": "No",
     "continue": "Continue",
+    "uploadInProgress": "Your files are still uploading. Wait for them to finish, then select Continue again.",
     "error": "Error",
     "warning": "Warning",
     "errorSummaryTitle": "There is a problem"
