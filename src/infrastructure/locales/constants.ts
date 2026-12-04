@@ -824,6 +824,11 @@ export const CLIENT_DECLARATION_ERROR = {
     "You need to confirm the declaration to submit this application",
 };
 
+export const VALIDATE_APPLICATION_ERROR = {
+  NO_CORONERS_LETTER:
+    "A coroner's letter is required to submit this application",
+};
+
 export const OFFICE_ACCOUNTS_ERROR = {
   NO_OFFICE_SELECTED: "Select an office",
 };

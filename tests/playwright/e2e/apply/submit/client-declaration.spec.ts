@@ -7,6 +7,7 @@ import {
   validateFormAttributes,
   validateHeader,
 } from "../../../utils/govuk-validators.js";
+import { coronersLetterUpload } from "../../../utils/coroners-letter-upload.js";
 
 const previousPage = "/apply/check-your-answers";
 const currentPage = "/apply/confirmation/client-declaration";
@@ -106,22 +107,6 @@ test.describe("Provider can", () => {
     const continueNextPage = async (formTestId: string): Promise<void> => {
       const form = await page.getByTestId(formTestId);
       await continueToNextPage(form, page);
-    };
-
-    const uploadDummyCoronersLetter = async (): Promise<void> => {
-      await Promise.all([
-        page.waitForResponse(
-          (response) =>
-            response.url().includes("/apply/upload-coroners-letter/upload") &&
-            response.request().method() === "POST" &&
-            response.status() === 302,
-        ),
-        page.setInputFiles('input[type="file"][name="documents"]', {
-          name: "dummy-coroners-letter.pdf",
-          mimeType: "application/pdf",
-          buffer: Buffer.from("dummy coroners letter content"),
-        }),
-      ]);
     };
 
     await page.goto("/apply/office-accounts");
@@ -253,7 +238,7 @@ test.describe("Provider can", () => {
     await page.waitForLoadState("domcontentloaded");
     await expect(page.url()).toContain("/apply/upload-coroners-letter");
 
-    await uploadDummyCoronersLetter();
+    await coronersLetterUpload(page).upload();
     await continueNextPage("upload-coroners-letter-form");
     await expect(page.url()).toContain("/apply/check-your-answers");
 
