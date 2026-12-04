@@ -41,19 +41,19 @@
                             classes: "govuk-input--width-2",
                             name: "day",
                             value: lastWorkingDate.day,
-                            attributes: { maxlength: 2 }
+                            attributes: { maxlength: maxDateDayLength }
                         },
                         {
                             classes: "govuk-input--width-2",
                             name: "month",
                             value: lastWorkingDate.month,
-                            attributes: { maxlength: 2 }
+                            attributes: { maxlength: maxDateMonthLength }
                         },
                         {
                             classes: "govuk-input--width-4",
                             name: "year",
                             value: lastWorkingDate.year,
-                            attributes: { maxlength: 4 }
+                            attributes: { maxlength: maxDateYearLength }
                         }
                     ]
                 }) }}

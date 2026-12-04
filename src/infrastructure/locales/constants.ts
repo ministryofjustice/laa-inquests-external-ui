@@ -227,6 +227,8 @@ export const CONTROL_CHARACTERS_REGEX = /[\p{Cc}\p{Cf}]/v;
 export const REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX =
   /^(?:[A-Za-z0-9][A-Za-z0-9 .\/\-]*)?$/v;
 
+export const MAX_APP_REF_LENGTH = 11;
+
 export const DATE_MONTH_INDEX_OFFSET = 1;
 export const MAX_DATE_DAY_LENGTH = 2;
 export const MAX_DATE_MONTH_LENGTH = 2;
