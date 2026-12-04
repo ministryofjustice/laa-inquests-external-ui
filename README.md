@@ -201,6 +201,14 @@ rather than returning immediately to the summary. Final-bill cost templates are
 shown in the summary only for final bills. Switching to a POA does not delete the
 uploaded template.
 
+### Continuing during file uploads
+
+On the claims evidence and final-bill template pages, selecting Continue while
+files are uploading shows a waiting message. Once the upload queue has finished,
+the user selects Continue again; the page does not proceed automatically. Upload
+errors remain visible. The coroner's letter upload disables Continue while its
+full-page upload is in progress.
+
 ### GitHub Actions
 
 - These have been disabled in this GitHub template repo. Make sure you enable them when setting up your project.
