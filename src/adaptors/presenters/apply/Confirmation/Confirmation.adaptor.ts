@@ -141,7 +141,6 @@ export class ConfirmationAdaptor {
     const { session } = req;
     const submission = await this.submitApplicationUseCase.execute(
       sessionState,
-      // Per application, so a lock left by a previous application cannot block this one.
       `${req.sessionID}:${req.session.applicationId ?? ""}`,
     );
     if (submission.status === "ALREADY_IN_PROGRESS") {
@@ -194,7 +193,6 @@ export class ConfirmationAdaptor {
     });
     this.sessionHelper.clearFormData(req);
     if (applicationReferenceNumber !== "") {
-      // Kept so a repeat submission of this application redirects here instead of erroring.
       req.session.applicationReferenceNumber = applicationReferenceNumber;
     }
   }

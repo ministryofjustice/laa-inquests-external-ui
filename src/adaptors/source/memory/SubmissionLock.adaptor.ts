@@ -1,6 +1,5 @@
 import type { SubmissionLockPort } from "#src/ports/source/SubmissionLock.port.js";
 
-// For local runs without Redis. Locks are per process, so not for production.
 export class InMemorySubmissionLockAdaptor implements SubmissionLockPort {
   readonly #heldKeys = new Set<string>();
 
