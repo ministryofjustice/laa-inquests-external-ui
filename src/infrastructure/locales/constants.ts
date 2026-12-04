@@ -798,7 +798,8 @@ export const CLIENT_DECLARATION_ERROR = {
 };
 
 export const VALIDATE_APPLICATION_ERROR = {
-  NO_CORONERS_LETTER: "Coroner's letter is required to submit this application",
+  NO_CORONERS_LETTER:
+    "A coroner's letter is required to submit this application",
 };
 
 export const OFFICE_ACCOUNTS_ERROR = {

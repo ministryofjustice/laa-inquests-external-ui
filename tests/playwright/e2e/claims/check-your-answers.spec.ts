@@ -376,6 +376,10 @@ test.describe("Claim - confirm and submit", () => {
       page.getByRole("heading", { name: "There is a problem" }),
     ).toBeVisible();
     await expect(page.getByText("Claim evidence is required")).toBeVisible();
+    await expect(page.getByText("Claim evidence is required")).toHaveAttribute(
+      "href",
+      "#evidence-change-link",
+    );
   });
 
   test("displays a 'There is a problem' error summary when the API returns a 422", async ({
