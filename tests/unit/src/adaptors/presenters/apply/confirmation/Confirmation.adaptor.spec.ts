@@ -4,8 +4,10 @@ import type { Request, Response } from "express";
 import { ConfirmationAdaptor } from "#src/adaptors/presenters/apply/Confirmation/Confirmation.adaptor.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
+import type { SubmissionLockPort } from "#src/ports/source/SubmissionLock.port.js";
 import { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { v4 as uuidv4 } from "uuid";
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
 import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
@@ -14,6 +16,7 @@ describe("Confirmation adaptor", () => {
   let confirmationFormatter: Formatter;
   let sessionHelper: StubbedInstance<SessionHelper>;
   let applySubmitPortStub: StubbedInstance<ApplySubmitPort>;
+  let submissionLockStub: StubbedInstance<SubmissionLockPort>;
 
   let confirmationAdaptor: ConfirmationAdaptor;
   let responseStub: StubbedInstance<Response>;
@@ -28,9 +31,12 @@ describe("Confirmation adaptor", () => {
     applySubmitPortStub = stubInterface<ApplySubmitPort>();
     confirmationFormatter = new Formatter();
     sessionHelper = stubInterface<SessionHelper>();
+    submissionLockStub = stubInterface<SubmissionLockPort>();
+    submissionLockStub.tryAcquire.resolves(true);
+    submissionLockStub.release.resolves();
     confirmationAdaptor = new ConfirmationAdaptor(
       confirmationFormatter,
-      applySubmitPortStub,
+      new SubmitApplicationUseCase(applySubmitPortStub, submissionLockStub),
       sessionHelper,
     );
     responseStub.locals = {
@@ -349,6 +355,17 @@ describe("Confirmation adaptor", () => {
     assert.equal(sessionHelper.clearFormData.callCount, 1);
   });
 
+  it("keeps the application reference number after rendering confirm success page", () => {
+    requestStub.session.applicationReferenceNumber = "L-ABC-123";
+    sessionHelper.clearFormData.callsFake((req: Request) => {
+      req.session.applicationReferenceNumber = undefined;
+    });
+
+    confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
+
+    assert.equal(requestStub.session.applicationReferenceNumber, "L-ABC-123");
+  });
+
   describe("renderClientDeclarationForm", () => {
     it("initiates render of view", () => {
       confirmationAdaptor.renderClientDeclarationForm(
@@ -395,6 +412,54 @@ describe("Confirmation adaptor", () => {
     beforeEach(() => {
       requestStub.session.coronersLetterId = testCoronersLetterId;
       requestStub.session.coronersLetterFileName = testCoronersLetterFileName;
+    });
+
+    it("redirects to the success page without resubmitting when the application has already been submitted", async () => {
+      requestStub.body["client-declaration-confirmation"] = "true";
+      requestStub.session.applicationReferenceNumber = "L-ABC-123";
+
+      await confirmationAdaptor.processClientDeclarationForm(
+        requestStub,
+        responseStub,
+      );
+
+      assert.equal(applySubmitPortStub.submitApplication.callCount, 0);
+      assert.equal(sessionHelper.clearFormData.callCount, 0);
+      assert.deepEqual(responseStub.redirect.getCall(0).args, [
+        "/apply/confirmation/success",
+      ]);
+    });
+
+    it("redirects to the success page without submitting when another submission is in progress", async () => {
+      requestStub.body["client-declaration-confirmation"] = "true";
+      submissionLockStub.tryAcquire.resolves(false);
+
+      await confirmationAdaptor.processClientDeclarationForm(
+        requestStub,
+        responseStub,
+      );
+
+      assert.equal(applySubmitPortStub.submitApplication.callCount, 0);
+      assert.equal(sessionHelper.clearFormData.callCount, 0);
+      assert.deepEqual(responseStub.redirect.getCall(0).args, [
+        "/apply/confirmation/success",
+      ]);
+    });
+
+    it("locks the submission to this session and application", async () => {
+      requestStub.body["client-declaration-confirmation"] = "true";
+      (requestStub as { sessionID: string }).sessionID = "session-id";
+      requestStub.session.applicationId = "application-id";
+      submissionLockStub.tryAcquire.resolves(false);
+
+      await confirmationAdaptor.processClientDeclarationForm(
+        requestStub,
+        responseStub,
+      );
+
+      assert.deepEqual(submissionLockStub.tryAcquire.getCall(0).args, [
+        "session-id:application-id",
+      ]);
     });
 
     it("re-renders declaration form with error when declaration checkbox is not selected", async () => {

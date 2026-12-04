@@ -2,7 +2,6 @@ import type { Request, Response } from "express";
 import type { Formatter } from "#src/utils/Formatter.js";
 import { CORRESPONDENCE_ADDRESS_SOURCE } from "#src/infrastructure/locales/constants.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
 import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import type {
   ClientDeclarationFormData,
@@ -16,7 +15,7 @@ import {
 import { ConfirmationSessionStateMapper } from "#src/use-cases/apply/confirmation/ConfirmationSessionState.mapper.js";
 import { ValidateApplicationUseCase } from "#src/use-cases/apply/confirmation/ValidateApplication.useCase.js";
 import { ValidateClientDeclarationUseCase } from "#src/use-cases/apply/confirmation/ValidateClientDeclaration.useCase.js";
-import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
+import type { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 
@@ -24,7 +23,6 @@ interface ConfirmationUseCases {
   buildCheckYourAnswers: BuildCheckYourAnswersUseCase;
   validateApplication: ValidateApplicationUseCase;
   validateClientDeclaration: ValidateClientDeclarationUseCase;
-  submitApplication: SubmitApplicationUseCase;
   confirmationSessionStateMapper: ConfirmationSessionStateMapper;
 }
 
@@ -39,16 +37,15 @@ export class ConfirmationAdaptor {
 
   constructor(
     formatter: Formatter,
-    applySubmitPort: ApplySubmitPort,
+    submitApplicationUseCase: SubmitApplicationUseCase,
     sessionHelper: SessionHelper,
     useCases?: Partial<ConfirmationUseCases>,
   ) {
-    const resolvedUseCases = this.#resolveUseCases(applySubmitPort, useCases);
+    const resolvedUseCases = this.#resolveUseCases(useCases);
     const {
       buildCheckYourAnswers,
       validateApplication,
       validateClientDeclaration,
-      submitApplication,
       confirmationSessionStateMapper,
     } = resolvedUseCases;
 
@@ -57,24 +54,19 @@ export class ConfirmationAdaptor {
     this.buildCheckYourAnswersUseCase = buildCheckYourAnswers;
     this.validateApplicationUseCase = validateApplication;
     this.validateClientDeclarationUseCase = validateClientDeclaration;
-    this.submitApplicationUseCase = submitApplication;
+    this.submitApplicationUseCase = submitApplicationUseCase;
     this.confirmationSessionStateMapper = confirmationSessionStateMapper;
   }
 
   #resolveUseCases(
-    applySubmitPort: ApplySubmitPort,
     useCases?: Partial<ConfirmationUseCases>,
   ): ConfirmationUseCases {
     const defaultValidateClientDeclarationUseCase =
       new ValidateClientDeclarationUseCase();
-    const defaultSubmitApplicationUseCase = new SubmitApplicationUseCase(
-      applySubmitPort,
-    );
     const defaultUseCases: ConfirmationUseCases = {
       buildCheckYourAnswers: new BuildCheckYourAnswersUseCase(),
       validateApplication: new ValidateApplicationUseCase(),
       validateClientDeclaration: defaultValidateClientDeclarationUseCase,
-      submitApplication: defaultSubmitApplicationUseCase,
       confirmationSessionStateMapper: new ConfirmationSessionStateMapper(),
     };
 
@@ -133,6 +125,11 @@ export class ConfirmationAdaptor {
     req: Request,
     res: Response,
   ): Promise<void> {
+    if (typeof req.session.applicationReferenceNumber === "string") {
+      res.redirect("/apply/confirmation/success");
+      return;
+    }
+
     const { "client-declaration-confirmation": declarationConfirmation } =
       req.body as ClientDeclarationFormData;
     const sessionState = this.#getConfirmationSessionState(req);
@@ -158,8 +155,17 @@ export class ConfirmationAdaptor {
     }
 
     const { session } = req;
-    const { laaReference } =
-      await this.submitApplicationUseCase.execute(sessionState);
+    const submission = await this.submitApplicationUseCase.execute(
+      sessionState,
+      // Per application, so a lock left by a previous application cannot block this one.
+      `${req.sessionID}:${req.session.applicationId ?? ""}`,
+    );
+    if (submission.status === "ALREADY_IN_PROGRESS") {
+      res.redirect("/apply/confirmation/success");
+      return;
+    }
+
+    const { laaReference } = submission;
     logger.logInfo({
       functionName: "confirmation_presenter",
       message: "Application submitted",
@@ -214,6 +220,10 @@ export class ConfirmationAdaptor {
       applicationReferenceNumber,
     });
     this.sessionHelper.clearFormData(req);
+    if (applicationReferenceNumber !== "") {
+      // Kept so a repeat submission of this application redirects here instead of erroring.
+      req.session.applicationReferenceNumber = applicationReferenceNumber;
+    }
   }
 
   #getConfirmationSessionState(req: Request): ConfirmationSessionState {
