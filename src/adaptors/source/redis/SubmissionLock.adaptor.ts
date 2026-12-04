@@ -41,7 +41,6 @@ export class RedisSubmissionLockAdaptor implements SubmissionLockPort {
     try {
       await this.#redis.del(this.#lockKey(key));
     } catch (err) {
-      // Not rethrown: the lock expires on its own after the TTL.
       this.#logFailure(err, "DEL", startedAt);
     }
   }
