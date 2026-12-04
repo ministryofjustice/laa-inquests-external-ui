@@ -86,7 +86,7 @@ export class CounselNumberAdaptor {
           completeStepAndRedirect(
             req as Request,
             res,
-            "/claim/end-date",
+            "/claim/last-working-date",
             JOURNEY_TYPES.CLAIM,
           );
         }

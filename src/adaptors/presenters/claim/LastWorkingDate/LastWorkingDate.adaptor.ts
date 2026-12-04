@@ -5,16 +5,16 @@ import {
   EMPTY_ARR_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import type {
-  EndDateFormData,
-  EndDateValidator,
-} from "#src/adaptors/presenters/claim/EndDate/EndDate.validator.js";
+  LastWorkingDateFormData,
+  LastWorkingDateValidator,
+} from "#src/adaptors/presenters/claim/LastWorkingDate/LastWorkingDate.validator.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 
-export class EndDateAdaptor {
-  readonly #formValidator: EndDateValidator;
+export class LastWorkingDateAdaptor {
+  readonly #formValidator: LastWorkingDateValidator;
 
-  constructor(formValidator: EndDateValidator) {
+  constructor(formValidator: LastWorkingDateValidator) {
     this.#formValidator = formValidator;
   }
 
@@ -32,19 +32,19 @@ export class EndDateAdaptor {
 
     const backHref = this.#resolveBackHref(req);
 
-    res.render("claim/end-date", {
+    res.render("claim/last-working-date", {
       csrfToken,
       backHref,
-      endDate: {
-        day: req.session.claim?.endDateDay,
-        month: req.session.claim?.endDateMonth,
-        year: req.session.claim?.endDateYear,
+      lastWorkingDate: {
+        day: req.session.claim?.lastWorkingDateDay,
+        month: req.session.claim?.lastWorkingDateMonth,
+        year: req.session.claim?.lastWorkingDateYear,
       },
     });
   }
 
   processForm(
-    req: TypedRequestBody<Partial<EndDateFormData>>,
+    req: TypedRequestBody<Partial<LastWorkingDateFormData>>,
     res: Response,
   ): void {
     const {
@@ -53,31 +53,33 @@ export class EndDateAdaptor {
 
     const {
       body: {
-        "end-date-day": day,
-        "end-date-month": month,
-        "end-date-year": year,
+        "last-working-date-day": day,
+        "last-working-date-month": month,
+        "last-working-date-year": year,
       },
     } = req;
 
-    const errorSummaries = this.#formValidator.validateEndDate(req.body);
+    const errorSummaries = this.#formValidator.validateLastWorkingDate(
+      req.body,
+    );
 
     if (Object.keys(errorSummaries).length > EMPTY_ARR_LENGTH) {
       const backHref = this.#resolveBackHref(req);
 
-      res.render("claim/end-date", {
+      res.render("claim/last-working-date", {
         csrfToken,
         backHref,
         errorSummaries,
-        endDate: { day, month, year },
+        lastWorkingDate: { day, month, year },
       });
       return;
     }
 
     req.session.claim = {
       ...req.session.claim,
-      endDateDay: day,
-      endDateMonth: month,
-      endDateYear: year,
+      lastWorkingDateDay: day,
+      lastWorkingDateMonth: month,
+      lastWorkingDateYear: year,
     };
 
     if (req.session.claim.returnToCheckYourAnswers === true) {

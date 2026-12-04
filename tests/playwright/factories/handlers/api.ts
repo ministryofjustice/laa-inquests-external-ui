@@ -338,7 +338,11 @@ export const apiHandlers = [
     const url = new URL(request.url);
     const pathParts = url.pathname.split("/");
     const laaReference = pathParts[pathParts.indexOf("applications") + 1];
-    const body = (await request.json()) as { claimEvidenceIds?: unknown };
+    const body = (await request.json()) as {
+      claimEvidenceIds?: unknown;
+      claimType?: unknown;
+      lastWorkingDate?: unknown;
+    };
 
     if (
       !Array.isArray(body.claimEvidenceIds) ||
@@ -346,6 +350,23 @@ export const apiHandlers = [
     ) {
       return HttpResponse.json(
         { errorCode: "MISSING_CLAIM_EVIDENCE" },
+        { status: 422 },
+      );
+    }
+
+    if (
+      body.claimType === "FINAL_BILL" &&
+      typeof body.lastWorkingDate !== "string"
+    ) {
+      return HttpResponse.json(
+        { errorCode: "MISSING_COUNSEL_DETAILS" },
+        { status: 422 },
+      );
+    }
+
+    if (body.claimType !== "FINAL_BILL" && body.lastWorkingDate != null) {
+      return HttpResponse.json(
+        { errorCode: "COUNSEL_DETAILS_NOT_ALLOWED" },
         { status: 422 },
       );
     }

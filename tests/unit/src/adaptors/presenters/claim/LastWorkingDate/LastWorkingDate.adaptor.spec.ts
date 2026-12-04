@@ -1,14 +1,16 @@
 import { strict as assert } from "assert";
 import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
-import { EndDateAdaptor } from "#src/adaptors/presenters/claim/EndDate/EndDate.adaptor.js";
-import { EndDateValidator } from "#src/adaptors/presenters/claim/EndDate/EndDate.validator.js";
-import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { LastWorkingDateAdaptor } from "#src/adaptors/presenters/claim/LastWorkingDate/LastWorkingDate.adaptor.js";
+import { LastWorkingDateValidator } from "#src/adaptors/presenters/claim/LastWorkingDate/LastWorkingDate.validator.js";
+import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
-describe("EndDate adaptor", () => {
+describe("LastWorkingDate adaptor", () => {
   describe("renderForm", () => {
-    it("renders the end date form with csrf token", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+    it("renders the last working date form with csrf token", () => {
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -20,13 +22,15 @@ describe("EndDate adaptor", () => {
 
       assert.equal(responseStub.render.callCount, 1);
       const renderArgs = responseStub.render.getCall(0).args;
-      assert.equal(renderArgs[0], "claim/end-date");
+      assert.equal(renderArgs[0], "claim/last-working-date");
       const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
       assert.equal(viewModel.csrfToken, "test-token");
     });
 
     it("renders the form with the back link set to counsel-pay-confirmation", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -43,7 +47,9 @@ describe("EndDate adaptor", () => {
     });
 
     it("renders the form with the back link set to counsel-number when zero counsel was selected", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -60,7 +66,9 @@ describe("EndDate adaptor", () => {
     });
 
     it("renders the form with the back link set to check-your-answers when from=check-your-answers", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -78,32 +86,39 @@ describe("EndDate adaptor", () => {
     });
 
     it("renders the form with existing session values pre-populated", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
-        endDateDay: "21",
-        endDateMonth: "3",
-        endDateYear: "2026",
+        lastWorkingDateDay: "21",
+        lastWorkingDateMonth: "3",
+        lastWorkingDateYear: "2026",
       };
 
       adaptor.renderForm(requestStub, responseStub);
 
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, unknown>;
-      const endDate = viewModel.endDate as Record<string, unknown>;
-      assert.equal(endDate.day, "21");
-      assert.equal(endDate.month, "3");
-      assert.equal(endDate.year, "2026");
+      const lastWorkingDate = viewModel.lastWorkingDate as Record<
+        string,
+        unknown
+      >;
+      assert.equal(lastWorkingDate.day, "21");
+      assert.equal(lastWorkingDate.month, "3");
+      assert.equal(lastWorkingDate.year, "2026");
     });
   });
 
   describe("processForm", () => {
-    it("saves the end date to session and redirects to /claim/inquest-outcome when date is in the past and not from check-your-answers", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+    it("saves the last working date to session and redirects to /claim/inquest-outcome when date is in the past and not from check-your-answers", () => {
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -111,16 +126,16 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {};
       requestStub.body = {
-        "end-date-day": "21",
-        "end-date-month": "3",
-        "end-date-year": "2026",
+        "last-working-date-day": "21",
+        "last-working-date-month": "3",
+        "last-working-date-year": "2026",
       };
 
       adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(requestStub.session.claim.endDateDay, "21");
-      assert.equal(requestStub.session.claim.endDateMonth, "3");
-      assert.equal(requestStub.session.claim.endDateYear, "2026");
+      assert.equal(requestStub.session.claim.lastWorkingDateDay, "21");
+      assert.equal(requestStub.session.claim.lastWorkingDateMonth, "3");
+      assert.equal(requestStub.session.claim.lastWorkingDateYear, "2026");
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
       assert.equal(redirectUrl, "/claim/inquest-outcome");
@@ -129,7 +144,9 @@ describe("EndDate adaptor", () => {
     });
 
     it("redirects to /claim/check-your-answers when returnToCheckYourAnswers flag is set", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -137,9 +154,9 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = { returnToCheckYourAnswers: true };
       requestStub.body = {
-        "end-date-day": "21",
-        "end-date-month": "3",
-        "end-date-year": "2026",
+        "last-working-date-day": "21",
+        "last-working-date-month": "3",
+        "last-working-date-year": "2026",
       };
 
       adaptor.processForm(requestStub, responseStub);
@@ -150,8 +167,10 @@ describe("EndDate adaptor", () => {
       assert.equal(requestStub.session.lastCompletedStepIndex, 17);
     });
 
-    it("preserves existing claim session data when saving the end date", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+    it("preserves existing claim session data when saving the last working date", () => {
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -159,22 +178,24 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = { type: "FINAL_BILL", subtype: "POA" };
       requestStub.body = {
-        "end-date-day": "1",
-        "end-date-month": "6",
-        "end-date-year": "2025",
+        "last-working-date-day": "1",
+        "last-working-date-month": "6",
+        "last-working-date-year": "2025",
       };
 
       adaptor.processForm(requestStub, responseStub);
 
       assert.equal(requestStub.session.claim.type, "FINAL_BILL");
       assert.equal(requestStub.session.claim.subtype, "POA");
-      assert.equal(requestStub.session.claim.endDateDay, "1");
-      assert.equal(requestStub.session.claim.endDateMonth, "6");
-      assert.equal(requestStub.session.claim.endDateYear, "2025");
+      assert.equal(requestStub.session.claim.lastWorkingDateDay, "1");
+      assert.equal(requestStub.session.claim.lastWorkingDateMonth, "6");
+      assert.equal(requestStub.session.claim.lastWorkingDateYear, "2025");
     });
 
     it("re-renders the form with an error when the date is empty", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -182,26 +203,29 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {};
       requestStub.body = {
-        "end-date-day": "",
-        "end-date-month": "",
-        "end-date-year": "",
+        "last-working-date-day": "",
+        "last-working-date-month": "",
+        "last-working-date-year": "",
       };
 
       adaptor.processForm(requestStub, responseStub);
 
       assert.equal(responseStub.render.callCount, 1);
       const renderArgs = responseStub.render.getCall(0).args;
-      assert.equal(renderArgs[0], "claim/end-date");
+      assert.equal(renderArgs[0], "claim/last-working-date");
       const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
       assert.deepEqual(
-        (viewModel.errorSummaries as Record<string, unknown>).endDateInputError,
-        { text: END_DATE_ERROR.MISSING_END_DATE },
+        (viewModel.errorSummaries as Record<string, unknown>)
+          .lastWorkingDateInputError,
+        { text: LAST_WORKING_DATE_ERROR.MISSING_LAST_WORKING_DATE },
       );
       assert.equal(responseStub.redirect.callCount, 0);
     });
 
     it("redirects to /claim/inquest-outcome page when the date of the last working date is today", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -210,9 +234,9 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {};
       requestStub.body = {
-        "end-date-day": String(today.getDate()),
-        "end-date-month": String(today.getMonth() + 1),
-        "end-date-year": String(today.getFullYear()),
+        "last-working-date-day": String(today.getDate()),
+        "last-working-date-month": String(today.getMonth() + 1),
+        "last-working-date-year": String(today.getFullYear()),
       };
 
       adaptor.processForm(requestStub, responseStub);
@@ -224,7 +248,9 @@ describe("EndDate adaptor", () => {
     });
 
     it("re-renders the form with an error when the date is in the future", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -232,9 +258,9 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {};
       requestStub.body = {
-        "end-date-day": "1",
-        "end-date-month": "1",
-        "end-date-year": "2099",
+        "last-working-date-day": "1",
+        "last-working-date-month": "1",
+        "last-working-date-year": "2099",
       };
 
       adaptor.processForm(requestStub, responseStub);
@@ -243,14 +269,17 @@ describe("EndDate adaptor", () => {
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, unknown>;
       assert.deepEqual(
-        (viewModel.errorSummaries as Record<string, unknown>).endDateInputError,
-        { text: END_DATE_ERROR.FUTURE_END_DATE },
+        (viewModel.errorSummaries as Record<string, unknown>)
+          .lastWorkingDateInputError,
+        { text: LAST_WORKING_DATE_ERROR.FUTURE_LAST_WORKING_DATE },
       );
       assert.equal(responseStub.redirect.callCount, 0);
     });
 
     it("re-renders the form with submitted values when validation fails", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -258,23 +287,28 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {};
       requestStub.body = {
-        "end-date-day": "32",
-        "end-date-month": "13",
-        "end-date-year": "2025",
+        "last-working-date-day": "32",
+        "last-working-date-month": "13",
+        "last-working-date-year": "2025",
       };
 
       adaptor.processForm(requestStub, responseStub);
 
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, unknown>;
-      const endDate = viewModel.endDate as Record<string, unknown>;
-      assert.equal(endDate.day, "32");
-      assert.equal(endDate.month, "13");
-      assert.equal(endDate.year, "2025");
+      const lastWorkingDate = viewModel.lastWorkingDate as Record<
+        string,
+        unknown
+      >;
+      assert.equal(lastWorkingDate.day, "32");
+      assert.equal(lastWorkingDate.month, "13");
+      assert.equal(lastWorkingDate.year, "2025");
     });
 
     it("includes the correct back link when re-rendering with validation errors from check-your-answers", () => {
-      const adaptor = new EndDateAdaptor(new EndDateValidator());
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -282,9 +316,9 @@ describe("EndDate adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = { returnToCheckYourAnswers: true };
       requestStub.body = {
-        "end-date-day": "32",
-        "end-date-month": "13",
-        "end-date-year": "2025",
+        "last-working-date-day": "32",
+        "last-working-date-month": "13",
+        "last-working-date-year": "2025",
       };
 
       adaptor.processForm(requestStub, responseStub);

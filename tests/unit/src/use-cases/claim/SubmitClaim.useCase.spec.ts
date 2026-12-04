@@ -207,6 +207,46 @@ describe("SubmitClaimUseCase", () => {
     );
   });
 
+  for (const errorCode of [
+    "MISSING_COUNSEL_DETAILS",
+    "COUNSEL_DETAILS_NOT_ALLOWED",
+    "LAST_WORKING_DATE_IN_FUTURE",
+  ] as const) {
+    it(`returns VALIDATION_FAILED with mapped error text when the port returns UNPROCESSABLE with ${errorCode}`, async () => {
+      claimSubmitPort.submitClaim.resolves({
+        status: "UNPROCESSABLE",
+        errorCode,
+      });
+
+      const result = await useCase.execute({
+        laaReference: "1",
+        claimType: "FINAL_BILL",
+        poaTypeId: null,
+        claimantId: "test@provider.co.uk",
+        accessToken: "access-token-123",
+        zeroVatTotal: null,
+        netTotal: null,
+        grossTotal: 1200,
+        lastWorkingDate: "2026-03-05",
+      });
+
+      assert.equal(result.status, "VALIDATION_FAILED");
+      assert.deepEqual(
+        (
+          result as {
+            status: string;
+            errorSummaries: { submitError: { text: string } };
+          }
+        ).errorSummaries,
+        { submitError: { text: CLAIM_SUBMIT_ERROR[errorCode] } },
+      );
+      assert.notEqual(
+        CLAIM_SUBMIT_ERROR[errorCode],
+        SUBMIT_CLAIM_FALLBACK_ERROR,
+      );
+    });
+  }
+
   it("returns VALIDATION_FAILED with mapped error text when the port returns UNPROCESSABLE with APPLICATION_NOT_GRANTED", async () => {
     claimSubmitPort.submitClaim.resolves({
       status: "UNPROCESSABLE",
@@ -286,6 +326,7 @@ describe("SubmitClaimUseCase", () => {
       financialRecoveryInterest: 300,
       payingParty: "Acme Ltd",
       numberOfCounselInstructed: "2",
+      lastWorkingDate: "2026-03-05",
     });
 
     assert(claimSubmitPort.submitClaim.calledOnce);
@@ -304,6 +345,7 @@ describe("SubmitClaimUseCase", () => {
     assert.equal(body.financialRecoveryInterest, 300);
     assert.equal(body.payingParty, "Acme Ltd");
     assert.equal(body.numberOfCounselInstructed, "2");
+    assert.equal(body.lastWorkingDate, "2026-03-05");
   });
 
   it("returns SUCCESS with rejection reasons when the port returns REJECTED", async () => {
