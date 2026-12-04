@@ -1,6 +1,11 @@
 import type { Request, Response } from "express";
+import timersPromises from "node:timers/promises";
 import type { Formatter } from "#src/utils/Formatter.js";
-import { CORRESPONDENCE_ADDRESS_SOURCE } from "#src/infrastructure/locales/constants.js";
+import {
+  CORRESPONDENCE_ADDRESS_SOURCE,
+  SUBMISSION_WAIT_POLL_INTERVAL_MS,
+  SUBMISSION_WAIT_TIMEOUT_MS,
+} from "#src/infrastructure/locales/constants.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import type {
@@ -160,7 +165,11 @@ export class ConfirmationAdaptor {
       `${req.sessionID}:${req.session.applicationId ?? ""}`,
     );
     if (submission.status === "ALREADY_IN_PROGRESS") {
-      res.redirect("/apply/confirmation/success");
+      if (await this.#waitForSubmittedApplication(req)) {
+        res.redirect("/apply/confirmation/success");
+      } else {
+        res.redirect("/apply/confirmation/client-declaration");
+      }
       return;
     }
 
@@ -226,6 +235,20 @@ export class ConfirmationAdaptor {
 
   #getConfirmationSessionState(req: Request): ConfirmationSessionState {
     return this.confirmationSessionStateMapper.map(req.session);
+  }
+
+  async #waitForSubmittedApplication(req: Request): Promise<boolean> {
+    const deadline = Date.now() + SUBMISSION_WAIT_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      // eslint-disable-next-line no-await-in-loop -- Each check must see the previous session save.
+      await timersPromises.setTimeout(SUBMISSION_WAIT_POLL_INTERVAL_MS);
+      // eslint-disable-next-line no-await-in-loop -- Each check must see the previous session save.
+      await this.sessionHelper.reloadSession(req);
+      if (typeof req.session.applicationReferenceNumber === "string") {
+        return true;
+      }
+    }
+    return false;
   }
 
   #toCheckYourAnswersViewModel(data: BuildCheckYourAnswersOutput): {
