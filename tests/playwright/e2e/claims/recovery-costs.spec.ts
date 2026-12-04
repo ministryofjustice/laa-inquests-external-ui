@@ -121,6 +121,22 @@ test.describe("Claim - financial recovery costs", () => {
       await checkAccessibility();
     });
 
+    test("rejects recovery costs longer than 35 characters", async ({
+      page,
+    }) => {
+      const form = page.getByTestId("recovery-costs-form");
+
+      await form
+        .getByLabel("Costs, in pounds", { exact: true })
+        .fill("1".repeat(36));
+      await form.getByRole("button", { name: "Continue" }).click();
+
+      await expect(page).toHaveURL("/claim/recovery-costs");
+      await expect(page.locator("#costs-error")).toContainText(
+        "35 characters or fewer",
+      );
+    });
+
     test("shows a validation error when a value is not a valid amount", async ({
       page,
     }) => {

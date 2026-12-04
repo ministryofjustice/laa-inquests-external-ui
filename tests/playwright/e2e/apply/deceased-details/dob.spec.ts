@@ -92,6 +92,16 @@ test.describe("Provider can", () => {
     });
 
     test("date of birth is not a whole number", async ({ page }) => {
+      await form
+        .getByLabel("Day")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Month")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Year")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+
       await form.getByLabel("Day").fill("1.5");
       await form.getByLabel("Month").fill("1");
       await form.getByLabel("Year").fill("2000");

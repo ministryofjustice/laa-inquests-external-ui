@@ -38,6 +38,16 @@ describe("FormValidator - validateDateInput", () => {
   };
 
   const tests: DateInputTestCase[] = [
+    {
+      testCase: "returns invalidDate when day exceeds two characters",
+      date: ["001", "1", "2000"],
+      expectedError: STANDARD_ERRORS.invalidDate,
+    },
+    {
+      testCase: "returns invalidDate when month exceeds two characters",
+      date: ["1", "001", "2000"],
+      expectedError: STANDARD_ERRORS.invalidDate,
+    },
     // Missing values
     {
       testCase: "returns missing when all fields are empty strings",
@@ -115,6 +125,11 @@ describe("FormValidator - validateDateInput", () => {
     },
 
     // Year length
+    {
+      testCase: "returns invalidYear when year exceeds four characters",
+      date: ["1", "1", "2000 "],
+      expectedError: STANDARD_ERRORS.invalidYear,
+    },
     {
       testCase: "returns invalidYear when year has fewer than 4 digits",
       date: ["1", "1", "100"],
@@ -216,6 +231,11 @@ describe("FormValidator - validateDateInput", () => {
     },
 
     // Valid dates
+    {
+      testCase: "accepts two-character day and month",
+      date: ["01", "01", "2000"],
+      expectedError: undefined,
+    },
     {
       testCase: "returns undefined for a standard valid date",
       date: ["1", "1", "2000"],

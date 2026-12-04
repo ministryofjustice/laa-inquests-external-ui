@@ -22,6 +22,20 @@ describe("PreCertificateCosts validator", () => {
       assert.deepEqual(errors, {});
     });
 
+    it("returns an error when pre-certificate costs exceed 35 characters", () => {
+      const validator = new PreCertificateCostsValidator();
+
+      const errors = validator.validatePreCertificateCosts({
+        "pre-certificate-costs": "1".repeat(36),
+      });
+
+      assert.deepEqual(errors, {
+        preCertificateCostsInputError: {
+          text: "Pre-certificate costs must be 35 characters or fewer",
+        },
+      });
+    });
+
     it("returns an invalid error when the field is not a valid amount", () => {
       const validator = new PreCertificateCostsValidator();
 

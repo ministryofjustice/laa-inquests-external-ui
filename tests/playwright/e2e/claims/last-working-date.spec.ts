@@ -36,6 +36,16 @@ test.describe("Claim - last working date", () => {
       page,
       checkAccessibility,
     }) => {
+      const form = page.getByTestId("last-working-date-form");
+      await form
+        .getByLabel("Day")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Month")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Year")
+        .evaluate((input) => input.removeAttribute("maxlength"));
       await submitDate(page, "1.5", "1", "2000");
 
       const errorMessage = page.locator("#last-working-date-error");

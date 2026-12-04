@@ -14,6 +14,7 @@ import {
   CORRESPONDENCE_RECIPIENT_TYPE,
   NINO_REGEX,
   REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX,
+  MAX_APP_REF_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 import { normaliseFreeText } from "#src/utils/textRules.js";
@@ -206,7 +207,6 @@ export class ClientDetailsValidator extends FormValidator {
       };
     }
 
-    const MAX_REF_LENGTH = 35;
     if (
       hasPrevApplication === "true" &&
       typeof prevApplicationRef === "string"
@@ -217,7 +217,7 @@ export class ClientDetailsValidator extends FormValidator {
         errorSummaries.referenceInputError = {
           text: CLIENT_DETAILS_ERROR.APPLICATION_REFERENCE_INVALID_CHARACTERS,
         };
-      } else if (this.exceedsMaxLength(reference, MAX_REF_LENGTH)) {
+      } else if (this.exceedsMaxLength(reference, MAX_APP_REF_LENGTH)) {
         errorSummaries.referenceInputError = {
           text: CLIENT_DETAILS_ERROR.APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
         };

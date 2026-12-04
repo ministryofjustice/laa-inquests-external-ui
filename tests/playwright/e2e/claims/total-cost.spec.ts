@@ -100,6 +100,47 @@ test.describe("Claim - total cost", () => {
       "Please complete the total value of your claim to continue",
     );
   });
+  test("rejects a 0% VAT total longer than 35 characters", async ({ page }) => {
+    await page.goto("/claim/type");
+    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel("Expert cost").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await page
+      .getByLabel("Total for costs charged at 0% VAT")
+      .fill("1".repeat(36));
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(page.locator("#zero-vat-total-error")).toContainText(
+      "35 characters or fewer",
+    );
+  });
+
+  test("rejects a net total longer than 35 characters", async ({ page }) => {
+    await page.goto("/claim/type");
+    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel("Expert cost").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await page
+      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
+      .fill("0".repeat(36));
+    await page
+      .getByLabel(
+        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
+      )
+      .fill("1");
+
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(page.locator("#net-total-error")).toContainText(
+      "35 characters or fewer",
+    );
+  });
 
   test("shows validation error when net total is entered without gross total", async ({
     page,
@@ -118,6 +159,30 @@ test.describe("Claim - total cost", () => {
     ).toBeVisible();
     await expect(page.locator("#gross-total-error")).toContainText(
       "Please complete the gross total value of your claim",
+    );
+  });
+
+  test("rejects a gross total longer than 35 characters", async ({ page }) => {
+    await page.goto("/claim/type");
+    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel("Expert cost").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await page
+      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
+      .fill("1");
+    await page
+      .getByLabel(
+        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
+      )
+      .fill("9".repeat(36));
+
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(page.locator("#gross-total-error")).toContainText(
+      "35 characters or fewer",
     );
   });
 

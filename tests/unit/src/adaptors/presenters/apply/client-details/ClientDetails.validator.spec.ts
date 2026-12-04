@@ -640,23 +640,23 @@ describe("ClientDetailsValidator", () => {
           formValidator.validatePrevApplicationReference(formBody);
         assert.deepEqual(errorSummaries, {});
       });
-      it("returns no errors if yes radio is selected and the reference is 35 characters", () => {
+      it("returns no errors if yes radio is selected and the reference is 11 characters", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {
           _csrf: "abcdefg",
           "has-prev-application": "true",
-          "prev-laa-reference-input": "a".repeat(35),
+          "prev-laa-reference-input": "a".repeat(11),
         };
         const errorSummaries =
           formValidator.validatePrevApplicationReference(formBody);
         assert.deepEqual(errorSummaries, {});
       });
-      it("adds error message if reference exceeds 35 characters", () => {
+      it("adds error message if reference exceeds 11 characters", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {
           _csrf: "abcdefg",
           "has-prev-application": "true",
-          "prev-laa-reference-input": "a".repeat(36),
+          "prev-laa-reference-input": "a".repeat(12),
         };
         const errorSummaries =
           formValidator.validatePrevApplicationReference(formBody);
@@ -693,7 +693,7 @@ describe("ClientDetailsValidator", () => {
           });
         });
       });
-      ["INQ-ABC-123", "INQ/2025/001", "AB 12.34", "  INQ-1  "].forEach(
+      ["INQ-ABC-123", "INQ/025/001", "AB 12.34", "  INQ-1  "].forEach(
         (value) => {
           it(`returns no errors for the reference ${JSON.stringify(value)}`, () => {
             const formValidator = new ClientDetailsValidator();

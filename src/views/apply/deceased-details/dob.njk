@@ -39,16 +39,19 @@
                         {
                             classes: "govuk-input--width-2",
                             name: "day",
+                            attributes: { maxlength: maxDateDayLength },
                             value: deceasedDetails.dateOfBirthDay
                         },
                         {
                             classes: "govuk-input--width-2",
                             name: "month",
+                            attributes: { maxlength: maxDateMonthLength },
                             value: deceasedDetails.dateOfBirthMonth
                         },
                         {
                             classes: "govuk-input--width-4",
                             name: "year",
+                            attributes: { maxlength: maxDateYearLength },
                             value: deceasedDetails.dateOfBirthYear
                         }
                     ]

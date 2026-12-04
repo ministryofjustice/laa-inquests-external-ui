@@ -41,6 +41,19 @@ describe("TotalClaimValidator", () => {
         },
       });
     });
+    it("returns an error when the zero VAT total exceeds 35 characters", () => {
+      const validator = new TotalClaimCostValidator();
+
+      const errorSummaries = validator.validateTotalClaimCost({
+        "zero-vat-total": "1".repeat(36),
+      });
+
+      assert.deepEqual(errorSummaries, {
+        zeroVatTotalInputError: {
+          text: "Total for costs charged at 0% VAT must be 35 characters or fewer",
+        },
+      });
+    });
 
     it("returns error when zero VAT total is not numeric", () => {
       const validator = new TotalClaimCostValidator();
@@ -56,6 +69,21 @@ describe("TotalClaimValidator", () => {
       });
     });
 
+    it("returns an error when the net total exceeds 35 characters", () => {
+      const validator = new TotalClaimCostValidator();
+
+      const errorSummaries = validator.validateTotalClaimCost({
+        "net-total": "0".repeat(36),
+        "gross-total": "1",
+      });
+
+      assert.deepEqual(errorSummaries, {
+        netTotalInputError: {
+          text: "Net total excluding VAT must be 35 characters or fewer",
+        },
+      });
+    });
+
     it("returns error when net total has more than two decimal places", () => {
       const validator = new TotalClaimCostValidator();
 
@@ -66,6 +94,35 @@ describe("TotalClaimValidator", () => {
       assert.deepEqual(errorSummaries, {
         netTotalInputError: {
           text: TOTAL_CLAIM_ERROR.INVALID_NET_TOTAL,
+        },
+      });
+    });
+    it("does not compare totals when the gross total is too long", () => {
+      const validator = new TotalClaimCostValidator();
+
+      const errorSummaries = validator.validateTotalClaimCost({
+        "net-total": "1",
+        "gross-total": "0".repeat(36),
+      });
+
+      assert.deepEqual(errorSummaries, {
+        grossTotalInputError: {
+          text: "Gross total of claim including VAT must be 35 characters or fewer",
+        },
+      });
+    });
+
+    it("returns an error when the gross total exceeds 35 characters", () => {
+      const validator = new TotalClaimCostValidator();
+
+      const errorSummaries = validator.validateTotalClaimCost({
+        "net-total": "1",
+        "gross-total": "9".repeat(36),
+      });
+
+      assert.deepEqual(errorSummaries, {
+        grossTotalInputError: {
+          text: "Gross total of claim including VAT must be 35 characters or fewer",
         },
       });
     });
@@ -175,6 +232,20 @@ describe("TotalClaimValidator", () => {
   });
 
   describe("validateFinalBillTotal", () => {
+    it("returns an error when the gross amount exceeds 35 characters", () => {
+      const validator = new TotalClaimCostValidator();
+
+      const errorSummaries = validator.validateFinalBillTotal({
+        "gross-total": "1".repeat(36),
+      });
+
+      assert.deepEqual(errorSummaries, {
+        grossTotalInputError: {
+          text: "Total gross amount must be 35 characters or fewer",
+        },
+      });
+    });
+
     it("returns an error when the gross amount is missing", () => {
       const validator = new TotalClaimCostValidator();
 

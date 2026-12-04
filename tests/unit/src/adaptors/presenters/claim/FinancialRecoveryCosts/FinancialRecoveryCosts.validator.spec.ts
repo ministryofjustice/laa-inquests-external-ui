@@ -24,6 +24,62 @@ describe("FinancialRecoveryCosts validator", () => {
       assert.deepEqual(errors, {});
     });
 
+    it("returns an error when previous pre-certificate costs exceed 35 characters", () => {
+      const validator = new FinancialRecoveryCostsValidator();
+
+      const errors = validator.validateFinancialRecoveryCosts({
+        "previous-pre-certificate-costs": "1".repeat(36),
+      });
+
+      assert.deepEqual(errors, {
+        previousPreCertificateCostsInputError: {
+          text: "Previous pre-certificate costs must be 35 characters or fewer",
+        },
+      });
+    });
+
+    it("returns an error when interest exceeds 35 characters", () => {
+      const validator = new FinancialRecoveryCostsValidator();
+
+      const errors = validator.validateFinancialRecoveryCosts({
+        interest: "1".repeat(36),
+      });
+
+      assert.deepEqual(errors, {
+        interestInputError: {
+          text: "Interest must be 35 characters or fewer",
+        },
+      });
+    });
+
+    it("returns an error when damages exceed 35 characters", () => {
+      const validator = new FinancialRecoveryCostsValidator();
+
+      const errors = validator.validateFinancialRecoveryCosts({
+        damages: "1".repeat(36),
+      });
+
+      assert.deepEqual(errors, {
+        damagesInputError: {
+          text: "Damages must be 35 characters or fewer",
+        },
+      });
+    });
+
+    it("returns an error when recovery costs exceed 35 characters", () => {
+      const validator = new FinancialRecoveryCostsValidator();
+
+      const errors = validator.validateFinancialRecoveryCosts({
+        costs: "1".repeat(36),
+      });
+
+      assert.deepEqual(errors, {
+        costsInputError: {
+          text: "Costs must be 35 characters or fewer",
+        },
+      });
+    });
+
     it("returns invalid format errors for all four fields", () => {
       const validator = new FinancialRecoveryCostsValidator();
 

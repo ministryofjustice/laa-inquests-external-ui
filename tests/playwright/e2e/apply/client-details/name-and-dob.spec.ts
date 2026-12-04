@@ -259,6 +259,72 @@ test.describe("Client details - name and dob", () => {
       await expect(firstNameInput).toHaveValue("testname");
       await expect(lastNameInput).toHaveValue("testington");
     });
+    test("rejects a date of birth with an overlong day", async ({ page }) => {
+      await page.goto("/apply/client-details/name-and-dob");
+
+      const dayInput = page.locator("#dob-day");
+      await expect(dayInput).toHaveAttribute("maxlength", "2");
+      await dayInput.fill("001");
+      await expect(dayInput).toHaveValue("00");
+
+      await dayInput.evaluate((input) => input.removeAttribute("maxlength"));
+
+      await getAndUpdateFormFields(
+        page,
+        {
+          "First name": "Testuser",
+          "Last name": "Test",
+          Day: "001",
+          Month: "1",
+          Year: "2000",
+          No: "",
+        },
+        ["Last name"],
+      );
+
+      await page
+        .getByTestId("client-details-form")
+        .getByRole("button", { name: "Continue" })
+        .click();
+
+      await expect(page).toHaveURL(/\/apply\/client-details\/name-and-dob$/);
+      await expect(page.locator("#dob-error")).toContainText(
+        CLIENT_DETAILS_ERROR.INVALID_DATE,
+      );
+    });
+    test("rejects a date of birth with an overlong year", async ({ page }) => {
+      await page.goto("/apply/client-details/name-and-dob");
+
+      const yearInput = page.locator("#dob-year");
+      await expect(yearInput).toHaveAttribute("maxlength", "4");
+      await yearInput.fill("20000");
+      await expect(yearInput).toHaveValue("2000");
+
+      await yearInput.evaluate((input) => input.removeAttribute("maxlength"));
+
+      await getAndUpdateFormFields(
+        page,
+        {
+          "First name": "Testuser",
+          "Last name": "Test",
+          Day: "1",
+          Month: "1",
+          Year: "2000 ",
+          No: "",
+        },
+        ["Last name"],
+      );
+
+      await page
+        .getByTestId("client-details-form")
+        .getByRole("button", { name: "Continue" })
+        .click();
+
+      await expect(page).toHaveURL(/\/apply\/client-details\/name-and-dob$/);
+      await expect(page.locator("#dob-error")).toContainText(
+        CLIENT_DETAILS_ERROR.INVALID_YEAR,
+      );
+    });
     test("shows dob error when not provided", async ({ page }) => {
       await page.goto("/apply/client-details/name-and-dob");
       const basicDetailsForm = await page.getByTestId("client-details-form");
@@ -299,6 +365,16 @@ test.describe("Client details - name and dob", () => {
       await page.goto("/apply/client-details/name-and-dob");
       const basicDetailsForm = await page.getByTestId("client-details-form");
       const continueButton = await basicDetailsForm.getByRole("button");
+
+      await page
+        .locator("#dob-day")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await page
+        .locator("#dob-month")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await page
+        .locator("#dob-year")
+        .evaluate((input) => input.removeAttribute("maxlength"));
 
       await getAndUpdateFormFields(page, {
         Day: "1.5",

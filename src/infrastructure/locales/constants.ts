@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- Want to keep constants in singular location. */
 
 export const MAX_CHARACTER_LENGTH = 100;
+export const MAX_MONETARY_INPUT_LENGTH = 35;
 
 export const SERVICE_UNAVAILABLE_MESSAGE =
   "Service unavailable. Please try again later.";
@@ -60,10 +61,15 @@ export const COUNSEL_NUMBER_OPTIONS = [
 export const TOTAL_CLAIM_ERROR = {
   MISSING_TOTAL_CLAIM_COST:
     "Please complete the total value of your claim to continue",
+  ZERO_VAT_TOTAL_TOO_LONG:
+    "Total for costs charged at 0% VAT must be 35 characters or fewer",
   INVALID_ZERO_VAT_TOTAL:
     "Total for costs charged at 0% VAT must be a valid amount with up to 2 decimal places",
+  NET_TOTAL_TOO_LONG: "Net total excluding VAT must be 35 characters or fewer",
   INVALID_NET_TOTAL:
     "Net total excluding VAT must be a valid amount with up to 2 decimal places",
+  GROSS_TOTAL_TOO_LONG:
+    "Gross total of claim including VAT must be 35 characters or fewer",
   INVALID_GROSS_TOTAL:
     "Gross total of claim including VAT must be a valid amount with up to 2 decimal places",
   MISSING_GROSS_TOTAL_WHEN_NET_ENTERED:
@@ -72,6 +78,8 @@ export const TOTAL_CLAIM_ERROR = {
     "You cannot submit a profit cost claim with both 0% and 20% VAT",
   NET_TOTAL_HIGHER_THAN_GROSS_TOTAL:
     "Net total cannot be higher than the gross total value",
+  FINAL_BILL_GROSS_TOTAL_TOO_LONG:
+    "Total gross amount must be 35 characters or fewer",
   MISSING_FINAL_BILL_GROSS_TOTAL: "Enter the total gross amount",
   INVALID_FINAL_BILL_GROSS_TOTAL: "Total gross amount must be a number",
 };
@@ -219,7 +227,12 @@ export const CONTROL_CHARACTERS_REGEX = /[\p{Cc}\p{Cf}]/v;
 export const REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX =
   /^(?:[A-Za-z0-9][A-Za-z0-9 .\/\-]*)?$/v;
 
+export const MAX_APP_REF_LENGTH = 11;
+
 export const DATE_MONTH_INDEX_OFFSET = 1;
+export const MAX_DATE_DAY_LENGTH = 2;
+export const MAX_DATE_MONTH_LENGTH = 2;
+export const MAX_DATE_YEAR_LENGTH = 4;
 
 export const MINIMUM_DATE_PART_VALUE = 0;
 
@@ -262,7 +275,7 @@ export const CLIENT_DETAILS_ERROR = {
   MISSING_NINO: "You must enter the client's National Insurance Number",
   INVALID_NINO: "You must enter a valid National Insurance Number",
   APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Application cannot exceed 35 characters",
+    "Application cannot exceed 11 characters",
   APPLICATION_REFERENCE_INVALID_CHARACTERS:
     "Reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
   CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS:
@@ -431,6 +444,11 @@ export const RECOVERY_COST_VALUE = {
 } as const;
 
 export const FINANCIAL_RECOVERY_COSTS_ERROR = {
+  COSTS_TOO_LONG: "Costs must be 35 characters or fewer",
+  DAMAGES_TOO_LONG: "Damages must be 35 characters or fewer",
+  INTEREST_TOO_LONG: "Interest must be 35 characters or fewer",
+  PREVIOUS_PRE_CERTIFICATE_COSTS_TOO_LONG:
+    "Previous pre-certificate costs must be 35 characters or fewer",
   MISSING_COSTS: "Enter the costs",
   INVALID_COSTS: "Costs must be a valid amount with up to 2 decimal places",
   MISSING_DAMAGES: "Enter the damages",
@@ -445,6 +463,7 @@ export const FINANCIAL_RECOVERY_COSTS_ERROR = {
 };
 
 export const PRE_CERTIFICATE_COSTS_ERROR = {
+  TOO_LONG: "Pre-certificate costs must be 35 characters or fewer",
   MISSING: "Enter the previous pre-certificate costs",
   INVALID:
     "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
