@@ -6,10 +6,10 @@ import type {
   CounselNumberValidator,
 } from "./CounselNumber.validator.js";
 import {
-  COUNSEL_NUMBER_OPTIONS,
   COUNSEL_NUMBER_ZERO,
   EMPTY_ARR_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
+import { Formatter } from "#src/utils/Formatter.js";
 import { CLAIM_PATHS } from "#src/infrastructure/express/routes/paths.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
@@ -18,13 +18,16 @@ import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 export class CounselNumberAdaptor {
   formValidator: CounselNumberValidator;
   navigationHelper: ClaimNavigationHelper;
+  formatter: Formatter;
 
   constructor(
     formValidator: CounselNumberValidator,
     navigationHelper: ClaimNavigationHelper = new ClaimNavigationHelper(),
+    formatter: Formatter = new Formatter(),
   ) {
     this.formValidator = formValidator;
     this.navigationHelper = navigationHelper;
+    this.formatter = formatter;
   }
 
   renderForm(req: Request, res: Response): void {
@@ -37,7 +40,7 @@ export class CounselNumberAdaptor {
     res.render("claim/counsel-number", {
       csrfToken,
       counselNumber: req.session.claim?.counselNumber,
-      counselOptions: COUNSEL_NUMBER_OPTIONS,
+      counselOptions: this.formatter.formatCounselNumberOptions(),
       backHref: this.navigationHelper.resolveBackHref(req, "/claim/evidence"),
     });
   }
@@ -60,7 +63,7 @@ export class CounselNumberAdaptor {
       res.render("claim/counsel-number", {
         csrfToken,
         counselNumber,
-        counselOptions: COUNSEL_NUMBER_OPTIONS,
+        counselOptions: this.formatter.formatCounselNumberOptions(),
         errorSummaries,
       });
     } else {

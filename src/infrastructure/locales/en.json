@@ -8,6 +8,7 @@
     "cancel": "Cancel",
     "yes": "Yes",
     "no": "No",
+    "dontKnow": "Don't know",
     "continue": "Continue",
     "error": "Error",
     "warning": "Warning",
@@ -488,13 +489,92 @@
         }
       },
       "preCertCosts": {
+        "heading": "What is the amount for previous pre-certificate costs?",
+        "intro": "These costs are for any legal help claimed before a legal aid certificate was issued.",
         "amountLabel": "Enter the total amount"
       },
       "recoveryCosts": {
+        "heading": "What are the financial recovery costs?",
         "costsLabel": "Costs",
         "damagesLabel": "Damages",
         "interestLabel": "Interest",
         "previousPreCertificateCostsLabel": "Previous pre-certificate costs"
+      },
+      "counselNumber": {
+        "heading": "How many counsel were instructed on this case?",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "6_OR_MORE": "6 or more"
+        }
+      },
+      "counselPayConfirmation": {
+        "heading": "Confirm all instructed counsel has billed and been paid on all outstanding claims",
+        "warning": "Before submitting your bill you must check all counsel fees are paid. If they have not been paid, your bill could be rejected.",
+        "confirmLabel": "Yes, all counsel bills have been paid."
+      },
+      "endDate": {
+        "heading": "What was the last working date?",
+        "legend": "Last working date",
+        "hint": "For example, 21 3 2026"
+      },
+      "inquestOutcome": {
+        "heading": "What is the outcome of the inquest?",
+        "hint": "Select all that apply",
+        "options": {
+          "ACCIDENT_OR_MISADVENTURE": {
+            "text": "Accident or misadventure",
+            "hint": "An unintended or unexpected outcome, with misadventure occasionally involving a deliberate risk that unfortunately turned fatal."
+          },
+          "ALCOHOL_OR_DRUGS_RELATED": {
+            "text": "Alcohol or drugs related",
+            "hint": "Alcohol, drugs or both has been the ultimate cause of death."
+          },
+          "INDUSTRIAL_DISEASE": {
+            "text": "Industrial disease",
+            "hint": "Death resulting from an illness contracted at work."
+          },
+          "NARRATIVE_CONCLUSION": {
+            "text": "Narrative conclusion",
+            "hint": "A number of words that make up a brief factual statement of how the deceased came by their death."
+          },
+          "NATURAL_CAUSES": {
+            "text": "Natural causes",
+            "hint": "Death without outside triggers or suspicious circumstances."
+          },
+          "OPEN_CONCLUSION": {
+            "text": "Open conclusion",
+            "hint": "Used when there is insufficient evidence to safely conclude any other specific outcome."
+          },
+          "ROAD_TRAFFIC_COLLISION": {
+            "text": "Road traffic collision",
+            "hint": "Deaths that arise from collisions involving vehicles on a public road from other accidental events involving vehicles."
+          },
+          "STILLBIRTH": {
+            "text": "Stillbirth",
+            "hint": "The death of a baby before or during birth after a defined number of weeks of pregnancy."
+          },
+          "SUICIDE": {
+            "text": "Suicide",
+            "hint": "A conclusion confirming an individual or their actions deliberately ended their own life."
+          },
+          "UNLAWFUL_OR_LAWFUL_KILLING": {
+            "text": "Unlawful or lawful killing",
+            "hint": "Findings of homicide (such as murder or manslaughter) or justifiable deaths (such as lawful self-defense)."
+          }
+        }
+      },
+      "fundingPostInquest": {
+        "heading": "Has the matter progressed to alternate funding post-inquest?",
+        "hint": "Only select 'Don't know' if you are waiting for confirmation on how this matter will progress, but still want to make a claim"
+      },
+      "inquestOutcomeRecovery": {
+        "heading": "Has the recovery cost been made?",
+        "hint": "Only select 'yes' if your have recovered inquest costs from a paying party and won't be making a legal aid claim"
       }
     },
     "error": {
@@ -753,6 +833,54 @@
       "errors": {
         "MISSING_CLAIM_TYPE": "Please select a claim type",
         "MISSING_CLAIM_SUBTYPE": "Please select a Payment on Account claim type"
+      }
+    },
+    "counselNumber": {
+      "errors": {
+        "MISSING_COUNSEL_NUMBER": "Select how many counsel were instructed on this case"
+      }
+    },
+    "counselPayConfirmation": {
+      "errors": {
+        "MISSING_CONFIRMATION": "Confirm that all counsel bills have been paid"
+      }
+    },
+    "endDate": {
+      "errors": {
+        "MISSING_END_DATE": "Enter the last working date",
+        "NON_NUMERIC_END_DATE": "Enter the last working date in the format expected",
+        "NOT_WHOLE_NUMBER_END_DATE": "Last working date must be made up of whole numbers",
+        "INVALID_YEAR_END_DATE": "Year of last working date must include 4 numbers",
+        "INVALID_END_DATE": "Enter a valid last working date",
+        "FUTURE_END_DATE": "Last working date must be today or in the past"
+      }
+    },
+    "inquestOutcome": {
+      "errors": {
+        "MISSING_SELECTION": "You must select at least one inquest outcome"
+      }
+    },
+    "fundingPostInquest": {
+      "errors": {
+        "MISSING_SELECTION": "Select whether the matter has progressed to alternate funding post-inquest"
+      }
+    },
+    "recoveryCostMade": {
+      "errors": {
+        "MISSING_SELECTION": "Select whether the recovery cost has been made"
+      }
+    },
+    "financialRecoveryCosts": {
+      "errors": {
+        "INVALID_COSTS": "Costs must be a valid amount with up to 2 decimal places",
+        "INVALID_DAMAGES": "Damages must be a valid amount with up to 2 decimal places",
+        "INVALID_INTEREST": "Interest must be a valid amount with up to 2 decimal places",
+        "INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places"
+      }
+    },
+    "preCertificateCosts": {
+      "errors": {
+        "INVALID": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places"
       }
     },
     "payingParty": {

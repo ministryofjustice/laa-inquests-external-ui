@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 const VALID_MONETARY_INPUT_REGEX = /^(?:[0-9]+(?:\.[0-9]{1,2})?)$/v;
 
@@ -26,7 +26,7 @@ export class PreCertificateCostsValidator extends FormValidator {
     if (!this.#isValidMonetaryValue(preCertificateCosts)) {
       return {
         preCertificateCostsInputError: {
-          text: PRE_CERTIFICATE_COSTS_ERROR.INVALID,
+          text: t("forms.preCertificateCosts.errors.INVALID"),
         },
       };
     }

@@ -7,9 +7,9 @@ import type {
 } from "./RecoveryCostMade.validator.js";
 import {
   EMPTY_ARR_LENGTH,
-  RECOVERY_COST_OPTIONS,
   RECOVERY_COST_VALUE,
 } from "#src/infrastructure/locales/constants.js";
+import { Formatter } from "#src/utils/Formatter.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
@@ -17,13 +17,16 @@ import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 export class RecoveryCostMadeAdaptor {
   formValidator: RecoveryCostMadeValidator;
   navigationHelper: ClaimNavigationHelper;
+  formatter: Formatter;
 
   constructor(
     formValidator: RecoveryCostMadeValidator,
     navigationHelper: ClaimNavigationHelper = new ClaimNavigationHelper(),
+    formatter: Formatter = new Formatter(),
   ) {
     this.formValidator = formValidator;
     this.navigationHelper = navigationHelper;
+    this.formatter = formatter;
   }
 
   renderForm(req: Request, res: Response): void {
@@ -36,7 +39,7 @@ export class RecoveryCostMadeAdaptor {
     res.render("claim/inquest-outcome-recovery", {
       csrfToken,
       recoveryCostMade: req.session.claim?.recoveryCostMade,
-      recoveryOptions: RECOVERY_COST_OPTIONS,
+      recoveryOptions: this.formatter.formatRecoveryCostOptions(),
       backHref: this.navigationHelper.resolveBackHref(
         req,
         "/claim/funding-post-inquest",
@@ -62,7 +65,7 @@ export class RecoveryCostMadeAdaptor {
       res.render("claim/inquest-outcome-recovery", {
         csrfToken,
         recoveryCostMade,
-        recoveryOptions: RECOVERY_COST_OPTIONS,
+        recoveryOptions: this.formatter.formatRecoveryCostOptions(),
         errorSummaries,
       });
       return;

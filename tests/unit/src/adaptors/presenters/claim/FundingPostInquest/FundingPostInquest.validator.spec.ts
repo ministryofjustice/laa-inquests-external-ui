@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { FundingPostInquestValidator } from "#src/adaptors/presenters/claim/FundingPostInquest/FundingPostInquest.validator.js";
-import { FUNDING_POST_INQUEST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const FUNDING_POST_INQUEST_ERROR = copyGroup("forms.fundingPostInquest.errors");
 
 describe("FundingPostInquest validator", () => {
   describe("validateFunding", () => {

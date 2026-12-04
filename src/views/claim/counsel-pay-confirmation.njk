@@ -3,7 +3,7 @@
 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Confirm all instructed counsel has billed and been paid on all outstanding claims" %}
+{% set pageHeading = t("pages.claim.counselPayConfirmation.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/claim/counsel-number" %}
@@ -13,7 +13,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.counselPayConfirmationInputError %}
           {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
                 text: errorSummaries.counselPayConfirmationInputError.text,
@@ -25,8 +25,8 @@
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
       {{ govukWarningText({
-        text: "Before submitting your bill you must check all counsel fees are paid. If they have not been paid, your bill could be rejected.",
-        iconFallbackText: "Warning"
+        text: t("pages.claim.counselPayConfirmation.warning"),
+        iconFallbackText: t("common.warning")
       }) }}
 
       <form data-testid="counsel-pay-confirmation-form" action="/claim/counsel-pay-confirmation" method="post">
@@ -38,13 +38,13 @@
           items: [
             {
               value: "true",
-              text: "Yes, all counsel bills have been paid.",
+              text: t("pages.claim.counselPayConfirmation.confirmLabel"),
               checked: counselBillsPaid
             }
           ]
         }) }}
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           type: "submit"
         }) }}
       </form>

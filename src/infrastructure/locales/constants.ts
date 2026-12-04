@@ -5,27 +5,18 @@ export const BEFORE_YOU_START_DECLARATION_ERROR =
 
 export const CASE_REFERENCE_MAX_CHARACTER_LENGTH = 50;
 
-export const COUNSEL_NUMBER_ERROR = {
-  MISSING_COUNSEL_NUMBER:
-    "Select how many counsel were instructed on this case",
-};
-
-export const COUNSEL_PAY_CONFIRMATION_ERROR = {
-  MISSING_CONFIRMATION: "Confirm that all counsel bills have been paid",
-};
-
 export const COUNSEL_NUMBER_ZERO = "0";
 
 export const CHECK_YOUR_ANSWERS_ORIGIN = "check-your-answers";
 
-export const COUNSEL_NUMBER_OPTIONS = [
-  { value: "0", text: "0" },
-  { value: "1", text: "1" },
-  { value: "2", text: "2" },
-  { value: "3", text: "3" },
-  { value: "4", text: "4" },
-  { value: "5", text: "5" },
-  { value: "6_OR_MORE", text: "6 or more" },
+export const COUNSEL_NUMBER_VALUES = [
+  "0",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6_OR_MORE",
 ] as const;
 
 export const TOTAL_CLAIM_ERROR = {
@@ -205,54 +196,11 @@ export const CORRESPONDENCE_RECIPIENT_TYPE = {
   ORGANISATION: "ORGANISATION",
 } as const;
 
-export const END_DATE_ERROR = {
-  MISSING_END_DATE: "Enter the last working date",
-  NON_NUMERIC_END_DATE: "Enter the last working date in the format expected",
-  NOT_WHOLE_NUMBER_END_DATE:
-    "Last working date must be made up of whole numbers",
-  INVALID_YEAR_END_DATE: "Year of last working date must include 4 numbers",
-  INVALID_END_DATE: "Enter a valid last working date",
-  FUTURE_END_DATE: "Last working date must be today or in the past",
-};
-
-export const INQUEST_OUTCOME_ERROR = {
-  MISSING_SELECTION: "You must select at least one inquest outcome",
-};
-
-export const FUNDING_POST_INQUEST_ERROR = {
-  MISSING_SELECTION:
-    "Select whether the matter has progressed to alternate funding post-inquest",
-};
-
-export const RECOVERY_COST_ERROR = {
-  MISSING_SELECTION: "Select whether the recovery cost has been made",
-};
-
 export const RECOVERY_COST_VALUE = {
   YES: "YES",
   NO: "NO",
   DONT_KNOW: "DONT_KNOW",
 } as const;
-
-export const FINANCIAL_RECOVERY_COSTS_ERROR = {
-  MISSING_COSTS: "Enter the costs",
-  INVALID_COSTS: "Costs must be a valid amount with up to 2 decimal places",
-  MISSING_DAMAGES: "Enter the damages",
-  INVALID_DAMAGES: "Damages must be a valid amount with up to 2 decimal places",
-  MISSING_INTEREST: "Enter the interest",
-  INVALID_INTEREST:
-    "Interest must be a valid amount with up to 2 decimal places",
-  MISSING_PREVIOUS_PRE_CERTIFICATE_COSTS:
-    "Enter the previous pre-certificate costs",
-  INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS:
-    "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
-};
-
-export const PRE_CERTIFICATE_COSTS_ERROR = {
-  MISSING: "Enter the previous pre-certificate costs",
-  INVALID:
-    "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
-};
 
 export const FUNDING_POST_INQUEST_VALUE = {
   YES: "YES",
@@ -260,73 +208,20 @@ export const FUNDING_POST_INQUEST_VALUE = {
   DONT_KNOW: "DONT_KNOW",
 } as const;
 
-export const FUNDING_POST_INQUEST_OPTIONS = [
-  { value: "YES", text: "Yes" },
-  { value: "NO", text: "No" },
-  { value: "DONT_KNOW", text: "Don't know" },
+export const INQUEST_OUTCOME_VALUES = [
+  "ACCIDENT_OR_MISADVENTURE",
+  "ALCOHOL_OR_DRUGS_RELATED",
+  "INDUSTRIAL_DISEASE",
+  "NARRATIVE_CONCLUSION",
+  "NATURAL_CAUSES",
+  "OPEN_CONCLUSION",
+  "ROAD_TRAFFIC_COLLISION",
+  "STILLBIRTH",
+  "SUICIDE",
+  "UNLAWFUL_OR_LAWFUL_KILLING",
 ] as const;
 
-export const RECOVERY_COST_OPTIONS = [
-  { value: "YES", text: "Yes" },
-  { value: "NO", text: "No" },
-  { value: "DONT_KNOW", text: "Don't know" },
-] as const;
-
-export const INQUEST_OUTCOME_OPTIONS = [
-  {
-    value: "ACCIDENT_OR_MISADVENTURE",
-    text: "Accident or misadventure",
-    hint: "An unintended or unexpected outcome, with misadventure occasionally involving a deliberate risk that unfortunately turned fatal.",
-  },
-  {
-    value: "ALCOHOL_OR_DRUGS_RELATED",
-    text: "Alcohol or drugs related",
-    hint: "Alcohol, drugs or both has been the ultimate cause of death.",
-  },
-  {
-    value: "INDUSTRIAL_DISEASE",
-    text: "Industrial disease",
-    hint: "Death resulting from an illness contracted at work.",
-  },
-  {
-    value: "NARRATIVE_CONCLUSION",
-    text: "Narrative conclusion",
-    hint: "A number of words that make up a brief factual statement of how the deceased came by their death.",
-  },
-  {
-    value: "NATURAL_CAUSES",
-    text: "Natural causes",
-    hint: "Death without outside triggers or suspicious circumstances.",
-  },
-  {
-    value: "OPEN_CONCLUSION",
-    text: "Open conclusion",
-    hint: "Used when there is insufficient evidence to safely conclude any other specific outcome.",
-  },
-  {
-    value: "ROAD_TRAFFIC_COLLISION",
-    text: "Road traffic collision",
-    hint: "Deaths that arise from collisions involving vehicles on a public road from other accidental events involving vehicles.",
-  },
-  {
-    value: "STILLBIRTH",
-    text: "Stillbirth",
-    hint: "The death of a baby before or during birth after a defined number of weeks of pregnancy.",
-  },
-  {
-    value: "SUICIDE",
-    text: "Suicide",
-    hint: "A conclusion confirming an individual or their actions deliberately ended their own life.",
-  },
-  {
-    value: "UNLAWFUL_OR_LAWFUL_KILLING",
-    text: "Unlawful or lawful killing",
-    hint: "Findings of homicide (such as murder or manslaughter) or justifiable deaths (such as lawful self-defense).",
-  },
-] as const;
-
-export type InquestOutcomeValue =
-  (typeof INQUEST_OUTCOME_OPTIONS)[number]["value"];
+export type InquestOutcomeValue = (typeof INQUEST_OUTCOME_VALUES)[number];
 
 // Anchored at both ends, ASCII only and with spaces only between the blocks, as in the API.
 // `i` with `v` would otherwise let "ſ" pass as "s". At most 3 spaces per gap keeps a value

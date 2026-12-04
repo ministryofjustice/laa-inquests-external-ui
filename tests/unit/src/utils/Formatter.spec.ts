@@ -196,4 +196,83 @@ describe("Formatter", () => {
       });
     });
   });
+
+  describe("claim option formatting", () => {
+    describe("formatCounselNumberOptions / formatCounselNumber", () => {
+      it("lists every counsel number with its en.json text", () => {
+        const options = new Formatter().formatCounselNumberOptions();
+
+        expect(options).to.have.length(7);
+        expect(options[0]).to.deep.equal({ value: "0", text: "0" });
+        expect(options[6]).to.deep.equal({
+          value: "6_OR_MORE",
+          text: copy("pages.claim.counselNumber.options.6_OR_MORE"),
+        });
+      });
+
+      it("returns the text for a known value and nothing for an unknown one", () => {
+        const formatter = new Formatter();
+
+        expect(formatter.formatCounselNumber("6_OR_MORE")).to.equal(
+          copy("pages.claim.counselNumber.options.6_OR_MORE"),
+        );
+        expect(formatter.formatCounselNumber("99")).to.equal("");
+        expect(formatter.formatCounselNumber(undefined)).to.equal("");
+      });
+    });
+
+    describe("yes / no / don't know", () => {
+      it("labels funding and recovery options from the shared copy", () => {
+        const formatter = new Formatter();
+        const expected = [
+          { value: "YES", text: copy("common.yes") },
+          { value: "NO", text: copy("common.no") },
+          { value: "DONT_KNOW", text: copy("common.dontKnow") },
+        ];
+
+        expect(formatter.formatFundingPostInquestOptions()).to.deep.equal(
+          expected,
+        );
+        expect(formatter.formatRecoveryCostOptions()).to.deep.equal(expected);
+      });
+
+      it("shows unknown values as stored and nothing when absent", () => {
+        const formatter = new Formatter();
+
+        expect(formatter.formatYesNoDontKnow("DONT_KNOW")).to.equal(
+          copy("common.dontKnow"),
+        );
+        expect(formatter.formatYesNoDontKnow("MAYBE")).to.equal("MAYBE");
+        expect(formatter.formatYesNoDontKnow(undefined)).to.equal("");
+      });
+    });
+
+    describe("formatInquestOutcomeOptions / formatInquestOutcome", () => {
+      it("marks only the selected outcomes as checked and adds hints", () => {
+        const options = new Formatter().formatInquestOutcomeOptions([
+          "SUICIDE",
+        ]);
+        const suicide = options.find((option) => option.value === "SUICIDE");
+        const stillbirth = options.find(
+          (option) => option.value === "STILLBIRTH",
+        );
+
+        expect(options).to.have.length(10);
+        expect(suicide?.checked).to.equal(true);
+        expect(suicide?.hint.text).to.equal(
+          copy("pages.claim.inquestOutcome.options.SUICIDE.hint"),
+        );
+        expect(stillbirth?.checked).to.equal(false);
+      });
+
+      it("shows unknown outcomes as stored", () => {
+        const formatter = new Formatter();
+
+        expect(formatter.formatInquestOutcome("NATURAL_CAUSES")).to.equal(
+          copy("pages.claim.inquestOutcome.options.NATURAL_CAUSES.text"),
+        );
+        expect(formatter.formatInquestOutcome("OTHER")).to.equal("OTHER");
+      });
+    });
+  });
 });

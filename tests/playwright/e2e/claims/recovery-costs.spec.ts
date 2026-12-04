@@ -1,14 +1,26 @@
 import type { Page } from "@playwright/test";
-import { copy } from "#tests/playwright/utils/copy.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
-import { FINANCIAL_RECOVERY_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
+
+const RECOVERY_COSTS = "pages.claim.recoveryCosts";
+const FINANCIAL_RECOVERY_COSTS_ERROR = copyGroup(
+  "forms.financialRecoveryCosts.errors",
+);
+// The visually hidden suffix is part of the accessible name
+const moneyLabel = (field: string): string =>
+  `${copy(`${RECOVERY_COSTS}.${field}Label`)}${copy("common.inPounds")}`;
 
 // Recovery costs is only reached when the recovery cost has been made (Yes)
 async function answerRecoveryCostMadeYesAndContinue(page: Page): Promise<void> {
   await page.goto("/claim/inquest-outcome-recovery");
   const form = page.getByTestId("inquest-outcome-recovery-form");
-  await form.getByLabel("Yes", { exact: true }).check();
+  await form.getByLabel(copy("common.yes"), { exact: true }).check();
   await form.getByRole("button", { name: copy("common.continue") }).click();
 }
 
@@ -27,7 +39,7 @@ test.describe("Claim - financial recovery costs", () => {
   }) => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
-    await recoveryForm.getByLabel("No", { exact: true }).check();
+    await recoveryForm.getByLabel(copy("common.no"), { exact: true }).check();
     await recoveryForm
       .getByRole("button", { name: copy("common.continue") })
       .click();
@@ -47,7 +59,10 @@ test.describe("Claim - financial recovery costs", () => {
       page,
       checkAccessibility,
     }) => {
-      const backLink = page.getByRole("link", { name: "Back", exact: true });
+      const backLink = page.getByRole("link", {
+        name: copy("common.back"),
+        exact: true,
+      });
 
       await expect(backLink).toBeVisible();
       await expect(backLink).toHaveAttribute(
@@ -62,21 +77,29 @@ test.describe("Claim - financial recovery costs", () => {
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "What are the financial recovery costs?",
+          name: copy(`${RECOVERY_COSTS}.heading`),
         }),
       ).toBeVisible();
+    });
+
+    test("sets the browser tab title from the page heading", async ({
+      page,
+    }) => {
+      await expect(page).toHaveTitle(
+        pageTitle(copy(`${RECOVERY_COSTS}.heading`)),
+      );
     });
 
     test("renders the four currency inputs", async ({ page }) => {
       const form = page.getByTestId("recovery-costs-form");
 
       await expect(
-        form.getByLabel("Costs, in pounds", { exact: true }),
+        form.getByLabel(moneyLabel("costs"), { exact: true }),
       ).toBeVisible();
-      await expect(form.getByLabel("Damages, in pounds")).toBeVisible();
-      await expect(form.getByLabel("Interest, in pounds")).toBeVisible();
+      await expect(form.getByLabel(moneyLabel("damages"))).toBeVisible();
+      await expect(form.getByLabel(moneyLabel("interest"))).toBeVisible();
       await expect(
-        form.getByLabel("Previous pre-certificate costs, in pounds"),
+        form.getByLabel(moneyLabel("previousPreCertificateCosts")),
       ).toBeVisible();
     });
 
@@ -89,7 +112,9 @@ test.describe("Claim - financial recovery costs", () => {
 
       await expect(inputs).toHaveCount(4);
       for (const input of await inputs.all()) {
-        await expect(input).toHaveAccessibleName(/, in pounds$/);
+        await expect(input).toHaveAccessibleName(
+          new RegExp(`${escapeRegExp(copy("common.inPounds"))}$`),
+        );
       }
     });
 
@@ -131,7 +156,7 @@ test.describe("Claim - financial recovery costs", () => {
     }) => {
       const form = page.getByTestId("recovery-costs-form");
 
-      await form.getByLabel("Costs, in pounds", { exact: true }).fill("abc");
+      await form.getByLabel(moneyLabel("costs"), { exact: true }).fill("abc");
       await form.getByRole("button", { name: copy("common.continue") }).click();
 
       await expect(page).toHaveURL("/claim/recovery-costs");
@@ -147,10 +172,14 @@ test.describe("Claim - financial recovery costs", () => {
     }) => {
       const form = page.getByTestId("recovery-costs-form");
 
-      await form.getByLabel("Costs, in pounds", { exact: true }).fill("100");
-      await form.getByLabel("Damages").fill("200");
-      await form.getByLabel("Interest").fill("300");
-      await form.getByLabel("Previous pre-certificate costs").fill("400");
+      await form.getByLabel(moneyLabel("costs"), { exact: true }).fill("100");
+      await form.getByLabel(copy(`${RECOVERY_COSTS}.damagesLabel`)).fill("200");
+      await form
+        .getByLabel(copy(`${RECOVERY_COSTS}.interestLabel`))
+        .fill("300");
+      await form
+        .getByLabel(copy(`${RECOVERY_COSTS}.previousPreCertificateCostsLabel`))
+        .fill("400");
       await form.getByRole("button", { name: copy("common.continue") }).click();
 
       await expect(page).toHaveURL("/claim/paying-party");
@@ -159,7 +188,7 @@ test.describe("Claim - financial recovery costs", () => {
       await expect(
         page
           .getByTestId("recovery-costs-form")
-          .getByLabel("Costs, in pounds", { exact: true }),
+          .getByLabel(moneyLabel("costs"), { exact: true }),
       ).toHaveValue("100");
     });
   });

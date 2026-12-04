@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { CounselNumberValidator } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.validator.js";
-import { COUNSEL_NUMBER_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const COUNSEL_NUMBER_ERROR = copyGroup("forms.counselNumber.errors");
 
 describe("CounselNumberValidator", () => {
   describe("validateCounselNumber", () => {

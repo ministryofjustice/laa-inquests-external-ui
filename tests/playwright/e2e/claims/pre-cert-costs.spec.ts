@@ -1,17 +1,33 @@
 import type { Page } from "@playwright/test";
-import { copy } from "#tests/playwright/utils/copy.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
-import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
+
+const PRE_CERT = "pages.claim.preCertCosts";
+const PRE_CERTIFICATE_COSTS_ERROR = copyGroup(
+  "forms.preCertificateCosts.errors",
+);
+// The visually hidden suffix is part of the accessible name
+const amountLabel = (): string =>
+  `${copy(`${PRE_CERT}.amountLabel`)}${copy("common.inPounds")}`;
 
 // Pre-certificate costs is only reached when the recovery cost has not been made (No / Don't know)
 async function answerRecoveryCostMadeAndContinue(
   page: Page,
-  answer: "No" | "Don't know",
+  answer: "NO" | "DONT_KNOW",
 ): Promise<void> {
   await page.goto("/claim/inquest-outcome-recovery");
   const form = page.getByTestId("inquest-outcome-recovery-form");
-  await form.getByLabel(answer, { exact: true }).check();
+  await form
+    .getByLabel(copy(answer === "NO" ? "common.no" : "common.dontKnow"), {
+      exact: true,
+    })
+    .check();
   await form.getByRole("button", { name: copy("common.continue") }).click();
 }
 
@@ -29,7 +45,7 @@ test.describe("Claim - pre-certificate costs", () => {
   }) => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
-    await recoveryForm.getByLabel("Yes", { exact: true }).check();
+    await recoveryForm.getByLabel(copy("common.yes"), { exact: true }).check();
     await recoveryForm
       .getByRole("button", { name: copy("common.continue") })
       .click();
@@ -42,14 +58,17 @@ test.describe("Claim - pre-certificate costs", () => {
 
   test.describe("page content", () => {
     test.beforeEach(async ({ page }) => {
-      await answerRecoveryCostMadeAndContinue(page, "No");
+      await answerRecoveryCostMadeAndContinue(page, "NO");
     });
 
     test("renders back link to inquest outcome recovery", async ({
       page,
       checkAccessibility,
     }) => {
-      const backLink = page.getByRole("link", { name: "Back", exact: true });
+      const backLink = page.getByRole("link", {
+        name: copy("common.back"),
+        exact: true,
+      });
 
       await expect(backLink).toBeVisible();
       await expect(backLink).toHaveAttribute(
@@ -64,19 +83,29 @@ test.describe("Claim - pre-certificate costs", () => {
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "What is the amount for previous pre-certificate costs?",
+          name: copy(`${PRE_CERT}.heading`),
         }),
       ).toBeVisible();
+    });
+
+    test("sets the browser tab title from the page heading", async ({
+      page,
+    }) => {
+      await expect(page).toHaveTitle(pageTitle(copy(`${PRE_CERT}.heading`)));
+    });
+
+    test("renders the explanation of pre-certificate costs", async ({
+      page,
+    }) => {
+      await expect(page.getByText(copy(`${PRE_CERT}.intro`))).toBeVisible();
     });
 
     test("renders the currency input", async ({ page }) => {
       const form = page.getByTestId("pre-certificate-costs-form");
 
-      await expect(
-        form.getByLabel("Enter the total amount, in pounds"),
-      ).toBeVisible();
+      await expect(form.getByLabel(amountLabel())).toBeVisible();
       await expect(form.getByRole("textbox")).toHaveAccessibleName(
-        /, in pounds$/,
+        new RegExp(`${escapeRegExp(copy("common.inPounds"))}$`),
       );
     });
 
@@ -95,7 +124,7 @@ test.describe("Claim - pre-certificate costs", () => {
     });
   });
 
-  for (const answer of ["No", "Don't know"] as const) {
+  for (const answer of ["NO", "DONT_KNOW"] as const) {
     test.describe(`when the recovery cost has not been made (${answer})`, () => {
       test.beforeEach(async ({ page }) => {
         await answerRecoveryCostMadeAndContinue(page, answer);
@@ -121,7 +150,7 @@ test.describe("Claim - pre-certificate costs", () => {
       }) => {
         const form = page.getByTestId("pre-certificate-costs-form");
 
-        await form.getByLabel("Enter the total amount").fill("abc");
+        await form.getByLabel(copy(`${PRE_CERT}.amountLabel`)).fill("abc");
         await form
           .getByRole("button", { name: copy("common.continue") })
           .click();
@@ -139,7 +168,7 @@ test.describe("Claim - pre-certificate costs", () => {
       }) => {
         const form = page.getByTestId("pre-certificate-costs-form");
 
-        await form.getByLabel("Enter the total amount").fill("400");
+        await form.getByLabel(copy(`${PRE_CERT}.amountLabel`)).fill("400");
         await form
           .getByRole("button", { name: copy("common.continue") })
           .click();
@@ -150,7 +179,7 @@ test.describe("Claim - pre-certificate costs", () => {
         await expect(
           page
             .getByTestId("pre-certificate-costs-form")
-            .getByLabel("Enter the total amount"),
+            .getByLabel(copy(`${PRE_CERT}.amountLabel`)),
         ).toHaveValue("400");
       });
     });

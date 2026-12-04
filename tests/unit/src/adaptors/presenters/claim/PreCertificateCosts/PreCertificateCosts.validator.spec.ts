@@ -1,6 +1,10 @@
 import { strict as assert } from "assert";
 import { PreCertificateCostsValidator } from "#src/adaptors/presenters/claim/PreCertificateCosts/PreCertificateCosts.validator.js";
-import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const PRE_CERTIFICATE_COSTS_ERROR = copyGroup(
+  "forms.preCertificateCosts.errors",
+);
 
 describe("PreCertificateCosts validator", () => {
   describe("validatePreCertificateCosts", () => {

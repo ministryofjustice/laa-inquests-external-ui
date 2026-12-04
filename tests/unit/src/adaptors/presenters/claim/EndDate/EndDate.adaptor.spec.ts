@@ -3,7 +3,9 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { EndDateAdaptor } from "#src/adaptors/presenters/claim/EndDate/EndDate.adaptor.js";
 import { EndDateValidator } from "#src/adaptors/presenters/claim/EndDate/EndDate.validator.js";
-import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const END_DATE_ERROR = copyGroup("forms.endDate.errors");
 
 describe("EndDate adaptor", () => {
   describe("renderForm", () => {

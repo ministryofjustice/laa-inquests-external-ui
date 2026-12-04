@@ -330,19 +330,24 @@ const totalClaimCostAdaptor = new TotalClaimCostAdaptor();
 
 const endDateAdaptor = new EndDateAdaptor(new EndDateValidator());
 
+const claimOptionsFormatter = new Formatter();
+
 const inquestOutcomeAdaptor = new InquestOutcomeAdaptor(
   new InquestOutcomeValidator(),
   claimNavigationHelper,
+  claimOptionsFormatter,
 );
 
 const fundingPostInquestAdaptor = new FundingPostInquestAdaptor(
   new FundingPostInquestValidator(),
   claimNavigationHelper,
+  claimOptionsFormatter,
 );
 
 const recoveryCostMadeAdaptor = new RecoveryCostMadeAdaptor(
   new RecoveryCostMadeValidator(),
   claimNavigationHelper,
+  claimOptionsFormatter,
 );
 
 const financialRecoveryCostsAdaptor = new FinancialRecoveryCostsAdaptor(
@@ -399,6 +404,7 @@ const downloadEvidenceAdaptor = new DownloadEvidenceAdaptor(
 const counselNumberAdaptor = new CounselNumberAdaptor(
   new CounselNumberValidator(),
   claimNavigationHelper,
+  claimOptionsFormatter,
 );
 const counselPayConfirmationAdaptor = new CounselPayConfirmationAdaptor(
   new CounselPayConfirmationValidator(),

@@ -4,7 +4,11 @@ import type { Request, Response } from "express";
 import { PreCertificateCostsAdaptor } from "#src/adaptors/presenters/claim/PreCertificateCosts/PreCertificateCosts.adaptor.js";
 import { PreCertificateCostsValidator } from "#src/adaptors/presenters/claim/PreCertificateCosts/PreCertificateCosts.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const PRE_CERTIFICATE_COSTS_ERROR = copyGroup(
+  "forms.preCertificateCosts.errors",
+);
 
 describe("PreCertificateCosts adaptor", () => {
   describe("renderForm", () => {

@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { FUNDING_POST_INQUEST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface FundingPostInquestError {
   fundingPostInquestInputError?: { text: string };
@@ -18,7 +18,7 @@ export class FundingPostInquestValidator extends FormValidator {
 
     if (typeof fundingPostInquest !== "string") {
       errorSummaries.fundingPostInquestInputError = {
-        text: FUNDING_POST_INQUEST_ERROR.MISSING_SELECTION,
+        text: t("forms.fundingPostInquest.errors.MISSING_SELECTION"),
       };
     }
 

@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { FINANCIAL_RECOVERY_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 const VALID_MONETARY_INPUT_REGEX = /^(?:[0-9]+(?:\.[0-9]{1,2})?)$/v;
 
@@ -30,20 +30,25 @@ export class FinancialRecoveryCostsValidator extends FormValidator {
 
     const errorSummaries: Partial<FinancialRecoveryCostsError> = {
       ...this.#validateField(costs, {
-        invalidMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_COSTS,
+        invalidMessage: t("forms.financialRecoveryCosts.errors.INVALID_COSTS"),
         errorKey: "costsInputError",
       }),
       ...this.#validateField(damages, {
-        invalidMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_DAMAGES,
+        invalidMessage: t(
+          "forms.financialRecoveryCosts.errors.INVALID_DAMAGES",
+        ),
         errorKey: "damagesInputError",
       }),
       ...this.#validateField(interest, {
-        invalidMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_INTEREST,
+        invalidMessage: t(
+          "forms.financialRecoveryCosts.errors.INVALID_INTEREST",
+        ),
         errorKey: "interestInputError",
       }),
       ...this.#validateField(previousPreCertificateCosts, {
-        invalidMessage:
-          FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS,
+        invalidMessage: t(
+          "forms.financialRecoveryCosts.errors.INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS",
+        ),
         errorKey: "previousPreCertificateCostsInputError",
       }),
     };

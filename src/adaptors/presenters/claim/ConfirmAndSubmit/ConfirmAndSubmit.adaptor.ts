@@ -8,13 +8,9 @@ import {
   CLAIM_TYPE_HEADING_LABEL,
   CLAIM_TYPE_LABEL,
   CLAIM_TYPE_VALUE,
-  COUNSEL_NUMBER_OPTIONS,
   COUNSEL_NUMBER_ZERO,
-  FUNDING_POST_INQUEST_OPTIONS,
   FUNDING_POST_INQUEST_VALUE,
-  INQUEST_OUTCOME_OPTIONS,
   NIL_BILL_GROSS_TOTAL,
-  RECOVERY_COST_OPTIONS,
   RECOVERY_COST_VALUE,
 } from "#src/infrastructure/locales/constants.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
@@ -402,10 +398,7 @@ export class ConfirmAndSubmitAdaptor {
   }
 
   #counselNumberLabel(value?: string): string {
-    return (
-      COUNSEL_NUMBER_OPTIONS.find((option) => option.value === value)?.text ??
-      ""
-    );
+    return this.formatter.formatCounselNumber(value);
   }
 
   #buildInquestDetails(claim?: ClaimSession): {
@@ -425,12 +418,8 @@ export class ConfirmAndSubmitAdaptor {
     const fundingPostInquest = claim?.fundingPostInquest;
     return {
       inquestOutcomes: this.#buildInquestOutcomeLabels(claim),
-      funding: this.#optionLabel(
-        FUNDING_POST_INQUEST_OPTIONS,
-        fundingPostInquest,
-      ),
-      recoveryCostMade: this.#optionLabel(
-        RECOVERY_COST_OPTIONS,
+      funding: this.formatter.formatYesNoDontKnow(fundingPostInquest),
+      recoveryCostMade: this.formatter.formatYesNoDontKnow(
         claim?.recoveryCostMade,
       ),
       recoveryCosts: this.formatter.formatCurrency(claim?.recoveryCosts),
@@ -461,10 +450,7 @@ export class ConfirmAndSubmitAdaptor {
   #buildInquestOutcomeLabels(claim?: ClaimSession): string {
     const outcomes = claim?.inquestOutcomes ?? [];
     return outcomes
-      .map(
-        (value) =>
-          INQUEST_OUTCOME_OPTIONS.find((o) => o.value === value)?.text ?? value,
-      )
+      .map((value) => this.formatter.formatInquestOutcome(value))
       .join(", ");
   }
 
@@ -473,16 +459,6 @@ export class ConfirmAndSubmitAdaptor {
       fundingPostInquest === FUNDING_POST_INQUEST_VALUE.YES ||
       fundingPostInquest === FUNDING_POST_INQUEST_VALUE.DONT_KNOW
     );
-  }
-
-  #optionLabel(
-    options: ReadonlyArray<{ value: string; text: string }>,
-    value?: string,
-  ): string {
-    if (typeof value !== "string") {
-      return "";
-    }
-    return options.find((option) => option.value === value)?.text ?? value;
   }
 
   #formatEndDate(day?: string, month?: string, year?: string): string {

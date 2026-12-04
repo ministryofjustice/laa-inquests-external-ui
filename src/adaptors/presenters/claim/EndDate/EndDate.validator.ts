@@ -1,4 +1,4 @@
-import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 
 export interface EndDateFormData {
@@ -22,12 +22,12 @@ export class EndDateValidator extends FormValidator {
     } = formBody;
 
     const errorMessage = this.validateDateInput(day, month, year, {
-      missing: END_DATE_ERROR.MISSING_END_DATE,
-      nonNumeric: END_DATE_ERROR.NON_NUMERIC_END_DATE,
-      notWholeNumber: END_DATE_ERROR.NOT_WHOLE_NUMBER_END_DATE,
-      invalidYear: END_DATE_ERROR.INVALID_YEAR_END_DATE,
-      invalidDate: END_DATE_ERROR.INVALID_END_DATE,
-      futureDate: END_DATE_ERROR.FUTURE_END_DATE,
+      missing: t("forms.endDate.errors.MISSING_END_DATE"),
+      nonNumeric: t("forms.endDate.errors.NON_NUMERIC_END_DATE"),
+      notWholeNumber: t("forms.endDate.errors.NOT_WHOLE_NUMBER_END_DATE"),
+      invalidYear: t("forms.endDate.errors.INVALID_YEAR_END_DATE"),
+      invalidDate: t("forms.endDate.errors.INVALID_END_DATE"),
+      futureDate: t("forms.endDate.errors.FUTURE_END_DATE"),
     });
 
     if (typeof errorMessage === "string") {

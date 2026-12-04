@@ -4,7 +4,9 @@ import type { Request, Response } from "express";
 import { FundingPostInquestAdaptor } from "#src/adaptors/presenters/claim/FundingPostInquest/FundingPostInquest.adaptor.js";
 import { FundingPostInquestValidator } from "#src/adaptors/presenters/claim/FundingPostInquest/FundingPostInquest.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { FUNDING_POST_INQUEST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const FUNDING_POST_INQUEST_ERROR = copyGroup("forms.fundingPostInquest.errors");
 
 describe("FundingPostInquest adaptor", () => {
   describe("renderForm", () => {

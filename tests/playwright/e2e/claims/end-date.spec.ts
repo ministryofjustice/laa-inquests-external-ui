@@ -1,7 +1,9 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import type { Page } from "playwright-core";
-import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+
+const END_DATE = "pages.claim.endDate";
+const END_DATE_ERROR = copyGroup("forms.endDate.errors");
 
 test.describe("Claim - end date", () => {
   test.beforeEach(async ({ page }) => {
@@ -12,11 +14,29 @@ test.describe("Claim - end date", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "What was the last working date?",
+        name: copy(`${END_DATE}.heading`),
       }),
     ).toBeVisible();
 
     await checkAccessibility();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${END_DATE}.heading`)));
+  });
+
+  test("renders the date legend, hint and continue button", async ({
+    page,
+  }) => {
+    const form = page.getByTestId("end-date-form");
+
+    await expect(
+      form.getByRole("group", { name: copy(`${END_DATE}.legend`) }),
+    ).toBeVisible();
+    await expect(form.getByText(copy(`${END_DATE}.hint`))).toBeVisible();
+    await expect(
+      form.getByRole("button", { name: copy("common.continue") }),
+    ).toBeVisible();
   });
 
   test.describe("shows validation errors when", () => {

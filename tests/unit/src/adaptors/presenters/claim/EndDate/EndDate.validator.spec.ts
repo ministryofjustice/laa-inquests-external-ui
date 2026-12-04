@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { EndDateValidator } from "#src/adaptors/presenters/claim/EndDate/EndDate.validator.js";
-import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const END_DATE_ERROR = copyGroup("forms.endDate.errors");
 
 describe("EndDate validator", () => {
   describe("validateEndDate", () => {
