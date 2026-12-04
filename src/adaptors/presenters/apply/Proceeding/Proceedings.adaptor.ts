@@ -3,12 +3,24 @@ import {
   EMPTY_ARR_LENGTH,
   PROCEEDING_OPTIONS,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
+import type { Proceeding } from "#src/infrastructure/express/session/index.types.js";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
 import type { ProceedingsFormData } from "../models/form.types.js";
 import type { ProceedingValidator } from "./Proceeding.validator.js";
 import type { Formatter } from "#src/utils/Formatter.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
+
+// Names are looked up when needed so they always come from en.json
+function proceedingsWithNames(): Proceeding[] {
+  return PROCEEDING_OPTIONS.map((option) => ({
+    ...option,
+    proceedingName: t(
+      `pages.apply.proceedings.options.${option.proceedingId}.name`,
+    ),
+  }));
+}
 
 export class ProceedingsAdaptor {
   formValidator: ProceedingValidator;
@@ -27,8 +39,9 @@ export class ProceedingsAdaptor {
 
     res.render("apply/proceeding/add-proceedings", {
       csrfToken,
-      proceedingOptions:
-        this.formatter.formatOptionsIntoList(PROCEEDING_OPTIONS),
+      proceedingOptions: this.formatter.formatOptionsIntoList(
+        proceedingsWithNames(),
+      ),
       proceedingOption: req.session.proceedingOption?.proceedingId ?? "",
       backHref: this.#resolveBackHref(req),
     });
@@ -47,7 +60,7 @@ export class ProceedingsAdaptor {
     const proceedingErrors = this.formValidator.validateProceedingInput(
       req.body,
     );
-    const selectedProceeding = PROCEEDING_OPTIONS.find(
+    const selectedProceeding = proceedingsWithNames().find(
       (option) => option.proceedingId === proceedingOption,
     );
 
@@ -57,8 +70,9 @@ export class ProceedingsAdaptor {
     ) {
       const renderOptions = {
         csrfToken,
-        proceedingOptions:
-          this.formatter.formatOptionsIntoList(PROCEEDING_OPTIONS),
+        proceedingOptions: this.formatter.formatOptionsIntoList(
+          proceedingsWithNames(),
+        ),
         proceedingOption: req.session.proceedingOption?.proceedingId ?? "",
         errorSummaries: proceedingErrors,
       };

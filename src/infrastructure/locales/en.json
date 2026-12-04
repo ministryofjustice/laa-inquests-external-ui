@@ -80,6 +80,95 @@
       },
       "proceedings": {
         "title": "What does your client want legal aid for?",
+        "optionLabel": "{id} - {name}",
+        "options": {
+          "IQ011": { "name": "An individual has died in police custody" },
+          "IQ012": { "name": "An individual has died during police pursuit" },
+          "IQ013": {
+            "name": "An individual has died following a police shooting"
+          },
+          "IQ014": { "name": "An individual has died in prison" },
+          "IQ015": {
+            "name": "An individual has died following release from custody / prison"
+          },
+          "IQ016": {
+            "name": "An individual has died in a young offender’s institution"
+          },
+          "IQ017": {
+            "name": "An individual has died in detention under the Mental Health Act 1983"
+          },
+          "IQ018": {
+            "name": "An individual has died during or following medical care or treatment"
+          },
+          "IQ019": {
+            "name": "An individual has died following failure, or alleged failure, to provide medical treatment"
+          },
+          "IQ020": {
+            "name": "An individual has died while receiving mental health care in the community"
+          },
+          "IQ021": {
+            "name": "An individual has died while receiving care in the community (non-mental health)"
+          },
+          "IQ022": {
+            "name": "An individual has died while in supported living"
+          },
+          "IQ023": {
+            "name": "An individual has died following failure, or alleged failure, to provide care services"
+          },
+          "IQ024": {
+            "name": "An individual has died from alleged safeguarding failures"
+          },
+          "IQ025": {
+            "name": "A child has died that was subject to a care or interim care order"
+          },
+          "IQ026": {
+            "name": "A child has died following from failure, or alleged failure, to take a child into care"
+          },
+          "IQ027": {
+            "name": "A child has died from alleged deliberate abuse of a child in care"
+          },
+          "IQ028": { "name": "A child has died by alleged suicide" },
+          "IQ029": {
+            "name": "A child has died that was subject to safeguarding concerns"
+          },
+          "IQ030": {
+            "name": "A child has died that was referred to social services"
+          },
+          "IQ031": {
+            "name": "A child has died with Special Educational Needs and Disabilities (SEND)"
+          },
+          "IQ032": {
+            "name": "An individual has died in an educational setting"
+          },
+          "IQ033": {
+            "name": "An individual has died from failures, or alleged failures, of an educational institution"
+          },
+          "IQ034": {
+            "name": "An individual has died in immigration detention"
+          },
+          "IQ035": {
+            "name": "An individual has died that was seeking asylum in the country"
+          },
+          "IQ036": {
+            "name": "An individual has died from alleged issues with the condition of housing"
+          },
+          "IQ037": {
+            "name": "An individual has died in connection with their lack of housing"
+          },
+          "IQ038": {
+            "name": "An individual has died following the termination of disability benefits"
+          },
+          "IQ039": {
+            "name": "An individual has died following alleged mental health issues while in the military"
+          },
+          "IQ040": {
+            "name": "An individual has died from a road traffic collision"
+          },
+          "IQ041": {
+            "name": "An individual has died in an incident involving public transport"
+          },
+          "IQ042": { "name": "A family member has died (Other)" }
+        },
         "search": {
           "label": "Search for legal proceedings",
           "hint": "Select the matter type that is closest to the subject matter of the inquest. You must hold a relevant civil contract for the subject matter of your inquest.",
@@ -504,6 +593,16 @@
     "home": {
       "errors": {
         "NO_JOURNEY_SELECTED": "Select what you need to do"
+      }
+    },
+    "proceedings": {
+      "errors": {
+        "NO_PROCEEDING_SPECIFIED": "Select what your client wants legal aid for"
+      }
+    },
+    "publicAuthority": {
+      "errors": {
+        "NO_SELECTION": "Please select at least one interested party"
       }
     }
   },

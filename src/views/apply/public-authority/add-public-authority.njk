@@ -10,7 +10,7 @@
 {% block content %}
   {% if errorSummaries.noPublicAuthoritySelected %}
     {{ govukErrorSummary({
-      titleText: "There is a problem",
+      titleText: t("common.errorSummaryTitle"),
       errorList: [
         {
           text: errorSummaries.noPublicAuthoritySelected.text,
@@ -46,7 +46,7 @@
 
           {{
             govukButton({
-              text: "Continue"
+              text: t("common.continue")
             })
           }}
       </form>

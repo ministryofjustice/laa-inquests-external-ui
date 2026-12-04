@@ -1,9 +1,14 @@
-import {
-  PROCEEDING_ERROR,
-  PROCEEDING_OPTIONS,
-} from "#src/infrastructure/locales/constants.js";
+import { PROCEEDING_OPTIONS } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "#tests/playwright/fixtures/index.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 import { validateBackButton } from "#tests/playwright/utils/govuk-validators.js";
+
+const PROCEEDINGS = "pages.apply.proceedings";
+const proceedingLabel = (proceedingId: string): string =>
+  copy(`${PROCEEDINGS}.optionLabel`, {
+    id: proceedingId,
+    name: copy(`${PROCEEDINGS}.options.${proceedingId}.name`),
+  });
 
 test.describe("Add proceedings", () => {
   test("renders expected proceeding page heading, proceeding options and continue button", async ({
@@ -18,11 +23,9 @@ test.describe("Add proceedings", () => {
 
     const selectProceedingForm = await page.getByTestId("add-proceeding-form");
     const heading = selectProceedingForm.getByText(
-      "What does your client want legal aid for?",
+      copy(`${PROCEEDINGS}.title`),
     );
-    const searchHint = page.getByText(
-      "Select the matter type that is closest to the subject matter of the inquest. You must hold a relevant civil contract for the subject matter of your inquest.",
-    );
+    const searchHint = page.getByText(copy(`${PROCEEDINGS}.search.hint`));
     const continueButton = selectProceedingForm.getByRole("button");
 
     await expect(heading).toBeVisible();
@@ -31,7 +34,7 @@ test.describe("Add proceedings", () => {
 
     for (const option of PROCEEDING_OPTIONS) {
       const radio = await page.getByLabel(
-        `${option.proceedingId} - ${option.proceedingName}`,
+        proceedingLabel(option.proceedingId),
         {
           exact: true,
         },
@@ -47,9 +50,7 @@ test.describe("Add proceedings", () => {
   }) => {
     await page.goto("/apply/proceeding");
 
-    await expect(page).toHaveTitle(
-      /What does your client want legal aid for\? – Legal aid at inquests – GOV\.UK/,
-    );
+    await expect(page).toHaveTitle(pageTitle(copy(`${PROCEEDINGS}.title`)));
   });
 
   test("renders error message on clicking continue without selecting a proceeding", async ({
@@ -68,12 +69,12 @@ test.describe("Add proceedings", () => {
     );
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toContainText(
-      PROCEEDING_ERROR.NO_PROCEEDING_SPECIFIED,
+      copy("forms.proceedings.errors.NO_PROCEEDING_SPECIFIED"),
     );
 
     await expect(errorMessageElement).toBeVisible();
     await expect(errorMessageElement).toContainText(
-      PROCEEDING_ERROR.NO_PROCEEDING_SPECIFIED,
+      copy("forms.proceedings.errors.NO_PROCEEDING_SPECIFIED"),
     );
   });
   test("pre-selects proceeding radio when navigating back from check-your-answers", async ({
@@ -84,7 +85,7 @@ test.describe("Add proceedings", () => {
     const selectProceedingForm = await page.getByTestId("add-proceeding-form");
 
     const deathInPoliceCustodyRadio = await page.getByLabel(
-      "IQ011 - An individual has died in police custody",
+      proceedingLabel("IQ011"),
       { exact: true },
     );
     await deathInPoliceCustodyRadio.click();
@@ -98,7 +99,7 @@ test.describe("Add proceedings", () => {
 
     const proceedingsSummaryList = page.getByTestId("proceedings-summary-list");
     const proceedingsChangeLink = proceedingsSummaryList.getByRole("link", {
-      name: "Change",
+      name: copy("common.change"),
     });
     await proceedingsChangeLink.click();
     await page.waitForLoadState("domcontentloaded");
