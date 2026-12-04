@@ -5,30 +5,6 @@ export const BEFORE_YOU_START_DECLARATION_ERROR =
 
 export const CASE_REFERENCE_MAX_CHARACTER_LENGTH = 50;
 
-export const CASE_SEARCH_ERROR = {
-  MISSING_CASE_REFERENCE: "Case reference is required",
-  CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Case reference must be 50 characters or less",
-  CASE_REFERENCE_INVALID_CHARACTERS:
-    "Case reference must not contain line breaks or control characters",
-  NO_RESULTS: "There are no results that match the search criteria",
-  SELECTION_FAILED:
-    "There was a problem selecting the case. Select the case again.",
-};
-
-export const PAYING_PARTY_ERROR = {
-  MISSING_PAYING_PARTY: "Enter the name of the paying party",
-  PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Paying party must be 100 characters or less",
-  INVALID_PAYING_PARTY_CHARACTERS:
-    "Paying party must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-};
-
-export const CLAIM_TYPE_ERROR = {
-  MISSING_CLAIM_TYPE: "Please select a claim type",
-  MISSING_CLAIM_SUBTYPE: "Please select a Payment on Account claim type",
-};
-
 export const COUNSEL_NUMBER_ERROR = {
   MISSING_COUNSEL_NUMBER:
     "Select how many counsel were instructed on this case",

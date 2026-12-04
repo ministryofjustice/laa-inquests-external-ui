@@ -430,12 +430,42 @@
     "claim": {
       "caseSearch": {
         "title": "Which certificate do you want to make a claim against?",
-        "caseReferenceLabel": "Enter the legal aid reference",
+        "caseReferenceLabel": "Enter the case reference number",
         "caseReferenceHint": "For example: INQ-R9Y-L4R",
         "results": {
           "title": "Check the certificate details",
-          "hint": "Confirm that this is the certificate you want to make a claim against"
+          "hint": "Confirm that this is the certificate you want to make a claim against",
+          "columns": {
+            "reference": "Reference",
+            "clientName": "Client's name",
+            "dateOfBirth": "Date of birth",
+            "dateSubmitted": "Date submitted",
+            "firmNameAndNumber": "Firm name and number",
+            "status": "Status"
+          },
+          "noResults": "There are no results that match the search criteria",
+          "refineSearch": "Refine your search"
         }
+      },
+      "claimType": {
+        "heading": "What type of claim are you making?",
+        "options": {
+          "PAYMENT_ON_ACCOUNT": "Payment on account (POA)",
+          "NIL_BILL": "Nil bill",
+          "FINAL_BILL": "Final bill"
+        }
+      },
+      "claimSubtype": {
+        "heading": "What type of POA are you claiming?",
+        "options": {
+          "PROFIT_COST": "Profit cost",
+          "EXPERT_COST": "Expert cost",
+          "NON_EXPERT_DISBURSEMENT": "Non-expert disbursement"
+        }
+      },
+      "payingParty": {
+        "heading": "Who is the paying party?",
+        "hint": "Add the name of the organisation where the costs are being claimed back from"
       },
       "cannotClaim": {
         "title": "You cannot make a claim against this certificate",
@@ -709,6 +739,27 @@
         "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
         "FURTHER_INFORMATION_MIN_MAX": "Linked case details must be between {min} and {max} characters",
         "FURTHER_INFORMATION_INVALID_CHARACTERS": "Linked case details must not include < or > or control characters"
+      }
+    },
+    "caseSearch": {
+      "errors": {
+        "MISSING_CASE_REFERENCE": "Case reference is required",
+        "CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Case reference must be {max} characters or less",
+        "CASE_REFERENCE_INVALID_CHARACTERS": "Case reference must not contain line breaks or control characters",
+        "SELECTION_FAILED": "There was a problem selecting the case. Select the case again."
+      }
+    },
+    "claimType": {
+      "errors": {
+        "MISSING_CLAIM_TYPE": "Please select a claim type",
+        "MISSING_CLAIM_SUBTYPE": "Please select a Payment on Account claim type"
+      }
+    },
+    "payingParty": {
+      "errors": {
+        "MISSING_PAYING_PARTY": "Enter the name of the paying party",
+        "PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH": "Paying party must be {max} characters or less",
+        "INVALID_PAYING_PARTY_CHARACTERS": "Paying party must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands"
       }
     },
     "home": {

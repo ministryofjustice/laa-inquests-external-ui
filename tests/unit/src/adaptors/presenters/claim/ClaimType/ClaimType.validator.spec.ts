@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { ClaimTypeValidator } from "#src/adaptors/presenters/claim/ClaimType/ClaimType.validator.js";
-import { CLAIM_TYPE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const CLAIM_TYPE_ERROR = copyGroup("forms.claimType.errors");
 
 describe("ClaimTypeValidator", () => {
   describe("validateClaimType", () => {

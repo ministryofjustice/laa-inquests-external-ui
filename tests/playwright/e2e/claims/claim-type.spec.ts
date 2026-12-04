@@ -1,5 +1,14 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import {
+  copy,
+  errorTitlePrefix,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+const CLAIM_TYPE = "pages.claim.claimType";
+const MISSING_CLAIM_TYPE = "forms.claimType.errors.MISSING_CLAIM_TYPE";
+const poaLabel = (): string => copy(`${CLAIM_TYPE}.options.PAYMENT_ON_ACCOUNT`);
+const finalBillLabel = (): string => copy(`${CLAIM_TYPE}.options.FINAL_BILL`);
 
 test.describe("Claim - claim type", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +19,10 @@ test.describe("Claim - claim type", () => {
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/results");
@@ -22,24 +34,24 @@ test.describe("Claim - claim type", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "What type of claim are you making?",
+        name: copy(`${CLAIM_TYPE}.heading`),
       }),
     ).toBeVisible();
   });
 
   test("sets the browser tab title from the page heading", async ({ page }) => {
-    await expect(page).toHaveTitle(
-      /What type of claim are you making\? – Legal aid at inquests – GOV\.UK/,
-    );
+    await expect(page).toHaveTitle(pageTitle(copy(`${CLAIM_TYPE}.heading`)));
   });
 
   test("renders the two in-scope claim type options", async ({ page }) => {
     const form = page.getByTestId("claim-type-form");
 
     await expect(form).toBeVisible();
-    await expect(form.getByLabel("Payment on account (POA)")).toBeVisible();
-    await expect(form.getByLabel("Nil bill")).toHaveCount(0);
-    await expect(form.getByLabel("Final bill")).toBeVisible();
+    await expect(form.getByLabel(poaLabel())).toBeVisible();
+    await expect(
+      form.getByLabel(copy(`${CLAIM_TYPE}.options.NIL_BILL`)),
+    ).toHaveCount(0);
+    await expect(form.getByLabel(finalBillLabel())).toBeVisible();
   });
 
   test("renders continue button", async ({ page }) => {
@@ -62,11 +74,12 @@ test.describe("Claim - claim type", () => {
     await expect(page).toHaveURL("/claim/type");
     await expect(
       page.getByRole("link", {
-        name: "Please select a claim type",
+        name: copy(MISSING_CLAIM_TYPE),
       }),
     ).toBeVisible();
+    await expect(page).toHaveTitle(errorTitlePrefix());
     await expect(
-      page.getByText("Error: Please select a claim type"),
+      page.getByText(`${copy("common.error")}: ${copy(MISSING_CLAIM_TYPE)}`),
     ).toBeVisible();
   });
 
@@ -75,7 +88,7 @@ test.describe("Claim - claim type", () => {
   }) => {
     const form = page.getByTestId("claim-type-form");
 
-    await form.getByLabel("Payment on account (POA)").check();
+    await form.getByLabel(poaLabel()).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/subtype");
@@ -86,7 +99,7 @@ test.describe("Claim - claim type", () => {
   }) => {
     const form = page.getByTestId("claim-type-form");
 
-    await form.getByLabel("Final bill").check();
+    await form.getByLabel(finalBillLabel()).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
@@ -97,14 +110,14 @@ test.describe("Claim - claim type", () => {
   }) => {
     const form = page.getByTestId("claim-type-form");
 
-    await form.getByLabel("Final bill").check();
+    await form.getByLabel(finalBillLabel()).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
 
     await page.goto("/claim/type");
 
     await expect(
-      page.getByTestId("claim-type-form").getByLabel("Final bill"),
+      page.getByTestId("claim-type-form").getByLabel(finalBillLabel()),
     ).toBeChecked();
   });
 });

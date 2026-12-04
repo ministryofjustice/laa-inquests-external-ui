@@ -1,6 +1,9 @@
 import { strict as assert } from "assert";
 import { PayingPartyValidator } from "#src/adaptors/presenters/claim/PayingParty/PayingParty.validator.js";
-import { PAYING_PARTY_ERROR } from "#src/infrastructure/locales/constants.js";
+import { MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
+
+const PAYING_PARTY_ERROR = copyGroup("forms.payingParty.errors");
 
 describe("PayingPartyValidator", () => {
   describe("validatePayingParty", () => {
@@ -100,7 +103,10 @@ describe("PayingPartyValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         payingPartyInputError: {
-          text: PAYING_PARTY_ERROR.PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH,
+          text: copy(
+            "forms.payingParty.errors.PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH",
+            { max: MAX_CHARACTER_LENGTH },
+          ),
         },
       });
     });

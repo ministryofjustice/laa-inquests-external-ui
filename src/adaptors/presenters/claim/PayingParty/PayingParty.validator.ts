@@ -1,5 +1,6 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { PAYING_PARTY_ERROR } from "#src/infrastructure/locales/constants.js";
+import { MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface PayingPartyError {
   payingPartyInputError?: { text: string };
@@ -17,10 +18,14 @@ export class PayingPartyValidator extends FormValidator {
     const { "paying-party": payingParty } = formBody;
 
     const payingPartyError = this.validatePartyNameInput(payingParty, {
-      missing: PAYING_PARTY_ERROR.MISSING_PAYING_PARTY,
-      invalidCharacters: PAYING_PARTY_ERROR.INVALID_PAYING_PARTY_CHARACTERS,
-      exceedsMaxLength:
-        PAYING_PARTY_ERROR.PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t("forms.payingParty.errors.MISSING_PAYING_PARTY"),
+      invalidCharacters: t(
+        "forms.payingParty.errors.INVALID_PAYING_PARTY_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.payingParty.errors.PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     });
     if (payingPartyError !== undefined) {
       errorSummaries.payingPartyInputError = payingPartyError;

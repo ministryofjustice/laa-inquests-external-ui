@@ -1,6 +1,13 @@
 import { strict as assert } from "assert";
 import { CaseSearchValidator } from "#src/adaptors/presenters/claim/CaseSearch/CaseSearch.validator.js";
-import { CASE_SEARCH_ERROR } from "#src/infrastructure/locales/constants.js";
+import { CASE_REFERENCE_MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
+
+const CASE_SEARCH_ERROR = copyGroup("forms.caseSearch.errors");
+const referenceTooLong = (): string =>
+  copy("forms.caseSearch.errors.CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH", {
+    max: CASE_REFERENCE_MAX_CHARACTER_LENGTH,
+  });
 
 describe("CaseSearchValidator", () => {
   describe("validateCaseSearch", () => {
@@ -63,7 +70,7 @@ describe("CaseSearchValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         caseReferenceInputError: {
-          text: CASE_SEARCH_ERROR.CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
+          text: referenceTooLong(),
         },
       });
     });
@@ -77,7 +84,7 @@ describe("CaseSearchValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         caseReferenceInputError: {
-          text: CASE_SEARCH_ERROR.CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
+          text: referenceTooLong(),
         },
       });
     });

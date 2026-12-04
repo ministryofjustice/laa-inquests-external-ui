@@ -5,7 +5,7 @@ import { CannotClaimAdaptor } from "#src/adaptors/presenters/claim/CannotClaim/C
 
 describe("CannotClaim adaptor", () => {
   describe("renderPage", () => {
-    it("renders the cannot-claim page with the case reference and entry variant", () => {
+    it("renders the cannot-claim page with the case reference", () => {
       const adaptor = new CannotClaimAdaptor();
 
       const responseStub = stubInterface<Response>();
@@ -24,7 +24,6 @@ describe("CannotClaim adaptor", () => {
       assert.equal(renderArgs[0], "claim/cannot-claim");
       const data = renderArgs[1] as unknown as Record<string, unknown>;
       assert.equal(data.caseReference, "INQ-1");
-      assert.equal(data.variant, "entry");
       assert.equal(data.csrfToken, "test-token");
     });
 

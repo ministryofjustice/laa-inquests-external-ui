@@ -1,12 +1,15 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CASE_SEARCH = "pages.claim.caseSearch";
+const CANNOT_CLAIM = "pages.claim.cannotClaim";
 import type { Page } from "@playwright/test";
 
 async function searchAndSelect(page: Page, caseReference: string) {
   await page.goto("/claim/search");
   await page
     .getByTestId("case-search-form")
-    .getByLabel("Enter the case reference number")
+    .getByLabel(copy(`${CASE_SEARCH}.caseReferenceLabel`))
     .fill(caseReference);
   await page
     .getByTestId("case-search-form")
@@ -31,9 +34,10 @@ test.describe("Claim - cannot make a claim (entry block)", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "You cannot make a claim against this certificate",
+        name: copy(`${CANNOT_CLAIM}.title`),
       }),
     ).toBeVisible();
+    await expect(page).toHaveTitle(pageTitle(copy(`${CANNOT_CLAIM}.title`)));
   });
 
   test("shows the application reference and pending review message", async ({
@@ -43,21 +47,19 @@ test.describe("Claim - cannot make a claim (entry block)", () => {
 
     await expect(page.getByText("INQ-YYY-BLOCKED")).toBeVisible();
     await expect(
-      page.getByText(
-        "A final bill claim has already been submitted and is pending review.",
-      ),
+      page.getByText(copy(`${CANNOT_CLAIM}.pendingReviewBody`)),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "You cannot submit another claim until the current claim has been assessed.",
-      ),
+      page.getByText(copy(`${CANNOT_CLAIM}.cannotSubmitBody`)),
     ).toBeVisible();
   });
 
   test("provides a Back to search link to /claim/search", async ({ page }) => {
     await searchAndSelect(page, "force-blocked");
 
-    const backToSearch = page.getByRole("button", { name: "Back to search" });
+    const backToSearch = page.getByRole("button", {
+      name: copy(`${CANNOT_CLAIM}.backToSearch`),
+    });
     await expect(backToSearch).toBeVisible();
     await expect(backToSearch).toHaveAttribute("href", "/claim/search");
 
