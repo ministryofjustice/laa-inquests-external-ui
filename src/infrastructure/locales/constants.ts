@@ -396,20 +396,21 @@ export const PROCEEDING_OPTIONS = [
   { proceedingId: "IQ042", matterType: "INQUEST" },
 ];
 
+// Used only by the browser bundle, which cannot read en.json; slice 7 renders it into data attributes.
+// The server uses forms.coronersLetter.errors.FILE_TOO_LARGE, and an E2E test checks they match.
 export const CORONERS_LETTER_ERROR = {
-  NO_FILE_CHOSEN: "Select a file",
   FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-  FILE_IS_EMPTY: "{filename} is empty",
-  INVALID_FILE_TYPE: "{filename} must be a JPG, PNG, BMP or PDF",
-  FILE_SCAN_FOUND_VIRUS: "{filename} contains a virus",
-  ONLY_ONE_FILE_ALLOWED:
-    "You can only upload one file. Delete the existing file before uploading a new one",
 };
 
 export const INVALID_FILE_NAME_REGEX = /^[A-Za-z0-9.!\(\)_ \-]+$/iv;
 export const INVALID_FILE_NAME =
   "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-";
-export const CORONERS_LETTER_MAX_FILE_SIZE_BYTES = 10485760; // 10 * 1024 * 1024 (10MB)
+const BYTES_PER_KILOBYTE = 1024;
+
+export const CORONERS_LETTER_MAX_FILE_SIZE_MB = 10;
+
+export const CORONERS_LETTER_MAX_FILE_SIZE_BYTES =
+  CORONERS_LETTER_MAX_FILE_SIZE_MB * BYTES_PER_KILOBYTE * BYTES_PER_KILOBYTE;
 export const CORONERS_LETTER_TOO_SMALL_FILE_SIZE_BYTES = 0;
 
 export const CORONERS_LETTER_ALLOWED_FILE_TYPES = [

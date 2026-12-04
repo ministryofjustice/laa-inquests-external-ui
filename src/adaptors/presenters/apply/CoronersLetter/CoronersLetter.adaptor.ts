@@ -4,7 +4,6 @@ import type { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersL
 import type { UploadCoronersLetterValidator } from "./CoronersLetter.validator.js";
 import type { UploadCoronersLetterResponse } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/models/UploadCoronersLetter.types.js";
 import {
-  CORONERS_LETTER_ERROR,
   EMPTY_ARR_LENGTH,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
@@ -174,7 +173,7 @@ export class CoronersLetterAdaptor {
         tags: { no_js_upload: false },
       });
       res.status(HTTP_BAD_REQUEST).json({
-        error: { message: CORONERS_LETTER_ERROR.NO_FILE_CHOSEN },
+        error: { message: t("forms.coronersLetter.errors.NO_FILE_CHOSEN") },
       });
       return;
     }
@@ -220,7 +219,7 @@ export class CoronersLetterAdaptor {
       this.#renderNoJsError(
         req,
         res,
-        CORONERS_LETTER_ERROR.NO_FILE_CHOSEN,
+        t("forms.coronersLetter.errors.NO_FILE_CHOSEN"),
         HTTP_BAD_REQUEST,
       );
       return;
@@ -305,7 +304,8 @@ export class CoronersLetterAdaptor {
     isNoJsUpload: boolean,
   ): void {
     const message =
-      errors.coronersLetterError?.text ?? CORONERS_LETTER_ERROR.NO_FILE_CHOSEN;
+      errors.coronersLetterError?.text ??
+      t("forms.coronersLetter.errors.NO_FILE_CHOSEN");
 
     reportClientError({
       message: "Coroners letter upload validation failed",
@@ -343,10 +343,9 @@ export class CoronersLetterAdaptor {
     }
     const message = resolveUploadFailureMessage(
       result,
-      CORONERS_LETTER_ERROR.FILE_SCAN_FOUND_VIRUS.replace(
-        "{filename}",
-        () => req.file!.originalname,
-      ),
+      t("forms.coronersLetter.errors.FILE_SCAN_FOUND_VIRUS", {
+        filename: req.file!.originalname,
+      }),
       t("pages.error.serviceUnavailable"),
     );
 

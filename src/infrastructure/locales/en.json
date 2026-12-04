@@ -73,10 +73,62 @@
     },
     "apply": {
       "coronersLetter": {
+        "title": "Upload correspondence from the coroner",
+        "intro": "Your file should include details of the inquest, including specific reference to one or more public authorities being named as interested parties. We will use this evidence when assessing your claim.",
+        "maxSizeIntro": "The maximum file size for each file is {maxSize}MB. We can accept these file types:",
+        "fileTypes": {
+          "pdf": "pdf",
+          "jpeg": "jpeg, jpg",
+          "png": "png",
+          "bmp": "bmp"
+        },
+        "filenameRule": "Filenames should only include the letters a-z, numbers 0-9, and the characters .!()_-. Using other characters in your filenames could cause the uploads to fail.",
         "uploadedFiles": "Uploaded files",
         "uploadNewFile": "Upload new file",
         "uploadFileButton": "Upload file",
-        "deleteFileButton": "Delete"
+        "deleteFileButton": "Delete",
+        "deleteFileAriaLabel": "Delete {filename}"
+      },
+      "declaration": {
+        "confirmLabel": "I confirm that I have read and agree to the declaration"
+      },
+      "applicationDeclaration": {
+        "heading": "Before you start your application",
+        "cannotSave": "You can't save your application as you go, so please ensure you have all the information you need before you start.",
+        "needFollowing": "To complete your inquest legal aid application, you'll need the following:",
+        "clientDetails": "details of your client, including their national insurance number",
+        "deceasedDetails": "details of the deceased, including their date of birth and death",
+        "coronerInformation": "information from the coroner, including:",
+        "coronerCorrespondence": "a digital copy of correspondence that references one or more public authorities as interested parties",
+        "matterType": "the matter type this inquest relates to",
+        "civilContract": "Your firm must hold an appropriate civil contract for the subject matter for your inquest.",
+        "confirmIntro": "By submitting this application, you confirm that:",
+        "confirmAuthorised": "you are authorised to make this application on behalf of your client",
+        "confirmGoThroughWithClient": "you'll go through all parts of this application with your client",
+        "confirmTrueAndComplete": "all the information you provide is true and complete to the best of your knowledge",
+        "startButton": "Start"
+      },
+      "clientDeclaration": {
+        "heading": "Confirm the following",
+        "clientConfirms": "You must obtain a signed declaration from your client which confirms that:",
+        "clientInstructed": "they, {firstName} {lastName}, have instructed you, {providerName}, to represent them",
+        "clientPrivacyPolicy": "they have read and agree to the {link}",
+        "clientPrivacyPolicyLinkText": "Legal Aid Agency privacy policy (opens in new tab)",
+        "clientComplete": "the information they have given is complete and correct",
+        "penaltyIntro": "You must also explain to your client that if information they have given is wrong or incomplete, or they don't tell us about any changes, they may:",
+        "penaltyProsecuted": "be prosecuted",
+        "penaltyFinancial": "have to pay a financial penalty",
+        "penaltyLegalAidStopped": "have their legal aid stopped and have to pay back any costs",
+        "emailCopy": "A copy of this declaration will be included in your confirmation email. You can print this for your client to sign.",
+        "providerConfirms": "On behalf of {providerName}, you must confirm that:",
+        "providerComplete": "the information you have provided in this application is complete and correct",
+        "providerAuthorised": "you are authorised by {providerName} to submit legal aid applications against this contract",
+        "providerSignedCopy": "you will obtain a signed copy of this declaration from your client, keep a copy on file, and provide it to the legal aid agency on request",
+        "falseDeclarationIntro": "Making a false declaration may lead to further action, including:",
+        "falseDeclarationProsecution": "prosecution",
+        "falseDeclarationNullification": "nullification of certificates",
+        "falseDeclarationSanctions": "contract sanctions against your firm",
+        "submitButton": "Submit"
       },
       "proceedings": {
         "title": "What does your client want legal aid for?",
@@ -603,6 +655,16 @@
     "publicAuthority": {
       "errors": {
         "NO_SELECTION": "Please select at least one interested party"
+      }
+    },
+    "coronersLetter": {
+      "errors": {
+        "NO_FILE_CHOSEN": "Select a file",
+        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "FILE_IS_EMPTY": "{filename} is empty",
+        "INVALID_FILE_TYPE": "{filename} must be a JPG, PNG, BMP or PDF",
+        "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus",
+        "ONLY_ONE_FILE_ALLOWED": "You can only upload one file. Delete the existing file before uploading a new one"
       }
     }
   },

@@ -1,7 +1,12 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "playwright-core";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
-import { copy, errorTitlePrefix } from "../../utils/copy.js";
+import {
+  copy,
+  copyGroup,
+  errorTitlePrefix,
+  pageTitle,
+} from "../../utils/copy.js";
 import {
   validateHeader,
   validateBackButton,
@@ -9,9 +14,12 @@ import {
   validateContinueButton,
 } from "../../utils/govuk-validators.js";
 import {
-  CORONERS_LETTER_ERROR,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
+  CORONERS_LETTER_MAX_FILE_SIZE_MB,
 } from "#src/infrastructure/locales/constants.js";
+
+const CORONERS_LETTER = "pages.apply.coronersLetter";
+const CORONERS_LETTER_ERROR = copyGroup("forms.coronersLetter.errors");
 
 // The mock upload handler returns this fixed file name for any non-virus file.
 const MOCK_UPLOADED_FILE_NAME = "test_coroners_letter.pdf";
@@ -80,7 +88,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       page.getByRole("heading", { name: "500", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Internal Server Error", { exact: true }),
+      page.getByText(copy("pages.error.internalServerError"), { exact: true }),
     ).toBeVisible();
     await checkAccessibility();
   });
@@ -88,19 +96,28 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     page,
     checkAccessibility,
   }) => {
-    await validateHeader(page, "Upload correspondence from the coroner", 1);
+    await validateHeader(page, copy(`${CORONERS_LETTER}.title`), 1);
     await validateBackButton(page, "/apply/public-authority");
+    await expect(page).toHaveTitle(pageTitle(copy(`${CORONERS_LETTER}.title`)));
 
     await expect(
+      page.getByText(copy(`${CORONERS_LETTER}.intro`)),
+    ).toBeVisible();
+    await expect(
       page.getByText(
-        "Your file should include details of the inquest, including specific reference to one or more public authorities being named as interested parties. We will use this evidence when assessing your claim.",
+        copy(`${CORONERS_LETTER}.maxSizeIntro`, {
+          maxSize: CORONERS_LETTER_MAX_FILE_SIZE_MB,
+        }),
       ),
     ).toBeVisible();
+    await expect(page.locator(".govuk-list--bullet li")).toHaveText([
+      copy(`${CORONERS_LETTER}.fileTypes.pdf`),
+      copy(`${CORONERS_LETTER}.fileTypes.jpeg`),
+      copy(`${CORONERS_LETTER}.fileTypes.png`),
+      copy(`${CORONERS_LETTER}.fileTypes.bmp`),
+    ]);
     await expect(
-      page.getByText(/maximum file size for each file is 10MB/),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/We can accept these file types/),
+      page.getByText(copy(`${CORONERS_LETTER}.filenameRule`)),
     ).toBeVisible();
 
     const continueForm = page.getByTestId("upload-coroners-letter-form");
@@ -121,7 +138,11 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       page.locator('[data-module="govuk-file-upload"]'),
     ).toHaveAttribute("data-govuk-file-upload-init", "");
     await expect(
-      page.getByRole("button", { name: /Upload new file.*Choose file/ }),
+      page.getByRole("button", {
+        name: new RegExp(
+          `${copy(`${CORONERS_LETTER}.uploadNewFile`)}.*Choose file`,
+        ),
+      }),
     ).toBeVisible();
     await checkAccessibility();
   });
@@ -130,7 +151,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     page,
   }) => {
     await expect(
-      page.getByRole("button", { name: "Upload file", exact: true }),
+      page.getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true }),
     ).toBeHidden();
     await expect(
       page.getByRole("button", { name: copy("common.continue"), exact: true }),
@@ -208,7 +229,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await page.goto("/apply/upload-coroners-letter");
     await expect(uploadedFile).toContainText(MOCK_UPLOADED_FILE_NAME);
     await expect(
-      uploadedFile.getByRole("heading", { name: "Uploaded files", level: 2 }),
+      uploadedFile.getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 }),
     ).toBeVisible();
     await expect(uploadedFile.locator(".govuk-summary-list__row")).toHaveCount(
       1,
@@ -216,7 +237,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(fileInput).toBeDisabled();
     await uploadedFile
       .getByRole("button", {
-        name: `Delete ${MOCK_UPLOADED_FILE_NAME}`,
+        name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
         exact: true,
       })
       .click();
@@ -257,10 +278,12 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         "html",
       );
       await expect(
-        uploadForm.getByLabel("Upload new file", { exact: true }),
+        uploadForm.getByLabel(copy(`${CORONERS_LETTER}.uploadNewFile`), {
+          exact: true,
+        }),
       ).toHaveAttribute("name", "documents");
       await expect(
-        uploadForm.getByRole("button", { name: "Upload file", exact: true }),
+        uploadForm.getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true }),
       ).toBeVisible();
       await expect(
         uploadForm.getByRole("button", {
@@ -315,7 +338,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         buffer: Buffer.from("coroners letter content"),
       });
       await page
-        .getByRole("button", { name: "Upload file", exact: true })
+        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
         .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       await page
@@ -328,19 +351,21 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     });
 
     test("shows the uploaded filename on the upload page", async ({ page }) => {
-      await page.getByLabel("Upload new file", { exact: true }).setInputFiles({
-        name: "test-coroners-letter.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("coroners letter content"),
-      });
       await page
-        .getByRole("button", { name: "Upload file", exact: true })
+        .getByLabel(copy(`${CORONERS_LETTER}.uploadNewFile`), { exact: true })
+        .setInputFiles({
+          name: "test-coroners-letter.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from("coroners letter content"),
+        });
+      await page
+        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
         .click();
 
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       const uploadedFile = page.getByTestId("uploaded-coroners-letter");
       await expect(
-        uploadedFile.getByRole("heading", { name: "Uploaded files", level: 2 }),
+        uploadedFile.getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 }),
       ).toBeVisible();
       await expect(
         uploadedFile.locator(".govuk-summary-list__row"),
@@ -352,7 +377,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       ).toBeVisible();
       await expect(
         page.getByRole("button", {
-          name: `Delete ${MOCK_UPLOADED_FILE_NAME}`,
+          name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
           exact: true,
         }),
       ).toBeVisible();
@@ -369,11 +394,11 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       const input = page.locator('input[type="file"][name="documents"]');
       await input.setInputFiles(file);
       await page
-        .getByRole("button", { name: "Upload file", exact: true })
+        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
         .click();
       await page
         .getByRole("button", {
-          name: `Delete ${MOCK_UPLOADED_FILE_NAME}`,
+          name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
           exact: true,
         })
         .click();
@@ -381,7 +406,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       await expect(input).toBeEnabled();
       await input.setInputFiles(file);
       await page
-        .getByRole("button", { name: "Upload file", exact: true })
+        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
         .click();
       await expect(page.getByTestId("uploaded-coroners-letter")).toContainText(
         MOCK_UPLOADED_FILE_NAME,
@@ -392,7 +417,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
       page,
     }) => {
       await page
-        .getByRole("button", { name: "Upload file", exact: true })
+        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
         .click();
       await expect(page.getByRole("alert")).toContainText(
         CORONERS_LETTER_ERROR.NO_FILE_CHOSEN,
@@ -407,7 +432,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
         buffer: Buffer.from("coroners letter content"),
       });
       await page
-        .getByRole("button", { name: "Upload file", exact: true })
+        .getByRole("button", { name: copy(\${CORONERS_LETTER}.uploadFileButton`)`, exact: true })
         .click();
       await expect(page).toHaveURL("/apply/upload-coroners-letter");
       await page
@@ -433,7 +458,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     });
 
     await expect(
-      uploadedFile.getByRole("heading", { name: "Uploaded files", level: 2 }),
+      uploadedFile.getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 }),
     ).toBeVisible();
     const row = uploadedFile.locator(".govuk-summary-list__row");
     await expect(row).toHaveCount(1);
@@ -442,16 +467,16 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     );
     await expect(
       row.getByRole("button", {
-        name: `Delete ${MOCK_UPLOADED_FILE_NAME}`,
+        name: copy(`${CORONERS_LETTER}.deleteFileAriaLabel`, { filename: MOCK_UPLOADED_FILE_NAME }),
         exact: true,
       }),
     ).toBeVisible();
 
     const guidance = await page
-      .getByText(/Filenames should only include/)
+      .getByText(copy(`${CORONERS_LETTER}.filenameRule`))
       .boundingBox();
     const uploadedFilesHeading = await page
-      .getByRole("heading", { name: "Uploaded files", level: 2 })
+      .getByRole("heading", { name: copy(\${CORONERS_LETTER}.uploadedFiles`)`, level: 2 })
       .boundingBox();
     const uploadLabel = await page
       .locator("label.govuk-label[for='documents']")
@@ -599,7 +624,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     const errorSummary = page.locator("#documents-error");
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toHaveText(
-      "coroners-letter.pdf must be smaller than 10MB",
+      copy("forms.coronersLetter.errors.FILE_TOO_LARGE", {
+        filename: "coroners-letter.pdf",
+        maxSize: CORONERS_LETTER_MAX_FILE_SIZE_MB,
+      }),
     );
     expect(uploadRequests).toHaveLength(0);
     await expect(
