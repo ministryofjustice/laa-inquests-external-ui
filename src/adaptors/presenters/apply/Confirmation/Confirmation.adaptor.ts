@@ -4,7 +4,10 @@ import { CORRESPONDENCE_ADDRESS_SOURCE } from "#src/infrastructure/locales/const
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
 import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
-import type { ClientDeclarationFormData } from "#src/adaptors/presenters/apply/models/form.types.js";
+import type {
+  ClientDeclarationFormData,
+  UploadCoronersLetterError,
+} from "#src/adaptors/presenters/apply/models/form.types.js";
 import type { ConfirmationSessionState } from "#src/use-cases/apply/confirmation/models/confirmationSessionState.types.js";
 import {
   BuildCheckYourAnswersUseCase,
@@ -87,7 +90,11 @@ export class ConfirmationAdaptor {
     return resolvedUseCases;
   }
 
-  renderCheckYourAnswers(req: Request, res: Response): void {
+  renderCheckYourAnswers(
+    req: Request,
+    res: Response,
+    params?: { errorSummaries?: UploadCoronersLetterError },
+  ): void {
     const {
       locals: { csrfToken },
     } = res;
@@ -101,6 +108,9 @@ export class ConfirmationAdaptor {
     res.render("apply/check-your-answers", {
       csrfToken,
       ...formattedCheckYourAnswersData,
+      ...(params?.errorSummaries === undefined
+        ? {}
+        : { errorSummaries: params.errorSummaries }),
     });
   }
 
@@ -170,20 +180,12 @@ export class ConfirmationAdaptor {
   }
 
   processCheckYourAnswersForm(req: Request, res: Response): void {
-    //TODO: Consider using the existing render method to simplify this function
-    const confirmationState = this.#getConfirmationSessionState(req);
-    const result = this.validateApplicationUseCase.execute(confirmationState);
+    const result = this.validateApplicationUseCase.execute(
+      this.#getConfirmationSessionState(req),
+    );
 
     if (result.status === "VALIDATION_FAILED") {
-      const {
-        locals: { csrfToken },
-      } = res;
-      const checkYourAnswersData =
-        this.buildCheckYourAnswersUseCase.execute(confirmationState);
-
-      res.render("apply/check-your-answers", {
-        csrfToken,
-        ...this.#toCheckYourAnswersViewModel(checkYourAnswersData),
+      this.renderCheckYourAnswers(req, res, {
         errorSummaries: result.errorSummaries,
       });
       return;
