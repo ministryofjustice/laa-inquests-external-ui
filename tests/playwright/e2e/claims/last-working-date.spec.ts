@@ -36,7 +36,7 @@ test.describe("Claim - last working date", () => {
       page,
       checkAccessibility,
     }) => {
-      const form = page.getByTestId("end-date-form");
+      const form = page.getByTestId("last-working-date-form");
       await form
         .getByLabel("Day")
         .evaluate((input) => input.removeAttribute("maxlength"));
