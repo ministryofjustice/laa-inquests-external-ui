@@ -1,4 +1,6 @@
 import { strict as assert } from "assert";
+import { setImmediate } from "node:timers/promises";
+import sinon from "sinon";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { Request } from "express";
 import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
@@ -12,7 +14,13 @@ export const stubJourneyExitHelper = (): StubbedInstance<JourneyExitHelper> => {
   journeyExitHelper.exit.callsFake(async (_req, _scope, clearSession) => {
     await clearSession();
   });
+  journeyExitHelper.snapshot.returns(sinon.stub().resolves());
   return journeyExitHelper;
+};
+
+// Lets callbacks chained on an already-resolved discard (e.g. the post-destroy redirect) run.
+export const waitForPendingDiscards = async (): Promise<void> => {
+  await setImmediate();
 };
 
 export const assertExitedJourney = (

@@ -5,8 +5,6 @@ import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/D
 import { DiscardUnsubmittedUploadsUseCase } from "#src/use-cases/common/discardUploads/DiscardUnsubmittedUploads.useCase.js";
 import { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
 
-// Shared by the routes and app-level middleware (e.g. the session lifetime guard),
-// so the delete adaptors are only constructed once.
 export const deleteCoronersLetterSource = new DeleteCoronersLetterAdaptor(
   axios.create(),
   config.INQUESTS_API_URL,

@@ -157,9 +157,12 @@ function createAuthSource(): EntraAuthAdaptor {
 
 const authAdaptor = new AuthAdaptor(
   createAuthSource(),
-  config.AUTH_REDIRECT_URI,
-  config.AUTH_POST_LOGOUT_URI,
-  config.AUTH_SCOPES,
+  {
+    redirectUri: config.AUTH_REDIRECT_URI,
+    postLogoutUri: config.AUTH_POST_LOGOUT_URI,
+    authScopes: config.AUTH_SCOPES,
+  },
+  journeyExitHelper,
 );
 
 indexRouter.use("/auth", createAuthRouter(express.Router(), authAdaptor));

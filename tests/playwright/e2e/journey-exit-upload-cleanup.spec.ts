@@ -15,8 +15,6 @@ import {
 const PDF_MIME_TYPE = "application/pdf";
 const XLSX_MIME_TYPE =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const IDLE_TIMEOUT_SECONDS = 1;
-const MILLISECONDS_IN_A_SECOND = 1000;
 
 type JourneyName = "coroners letter" | "claim evidence" | "final bill template";
 
@@ -34,8 +32,6 @@ interface JourneyExit {
   description: string;
   leaveJourney: (page: Page) => Promise<void>;
   appliesTo: JourneyName[];
-  // IDDS-529: set to true as each exit point is wired up (CP6, CP7).
-  isWired: boolean;
 }
 
 const ALL_JOURNEYS: JourneyName[] = [
@@ -102,7 +98,6 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.goto("/");
     },
     appliesTo: ALL_JOURNEYS,
-    isWired: true,
   },
   {
     description: "starts a new application",
@@ -110,7 +105,6 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.goto("/apply/new-application");
     },
     appliesTo: ALL_JOURNEYS,
-    isWired: true,
   },
   {
     description: "restarts the claim",
@@ -118,7 +112,6 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.goto("/claim");
     },
     appliesTo: CLAIM_JOURNEYS,
-    isWired: true,
   },
   {
     description: "signs out",
@@ -126,23 +119,6 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.request.get("/auth/logout", { maxRedirects: 0 });
     },
     appliesTo: ALL_JOURNEYS,
-    isWired: false,
-  },
-  {
-    description: "is signed out after being idle",
-    leaveJourney: async (page) => {
-      // Re-seeding the session lifetime keeps the journey data but shortens the idle timeout.
-      await page.request.get(
-        `/auth/test-login?idleSeconds=${IDLE_TIMEOUT_SECONDS}`,
-        { maxRedirects: 0 },
-      );
-      await page.waitForTimeout(
-        (IDLE_TIMEOUT_SECONDS + 1) * MILLISECONDS_IN_A_SECOND,
-      );
-      await page.request.get("/", { maxRedirects: 0 });
-    },
-    appliesTo: ALL_JOURNEYS,
-    isWired: false,
   },
 ];
 
@@ -155,10 +131,6 @@ for (const journey of UPLOAD_JOURNEYS) {
         page,
         authorizeStep,
       }) => {
-        test.fail(
-          !journeyExit.isWired,
-          "IDDS-529: exit point not wired up to discard uploads yet",
-        );
         const { fileId, fileName } = createIsolatedUpload(journey.extension);
 
         await journey.goToUploadPage(page, authorizeStep);

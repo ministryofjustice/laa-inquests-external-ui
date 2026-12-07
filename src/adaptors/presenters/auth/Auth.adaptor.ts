@@ -17,22 +17,28 @@ import {
   SESSION_TERMINATION_REASONS,
 } from "#src/infrastructure/locales/constants.js";
 import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
 
 const CALLBACK_FUNCTION_NAME = "auth_adaptor_callback";
 const LOGOUT_FUNCTION_NAME = "auth_adaptor_logout";
 
+export interface AuthRedirectSettings {
+  redirectUri: string;
+  postLogoutUri: string;
+  authScopes: string[];
+}
+
 export class AuthAdaptor {
   constructor(
     private readonly authPort: AuthPort,
-    private readonly redirectUri: string,
-    private readonly postLogoutUri: string,
-    private readonly authScopes: string[],
+    private readonly redirectSettings: AuthRedirectSettings,
+    private readonly journeyExitHelper: JourneyExitHelper,
   ) {}
 
   async login(_req: Request, res: Response): Promise<void> {
     const url = await this.authPort.getAuthCodeUrl(
-      this.authScopes,
-      this.redirectUri,
+      this.redirectSettings.authScopes,
+      this.redirectSettings.redirectUri,
     );
     res.redirect(url);
   }
@@ -59,8 +65,8 @@ export class AuthAdaptor {
       async () =>
         await this.authPort.acquireTokenByCode(
           code,
-          this.authScopes,
-          this.redirectUri,
+          this.redirectSettings.authScopes,
+          this.redirectSettings.redirectUri,
         ),
     );
     const previousSessionHash = hashSessionId(req.sessionID);
@@ -103,6 +109,10 @@ export class AuthAdaptor {
   logout(req: Request, res: Response, next: NextFunction): void {
     const wasAuthenticated = req.session.userId !== undefined;
     const sessionHash = hashSessionId(req.sessionID);
+    const discardUnsubmittedUploads = this.journeyExitHelper.snapshot(
+      req,
+      "ALL",
+    );
     req.session.destroy((err) => {
       res.clearCookie(config.session.name);
       if (err !== undefined && err !== null) {
@@ -119,8 +129,12 @@ export class AuthAdaptor {
         );
       }
 
-      const url = `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${this.postLogoutUri}`;
-      res.redirect(url);
+      const url = `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${this.redirectSettings.postLogoutUri}`;
+      discardUnsubmittedUploads()
+        .then(() => {
+          res.redirect(url);
+        })
+        .catch(next);
     });
   }
 

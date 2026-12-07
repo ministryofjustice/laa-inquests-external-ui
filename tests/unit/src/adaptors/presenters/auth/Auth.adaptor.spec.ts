@@ -12,6 +12,11 @@ import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
 } from "#src/use-cases/common/ApplicationError.js";
+import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
+import {
+  stubJourneyExitHelper,
+  waitForPendingDiscards,
+} from "#tests/unit/helpers/journeyExit.js";
 import {
   AUTH_FAILURE_REASONS,
   SESSION_ABSOLUTE_TIMEOUT_MS,
@@ -46,6 +51,7 @@ describe("AuthAdaptor", () => {
   let req: StubbedInstance<Request>;
   let res: StubbedInstance<Response>;
   let next: sinon.SinonStub;
+  let journeyExitHelper: StubbedInstance<JourneyExitHelper>;
   let adaptor: AuthAdaptor;
 
   beforeEach(() => {
@@ -56,11 +62,15 @@ describe("AuthAdaptor", () => {
     res.status.returns(res);
     next = sinon.stub();
     req.session = {} as any;
+    journeyExitHelper = stubJourneyExitHelper();
     adaptor = new AuthAdaptor(
       authPort,
-      REDIRECT_URI,
-      POST_LOGOUT_URI,
-      AUTH_SCOPES,
+      {
+        redirectUri: REDIRECT_URI,
+        postLogoutUri: POST_LOGOUT_URI,
+        authScopes: AUTH_SCOPES,
+      },
+      journeyExitHelper,
     );
   });
 
@@ -561,11 +571,12 @@ describe("AuthAdaptor", () => {
         req.sessionID = "replacement-session-id";
       };
 
-      it("logs a user_logout termination with the hash of the destroyed session", () => {
+      it("logs a user_logout termination with the hash of the destroyed session", async () => {
         startLogout();
 
         assert.ok(complete);
         complete();
+        await waitForPendingDiscards();
 
         assert.deepEqual(auditEvents(logAuditStub), [
           {
@@ -592,12 +603,13 @@ describe("AuthAdaptor", () => {
         assert.equal(res.redirect.callCount, 0);
       });
 
-      it("does not log a termination when no user was signed in", () => {
+      it("does not log a termination when no user was signed in", async () => {
         session.userId = undefined;
         startLogout();
 
         assert.ok(complete);
         complete();
+        await waitForPendingDiscards();
 
         assert.equal(logAuditStub.callCount, 0);
         assert.equal(next.callCount, 0);
@@ -605,10 +617,11 @@ describe("AuthAdaptor", () => {
       });
     });
 
-    it("destroys session and redirects to post logout URI", () => {
+    it("destroys session and redirects to post logout URI", async () => {
       req.session.destroy = sinon.stub().callsArg(0) as any;
 
       adaptor.logout(req, res, next as NextFunction);
+      await waitForPendingDiscards();
 
       assert.equal((req.session.destroy as sinon.SinonStub).callCount, 1);
       assert.deepEqual(res.clearCookie.firstCall.args, [config.session.name]);
@@ -617,6 +630,41 @@ describe("AuthAdaptor", () => {
         res.redirect.firstCall.args[0],
         `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${POST_LOGOUT_URI}`,
       );
+    });
+
+    it("discards unsubmitted uploads from every journey after destroying the session and before redirecting", async () => {
+      const steps: string[] = [];
+      journeyExitHelper.snapshot.callsFake(() => {
+        steps.push("snapshot");
+        return async () => {
+          steps.push("discard");
+        };
+      });
+      req.session.destroy = sinon.stub().callsFake((callback) => {
+        steps.push("destroy");
+        callback();
+      }) as any;
+      res.redirect.callsFake(() => {
+        steps.push("redirect");
+      });
+
+      adaptor.logout(req, res, next as NextFunction);
+      await waitForPendingDiscards();
+
+      assert.deepEqual(steps, ["snapshot", "destroy", "discard", "redirect"]);
+      assert.ok(journeyExitHelper.snapshot.calledWith(req, "ALL"));
+    });
+
+    it("does not discard uploads when destroying the session fails, because the session still references them", () => {
+      const discardUnsubmittedUploads = sinon.stub().resolves();
+      journeyExitHelper.snapshot.returns(discardUnsubmittedUploads);
+      req.session.destroy = sinon
+        .stub()
+        .callsArgWith(0, new Error("store failure")) as any;
+
+      adaptor.logout(req, res, next as NextFunction);
+
+      assert.equal(discardUnsubmittedUploads.callCount, 0);
     });
 
     it("calls next with error when session destroy fails", () => {
