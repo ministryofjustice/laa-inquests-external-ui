@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { randomUUID } from "node:crypto";
 
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
@@ -56,6 +57,8 @@ export class ApplicationDeclarationAdaptor {
       return;
     }
     req.session.applicationDeclaration = true;
+    req.session.applicationReferenceNumber = undefined;
+    req.session.applicationId = randomUUID();
     logger.logInfo({
       functionName: "application_declaration",
       message: "Application declaration submitted",

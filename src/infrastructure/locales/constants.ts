@@ -3,8 +3,10 @@
 export const MAX_CHARACTER_LENGTH = 100;
 export const MAX_MONETARY_INPUT_LENGTH = 35;
 
-export const SERVICE_UNAVAILABLE_MESSAGE =
-  "Service unavailable. Please try again later.";
+export const SUBMISSION_LOCK_KEY_PREFIX = "inquests:submit-lock";
+export const SUBMISSION_LOCK_TTL_MS = 60000;
+export const SUBMISSION_WAIT_TIMEOUT_MS = 30000;
+export const SUBMISSION_WAIT_POLL_INTERVAL_MS = 250;
 
 export const BEFORE_YOU_START_DECLARATION_ERROR =
   "Confirm you have read and agree to the declaration";
@@ -887,9 +889,3 @@ export const HTTP_INTERNAL_SERVER_ERROR = 500;
 export const HTTP_BAD_GATEWAY = 502;
 export const HTTP_SERVICE_UNAVAILABLE = 503;
 export const HTTP_GATEWAY_TIMEOUT = 504;
-
-export const ERROR_PAGE_MESSAGE = {
-  FORBIDDEN: "Forbidden",
-  NOT_FOUND: "Page not found",
-  INTERNAL_SERVER_ERROR: "Internal Server Error",
-};

@@ -2,5 +2,6 @@
   "node-option": ["no-warnings", "import=tsx"],
   "extensions": ["ts", "tsx"],
   "spec": "tests/unit/**/*.spec.ts",
+  "file": ["tests/unit/helpers/i18nSetup.ts"],
   "reporter": "list"
 }

@@ -4,8 +4,10 @@ import { test, expect } from "../../fixtures/index.js";
 import {
   testFilenameUploadErrors,
   multiFileUpload,
+  testContinueDuringUpload,
 } from "../../utils/uploads/index.js";
 import { goToClaimEvidence } from "../../utils/claim-journey.js";
+import { errorTitlePrefix } from "../../utils/copy.js";
 
 const evidenceUpload = (page: Page) =>
   multiFileUpload(page, {
@@ -24,6 +26,161 @@ test.describe("Claim - evidence", () => {
     "a JPG, PNG, BMP or PDF",
     ".moj-multi-file-upload__error",
   );
+
+  testContinueDuringUpload({
+    routeBase: "/claim/evidence",
+    formTestId: "evidence-form",
+    nextUrl: "/claim/check-your-answers",
+    fileName: "test-evidence.pdf",
+    mimeType: "application/pdf",
+  });
+
+  test("keeps Continue waiting until every queued file finishes", async ({
+    page,
+  }) => {
+    const firstStarted = Promise.withResolvers<void>();
+    const secondStarted = Promise.withResolvers<void>();
+    const releaseFirst = Promise.withResolvers<void>();
+    const releaseSecond = Promise.withResolvers<void>();
+    let uploadCount = 0;
+
+    await page.route("**/claim/evidence/upload*", async (route) => {
+      uploadCount += 1;
+      if (uploadCount === 1) {
+        firstStarted.resolve();
+        await releaseFirst.promise;
+      } else {
+        secondStarted.resolve();
+        await releaseSecond.promise;
+      }
+      await route.continue();
+    });
+
+    const form = page.getByTestId("evidence-form");
+    const status = form.getByRole("status");
+    const continueButton = form.getByRole("button", { name: "Continue" });
+
+    try {
+      await page.setInputFiles("#documents", [
+        {
+          name: "first-evidence.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from("first file"),
+        },
+        {
+          name: "second-evidence.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from("second file"),
+        },
+      ]);
+      await firstStarted.promise;
+      await continueButton.click();
+      await expect(status).toContainText("Your files are still uploading");
+
+      releaseFirst.resolve();
+      await secondStarted.promise;
+      await expect(status).toContainText("Your files are still uploading");
+      await continueButton.click();
+      await expect(page).toHaveURL("/claim/evidence");
+
+      const secondResponse = page.waitForResponse(
+        (response) =>
+          response.url().includes("/claim/evidence/upload") &&
+          response.request().method() === "POST",
+      );
+      releaseSecond.resolve();
+      expect((await secondResponse).status()).toBe(201);
+      await expect(
+        page.getByRole("button", { name: "Delete second-evidence.pdf" }),
+      ).toBeVisible();
+      await expect(status).toBeEmpty();
+      await expect(page).toHaveURL("/claim/evidence");
+      await continueButton.click();
+      await expect(page).toHaveURL("/claim/check-your-answers");
+    } finally {
+      releaseFirst.resolve();
+      releaseSecond.resolve();
+    }
+  });
+
+  test("prevents keyboard submission while an additional evidence file uploads", async ({
+    page,
+  }) => {
+    await evidenceUpload(page).upload("existing-evidence.pdf");
+
+    const uploadStarted = Promise.withResolvers<void>();
+    const releaseUpload = Promise.withResolvers<void>();
+    await page.route("**/claim/evidence/upload*", async (route) => {
+      uploadStarted.resolve();
+      await releaseUpload.promise;
+      await route.continue();
+    });
+
+    const form = page.getByTestId("evidence-form");
+    const continueButton = form.getByRole("button", { name: "Continue" });
+
+    try {
+      await page.setInputFiles("#documents", {
+        name: "additional-evidence.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("additional evidence"),
+      });
+      await uploadStarted.promise;
+      await continueButton.focus();
+      await page.keyboard.press("Enter");
+
+      await expect(page).toHaveURL("/claim/evidence");
+      await expect(form.getByRole("status")).toContainText(
+        "Your files are still uploading",
+      );
+
+      releaseUpload.resolve();
+      await expect(
+        page.getByRole("button", { name: "Delete additional-evidence.pdf" }),
+      ).toBeVisible();
+      await expect(form.getByRole("status")).toBeEmpty();
+      await expect(page).toHaveURL("/claim/evidence");
+      await continueButton.click();
+      await expect(page).toHaveURL("/claim/check-your-answers");
+    } finally {
+      releaseUpload.resolve();
+    }
+  });
+
+  test("stays on the page and shows the upload error after a pending upload fails", async ({
+    page,
+  }) => {
+    const uploadStarted = Promise.withResolvers<void>();
+    const releaseUpload = Promise.withResolvers<void>();
+    await page.route("**/claim/evidence/upload*", async (route) => {
+      uploadStarted.resolve();
+      await releaseUpload.promise;
+      await route.continue();
+    });
+
+    const form = page.getByTestId("evidence-form");
+    const status = form.getByRole("status");
+
+    try {
+      await page.setInputFiles("#documents", {
+        name: "mismatch-evidence.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("spreadsheet renamed to pdf"),
+      });
+      await uploadStarted.promise;
+      await form.getByRole("button", { name: "Continue" }).click();
+      await expect(status).toContainText("Your files are still uploading");
+
+      releaseUpload.resolve();
+      await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
+        "mismatch-evidence.pdf must be a JPG, PNG, BMP or PDF",
+      );
+      await expect(status).toBeEmpty();
+      await expect(page).toHaveURL("/claim/evidence");
+    } finally {
+      releaseUpload.resolve();
+    }
+  });
 
   test("renders back link to total cost", async ({
     page,
@@ -128,7 +285,7 @@ test.describe("Claim - evidence", () => {
     await expect(page.locator(".govuk-error-summary")).toContainText(
       CLAIM_EVIDENCE_ERROR.MINIMUM_ONE_FILE_REQUIRED,
     );
-    await expect(page).toHaveTitle(/^Error:/);
+    await expect(page).toHaveTitle(errorTitlePrefix());
 
     await Promise.all([
       page.waitForResponse(
@@ -149,7 +306,7 @@ test.describe("Claim - evidence", () => {
     await expect(page.locator("#documents")).not.toHaveClass(
       /govuk-file-upload--error/,
     );
-    await expect(page).not.toHaveTitle(/^Error:/);
+    await expect(page).not.toHaveTitle(errorTitlePrefix());
   });
 
   test("uploads evidence using multi-file uploader", async ({ page }) => {

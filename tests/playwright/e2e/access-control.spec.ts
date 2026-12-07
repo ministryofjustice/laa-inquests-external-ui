@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { APP_ROLES } from "#src/infrastructure/config/accessControl.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
@@ -111,6 +112,23 @@ test.describe("Role-based access control", () => {
       const response = await page.goto("/apply");
 
       expect(response?.status()).toBe(HTTP_FORBIDDEN);
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: copy("pages.error.unauthorisedError.heading"),
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(copy("pages.error.unauthorisedError.body1")),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", {
+          name: copy("pages.error.unauthorisedError.button"),
+        }),
+      ).toHaveAttribute("href", "/");
+      await expect(
+        page.getByText(copy("pages.error.unauthorisedError.body2")),
+      ).toBeVisible();
       await expectNoAccessibilityViolations(page);
     });
 

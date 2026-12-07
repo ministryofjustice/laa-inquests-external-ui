@@ -17,11 +17,14 @@ The architecture is divided into the following layers. Consult the dedicated ski
 - **Inbound Adapters** — drive the application from the outside world (`inbound-adapters` skill)
 - **Outbound Adapters** — allow the application to reach the outside world (`outbound-adapters` skill)
 - **Error handling** — how failures cross the layers (`error-handling` skill)
+- **Localisation** — where user-facing copy lives; the application layer returns codes, never display text (`localisation` skill)
 
 YOU MUST look at the specific skill WHENEVER making judgements about how a layer should work.
 ONLY load the skill when you need it.
 
 WHENEVER you touch an error path (translation, failure results, exceptions, error middleware, or error logging), load the `error-handling` skill. Legacy hybrid error handling is not precedent for new or migrated paths.
+
+WHENEVER you add or change anything a user can read (page text, labels, hints, error messages, option text, button text), load the `localisation` skill. User-facing copy belongs in `en.json`, not in templates, TypeScript or `constants.ts`, and the application layer returns codes, never display text.
 
 ## Dependency Rule
 

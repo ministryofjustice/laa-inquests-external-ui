@@ -219,4 +219,39 @@ describe("Session Helpers", () => {
       });
     });
   });
+
+  describe("reloadSession()", () => {
+    it("reloads the session from the store", async () => {
+      let reloaded = false;
+      const req = {
+        session: {
+          reload: (callback: (err?: unknown) => void) => {
+            reloaded = true;
+            callback();
+          },
+        },
+      } as unknown as Request;
+
+      await sessionHelper.reloadSession(req);
+
+      expect(reloaded).to.equal(true);
+    });
+
+    it("rejects when the session cannot be reloaded", async () => {
+      const reloadError = new Error("session not found");
+      const req = {
+        session: {
+          reload: (callback: (err?: unknown) => void) => {
+            callback(reloadError);
+          },
+        },
+      } as unknown as Request;
+
+      const error = await sessionHelper
+        .reloadSession(req)
+        .catch((err: unknown) => err);
+
+      expect(error).to.equal(reloadError);
+    });
+  });
 });

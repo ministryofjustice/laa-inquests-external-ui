@@ -1,5 +1,6 @@
 import { strict as assert } from "assert";
 import { test, expect } from "../fixtures/index.js";
+import { copy } from "../utils/copy.js";
 
 const MILLISECONDS_IN_A_SECOND = 1000;
 
@@ -89,7 +90,7 @@ test.describe("Cookies banner", () => {
         await newPage.goto("/auth/test-login");
         await expect(newPage).toHaveURL("/");
         await expect(
-          newPage.getByRole("heading", { name: "What do you want to do?" }),
+          newPage.getByRole("heading", { name: copy("pages.home.title") }),
         ).toBeVisible();
         const banner = newPage.getByRole("region", {
           name: "Cookies on legal aid at inquests",
@@ -167,7 +168,7 @@ test.describe("Cookies banner", () => {
       await page.getByRole("link", { name: "Sign in again" }).click();
       await expect(page).toHaveURL("/");
       await expect(
-        page.getByRole("heading", { name: "What do you want to do?" }),
+        page.getByRole("heading", { name: copy("pages.home.title") }),
       ).toBeVisible();
       const banner = page.getByRole("region", {
         name: "Cookies on legal aid at inquests",

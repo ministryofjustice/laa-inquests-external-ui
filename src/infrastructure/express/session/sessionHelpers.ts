@@ -85,6 +85,13 @@ export class SessionHelper {
     req.session[namespace] = undefined;
   }
 
+  async reloadSession(req: Request): Promise<void> {
+    const reload = promisify((callback: (err: unknown) => void): void => {
+      req.session.reload(callback);
+    });
+    await reload();
+  }
+
   clearFormData(req: Request): void {
     const sessionKeys = Object.keys(req.session);
     sessionKeys

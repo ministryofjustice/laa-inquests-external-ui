@@ -3,6 +3,7 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { HomeAdaptor } from "#src/adaptors/presenters/home/Home.adaptor.js";
 import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 
 describe("Home adaptor", () => {
   describe("renderHome", () => {
@@ -70,7 +71,7 @@ describe("Home adaptor", () => {
       assert.deepInclude(renderArgs[1], {
         errorSummaries: {
           noJourneySelected: {
-            text: "Select what you need to do",
+            text: en.forms.home.errors.NO_JOURNEY_SELECTED,
           },
         },
       });

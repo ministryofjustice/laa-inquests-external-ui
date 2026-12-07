@@ -6,19 +6,28 @@
     "remove": "Remove",
     "save": "Save",
     "cancel": "Cancel",
-    "signOut": "Sign out",
     "yes": "Yes",
     "no": "No",
     "continue": "Continue",
+    "uploadInProgress": "Your files are still uploading. Wait for them to finish, then select Continue again.",
     "error": "Error",
     "warning": "Warning",
-    "errorSummaryTitle": "There is a problem"
+    "errorSummaryTitle": "There is a problem",
+    "pageTitle": "{pageTitle} – {serviceName} – GOV.UK",
+    "serviceTitle": "{serviceName} – GOV.UK",
+    "titleWithError": "Error: {title}",
+    "meritsDecision": {
+      "refused": "Refused",
+      "granted": "Granted",
+      "pending": "Pending"
+    }
   },
   "navigation": {
     "mainNav": {},
     "header": {
       "organisationLabel": "Legal Aid Agency",
       "accountNavigationLabel": "Account",
+      "defaultAccountName": "Account name",
       "signOut": "Sign out"
     },
     "footer": {
@@ -46,14 +55,22 @@
       "changeSettings": "change your cookie settings",
       "confirmationSuffix": "at any time.",
       "hide": "Hide cookie message"
-    },
-    "errorSummary": {
-      "title": "There is a problem"
     }
   },
   "pages": {
     "home": {
-      "defaultTemplate": "This is a default page template."
+      "title": "What do you want to do?",
+      "defaultHeading": "This is a default page template.",
+      "options": {
+        "apply": {
+          "label": "Apply for inquest legal aid",
+          "hint": "Start a new legal aid application for inquest proceedings"
+        },
+        "claim": {
+          "label": "Make a claim against a certificate",
+          "hint": "Submit a POA or final bill claim for an existing inquest"
+        }
+      }
     },
     "apply": {
       "coronersLetter": {
@@ -166,6 +183,9 @@
     "error": {
       "pageTitle": "Sorry, there is a problem with the service – {SERVICE_NAME} – GOV.UK",
       "invalidRequest": "Invalid request",
+      "notFound": "Page not found",
+      "internalServerError": "Internal Server Error",
+      "serviceUnavailable": "Service unavailable. Please try again later.",
       "unauthorisedError": {
         "heading": "You cannot access this page",
         "body1": "Your account does not have permission to view this page. Go to the home page to see the pages and actions available to your role.",
@@ -173,6 +193,7 @@
         "button": "Return to home page"
       },
       "rateLimitError": {
+        "heading": "Sorry, there is a problem with the service",
         "globalLimitMessage": "The service is currently under heavy load, so access is limited. We have not saved your answers.",
         "tryAgainMessageGlobal": "Try again later.",
         "IpLimitMessage": "We received too many requests from your network or device in a short space of time. Your access has been paused to protect the service. We have not saved your answers. When the service is available, you will have to start again.",
@@ -306,7 +327,9 @@
       }
     },
     "home": {
-      "validationError": {}
+      "errors": {
+        "NO_JOURNEY_SELECTED": "Select what you need to do"
+      }
     }
   },
   "accessibility": {

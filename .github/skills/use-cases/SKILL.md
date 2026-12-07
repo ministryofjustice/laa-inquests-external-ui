@@ -25,6 +25,7 @@ To do this they:
 - Contain no infrastructure concerns (HTTP, SQL, queues, etc.) — those belong in adapters.
 - Depend only on ports (interfaces), never on concrete adapter implementations.
 - Accept and return simple value objects or domain types — not framework-specific types.
+- Return stable codes for expected outcomes (e.g. `NO_OFFICE_SELECTED`), never user-facing text. Copy lives in `en.json` and is applied by the inbound adapter (`localisation` skill). Do not import `locales/constants` or `en.json`.
 
 ## Error handling
 

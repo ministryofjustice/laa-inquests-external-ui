@@ -16,7 +16,7 @@ import {
   HTTP_BAD_REQUEST,
   SESSION_TERMINATION_REASONS,
 } from "#src/infrastructure/locales/constants.js";
-import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 
 const CALLBACK_FUNCTION_NAME = "auth_adaptor_callback";
@@ -54,7 +54,7 @@ export class AuthAdaptor {
       logAuthLoginFailed(req, CALLBACK_FUNCTION_NAME, reason, req.query.error);
       res.status(HTTP_BAD_REQUEST).render("main/error", {
         status: HTTP_BAD_REQUEST,
-        message: en.pages.error.invalidRequest,
+        message: t("pages.error.invalidRequest"),
       });
       return;
     }

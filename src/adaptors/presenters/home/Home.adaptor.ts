@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
 import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 import type { WhatDoYouWantToDoFormData } from "../apply/models/form.types.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export class HomeAdaptor {
   readonly #journeySession: JourneySession;
@@ -38,7 +39,7 @@ export class HomeAdaptor {
         csrfToken,
         errorSummaries: {
           noJourneySelected: {
-            text: "Select what you need to do",
+            text: t("forms.home.errors.NO_JOURNEY_SELECTED"),
           },
         },
       };

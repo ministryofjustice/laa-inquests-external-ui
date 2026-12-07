@@ -106,5 +106,32 @@ describe("ApplicationDeclaration adaptor", () => {
       assert.equal(responseStub.render.callCount, 0);
       assert.equal(requestStub.session.lastCompletedStepIndex, 0);
     });
+
+    it("clears the previous application reference number when starting a new application", () => {
+      const adaptor = buildAdaptor();
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+
+      requestStub.body = { "application-declaration-confirmation": "true" };
+      requestStub.session.applicationReferenceNumber = "L-ABC-123";
+
+      adaptor.processForm(requestStub, responseStub);
+
+      assert.equal(requestStub.session.applicationReferenceNumber, undefined);
+    });
+
+    it("gives each new application its own id", () => {
+      const adaptor = buildAdaptor();
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+      requestStub.body = { "application-declaration-confirmation": "true" };
+
+      adaptor.processForm(requestStub, responseStub);
+      const firstApplicationId = requestStub.session.applicationId;
+      adaptor.processForm(requestStub, responseStub);
+
+      assert.equal(typeof firstApplicationId, "string");
+      assert.notEqual(requestStub.session.applicationId, firstApplicationId);
+    });
   });
 });

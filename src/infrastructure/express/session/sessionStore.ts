@@ -1,23 +1,13 @@
 import { RedisStore } from "connect-redis";
 import type { Store } from "express-session";
-import config from "#src/infrastructure/config/config.js";
-import { logger } from "#src/infrastructure/logging/logger.js";
-import { createRedisClient } from "#src/infrastructure/express/session/redisClient.js";
+import { getSharedRedisClient } from "#src/infrastructure/express/session/redisClient.js";
 
 // Returns undefined when Redis is disabled so express-session falls back to its in-memory store.
 export const createSessionStore = (): Store | undefined => {
-  if (config.app.environment === "test" || !config.USE_REDIS) {
+  const client = getSharedRedisClient();
+  if (client === undefined) {
     return undefined;
   }
-
-  const client = createRedisClient();
-  client.connect().catch((err: unknown) => {
-    logger.logError({
-      functionName: "createSessionStore",
-      message: "Failed to connect to Redis",
-      err,
-    });
-  });
 
   return new RedisStore({ client, prefix: "inquests:sess:" });
 };

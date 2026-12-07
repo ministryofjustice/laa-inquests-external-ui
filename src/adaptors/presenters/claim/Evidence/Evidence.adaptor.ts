@@ -9,8 +9,8 @@ import {
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
-  SERVICE_UNAVAILABLE_MESSAGE,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import type { UploadEvidenceResponse } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/models/UploadEvidence.types.js";
@@ -228,7 +228,7 @@ export class EvidenceAdaptor {
         },
       });
       res.status(HTTP_INTERNAL_SERVER_ERROR).json({
-        error: { message: SERVICE_UNAVAILABLE_MESSAGE },
+        error: { message: t("pages.error.serviceUnavailable") },
       });
       return;
     }
@@ -284,7 +284,7 @@ export class EvidenceAdaptor {
       this.#renderNoJsError(
         req,
         res,
-        SERVICE_UNAVAILABLE_MESSAGE,
+        t("pages.error.serviceUnavailable"),
         HTTP_SERVICE_UNAVAILABLE,
       );
       return;
@@ -428,7 +428,7 @@ export class EvidenceAdaptor {
             "{filename}",
             () => req.file!.originalname,
           ),
-          SERVICE_UNAVAILABLE_MESSAGE,
+          t("pages.error.serviceUnavailable"),
         ),
         jsStatusCode: HTTP_SERVICE_UNAVAILABLE,
         noJsStatusCode: HTTP_SERVICE_UNAVAILABLE,

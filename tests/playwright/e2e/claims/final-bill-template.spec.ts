@@ -3,8 +3,10 @@ import type { Page } from "@playwright/test";
 import {
   testFilenameUploadErrors,
   multiFileUpload,
+  testContinueDuringUpload,
 } from "../../utils/uploads/index.js";
 import { goToFinalBillTemplate } from "../../utils/claim-journey.js";
+import { errorTitlePrefix } from "../../utils/copy.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
 const xlsxMimeType =
@@ -27,6 +29,14 @@ test.describe("Claim - final bill template", () => {
     "a valid .xlsx file",
     ".moj-multi-file-upload__error",
   );
+
+  testContinueDuringUpload({
+    routeBase: "/claim/final-bill-template",
+    formTestId: "final-bill-template-form",
+    nextUrl: "/claim/evidence",
+    fileName: "cost-template.xlsx",
+    mimeType: xlsxMimeType,
+  });
 
   test("renders back link to total cost", async ({
     page,
@@ -124,7 +134,7 @@ test.describe("Claim - final bill template", () => {
     await expect(page.locator(".govuk-error-summary")).toContainText(
       CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED,
     );
-    await expect(page).toHaveTitle(/^Error:/);
+    await expect(page).toHaveTitle(errorTitlePrefix());
 
     await Promise.all([
       page.waitForResponse(
@@ -145,7 +155,7 @@ test.describe("Claim - final bill template", () => {
     await expect(page.locator("#documents")).not.toHaveClass(
       /govuk-file-upload--error/,
     );
-    await expect(page).not.toHaveTitle(/^Error:/);
+    await expect(page).not.toHaveTitle(errorTitlePrefix());
   });
 
   test("uploads the template using the multi-file uploader", async ({

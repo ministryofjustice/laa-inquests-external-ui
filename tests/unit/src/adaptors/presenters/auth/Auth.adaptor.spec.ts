@@ -1,13 +1,14 @@
 import { strict as assert } from "assert";
 import sinon from "sinon";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import { AuthAdaptor } from "#src/adaptors/presenters/auth/Auth.adaptor.js";
 import type { AuthPort } from "#src/ports/auth/Auth.port.js";
 import { APP_ROLES } from "#src/infrastructure/config/accessControl.js";
 import config from "#src/infrastructure/config/config.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { hashSessionId } from "#src/infrastructure/express/session/sessionHash.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
@@ -46,7 +47,6 @@ describe("AuthAdaptor", () => {
   let authPort: StubbedInstance<AuthPort>;
   let req: StubbedInstance<Request>;
   let res: StubbedInstance<Response>;
-  let next: sinon.SinonStub;
   let journeySession: StubbedInstance<JourneySession>;
   let adaptor: AuthAdaptor;
 
@@ -56,7 +56,6 @@ describe("AuthAdaptor", () => {
     req.sessionID = PRE_LOGIN_SESSION_ID;
     res = stubInterface<Response>();
     res.status.returns(res);
-    next = sinon.stub();
     req.session = {} as any;
     journeySession = stubInterface<JourneySession>();
     adaptor = new AuthAdaptor(
@@ -348,7 +347,7 @@ describe("AuthAdaptor", () => {
           assert.equal(res.render.callCount, 1);
           assert.deepEqual(res.render.firstCall.args, [
             "main/error",
-            { status: 400, message: "Invalid request" },
+            { status: 400, message: en.pages.error.invalidRequest },
           ]);
           assert.deepEqual(auditEvents(logAuditStub), [
             {

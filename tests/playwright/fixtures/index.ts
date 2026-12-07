@@ -10,7 +10,9 @@ import {
 export type AuthorizeStep = (pageUrl: string) => Promise<void>;
 
 interface TestFixtures {
-  checkAccessibility: () => Promise<void>;
+  checkAccessibility: (options?: {
+    waitForNetworkIdle?: boolean;
+  }) => Promise<void>;
   pages: PageFactory;
   freshSession: void;
   authorizeStep: AuthorizeStep;
@@ -134,8 +136,12 @@ export const test = base.extend<TestFixtures>({
   },
 
   checkAccessibility: async ({ page }, use): Promise<void> => {
-    const checkAccessibility = async (): Promise<void> => {
-      await page.waitForLoadState("networkidle");
+    const checkAccessibility = async (options?: {
+      waitForNetworkIdle?: boolean;
+    }): Promise<void> => {
+      if (options?.waitForNetworkIdle !== false) {
+        await page.waitForLoadState("networkidle");
+      }
 
       const accessibilityScanResults = await new AxeBuilder({ page })
         .withTags([
