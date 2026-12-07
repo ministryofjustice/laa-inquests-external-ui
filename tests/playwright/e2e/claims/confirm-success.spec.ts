@@ -1,36 +1,12 @@
 import { test, expect } from "../../fixtures/index.js";
-import { searchAndSelectCase } from "../../utils/claim-journey.js";
+import { submitPoaClaimWithEvidence } from "../../utils/claim-journey.js";
 
 test.describe("Claim - confirm success", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
-    await searchAndSelectCase(page, "INQ-YYY-001");
-    await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Profit cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/total-cost");
-    await authorizeStep("/claim/evidence");
-    await page.goto("/claim/evidence");
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/evidence/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "test-evidence.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("evidence content"),
-      }),
-    ]);
-    await authorizeStep("/claim/check-your-answers");
-    await page.goto("/claim/check-your-answers");
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
-      .click();
+    await submitPoaClaimWithEvidence(page, authorizeStep, {
+      caseReference: "INQ-YYY-001",
+      fileName: "test-evidence.pdf",
+    });
     await page.waitForURL("**/claim/confirmation/success");
   });
 

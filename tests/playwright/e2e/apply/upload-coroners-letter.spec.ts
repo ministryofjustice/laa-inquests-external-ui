@@ -1,6 +1,7 @@
 import { test, expect } from "../../fixtures/index.js";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
+import { goToUploadCoronersLetter } from "../../utils/apply-journey.js";
 import {
   validateHeader,
   validateBackButton,
@@ -17,12 +18,7 @@ const MOCK_UPLOADED_FILE_NAME = "test_coroners_letter.pdf";
 
 test.describe("Apply - upload correspondence from the coroner", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
-    await page.goto("/apply/office-accounts");
-    await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page).toHaveURL("/apply/client-details/name-and-dob");
-    await authorizeStep("/apply/upload-coroners-letter");
-    await page.goto("/apply/upload-coroners-letter");
+    await goToUploadCoronersLetter(page, authorizeStep);
   });
 
   testFilenameUploadErrors(

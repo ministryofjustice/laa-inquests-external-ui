@@ -7,11 +7,13 @@ import {
   JOURNEYS,
 } from "#src/infrastructure/config/journeySequences.js";
 
+export type AuthorizeStep = (pageUrl: string) => Promise<void>;
+
 interface TestFixtures {
   checkAccessibility: () => Promise<void>;
   pages: PageFactory;
   freshSession: void;
-  authorizeStep: (pageUrl: string) => Promise<void>;
+  authorizeStep: AuthorizeStep;
 }
 
 const authorizedPages = new WeakMap<Page, boolean>();

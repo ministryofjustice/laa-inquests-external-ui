@@ -1,7 +1,10 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import assert from "assert";
-import { searchAndSelectCase } from "../../utils/claim-journey.js";
+import {
+  goToClaimEvidence,
+  searchAndSelectCase,
+} from "../../utils/claim-journey.js";
 import { CLAIM_SUBMIT_ERROR } from "#src/infrastructure/locales/constants.js";
 
 // Mirrors the ids/name returned by the mocked claim evidence endpoints in
@@ -358,9 +361,7 @@ test.describe("Claim - confirm and submit", () => {
     page,
     authorizeStep,
   }) => {
-    await searchAndSelectCase(page, "INQ-YYY-001");
-    await authorizeStep("/claim/evidence");
-    await page.goto("/claim/evidence");
+    await goToClaimEvidence(page, authorizeStep);
     await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/check-your-answers");

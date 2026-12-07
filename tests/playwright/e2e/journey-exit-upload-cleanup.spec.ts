@@ -1,10 +1,12 @@
 import type { Page } from "@playwright/test";
-import { test } from "../fixtures/index.js";
+import { test, type AuthorizeStep } from "../fixtures/index.js";
 import { coronersLetterUpload } from "../utils/coroners-letter-upload.js";
 import { multiFileUpload } from "../utils/multi-file-upload.js";
+import { goToUploadCoronersLetter } from "../utils/apply-journey.js";
 import {
+  goToClaimEvidence,
   goToFinalBillTemplate,
-  searchAndSelectCase,
+  submitPoaClaimWithEvidence,
 } from "../utils/claim-journey.js";
 import {
   createIsolatedUpload,
@@ -20,10 +22,7 @@ type JourneyName = "coroners letter" | "claim evidence" | "final bill template";
 
 interface UploadJourney {
   name: JourneyName;
-  goToUploadPage: (
-    page: Page,
-    authorizeStep: (pageUrl: string) => Promise<void>,
-  ) => Promise<void>;
+  goToUploadPage: (page: Page, authorizeStep: AuthorizeStep) => Promise<void>;
   uploadFile: (page: Page, fileName: string) => Promise<void>;
   extension: string;
 }
@@ -45,14 +44,7 @@ const UPLOAD_JOURNEYS: UploadJourney[] = [
   {
     name: "coroners letter",
     extension: "pdf",
-    goToUploadPage: async (page, authorizeStep) => {
-      await page.goto("/apply/office-accounts");
-      await page.getByRole("radio").first().check();
-      await page.getByRole("button", { name: "Continue" }).click();
-      await page.waitForURL("**/apply/client-details/name-and-dob");
-      await authorizeStep("/apply/upload-coroners-letter");
-      await page.goto("/apply/upload-coroners-letter");
-    },
+    goToUploadPage: goToUploadCoronersLetter,
     uploadFile: async (page, fileName) => {
       await coronersLetterUpload(page).upload({
         name: fileName,
@@ -64,11 +56,7 @@ const UPLOAD_JOURNEYS: UploadJourney[] = [
   {
     name: "claim evidence",
     extension: "pdf",
-    goToUploadPage: async (page, authorizeStep) => {
-      await searchAndSelectCase(page, "INQ-YYY-001");
-      await authorizeStep("/claim/evidence");
-      await page.goto("/claim/evidence");
-    },
+    goToUploadPage: goToClaimEvidence,
     uploadFile: async (page, fileName) => {
       await multiFileUpload(page, {
         routeBase: "/claim/evidence",
@@ -79,9 +67,7 @@ const UPLOAD_JOURNEYS: UploadJourney[] = [
   {
     name: "final bill template",
     extension: "xlsx",
-    goToUploadPage: async (page) => {
-      await goToFinalBillTemplate(page);
-    },
+    goToUploadPage: goToFinalBillTemplate,
     uploadFile: async (page, fileName) => {
       await multiFileUpload(page, {
         routeBase: "/claim/final-bill-template",
@@ -150,25 +136,10 @@ test.describe("Submitted claim evidence uploads", () => {
   }) => {
     const { fileId, fileName } = createIsolatedUpload("pdf");
 
-    await searchAndSelectCase(page, "INQ-YYY-001");
-    await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Profit cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/total-cost");
-    await authorizeStep("/claim/evidence");
-    await page.goto("/claim/evidence");
-    await multiFileUpload(page, {
-      routeBase: "/claim/evidence",
-      mimeType: PDF_MIME_TYPE,
-    }).upload(fileName);
-    await authorizeStep("/claim/check-your-answers");
-    await page.goto("/claim/check-your-answers");
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
-      .click();
+    await submitPoaClaimWithEvidence(page, authorizeStep, {
+      caseReference: "INQ-YYY-001",
+      fileName,
+    });
     await page.waitForURL("**/claim/confirmation/success");
 
     await page.goto("/");

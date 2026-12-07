@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import type { AuthorizeStep } from "../fixtures/index.js";
+import { multiFileUpload } from "./multi-file-upload.js";
 
 export async function searchAndSelectCase(
   page: Page,
@@ -31,4 +33,39 @@ export async function goToFinalBillTemplate(page: Page): Promise<void> {
   await page.getByLabel("Enter the total gross amount").fill("1250.50");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/claim/final-bill-template");
+}
+
+export async function goToClaimEvidence(
+  page: Page,
+  authorizeStep: AuthorizeStep,
+): Promise<void> {
+  await searchAndSelectCase(page, "INQ-YYY-001");
+  await authorizeStep("/claim/evidence");
+  await page.goto("/claim/evidence");
+}
+
+export async function submitPoaClaimWithEvidence(
+  page: Page,
+  authorizeStep: AuthorizeStep,
+  { caseReference, fileName }: { caseReference: string; fileName: string },
+): Promise<void> {
+  await searchAndSelectCase(page, caseReference);
+  await page.getByLabel("Payment on account (POA)").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/subtype");
+  await page.getByLabel("Profit cost").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/total-cost");
+  await authorizeStep("/claim/evidence");
+  await page.goto("/claim/evidence");
+  await multiFileUpload(page, {
+    routeBase: "/claim/evidence",
+    mimeType: "application/pdf",
+  }).upload(fileName);
+  await authorizeStep("/claim/check-your-answers");
+  await page.goto("/claim/check-your-answers");
+  await page
+    .getByTestId("confirm-and-submit-form")
+    .getByRole("button", { name: "Finish and submit claim" })
+    .click();
 }
