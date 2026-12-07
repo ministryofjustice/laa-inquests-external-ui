@@ -29,6 +29,7 @@ export interface SubmitClaimInput {
   financialRecoveryInterest?: number | null;
   payingParty?: string | null;
   numberOfCounselInstructed?: string | null;
+  lastWorkingDate?: string | null;
 }
 
 interface SubmitClaimSuccess {
@@ -73,6 +74,7 @@ export class SubmitClaimUseCase {
         financialRecoveryInterest: input.financialRecoveryInterest,
         payingParty: input.payingParty,
         numberOfCounselInstructed: input.numberOfCounselInstructed,
+        lastWorkingDate: input.lastWorkingDate,
       },
       input.accessToken,
     );

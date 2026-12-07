@@ -39,7 +39,7 @@ export const CLAIM_JOURNEY_SEQUENCE = [
   //Final Bill sequence
   "/claim/counsel-number",
   "/claim/counsel-pay-confirmation",
-  "/claim/end-date",
+  "/claim/last-working-date",
   "/claim/inquest-outcome",
   "/claim/funding-post-inquest",
   "/claim/inquest-outcome-recovery",

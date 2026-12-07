@@ -1,5 +1,8 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  MAX_MONETARY_INPUT_LENGTH,
+  PRE_CERTIFICATE_COSTS_ERROR,
+} from "#src/infrastructure/locales/constants.js";
 
 const VALID_MONETARY_INPUT_REGEX = /^(?:[0-9]+(?:\.[0-9]{1,2})?)$/v;
 
@@ -18,6 +21,14 @@ export class PreCertificateCostsValidator extends FormValidator {
     const preCertificateCosts = this.#normaliseInput(
       formBody["pre-certificate-costs"],
     );
+
+    if (this.exceedsMaxLength(preCertificateCosts, MAX_MONETARY_INPUT_LENGTH)) {
+      return {
+        preCertificateCostsInputError: {
+          text: PRE_CERTIFICATE_COSTS_ERROR.TOO_LONG,
+        },
+      };
+    }
 
     if (preCertificateCosts === undefined) {
       return {};

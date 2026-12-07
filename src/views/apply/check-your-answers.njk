@@ -2,6 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageHeading = "Check your answers" %}
 {% set pageTitle = pageHeading %}
 
@@ -10,9 +11,18 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {% if errorSummaries and errorSummaries.coronersLetterError %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [{
+            text: errorSummaries.coronersLetterError.text,
+            href: "#coroners-letter-change-link"
+          }]
+        }) }}
+      {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
       {{ govukInsetText({
-        text: "You cannot change the answers on this page once you  continue"
+        text: "You cannot change the answers on this page once you continue"
       }) }}
       <h2 class="govuk-heading-m">Provider details</h2>
         <div data-testid="provider-details-summary-list">
@@ -427,7 +437,8 @@
                     {
                       href: "/apply/upload-coroners-letter?from=check-your-answers",
                       text: "Change",
-                      visuallyHiddenText: "coroner's letter"
+                      visuallyHiddenText: "coroner's letter",
+                      attributes: { id: "coroners-letter-change-link" }
                     }
                   ]
                 }

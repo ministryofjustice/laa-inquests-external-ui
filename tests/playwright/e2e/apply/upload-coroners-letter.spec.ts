@@ -1,7 +1,7 @@
 import { test, expect } from "../../fixtures/index.js";
-import type { Page } from "playwright-core";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { errorTitlePrefix } from "../../utils/copy.js";
+import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
 import {
   validateHeader,
   validateBackButton,
@@ -15,21 +15,6 @@ import {
 
 // The mock upload handler returns this fixed file name for any non-virus file.
 const MOCK_UPLOADED_FILE_NAME = "test_coroners_letter.pdf";
-
-const uploadCoronersLetter = async (
-  page: Page,
-  file: { name: string; mimeType: string; buffer: Buffer },
-): Promise<void> => {
-  await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.url().includes("/apply/upload-coroners-letter/upload") &&
-        response.request().method() === "POST" &&
-        response.status() === 302,
-    ),
-    page.setInputFiles('input[type="file"][name="documents"]', file),
-  ]);
-};
 
 test.describe("Apply - upload correspondence from the coroner", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
@@ -135,6 +120,81 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(
       page.getByRole("button", { name: "Continue", exact: true }),
     ).toBeVisible();
+  });
+
+  test("prevents Continue while a coroner's letter is uploading", async ({
+    page,
+  }) => {
+    const uploadStarted = Promise.withResolvers<void>();
+    const releaseUpload = Promise.withResolvers<void>();
+    await page.route(
+      "**/apply/upload-coroners-letter/upload",
+      async (route) => {
+        uploadStarted.resolve();
+        await releaseUpload.promise;
+        await route.continue();
+      },
+    );
+
+    const form = page.getByTestId("upload-coroners-letter-form");
+    const continueButton = form.getByRole("button", { name: "Continue" });
+    const observedState = Promise.withResolvers<{
+      disabled: boolean;
+      submitted: boolean;
+    }>();
+    await page.exposeFunction(
+      "reportPendingCoronersLetterState",
+      (state: { disabled: boolean; submitted: boolean }) => {
+        observedState.resolve(state);
+      },
+    );
+    await page.evaluate(() => {
+      const input = document.querySelector<HTMLInputElement>(
+        'input[type="file"][name="documents"]',
+      );
+      input?.addEventListener("change", () => {
+        const form = document.querySelector<HTMLFormElement>(
+          '[data-testid="upload-coroners-letter-form"]',
+        );
+        const button = form?.querySelector<HTMLButtonElement>(
+          'button[type="submit"]',
+        );
+        const submitted = form?.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        );
+        Reflect.apply(
+          Reflect.get(window, "reportPendingCoronersLetterState"),
+          window,
+          [{ disabled: button?.disabled, submitted }],
+        );
+      });
+    });
+
+    try {
+      const selection = page.setInputFiles(
+        'input[type="file"][name="documents"]',
+        {
+          name: "test-coroners-letter.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from("coroners letter content"),
+        },
+      );
+      await uploadStarted.promise;
+      expect(await observedState.promise).toEqual({
+        disabled: true,
+        submitted: false,
+      });
+
+      releaseUpload.resolve();
+      await selection;
+      await expect(page.getByTestId("uploaded-coroners-letter")).toBeVisible();
+      await expect(page).toHaveURL("/apply/upload-coroners-letter");
+      await expect(continueButton).toBeEnabled();
+      await continueButton.click();
+      await expect(page).toHaveURL("/apply/check-your-answers");
+    } finally {
+      releaseUpload.resolve();
+    }
   });
 
   test("uploads on file selection and only proceeds when Continue is clicked", async ({
@@ -486,11 +546,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     );
     await expect(page).toHaveTitle(errorTitlePrefix());
 
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
+    await coronersLetterUpload(page).upload();
 
     await expect(errorSummary).not.toBeVisible();
     await expect(page.locator(".govuk-form-group--error")).toHaveCount(0);
@@ -503,11 +559,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test("shows the automatically uploaded coroner's letter in the summary list", async ({
     page,
   }) => {
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
+    await coronersLetterUpload(page).upload();
 
     await expect(
       page
@@ -519,16 +571,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test("redirects to check your answers when continue is clicked with an uploaded file", async ({
     page,
   }) => {
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
-
-    await page
-      .getByTestId("upload-coroners-letter-form")
-      .getByRole("button", { name: "Continue" })
-      .click();
+    const coronersLetter = coronersLetterUpload(page);
+    await coronersLetter.upload();
+    await coronersLetter.clickContinue();
 
     await expect(page).toHaveURL("/apply/check-your-answers");
   });
@@ -536,11 +581,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   test("deletes an automatically uploaded coroner's letter using the Delete form", async ({
     page,
   }) => {
-    await uploadCoronersLetter(page, {
-      name: "test-coroners-letter.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("coroners letter content"),
-    });
+    await coronersLetterUpload(page).upload();
 
     const deleteButton = page.getByRole("button", {
       name: new RegExp(`Delete ${MOCK_UPLOADED_FILE_NAME}`, "i"),

@@ -2,7 +2,10 @@ import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
-import { multiFileUpload } from "../../utils/multi-file-upload.js";
+import {
+  multiFileUpload,
+  testContinueDuringUpload,
+} from "../../utils/multi-file-upload.js";
 import { errorTitlePrefix } from "../../utils/copy.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
@@ -36,6 +39,14 @@ test.describe("Claim - final bill template", () => {
     "a valid .xlsx file",
     ".moj-multi-file-upload__error",
   );
+
+  testContinueDuringUpload({
+    routeBase: "/claim/final-bill-template",
+    formTestId: "final-bill-template-form",
+    nextUrl: "/claim/evidence",
+    fileName: "cost-template.xlsx",
+    mimeType: xlsxMimeType,
+  });
 
   test("renders back link to total cost", async ({
     page,

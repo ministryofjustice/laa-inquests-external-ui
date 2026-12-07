@@ -36,7 +36,10 @@ export class InquestOutcomeAdaptor {
 
     res.render("claim/inquest-outcome", {
       csrfToken,
-      backHref: this.navigationHelper.resolveBackHref(req, "/claim/end-date"),
+      backHref: this.navigationHelper.resolveBackHref(
+        req,
+        "/claim/last-working-date",
+      ),
       outcomeOptions: INQUEST_OUTCOME_OPTIONS.map((option) => ({
         value: option.value,
         text: option.text,
@@ -60,7 +63,10 @@ export class InquestOutcomeAdaptor {
     if (Object.keys(errorSummaries).length > EMPTY_ARR_LENGTH) {
       res.render("claim/inquest-outcome", {
         csrfToken,
-        backHref: this.navigationHelper.resolveBackHref(req, "/claim/end-date"),
+        backHref: this.navigationHelper.resolveBackHref(
+          req,
+          "/claim/last-working-date",
+        ),
         outcomeOptions: INQUEST_OUTCOME_OPTIONS.map((option) => ({
           value: option.value,
           text: option.text,

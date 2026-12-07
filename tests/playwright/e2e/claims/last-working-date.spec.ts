@@ -1,10 +1,10 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "playwright-core";
-import { END_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
-test.describe("Claim - end date", () => {
+test.describe("Claim - last working date", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/claim/end-date");
+    await page.goto("/claim/last-working-date");
   });
 
   test("renders page heading", async ({ page, checkAccessibility }) => {
@@ -25,7 +25,7 @@ test.describe("Claim - end date", () => {
       month: string,
       year: string,
     ): Promise<void> => {
-      const form = page.getByTestId("end-date-form");
+      const form = page.getByTestId("last-working-date-form");
       await form.getByLabel("Day").fill(day);
       await form.getByLabel("Month").fill(month);
       await form.getByLabel("Year").fill(year);
@@ -36,12 +36,22 @@ test.describe("Claim - end date", () => {
       page,
       checkAccessibility,
     }) => {
+      const form = page.getByTestId("last-working-date-form");
+      await form
+        .getByLabel("Day")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Month")
+        .evaluate((input) => input.removeAttribute("maxlength"));
+      await form
+        .getByLabel("Year")
+        .evaluate((input) => input.removeAttribute("maxlength"));
       await submitDate(page, "1.5", "1", "2000");
 
-      const errorMessage = page.locator("#end-date-error");
+      const errorMessage = page.locator("#last-working-date-error");
       await expect(errorMessage).toBeVisible();
       await expect(errorMessage).toContainText(
-        END_DATE_ERROR.NOT_WHOLE_NUMBER_END_DATE,
+        LAST_WORKING_DATE_ERROR.NOT_WHOLE_NUMBER_LAST_WORKING_DATE,
       );
 
       await checkAccessibility();
@@ -50,10 +60,10 @@ test.describe("Claim - end date", () => {
     test("the year is not 4 digits", async ({ page, checkAccessibility }) => {
       await submitDate(page, "1", "1", "100");
 
-      const errorMessage = page.locator("#end-date-error");
+      const errorMessage = page.locator("#last-working-date-error");
       await expect(errorMessage).toBeVisible();
       await expect(errorMessage).toContainText(
-        END_DATE_ERROR.INVALID_YEAR_END_DATE,
+        LAST_WORKING_DATE_ERROR.INVALID_YEAR_LAST_WORKING_DATE,
       );
 
       await checkAccessibility();

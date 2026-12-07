@@ -1,5 +1,8 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  MAX_MONETARY_INPUT_LENGTH,
+  TOTAL_CLAIM_ERROR,
+} from "#src/infrastructure/locales/constants.js";
 
 const VALID_MONETARY_INPUT_REGEX = /^(?:[0-9]+(?:\.[0-9]{1,2})?)$/v;
 const PENCE_DIVISOR = 100;
@@ -62,6 +65,10 @@ export class TotalClaimCostValidator extends FormValidator {
       return errorSummaries;
     }
 
+    if (errorSummaries.grossTotalInputError !== undefined) {
+      return errorSummaries;
+    }
+
     const profitCostError = this.#checkProfitCostMixedVat(
       normalisedForm,
       claimSubtype,
@@ -98,6 +105,14 @@ export class TotalClaimCostValidator extends FormValidator {
       };
     }
 
+    if (grossTotal.length > MAX_MONETARY_INPUT_LENGTH) {
+      return {
+        grossTotalInputError: {
+          text: TOTAL_CLAIM_ERROR.FINAL_BILL_GROSS_TOTAL_TOO_LONG,
+        },
+      };
+    }
+
     if (!this.#hasValidMonetaryValue(grossTotal)) {
       return {
         grossTotalInputError: {
@@ -125,6 +140,12 @@ export class TotalClaimCostValidator extends FormValidator {
     const errorSummaries: Partial<TotalClaimCostError> = {};
 
     if (
+      this.exceedsMaxLength(formData.zeroVatTotal, MAX_MONETARY_INPUT_LENGTH)
+    ) {
+      errorSummaries.zeroVatTotalInputError = {
+        text: TOTAL_CLAIM_ERROR.ZERO_VAT_TOTAL_TOO_LONG,
+      };
+    } else if (
       formData.zeroVatTotal !== undefined &&
       !this.#hasValidMonetaryValue(formData.zeroVatTotal)
     ) {
@@ -133,7 +154,11 @@ export class TotalClaimCostValidator extends FormValidator {
       };
     }
 
-    if (
+    if (this.exceedsMaxLength(formData.netTotal, MAX_MONETARY_INPUT_LENGTH)) {
+      errorSummaries.netTotalInputError = {
+        text: TOTAL_CLAIM_ERROR.NET_TOTAL_TOO_LONG,
+      };
+    } else if (
       formData.netTotal !== undefined &&
       !this.#hasValidMonetaryValue(formData.netTotal)
     ) {
@@ -142,7 +167,11 @@ export class TotalClaimCostValidator extends FormValidator {
       };
     }
 
-    if (
+    if (this.exceedsMaxLength(formData.grossTotal, MAX_MONETARY_INPUT_LENGTH)) {
+      errorSummaries.grossTotalInputError = {
+        text: TOTAL_CLAIM_ERROR.GROSS_TOTAL_TOO_LONG,
+      };
+    } else if (
       formData.grossTotal !== undefined &&
       !this.#hasValidMonetaryValue(formData.grossTotal)
     ) {

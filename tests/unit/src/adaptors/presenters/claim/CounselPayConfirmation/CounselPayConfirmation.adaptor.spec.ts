@@ -78,7 +78,7 @@ describe("CounselPayConfirmation adaptor", () => {
       assert.equal(responseStub.redirect.callCount, 0);
     });
 
-    it("saves the confirmation and redirects to /claim/end-date when the checkbox is ticked", () => {
+    it("saves the confirmation and redirects to /claim/last-working-date when the checkbox is ticked", () => {
       const adaptor = new CounselPayConfirmationAdaptor(
         new CounselPayConfirmationValidator(),
       );
@@ -96,7 +96,7 @@ describe("CounselPayConfirmation adaptor", () => {
       assert.equal(requestStub.session.claim.counselBillsPaid, true);
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
-      assert.equal(redirectUrl, "/claim/end-date");
+      assert.equal(redirectUrl, "/claim/last-working-date");
       assert.equal(requestStub.session.lastCompletedStepIndex, 10);
       assert.equal(responseStub.render.callCount, 0);
     });

@@ -79,6 +79,15 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
       missingAmountError,
     );
   });
+  test("rejects an amount longer than 35 characters", async ({ page }) => {
+    await page.getByLabel(grossAmountLabel).fill("1".repeat(36));
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(page.locator("#gross-total-error")).toContainText(
+      "35 characters or fewer",
+    );
+  });
 
   test("shows a validation error when the amount is not a number", async ({
     page,
