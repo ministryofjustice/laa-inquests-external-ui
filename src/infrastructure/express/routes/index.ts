@@ -96,11 +96,13 @@ import { HomeAdaptor } from "#src/adaptors/presenters/home/Home.adaptor.js";
 import { requireAuth } from "../middleware/auth/requireAuth.js";
 import { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
 import { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/UploadCoronersLetter.useCase.js";
-import { DeleteCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/DeleteCoronersLetter/DeleteCoronersLetter.adaptor.js";
+import {
+  deleteCoronersLetterSource,
+  deleteEvidenceSource,
+} from "#src/infrastructure/express/composition/journeyExit.js";
 import { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import { UploadEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
-import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/DeleteEvidence/DeleteEvidence.adaptor.js";
 import { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import { DownloadEvidenceAdaptor as DownloadEvidenceSource } from "#src/adaptors/source/inquests-api/claim/DownloadEvidence/DownloadEvidence.adaptor.js";
 import { DownloadEvidenceUseCase } from "#src/use-cases/claim/DownloadEvidence.useCase.js";
@@ -276,10 +278,6 @@ const uploadCoronersLetterUseCase = new UploadCoronersLetterUseCase(
   uploadCoronersLetterSource,
 );
 const uploadCoronersLetterValidator = new UploadCoronersLetterValidator();
-const deleteCoronersLetterSource = new DeleteCoronersLetterAdaptor(
-  axios.create(),
-  config.INQUESTS_API_URL,
-);
 const deleteCoronersLetterUseCase = new DeleteCoronersLetterUseCase(
   deleteCoronersLetterSource,
 );
@@ -367,10 +365,6 @@ const uploadEvidenceSource = new UploadEvidenceAdaptor(
   config.INQUESTS_API_URL,
 );
 const uploadEvidenceUseCase = new UploadEvidenceUseCase(uploadEvidenceSource);
-const deleteEvidenceSource = new DeleteEvidenceAdaptor(
-  axios.create(),
-  config.INQUESTS_API_URL,
-);
 const deleteEvidenceUseCase = new DeleteEvidenceUseCase(deleteEvidenceSource);
 const uploadEvidenceValidator = new UploadEvidenceValidator();
 const evidenceAdaptor = new EvidenceAdaptor(
