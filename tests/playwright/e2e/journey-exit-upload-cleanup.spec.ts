@@ -102,7 +102,7 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.goto("/");
     },
     appliesTo: ALL_JOURNEYS,
-    isWired: false,
+    isWired: true,
   },
   {
     description: "starts a new application",
@@ -110,7 +110,7 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.goto("/apply/new-application");
     },
     appliesTo: ALL_JOURNEYS,
-    isWired: false,
+    isWired: true,
   },
   {
     description: "restarts the claim",
@@ -118,7 +118,7 @@ const JOURNEY_EXITS: JourneyExit[] = [
       await page.goto("/claim");
     },
     appliesTo: CLAIM_JOURNEYS,
-    isWired: false,
+    isWired: true,
   },
   {
     description: "signs out",

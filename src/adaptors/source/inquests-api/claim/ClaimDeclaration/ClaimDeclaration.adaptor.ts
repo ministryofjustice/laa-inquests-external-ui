@@ -5,21 +5,29 @@ import type { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/co
 import type { ClaimDeclarationFormData } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/models/ClaimDeclaration.types.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
+import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
 
 export class ClaimDeclarationAdaptor {
   validateBeforeYouStartDeclarationUseCase: ValidateBeforeYouStartDeclarationUseCase;
+  readonly #journeyExitHelper: JourneyExitHelper;
 
-  constructor(useCase: ValidateBeforeYouStartDeclarationUseCase) {
+  constructor(
+    useCase: ValidateBeforeYouStartDeclarationUseCase,
+    journeyExitHelper: JourneyExitHelper,
+  ) {
     this.validateBeforeYouStartDeclarationUseCase = useCase;
+    this.#journeyExitHelper = journeyExitHelper;
   }
 
-  renderForm(req: Request, res: Response): void {
+  async renderForm(req: Request, res: Response): Promise<void> {
     const {
       locals: { csrfToken },
     } = res;
 
     const alreadyDeclared = req.session.claimDeclaration === true;
-    req.session.claim = undefined;
+    await this.#journeyExitHelper.exit(req, JOURNEY_TYPES.CLAIM, () => {
+      req.session.claim = undefined;
+    });
 
     res.render("claim/claim-declaration", {
       csrfToken,

@@ -6,32 +6,52 @@ import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/Ap
 import { BEFORE_YOU_START_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
 import * as journeyStepHelper from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
+import {
+  assertExitedJourney,
+  stubJourneyExitHelper,
+} from "#tests/unit/helpers/journeyExit.js";
 
 function buildAdaptor(
   sessionHelper: SessionHelper = stubInterface<SessionHelper>(),
+  journeyExitHelper: JourneyExitHelper = stubJourneyExitHelper(),
 ) {
   const validateApplicationDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ApplicationDeclarationAdaptor(
     validateApplicationDeclarationUseCase,
     sessionHelper,
+    journeyExitHelper,
   );
 }
 
 describe("ApplicationDeclaration adaptor", () => {
   describe("startNewApplication", () => {
-    it("clears the application data and redirects to /apply", () => {
+    it("clears the application data and redirects to /apply", async () => {
       const sessionHelper = stubInterface<SessionHelper>();
       const adaptor = buildAdaptor(sessionHelper);
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
-      adaptor.startNewApplication(requestStub, responseStub);
+      await adaptor.startNewApplication(requestStub, responseStub);
 
       assert.equal(sessionHelper.clearFormData.callCount, 1);
       assert.equal(sessionHelper.clearFormData.getCall(0).args[0], requestStub);
       assert.equal(responseStub.redirect.callCount, 1);
       assert.deepEqual(responseStub.redirect.getCall(0).args, ["/apply"]);
+    });
+
+    it("discards unsubmitted uploads from every journey", async () => {
+      const journeyExitHelper = stubJourneyExitHelper();
+      const adaptor = buildAdaptor(
+        stubInterface<SessionHelper>(),
+        journeyExitHelper,
+      );
+      const requestStub = stubInterface<Request>();
+
+      await adaptor.startNewApplication(requestStub, stubInterface<Response>());
+
+      assertExitedJourney(journeyExitHelper, requestStub, "ALL");
     });
   });
 

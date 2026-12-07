@@ -16,8 +16,8 @@ export function createApplicationDeclarationRouter(
   );
   applicationDeclarationRouter.get(
     "/new-application",
-    (req: Request, res: Response): void => {
-      applicationDeclarationAdaptor.startNewApplication(req, res);
+    async (req: Request, res: Response): Promise<void> => {
+      await applicationDeclarationAdaptor.startNewApplication(req, res);
     },
   );
   return applicationDeclarationRouter;
