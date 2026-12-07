@@ -2,6 +2,7 @@ import type {
   Proceeding,
   PublicAuthority,
 } from "#src/infrastructure/express/session/index.types.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import type { Option } from "../adaptors/presenters/apply/models/form.types.js";
 import type { SummaryListRow } from "../adaptors/presenters/apply/models/summaryList.types.js";
 
@@ -56,7 +57,10 @@ export class Formatter {
 
   formatOptionsIntoList(proceedingOptions: Proceeding[]): Option[] {
     return proceedingOptions.map((proceeding) => ({
-      text: `${proceeding.proceedingId} - ${proceeding.proceedingName}`,
+      text: t("pages.apply.proceedings.optionLabel", {
+        id: proceeding.proceedingId,
+        name: proceeding.proceedingName,
+      }),
       value: proceeding.proceedingId,
     }));
   }

@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Do you have a reference number from the coroner? (optional)" %}
+{% set pageHeading = t("pages.apply.deceasedDetails.coronerReference.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/deceased-details/client-relationship" %}
@@ -12,7 +12,7 @@
         <div class="govuk-grid-column-two-thirds">
             {% if errorSummaries.coronerReferenceInputError %}
                 {{ govukErrorSummary({
-                    titleText: "There is a problem",
+                    titleText: t("common.errorSummaryTitle"),
                     errorList: [
                         {
                             text: errorSummaries.coronerReferenceInputError.text,
@@ -34,13 +34,13 @@
                         isPageHeading: true
                     },
                     hint: {
-                        text: "If your correspondence with the coroner has included a reference for this inquest, enter it here."
+                        text: t("pages.apply.deceasedDetails.coronerReference.hint")
                     },
                     errorMessage: errorSummaries.coronerReferenceInputError,
                     value: deceasedDetails.coronerReference
                 }) }}
                 {{ govukButton({
-                    text: "Continue"
+                    text: t("common.continue")
                 }) }}
             </form>
         </div>

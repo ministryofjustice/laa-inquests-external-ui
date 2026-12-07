@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - claim subtype", () => {
   test.beforeEach(async ({ page }) => {
@@ -36,7 +37,9 @@ test.describe("Claim - claim subtype", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("claim-subtype-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -47,7 +50,7 @@ test.describe("Claim - claim subtype", () => {
   }) => {
     const form = page.getByTestId("claim-subtype-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/subtype");
     await expect(
@@ -66,7 +69,7 @@ test.describe("Claim - claim subtype", () => {
     const form = page.getByTestId("claim-subtype-form");
 
     await form.getByLabel("Profit cost").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
   });
@@ -77,7 +80,7 @@ test.describe("Claim - claim subtype", () => {
     const form = page.getByTestId("claim-subtype-form");
 
     await form.getByLabel("Expert cost").check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
 
     await page.goto("/claim/subtype");

@@ -1,4 +1,5 @@
 import { test, expect } from "#tests/playwright/fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
 
 test.describe("Apply - journey guard", () => {
@@ -24,7 +25,7 @@ test.describe("Apply - journey guard", () => {
     await page.goto("/apply/client-details/correspondence-address-source");
 
     await page.getByLabel("My office address").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL(
       /\/apply\/client-details\/correspondence-recipient$/,
     );
@@ -47,13 +48,13 @@ test.describe("Apply - journey guard", () => {
       "Town or city": "Little Whinging",
       Postcode: "SW1A 1AA",
     });
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL(
       /\/apply\/client-details\/correspondence-address-source$/,
     );
 
     await page.getByLabel("My client's UK home address").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL(
       /\/apply\/client-details\/correspondence-recipient$/,

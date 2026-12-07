@@ -1,6 +1,15 @@
 import { test, expect } from "#tests/playwright/fixtures/index.js";
 import type { Locator } from "playwright-core";
-import { DECEASED_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+  DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+} from "#src/infrastructure/locales/constants.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
 import {
   continueToNextPage,
   validateBackButton,
@@ -9,6 +18,16 @@ import {
   validateFormAttributes,
   validateHeader,
 } from "../../../utils/govuk-validators.js";
+
+const DECEASED_DETAILS_ERROR = copyGroup("forms.deceasedDetails.errors");
+const FURTHER_INFORMATION = "pages.apply.deceasedDetails.furtherInformation";
+const furtherInformationLengthMessage = copy(
+  "forms.deceasedDetails.errors.FURTHER_INFORMATION_MIN_MAX",
+  {
+    min: DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+    max: DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+  },
+);
 
 test.describe("Provider can", () => {
   let form: Locator;
@@ -21,11 +40,7 @@ test.describe("Provider can", () => {
     page,
     checkAccessibility,
   }) => {
-    await validateHeader(
-      page,
-      "Are there any other inquests relating to this incident?",
-      1,
-    );
+    await validateHeader(page, copy(`${FURTHER_INFORMATION}.heading`), 1);
     await validateBackButton(page, "/apply/deceased-details/coroner-reference");
     await validateFormAttributes(
       form,
@@ -33,14 +48,20 @@ test.describe("Provider can", () => {
     );
     await validateCSRFToken(form);
     await validateContinueButton(form);
+    await expect(page).toHaveTitle(
+      pageTitle(copy(`${FURTHER_INFORMATION}.heading`)),
+    );
     const yesRadio = form.getByRole("radio", { name: /^Yes\b/ });
-    const noRadio = form.getByRole("radio", { name: "No", exact: true });
+    const noRadio = form.getByRole("radio", {
+      name: copy("common.no"),
+      exact: true,
+    });
     const dontKnowRadio = form.getByRole("radio", {
-      name: "Don't know",
+      name: copy(`${FURTHER_INFORMATION}.dontKnow`),
       exact: true,
     });
     const detailsInput = form.getByLabel(
-      "Enter details of any linked or bridged inquests you are aware of (optional)",
+      copy(`${FURTHER_INFORMATION}.detailsLabel`),
     );
     await expect(yesRadio).toBeVisible();
     await expect(noRadio).toBeVisible();
@@ -53,7 +74,10 @@ test.describe("Provider can", () => {
   });
 
   test("continue to confirmation page", async ({ page }) => {
-    const noRadio = form.getByRole("radio", { name: "No", exact: true });
+    const noRadio = form.getByRole("radio", {
+      name: copy("common.no"),
+      exact: true,
+    });
     await noRadio.click();
 
     await continueToNextPage(form, page);
@@ -68,13 +92,15 @@ test.describe("Provider can", () => {
     );
 
     await expect(yesRadio).toHaveAccessibleName(
-      /^Yes\s+\.\s+Selecting this option will reveal a field for details of linked or bridged inquests\.$/,
+      new RegExp(
+        `^${escapeRegExp(copy("common.yes"))}\\s+\\.\\s+${escapeRegExp(copy(`${FURTHER_INFORMATION}.yesRevealHint`))}$`,
+      ),
     );
 
     await yesRadio.check();
     await expect(
       form.getByRole("textbox", {
-        name: "Enter details of any linked or bridged inquests you are aware of (optional)",
+        name: copy(`${FURTHER_INFORMATION}.detailsLabel`),
         exact: true,
       }),
     ).toBeVisible();
@@ -85,7 +111,12 @@ test.describe("Provider can", () => {
   test("Don't know continues to the public authority page", async ({
     page,
   }) => {
-    await form.getByRole("radio", { name: "Don't know", exact: true }).check();
+    await form
+      .getByRole("radio", {
+        name: copy(`${FURTHER_INFORMATION}.dontKnow`),
+        exact: true,
+      })
+      .check();
 
     await continueToNextPage(form, page);
     await expect(page).toHaveURL(/apply\/public-authority/);
@@ -116,11 +147,11 @@ test.describe("Provider can", () => {
   test("shows an error when yes is selected and text is less than 2 characters", async ({
     page,
   }) => {
-    const yesRadio = form.getByLabel("Yes");
+    const yesRadio = form.getByLabel(copy("common.yes"));
     await yesRadio.click();
 
     const infoInput = form.getByLabel(
-      "Enter details of any linked or bridged inquests you are aware of (optional)",
+      copy(`${FURTHER_INFORMATION}.detailsLabel`),
     );
     await infoInput.fill("a");
 
@@ -129,19 +160,17 @@ test.describe("Provider can", () => {
     await expect(page.url()).toContain(
       "/apply/deceased-details/further-information",
     );
-    await expect(
-      form.getByText(DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_MIN_MAX),
-    ).toBeVisible();
+    await expect(form.getByText(furtherInformationLengthMessage)).toBeVisible();
   });
 
   test("shows an error when yes is selected and text exceeds 500 characters", async ({
     page,
   }) => {
-    const yesRadio = form.getByLabel("Yes");
+    const yesRadio = form.getByLabel(copy("common.yes"));
     await yesRadio.click();
 
     const infoInput = form.getByLabel(
-      "Enter details of any linked or bridged inquests you are aware of (optional)",
+      copy(`${FURTHER_INFORMATION}.detailsLabel`),
     );
     await infoInput.fill("a".repeat(501));
 
@@ -150,18 +179,16 @@ test.describe("Provider can", () => {
     await expect(page.url()).toContain(
       "/apply/deceased-details/further-information",
     );
-    await expect(
-      form.getByText(DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_MIN_MAX),
-    ).toBeVisible();
+    await expect(form.getByText(furtherInformationLengthMessage)).toBeVisible();
   });
 
   test("fill in details, continue and navigate back with deceased details further information automatically filled in", async ({
     page,
   }) => {
-    const yesRadio = form.getByLabel("Yes");
+    const yesRadio = form.getByLabel(copy("common.yes"));
     await yesRadio.click();
     const yesInput = form.getByLabel(
-      "Enter details of any linked or bridged inquests you are aware of (optional)",
+      copy(`${FURTHER_INFORMATION}.detailsLabel`),
     );
     await yesInput.fill("Test");
 

@@ -242,117 +242,6 @@ export const EMPTY_ARR_LENGTH = 0;
 
 export const NIL_BILL_GROSS_TOTAL = 0;
 
-export const CLIENT_DETAILS_ERROR = {
-  INVALID_DATE: "Please enter a valid date",
-  NON_NUMERIC_DATE: "Please enter date of birth in the format expected",
-  NOT_WHOLE_NUMBER_DATE: "Date of birth must be made up of whole numbers",
-  INVALID_YEAR: "Year of birth must include 4 numbers",
-  MISSING_DOB_INPUT: "Please enter date of birth",
-  FUTURE_DATE: "Date of birth must not be in the future",
-  FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "First name(s) cannot exceed 100 characters",
-  LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Last name cannot exceed 100 characters",
-  FIRST_NAME_INVALID_CHARACTERS:
-    "First name(s) must only include letters, spaces, hyphens and apostrophes",
-  LAST_NAME_INVALID_CHARACTERS:
-    "Last name must only include letters, spaces, hyphens and apostrophes",
-  LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Last name at birth cannot exceed 100 characters",
-  LAST_NAME_AT_BIRTH_INVALID_CHARACTERS:
-    "Last name at birth must only include letters, spaces, hyphens and apostrophes",
-  MISSING_FIRST_NAME: "Please enter your client's first name",
-  MISSING_LAST_NAME: "Please enter your client's last name",
-  MISSING_LAST_NAME_AT_BIRTH: "Please enter the client's birth name",
-  NAME_CHANGE_NOT_SELECTED:
-    "Select yes if your client has ever changed their last name",
-  HAS_NINO_NOT_SELECTED:
-    "Select yes if your client has a National Insurance number",
-  HAS_PREV_APPLICATION_NOT_SELECTED:
-    "Select whether your client has applied for legal aid for an inquest before",
-  CORRESPONDENCE_ADDRESS_SOURCE_NOT_SELECTED:
-    "Select where we should send your client's correspondence",
-  CORRESPONDENCE_RECIPIENT_NOT_SELECTED:
-    "Select if you want to add a 'care of' recipient for your client's mail",
-  MISSING_NINO: "You must enter the client's National Insurance Number",
-  INVALID_NINO: "You must enter a valid National Insurance Number",
-  APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Application cannot exceed 11 characters",
-  APPLICATION_REFERENCE_INVALID_CHARACTERS:
-    "Reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
-  CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS:
-    "Either select if your client has no fixed abode or enter the client's home address",
-  MISSING_HOME_ADDRESS_LINE_1:
-    "Enter address line 1, typically the building and street",
-  HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH:
-    "Address line 1 must be between 2 and 100 characters",
-  HOME_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 1 must include at least 1 letter or number",
-  HOME_ADDRESS_LINE_1_INVALID_CHARACTERS:
-    "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH:
-    "Address line 2 must be between 2 and 100 characters",
-  HOME_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 2 must include at least 1 letter or number",
-  HOME_ADDRESS_LINE_2_INVALID_CHARACTERS:
-    "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  MISSING_HOME_TOWN_OR_CITY: "Enter town or city",
-  HOME_TOWN_OR_CITY_MIN_MAX_LENGTH:
-    "Town or city must be between 2 and 100 characters",
-  HOME_TOWN_OR_CITY_INVALID_CHARACTERS:
-    "Town or city must only include letters, spaces, hyphens and apostrophes",
-  HOME_COUNTY_MIN_MAX_LENGTH: "County must be between 3 and 50 characters",
-  HOME_COUNTY_INVALID_CHARACTERS:
-    "County must only include letters, spaces, hyphens and apostrophes",
-  MISSING_HOME_POSTCODE: "Enter postcode",
-  HOME_POSTCODE_MIN_MAX_LENGTH: "Postcode must be between 5 and 8 characters",
-  HOME_POSTCODE_INVALID_CHARACTERS:
-    "Postcode must only include letters, numbers and spaces",
-  INVALID_HOME_POSTCODE: "Please enter a valid UK postcode",
-  INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE:
-    "You cannot select your client's UK home address when they have no fixed abode",
-  MISSING_CORRESPONDENCE_ADDRESS_LINE_1: "Please enter address line 1",
-  CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH:
-    "Address line 1 must be between 2 and 100 characters",
-  CORRESPONDENCE_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 1 must include at least 1 letter or number",
-  CORRESPONDENCE_ADDRESS_LINE_1_INVALID_CHARACTERS:
-    "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH:
-    "Address line 2 must be between 2 and 100 characters",
-  CORRESPONDENCE_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER:
-    "Address line 2 must include at least 1 letter or number",
-  CORRESPONDENCE_ADDRESS_LINE_2_INVALID_CHARACTERS:
-    "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-  MISSING_CORRESPONDENCE_TOWN_OR_CITY: "Please enter town or city",
-  CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH:
-    "Town or city must be between 2 and 100 characters",
-  CORRESPONDENCE_TOWN_OR_CITY_INVALID_CHARACTERS:
-    "Town or city must only include letters, spaces, hyphens and apostrophes",
-  CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH:
-    "County must be between 3 and 50 characters",
-  CORRESPONDENCE_COUNTY_INVALID_CHARACTERS:
-    "County must only include letters, spaces, hyphens and apostrophes",
-  MISSING_CORRESPONDENCE_POSTCODE: "Please enter postcode",
-  CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH:
-    "Postcode must be between 5 and 8 characters",
-  CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS:
-    "Postcode must only include letters, numbers and spaces",
-  INVALID_CORRESPONDENCE_POSTCODE: "Please enter a valid UK postcode",
-  MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME:
-    "Please enter the person's name",
-  CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Person's name must be 100 characters or less",
-  CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS:
-    "Person's name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-  MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME:
-    "Please enter the organisation name",
-  CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Organisation name must be 100 characters or less",
-  CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS:
-    "Organisation name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-};
-
 export const CORRESPONDENCE_ADDRESS_SOURCE = {
   USE_CLIENT_HOME_ADDRESS: "USE_CLIENT_HOME_ADDRESS",
   USE_SPECIFIED_ADDRESS: "USE_SPECIFIED_ADDRESS",
@@ -363,56 +252,6 @@ export const CORRESPONDENCE_RECIPIENT_TYPE = {
   PERSON: "PERSON",
   ORGANISATION: "ORGANISATION",
 } as const;
-
-export const DECEASED_DETAILS_ERROR = {
-  MISSING_FIRST_NAME: "Enter the deceased's first name",
-  MISSING_LAST_NAME: "Enter the deceased's last name",
-  FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "First name must be 100 characters or less",
-  LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Last name must be 100 characters or less",
-  FIRST_NAME_INVALID_CHARACTERS:
-    "First name must only include letters, spaces, hyphens and apostrophes",
-  LAST_NAME_INVALID_CHARACTERS:
-    "Last name must only include letters, spaces, hyphens and apostrophes",
-  MISSING_DATE_OF_DEATH_INPUT: "Please enter date of death",
-  NON_NUMERIC_DATE_OF_DEATH:
-    "Please enter date of death in the format expected",
-  NOT_WHOLE_NUMBER_DATE_OF_DEATH:
-    "Date of death must be made up of whole numbers",
-  INVALID_YEAR_OF_DEATH: "Year of death must include 4 numbers",
-  FUTURE_DATE_OF_DEATH: "Date of death must not be in the future",
-  MISSING_DATE_OF_BIRTH_INPUT: "Please enter date of birth",
-  NON_NUMERIC_DATE_OF_BIRTH:
-    "Please enter date of birth in the format expected",
-  NOT_WHOLE_NUMBER_DATE_OF_BIRTH:
-    "Date of birth must be made up of whole numbers",
-  INVALID_YEAR_OF_BIRTH: "Year of birth must include 4 numbers",
-  FUTURE_DATE_OF_BIRTH: "Date of birth must not be in the future",
-  DATE_OF_BIRTH_AFTER_DATE_OF_DEATH:
-    "Date of birth must not be after date of death",
-  DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH:
-    "Date of death must not be before date of birth",
-  INVALID_DATE: "Please enter a valid date",
-  RELATIONSHIP_SELECTION_REQUIRED:
-    "Select yes if your client meets the definition of a family member",
-  RELATIONSHIP_REQUIRED_MIN_MAX:
-    "Relationship to deceased must be a maximum of 70 characters and a minimum of 1.",
-  RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Relationship must be 70 characters or less",
-  RELATIONSHIP_INVALID_CHARACTERS:
-    "Relationship must only include letters, spaces, hyphens and apostrophes",
-  CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Coroner reference must be 50 characters or less",
-  CORONER_REFERENCE_INVALID_CHARACTERS:
-    "Coroner reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
-  FURTHER_INFORMATION_SELECTION_REQUIRED:
-    "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
-  FURTHER_INFORMATION_MIN_MAX:
-    "Linked case details must be between 2 and 500 characters",
-  FURTHER_INFORMATION_INVALID_CHARACTERS:
-    "Linked case details must not include < or > or control characters",
-};
 
 export const LAST_WORKING_DATE_ERROR = {
   MISSING_LAST_WORKING_DATE: "Enter the last working date",
@@ -545,21 +384,6 @@ export const INQUEST_OUTCOME_OPTIONS = [
 export type InquestOutcomeValue =
   (typeof INQUEST_OUTCOME_OPTIONS)[number]["value"];
 
-export const DECEASED_NAME_PAGE = {
-  HEADING: "What is the name of the deceased?",
-  FORM_PATH: "/apply/deceased-details/name",
-  BACK_PATH: "/apply/proceeding",
-  NEXT_PATH: "apply/deceased-details/dod",
-  FIRST_NAME_LABEL: "First name",
-  LAST_NAME_LABEL: "Last name",
-};
-
-export const PROCEEDING_ERROR = {
-  NO_PROCEEDING_SPECIFIED: "Select what your client wants legal aid for",
-  NO_CONFIRMATION_SPECIFIED: "Please select either yes or no to continue.",
-  NO_PROCEEDINGS_IN_LIST: "A case must have a minimum of 1 proceeding",
-};
-
 // Anchored at both ends, ASCII only and with spaces only between the blocks, as in the API.
 // `i` with `v` would otherwise let "ſ" pass as "s". At most 3 spaces per gap keeps a value
 // within the API's 15 character limit. Callers normalise (NFC, trim) first, as the API does.
@@ -570,205 +394,55 @@ export const UK_POSTCODE_REGEX =
   /^(GIR\s?0AA|[A-Z]{1,2}[0-9][A-Z0-9]?\s?[0-9][A-Z]{2})$/iv;
 
 export const PROCEEDING_OPTIONS = [
-  {
-    proceedingId: "IQ011",
-    proceedingName: "An individual has died in police custody",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ012",
-    proceedingName: "An individual has died during police pursuit",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ013",
-    proceedingName: "An individual has died following a police shooting",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ014",
-    proceedingName: "An individual has died in prison",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ015",
-    proceedingName:
-      "An individual has died following release from custody / prison",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ016",
-    proceedingName: "An individual has died in a young offender’s institution",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ017",
-    proceedingName:
-      "An individual has died in detention under the Mental Health Act 1983",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ018",
-    proceedingName:
-      "An individual has died during or following medical care or treatment",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ019",
-    proceedingName:
-      "An individual has died following failure, or alleged failure, to provide medical treatment",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ020",
-    proceedingName:
-      "An individual has died while receiving mental health care in the community",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ021",
-    proceedingName:
-      "An individual has died while receiving care in the community (non-mental health)",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ022",
-    proceedingName: "An individual has died while in supported living",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ023",
-    proceedingName:
-      "An individual has died following failure, or alleged failure, to provide care services",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ024",
-    proceedingName: "An individual has died from alleged safeguarding failures",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ025",
-    proceedingName:
-      "A child has died that was subject to a care or interim care order",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ026",
-    proceedingName:
-      "A child has died following from failure, or alleged failure, to take a child into care",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ027",
-    proceedingName:
-      "A child has died from alleged deliberate abuse of a child in care",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ028",
-    proceedingName: "A child has died by alleged suicide",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ029",
-    proceedingName:
-      "A child has died that was subject to safeguarding concerns",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ030",
-    proceedingName: "A child has died that was referred to social services",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ031",
-    proceedingName:
-      "A child has died with Special Educational Needs and Disabilities (SEND)",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ032",
-    proceedingName: "An individual has died in an educational setting",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ033",
-    proceedingName:
-      "An individual has died from failures, or alleged failures, of an educational institution",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ034",
-    proceedingName: "An individual has died in immigration detention",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ035",
-    proceedingName:
-      "An individual has died that was seeking asylum in the country",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ036",
-    proceedingName:
-      "An individual has died from alleged issues with the condition of housing",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ037",
-    proceedingName:
-      "An individual has died in connection with their lack of housing",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ038",
-    proceedingName:
-      "An individual has died following the termination of disability benefits",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ039",
-    proceedingName:
-      "An individual has died following alleged mental health issues while in the military",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ040",
-    proceedingName: "An individual has died from a road traffic collision",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ041",
-    proceedingName:
-      "An individual has died in an incident involving public transport",
-    matterType: "INQUEST",
-  },
-  {
-    proceedingId: "IQ042",
-    proceedingName: "A family member has died (Other)",
-    matterType: "INQUEST",
-  },
+  { proceedingId: "IQ011", matterType: "INQUEST" },
+  { proceedingId: "IQ012", matterType: "INQUEST" },
+  { proceedingId: "IQ013", matterType: "INQUEST" },
+  { proceedingId: "IQ014", matterType: "INQUEST" },
+  { proceedingId: "IQ015", matterType: "INQUEST" },
+  { proceedingId: "IQ016", matterType: "INQUEST" },
+  { proceedingId: "IQ017", matterType: "INQUEST" },
+  { proceedingId: "IQ018", matterType: "INQUEST" },
+  { proceedingId: "IQ019", matterType: "INQUEST" },
+  { proceedingId: "IQ020", matterType: "INQUEST" },
+  { proceedingId: "IQ021", matterType: "INQUEST" },
+  { proceedingId: "IQ022", matterType: "INQUEST" },
+  { proceedingId: "IQ023", matterType: "INQUEST" },
+  { proceedingId: "IQ024", matterType: "INQUEST" },
+  { proceedingId: "IQ025", matterType: "INQUEST" },
+  { proceedingId: "IQ026", matterType: "INQUEST" },
+  { proceedingId: "IQ027", matterType: "INQUEST" },
+  { proceedingId: "IQ028", matterType: "INQUEST" },
+  { proceedingId: "IQ029", matterType: "INQUEST" },
+  { proceedingId: "IQ030", matterType: "INQUEST" },
+  { proceedingId: "IQ031", matterType: "INQUEST" },
+  { proceedingId: "IQ032", matterType: "INQUEST" },
+  { proceedingId: "IQ033", matterType: "INQUEST" },
+  { proceedingId: "IQ034", matterType: "INQUEST" },
+  { proceedingId: "IQ035", matterType: "INQUEST" },
+  { proceedingId: "IQ036", matterType: "INQUEST" },
+  { proceedingId: "IQ037", matterType: "INQUEST" },
+  { proceedingId: "IQ038", matterType: "INQUEST" },
+  { proceedingId: "IQ039", matterType: "INQUEST" },
+  { proceedingId: "IQ040", matterType: "INQUEST" },
+  { proceedingId: "IQ041", matterType: "INQUEST" },
+  { proceedingId: "IQ042", matterType: "INQUEST" },
 ];
 
-export const PUBLIC_AUTHORITY_ERROR = {
-  NO_SELECTION: "Please select an interested party",
-};
-
+// Used only by the browser bundle, which cannot read en.json; slice 7 renders it into data attributes.
+// The server uses forms.coronersLetter.errors.FILE_TOO_LARGE, and an E2E test checks they match.
 export const CORONERS_LETTER_ERROR = {
-  NO_FILE_CHOSEN: "Select a file",
   FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-  FILE_IS_EMPTY: "{filename} is empty",
-  INVALID_FILE_TYPE: "{filename} must be a JPG, PNG, BMP or PDF",
-  FILE_SCAN_FOUND_VIRUS: "{filename} contains a virus",
-  ONLY_ONE_FILE_ALLOWED:
-    "You can only upload one file. Delete the existing file before uploading a new one",
 };
 
 export const INVALID_FILE_NAME_REGEX = /^[A-Za-z0-9.!\(\)_ \-]+$/iv;
 export const INVALID_FILE_NAME =
   "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-";
-export const CORONERS_LETTER_MAX_FILE_SIZE_BYTES = 10485760; // 10 * 1024 * 1024 (10MB)
+const BYTES_PER_KILOBYTE = 1024;
+
+export const CORONERS_LETTER_MAX_FILE_SIZE_MB = 10;
+
+export const CORONERS_LETTER_MAX_FILE_SIZE_BYTES =
+  CORONERS_LETTER_MAX_FILE_SIZE_MB * BYTES_PER_KILOBYTE * BYTES_PER_KILOBYTE;
 export const CORONERS_LETTER_TOO_SMALL_FILE_SIZE_BYTES = 0;
 
 export const CORONERS_LETTER_ALLOWED_FILE_TYPES = [

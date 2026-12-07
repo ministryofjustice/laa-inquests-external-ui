@@ -10,13 +10,15 @@ import type { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersL
 import type { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import type { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
 import en from "#src/infrastructure/locales/en.json" with { type: "json" };
+import { copyGroup } from "#tests/unit/helpers/copy.js";
 import {
-  CORONERS_LETTER_ERROR,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
 } from "#src/infrastructure/locales/constants.js";
+
+const CORONERS_LETTER_ERROR = copyGroup("forms.coronersLetter.errors");
 
 describe("Coroners Letter adaptor", () => {
   let uploadCoronersLetterUseCase: StubbedInstance<UploadCoronersLetterUseCase>;
@@ -303,6 +305,11 @@ describe("Coroners Letter adaptor", () => {
       assert.equal(
         responseStub.status.getCall(0).args[0],
         HTTP_SERVICE_UNAVAILABLE,
+      );
+      assert.equal(
+        (responseStub.json.getCall(0).args[0] as { error: { message: string } })
+          .error.message,
+        en.pages.error.serviceUnavailable,
       );
     });
 

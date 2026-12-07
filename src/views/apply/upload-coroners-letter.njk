@@ -4,7 +4,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
-{% set pageHeading = "Upload correspondence from the coroner" %}
+{% set pageHeading = t("pages.apply.coronersLetter.title") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/public-authority" %}
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-two-thirds">
     {% if errorSummaries and errorSummaries.coronersLetterError %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [{
             text: errorSummaries.coronersLetterError.text,
             href: "#documents"
@@ -26,15 +26,15 @@
   <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
       
-  <p class="govuk-body">Your file should include details of the inquest, including specific reference to one or more public authorities being named as interested parties. We will use this evidence when assessing your claim.</p>
-        <p class="govuk-body">The maximum file size for each file is 10MB. We can accept these file types:</p>
+  <p class="govuk-body">{{ t("pages.apply.coronersLetter.intro") }}</p>
+        <p class="govuk-body">{{ t("pages.apply.coronersLetter.maxSizeIntro", { maxSize: limits.coronersLetterMaxFileSizeMb }) }}</p>
         <ul class="govuk-list govuk-list--bullet">
-            <li>pdf</li>
-            <li>jpeg, jpg</li>
-            <li>png</li>
-            <li>bmp</li>
+            <li>{{ t("pages.apply.coronersLetter.fileTypes.pdf") }}</li>
+            <li>{{ t("pages.apply.coronersLetter.fileTypes.jpeg") }}</li>
+            <li>{{ t("pages.apply.coronersLetter.fileTypes.png") }}</li>
+            <li>{{ t("pages.apply.coronersLetter.fileTypes.bmp") }}</li>
         </ul>
-        <p class="govuk-body">Filenames should only include the letters a-z, numbers 0-9, and the characters .!()_-. Using other characters in your filenames could cause the uploads to fail.</p>
+        <p class="govuk-body">{{ t("pages.apply.coronersLetter.filenameRule") }}</p>
 
       <form data-testid="uploaded-coroners-letter"
         action="/apply/upload-coroners-letter/upload" method="post" enctype="multipart/form-data"
@@ -53,7 +53,7 @@
             value: uploadedFile.fileName,
             type: "submit",
             attributes: {
-              "aria-label": t("pages.apply.coronersLetter.deleteFileButton") + " " + uploadedFile.originalFileName
+              "aria-label": t("pages.apply.coronersLetter.deleteFileAriaLabel", { filename: uploadedFile.originalFileName })
             }
           }) }}
         {% endset %}

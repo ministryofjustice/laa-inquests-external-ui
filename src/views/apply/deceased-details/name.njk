@@ -4,7 +4,7 @@
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "What is the name of the deceased?" %}
+{% set pageHeading = t("pages.apply.deceasedDetails.name.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backButtonUrl %}
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-one-half">
       {% if errorSummaries.firstNameInputError or errorSummaries.lastNameInputError %}
         {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
                 text: errorSummaries.firstNameInputError.text,
@@ -33,7 +33,7 @@
         {{
           govukInput({
             label: {
-              text: "First name",
+              text: t("pages.apply.deceasedDetails.name.firstNameLabel"),
               classes: "govuk-label--s"
             },
             id: "deceased-first-name",
@@ -43,7 +43,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Last name",
+            text: t("pages.apply.deceasedDetails.name.lastNameLabel"),
             classes: "govuk-label--s"
           },
           id: "deceased-last-name",
@@ -53,7 +53,7 @@
         }) }}
 
         {{ govukButton({
-          text: "Continue"
+          text: t("common.continue")
         }) }}
 
       </form>

@@ -6,7 +6,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
 
-{% set pageHeading = "What is your client's home address?" %}
+{% set pageHeading = t("pages.apply.clientDetails.homeAddress.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/client-details/has-prev-application" %}
@@ -16,7 +16,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.noFixedAbodeInputError.text,
@@ -56,7 +56,7 @@
           },
           describedBy: "home-address-hint"
         }) %}
-        <p id="home-address-hint" class="govuk-hint">Enter your client's home address, or select 'my client has no fixed abode'.</p>
+        <p id="home-address-hint" class="govuk-hint">{{ t("pages.apply.clientDetails.homeAddress.hint") }}</p>
         {{ govukCheckboxes({
           idPrefix: "has-no-fixed-abode",
           name: "has-no-fixed-abode",
@@ -64,7 +64,7 @@
           items: [
             {
               value: "true",
-              text: "My client has no fixed abode",
+              text: t("pages.apply.clientDetails.homeAddress.noFixedAbodeLabel"),
               checked: client.hasNoFixedAbode
             }
           ],
@@ -72,7 +72,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Address line 1",
+            text: t("pages.apply.clientDetails.address.line1Label"),
             classes: "govuk-label--s"
           },
           id: "home-address-line-1",
@@ -83,7 +83,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Address line 2 (optional)",
+            text: t("pages.apply.clientDetails.address.line2Label"),
             classes: "govuk-label--s"
           },
           id: "home-address-line-2",
@@ -93,7 +93,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Town or city",
+            text: t("pages.apply.clientDetails.address.townOrCityLabel"),
             classes: "govuk-label--s"
           },
           id: "home-town-or-city",
@@ -103,7 +103,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "County (optional)",
+            text: t("pages.apply.clientDetails.address.countyLabel"),
             classes: "govuk-label--s"
           },
           id: "home-county",
@@ -113,7 +113,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Postcode",
+            text: t("pages.apply.clientDetails.address.postcodeLabel"),
             classes: "govuk-label--s"
           },
           id: "home-postcode",
@@ -124,7 +124,7 @@
         }) }}
         {% endcall %}
         {{ govukButton({
-          text: "Continue"
+          text: t("common.continue")
         }) }}
       </form>
     </div>

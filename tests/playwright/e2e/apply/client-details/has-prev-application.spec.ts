@@ -1,5 +1,14 @@
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../../fixtures/index.js";
+import { MAX_APP_REF_LENGTH } from "#src/infrastructure/locales/constants.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+const CLIENT_DETAILS_ERROR = copyGroup("forms.clientDetails.errors");
+const PREV_APPLICATION = "pages.apply.clientDetails.previousApplication";
 
 test.describe("Previous application", () => {
   test("renders basic heading, back link, and expected copy text", async ({
@@ -9,11 +18,14 @@ test.describe("Previous application", () => {
     await page.goto("/apply/client-details/has-prev-application");
     const clientDetailsHeading = await page.getByRole("heading", {
       level: 1,
-      name: "Has your client applied for legal aid for an inquest before?",
+      name: copy(`${PREV_APPLICATION}.heading`),
     });
     await expect(clientDetailsHeading).toBeVisible();
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     await expect(backButton).toBeVisible();
     await expect(backButton).toHaveAttribute(
       "href",
@@ -21,12 +33,16 @@ test.describe("Previous application", () => {
     );
 
     const descriptionText = page.getByText(
-      "Let us know if your client has previously applied for legal aid for this, or any other inquests. Please answer even if they did not receive funding.",
+      copy(`${PREV_APPLICATION}.hintIntro`),
     );
     await expect(descriptionText).toBeVisible();
     await expect(
-      page.getByText("You don't need to tell us about controlled work."),
+      page.getByText(copy(`${PREV_APPLICATION}.hintControlledWork`)),
     ).toBeVisible();
+
+    await expect(page).toHaveTitle(
+      pageTitle(copy(`${PREV_APPLICATION}.heading`)),
+    );
 
     await checkAccessibility();
   });
@@ -42,14 +58,14 @@ test.describe("Previous application", () => {
     );
 
     await expect(yesRadio).toHaveAccessibleName(
-      /^Yes\s+\.\s+Selecting this option will reveal a field for a previous LAA reference\.$/,
+      new RegExp(
+        `^${escapeRegExp(copy("common.yes"))}\\s+\\.\\s+${escapeRegExp(copy(`${PREV_APPLICATION}.yesRevealHint`))}$`,
+      ),
     );
 
     await yesRadio.check();
     await expect(
-      form.getByLabel(
-        "Enter the LAA reference for any previous applications (optional)",
-      ),
+      form.getByLabel(copy(`${PREV_APPLICATION}.referenceLabel`)),
     ).toBeVisible();
 
     await checkAccessibility();
@@ -61,15 +77,18 @@ test.describe("Previous application", () => {
     );
     await expect(prevApplicationStatusForm).toBeVisible();
 
-    const yesRadioLabel = prevApplicationStatusForm.getByLabel("Yes");
+    const yesRadioLabel = prevApplicationStatusForm.getByLabel(
+      copy("common.yes"),
+    );
     const noRadioLabel = prevApplicationStatusForm.getByRole("radio", {
-      name: "No",
+      name: copy("common.no"),
       exact: true,
     });
-    const dontKnowRadioLabel =
-      prevApplicationStatusForm.getByLabel("Don't know");
+    const dontKnowRadioLabel = prevApplicationStatusForm.getByLabel(
+      copy(`${PREV_APPLICATION}.dontKnow`),
+    );
     const yesInputLabel = prevApplicationStatusForm.getByLabel(
-      "Enter the LAA reference for any previous applications (optional)",
+      copy(`${PREV_APPLICATION}.referenceLabel`),
     );
     await expect(yesRadioLabel).toBeVisible();
     await expect(noRadioLabel).toBeVisible();
@@ -89,12 +108,12 @@ test.describe("Previous application", () => {
 
     const continueButton = prevApplicationStatusForm.getByRole("button");
     const noRadio = prevApplicationStatusForm.getByRole("radio", {
-      name: "No",
+      name: copy("common.no"),
       exact: true,
     });
     await noRadio.click();
 
-    await expect(continueButton).toHaveText("Continue");
+    await expect(continueButton).toHaveText(copy("common.continue"));
     await expect(continueButton).toHaveAttribute("type", "submit");
 
     await continueButton.click();
@@ -109,9 +128,11 @@ test.describe("Previous application", () => {
       "has-prev-application-form",
     );
 
-    await prevApplicationStatusForm.getByLabel("Don't know").check();
     await prevApplicationStatusForm
-      .getByRole("button", { name: "Continue" })
+      .getByLabel(copy(`${PREV_APPLICATION}.dontKnow`))
+      .check();
+    await prevApplicationStatusForm
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL(/apply\/client-details\/home-address/);
@@ -132,7 +153,7 @@ test.describe("Previous application", () => {
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       CLIENT_DETAILS_ERROR.HAS_PREV_APPLICATION_NOT_SELECTED,
     );
@@ -155,7 +176,7 @@ test.describe("Previous application", () => {
     const errorSummary = page.getByRole("alert");
     await expect(errorSummary).not.toBeVisible();
 
-    const yesRadio = prevApplicationStatusForm.getByLabel("Yes");
+    const yesRadio = prevApplicationStatusForm.getByLabel(copy("common.yes"));
     const continueButton = prevApplicationStatusForm.getByRole("button");
 
     await yesRadio.click();
@@ -167,6 +188,10 @@ test.describe("Previous application", () => {
   test("renders error message and summary when reference provided exceeds max character length", async ({
     page,
   }) => {
+    const referenceTooLongMessage = copy(
+      "forms.clientDetails.errors.APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+      { max: MAX_APP_REF_LENGTH },
+    );
     await page.goto("/apply/client-details/has-prev-application");
     const prevApplicationStatusForm = await page.getByTestId(
       "has-prev-application-form",
@@ -174,12 +199,12 @@ test.describe("Previous application", () => {
     const errorSummary = await page.getByRole("alert");
     await expect(errorSummary).not.toBeVisible();
 
-    const yesRadio = prevApplicationStatusForm.getByLabel("Yes");
+    const yesRadio = prevApplicationStatusForm.getByLabel(copy("common.yes"));
     const continueButton = prevApplicationStatusForm.getByRole("button");
 
     await yesRadio.click();
     const prevApplicationRefInput = prevApplicationStatusForm.getByLabel(
-      "Enter the LAA reference for any previous applications (optional)",
+      copy(`${PREV_APPLICATION}.referenceLabel`),
     );
 
     await expect(prevApplicationRefInput).toHaveAttribute("maxlength", "11");
@@ -195,17 +220,13 @@ test.describe("Previous application", () => {
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
-    await expect(errorSummary).toContainText(
-      CLIENT_DETAILS_ERROR.APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
-    );
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
+    await expect(errorSummary).toContainText(referenceTooLongMessage);
 
     const errorMessageElement = prevApplicationStatusForm.locator(
       "#prev-laa-reference-input-error",
     );
     await expect(errorMessageElement).toBeVisible();
-    await expect(errorMessageElement).toContainText(
-      CLIENT_DETAILS_ERROR.APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
-    );
+    await expect(errorMessageElement).toContainText(referenceTooLongMessage);
   });
 });

@@ -1,7 +1,16 @@
 import { Page, type Locator } from "@playwright/test";
 import { test, expect } from "../../../fixtures/index.js";
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+const CLIENT_DETAILS_ERROR = copyGroup("forms.clientDetails.errors");
+const NAME_AND_DOB = "pages.apply.clientDetails.nameAndDob";
 
 test.describe("Client details - name and dob", () => {
   test("renders basic details header and back link", async ({
@@ -11,9 +20,12 @@ test.describe("Client details - name and dob", () => {
     await page.goto("/apply/client-details/name-and-dob");
     const clientDetailsHeading = await page.getByRole("heading", {
       level: 1,
-      name: "Enter your client's details",
+      name: copy(`${NAME_AND_DOB}.heading`),
     });
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(clientDetailsHeading).toBeVisible();
 
@@ -26,9 +38,7 @@ test.describe("Client details - name and dob", () => {
   test("sets the browser tab title from the page heading", async ({ page }) => {
     await page.goto("/apply/client-details/name-and-dob");
 
-    await expect(page).toHaveTitle(
-      /Enter your client's details – Legal aid at inquests – GOV\.UK/,
-    );
+    await expect(page).toHaveTitle(pageTitle(copy(`${NAME_AND_DOB}.heading`)));
   });
 
   test("renders basic client details form", async ({ page }) => {
@@ -36,20 +46,27 @@ test.describe("Client details - name and dob", () => {
 
     const basicDetailsForm = await page.getByTestId("client-details-form");
     const errorSummary = await page.getByRole("alert");
-    const firstNameLabel = basicDetailsForm.getByLabel("First name");
-    const lastNameLabel = basicDetailsForm.getByLabel("Last name", {
-      exact: true,
-    });
+    const firstNameLabel = basicDetailsForm.getByLabel(
+      copy(`${NAME_AND_DOB}.firstNameLabel`),
+    );
+    const lastNameLabel = basicDetailsForm.getByLabel(
+      copy(`${NAME_AND_DOB}.lastNameLabel`),
+      {
+        exact: true,
+      },
+    );
     const nameChangedLabel = basicDetailsForm.getByText(
-      "Has your client ever changed their last name?",
+      copy(`${NAME_AND_DOB}.nameChangedLegend`),
     );
-    const yesNameChangedLabel = basicDetailsForm.getByLabel("Yes");
+    const yesNameChangedLabel = basicDetailsForm.getByLabel(copy("common.yes"));
     const yesNameChangedInputLabel = basicDetailsForm.getByLabel(
-      "What was your client's last name at birth?",
+      copy(`${NAME_AND_DOB}.lastNameAtBirthLabel`),
     );
-    const noNameChangedLabel = basicDetailsForm.getByLabel("No");
+    const noNameChangedLabel = basicDetailsForm.getByLabel(copy("common.no"));
 
-    const dobLabel = basicDetailsForm.getByText("Date of birth");
+    const dobLabel = basicDetailsForm.getByText(
+      copy(`${NAME_AND_DOB}.dobLegend`),
+    );
     const continueButton = basicDetailsForm.getByRole("button");
 
     await expect(basicDetailsForm).toBeVisible();
@@ -64,7 +81,7 @@ test.describe("Client details - name and dob", () => {
     await expect(errorSummary).not.toBeVisible();
 
     await expect(dobLabel).toBeVisible();
-    await expect(continueButton).toHaveText("Continue");
+    await expect(continueButton).toHaveText(copy("common.continue"));
     await expect(continueButton).toHaveAttribute("type", "submit");
 
     await getAndUpdateFormFields(
@@ -96,12 +113,14 @@ test.describe("Client details - name and dob", () => {
     const yesRadio = form.locator('input[name="name-change"][value="true"]');
 
     await expect(yesRadio).toHaveAccessibleName(
-      /^Yes\s+\.\s+Selecting this option will reveal a field for your client's last name at birth\.$/,
+      new RegExp(
+        `^${escapeRegExp(copy("common.yes"))}\\s+\\.\\s+${escapeRegExp(copy(`${NAME_AND_DOB}.yesRevealHint`))}$`,
+      ),
     );
 
     await yesRadio.check();
     await expect(
-      form.getByLabel("What was your client's last name at birth?"),
+      form.getByLabel(copy(`${NAME_AND_DOB}.lastNameAtBirthLabel`)),
     ).toBeVisible();
 
     await checkAccessibility();
@@ -132,7 +151,10 @@ test.describe("Client details - name and dob", () => {
       await getAndUpdateFormFields(page, { "First name": "a".repeat(101) });
 
       const characterLengthHint = basicDetailsForm.locator("#first-name-hint");
-      const characterLimitHintMessage = "Character limit: 100";
+      const characterLimitHintMessage = copy(
+        `${NAME_AND_DOB}.characterLimitHint`,
+        { max: MAX_CHARACTER_LENGTH },
+      );
       await expect(characterLengthHint).toContainText(
         characterLimitHintMessage,
       );
@@ -144,7 +166,12 @@ test.describe("Client details - name and dob", () => {
 
       await expect(errorMessageElement).toBeVisible();
       await expect(errorMessageElement).toContainText(
-        CLIENT_DETAILS_ERROR.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+        copy(
+          "forms.clientDetails.errors.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+          {
+            max: MAX_CHARACTER_LENGTH,
+          },
+        ),
       );
     });
     test("if last name input is missing", async ({ page }) => {
@@ -176,7 +203,10 @@ test.describe("Client details - name and dob", () => {
       );
 
       const characterLengthHint = basicDetailsForm.locator("#last-name-hint");
-      const characterLimitHintMessage = "Character limit: 100";
+      const characterLimitHintMessage = copy(
+        `${NAME_AND_DOB}.characterLimitHint`,
+        { max: MAX_CHARACTER_LENGTH },
+      );
       await expect(characterLengthHint).toContainText(
         characterLimitHintMessage,
       );
@@ -188,7 +218,12 @@ test.describe("Client details - name and dob", () => {
 
       await expect(errorMessageElement).toBeVisible();
       await expect(errorMessageElement).toContainText(
-        CLIENT_DETAILS_ERROR.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+        copy(
+          "forms.clientDetails.errors.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+          {
+            max: MAX_CHARACTER_LENGTH,
+          },
+        ),
       );
     });
     test("if no radio selected for last name changed input", async ({
@@ -442,7 +477,9 @@ test.describe("Client details - name and dob", () => {
       await page.waitForLoadState("domcontentloaded");
 
       await expect(errorSummary).toBeVisible();
-      await expect(errorSummary).toContainText("There is a problem");
+      await expect(errorSummary).toContainText(
+        copy("common.errorSummaryTitle"),
+      );
       const firstNameError = errorSummary.getByText(
         CLIENT_DETAILS_ERROR.MISSING_FIRST_NAME,
       );

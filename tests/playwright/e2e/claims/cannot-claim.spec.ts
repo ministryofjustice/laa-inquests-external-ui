@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import type { Page } from "@playwright/test";
 
 async function searchAndSelect(page: Page, caseReference: string) {
@@ -9,7 +10,7 @@ async function searchAndSelect(page: Page, caseReference: string) {
     .fill(caseReference);
   await page
     .getByTestId("case-search-form")
-    .getByRole("button", { name: "Continue" })
+    .getByRole("button", { name: copy("common.continue") })
     .click();
   await page.waitForURL("**/claim/results");
   await page

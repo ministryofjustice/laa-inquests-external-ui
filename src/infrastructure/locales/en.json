@@ -73,14 +73,224 @@
       }
     },
     "apply": {
+      "checkYourAnswers": {
+        "heading": "Check your answers",
+        "cannotChangeNotice": "You cannot change the answers on this page once you continue",
+        "sections": {
+          "providerDetails": "Provider details",
+          "caseDetails": "Case details",
+          "inquest": "Inquest"
+        },
+        "cards": {
+          "officeDetails": "Office details",
+          "clientDetails": "Client details",
+          "proceedings": "Proceedings",
+          "deceasedDetails": "Deceased details",
+          "linkedCaseDetails": "Linked case details",
+          "interestedParties": "Interested parties",
+          "coronersLetter": "Coroner's letter"
+        },
+        "rows": {
+          "officeAccountNumber": "Office account number",
+          "officeAddress": "Office address",
+          "firstName": "First name",
+          "lastName": "Last name",
+          "lastNameAtBirth": "Last name at birth",
+          "dateOfBirth": "Date of birth",
+          "nationalInsuranceNumber": "National Insurance number",
+          "previousLaaReference": "Previous LAA reference",
+          "homeAddress": "Home address",
+          "correspondenceAddress": "Correspondence address",
+          "careOfRecipient": "Care of recipient",
+          "dateOfDeath": "Date of death",
+          "clientRelationship": "Client relationship",
+          "coronerReference": "Coroner’s reference",
+          "details": "Details",
+          "fileName": "File name"
+        },
+        "changeHidden": {
+          "firstName": "first name",
+          "lastName": "last name",
+          "lastNameAtBirth": "last name at birth",
+          "dateOfBirth": "date of birth",
+          "nationalInsuranceNumber": "National Insurance number",
+          "previousLaaReference": "previous LAA reference",
+          "homeAddress": "home address",
+          "correspondenceAddress": "correspondence address",
+          "careOfRecipient": "care of recipient",
+          "deceasedFirstName": "deceased first name",
+          "deceasedLastName": "deceased last name",
+          "deceasedDateOfBirth": "deceased date of birth",
+          "deceasedDateOfDeath": "deceased date of death",
+          "clientRelationship": "client relationship",
+          "coronerReference": "coroner’s reference",
+          "linkedCaseDetails": "linked case details",
+          "proceeding": "proceeding",
+          "coronersLetter": "coroner's letter"
+        },
+        "values": {
+          "noFixedAbode": "No fixed abode",
+          "sameAsHomeAddress": "Same as client's home address"
+        }
+      },
+      "confirmSuccess": {
+        "heading": "Your application has been submitted",
+        "referenceLabel": "Application reference number",
+        "whatHappensNextHeading": "What happens next",
+        "emailSent": "We have sent you an email that contains details of the information you have entered.",
+        "printCopy": "You should print a copy of your application and ask your client to sign the declaration. Keep this on file in case it is requested by the Legal Aid Agency for audit purposes.",
+        "reviewed": "Your application will be reviewed by the Legal Aid Agency, and we will update you with our decision by email.",
+        "newApplicationButton": "Make a new application"
+      },
       "coronersLetter": {
+        "title": "Upload correspondence from the coroner",
+        "intro": "Your file should include details of the inquest, including specific reference to one or more public authorities being named as interested parties. We will use this evidence when assessing your claim.",
+        "maxSizeIntro": "The maximum file size for each file is {maxSize}MB. We can accept these file types:",
+        "fileTypes": {
+          "pdf": "pdf",
+          "jpeg": "jpeg, jpg",
+          "png": "png",
+          "bmp": "bmp"
+        },
+        "filenameRule": "Filenames should only include the letters a-z, numbers 0-9, and the characters .!()_-. Using other characters in your filenames could cause the uploads to fail.",
         "uploadedFiles": "Uploaded files",
         "uploadNewFile": "Upload new file",
         "uploadFileButton": "Upload file",
-        "deleteFileButton": "Delete"
+        "deleteFileButton": "Delete",
+        "deleteFileAriaLabel": "Delete {filename}"
+      },
+      "declaration": {
+        "confirmLabel": "I confirm that I have read and agree to the declaration"
+      },
+      "applicationDeclaration": {
+        "heading": "Before you start your application",
+        "cannotSave": "You can't save your application as you go, so please ensure you have all the information you need before you start.",
+        "needFollowing": "To complete your inquest legal aid application, you'll need the following:",
+        "clientDetails": "details of your client, including their national insurance number",
+        "deceasedDetails": "details of the deceased, including their date of birth and death",
+        "coronerInformation": "information from the coroner, including:",
+        "coronerCorrespondence": "a digital copy of correspondence that references one or more public authorities as interested parties",
+        "matterType": "the matter type this inquest relates to",
+        "civilContract": "Your firm must hold an appropriate civil contract for the subject matter for your inquest.",
+        "confirmIntro": "By submitting this application, you confirm that:",
+        "confirmAuthorised": "you are authorised to make this application on behalf of your client",
+        "confirmGoThroughWithClient": "you'll go through all parts of this application with your client",
+        "confirmTrueAndComplete": "all the information you provide is true and complete to the best of your knowledge",
+        "startButton": "Start"
+      },
+      "clientDeclaration": {
+        "heading": "Confirm the following",
+        "clientConfirms": "You must obtain a signed declaration from your client which confirms that:",
+        "clientInstructed": "they, {firstName} {lastName}, have instructed you, {providerName}, to represent them",
+        "clientPrivacyPolicy": "they have read and agree to the {link}",
+        "clientPrivacyPolicyLinkText": "Legal Aid Agency privacy policy (opens in new tab)",
+        "clientComplete": "the information they have given is complete and correct",
+        "penaltyIntro": "You must also explain to your client that if information they have given is wrong or incomplete, or they don't tell us about any changes, they may:",
+        "penaltyProsecuted": "be prosecuted",
+        "penaltyFinancial": "have to pay a financial penalty",
+        "penaltyLegalAidStopped": "have their legal aid stopped and have to pay back any costs",
+        "emailCopy": "A copy of this declaration will be included in your confirmation email. You can print this for your client to sign.",
+        "providerConfirms": "On behalf of {providerName}, you must confirm that:",
+        "providerComplete": "the information you have provided in this application is complete and correct",
+        "providerAuthorised": "you are authorised by {providerName} to submit legal aid applications against this contract",
+        "providerSignedCopy": "you will obtain a signed copy of this declaration from your client, keep a copy on file, and provide it to the legal aid agency on request",
+        "falseDeclarationIntro": "Making a false declaration may lead to further action, including:",
+        "falseDeclarationProsecution": "prosecution",
+        "falseDeclarationNullification": "nullification of certificates",
+        "falseDeclarationSanctions": "contract sanctions against your firm",
+        "submitButton": "Submit"
       },
       "proceedings": {
         "title": "What does your client want legal aid for?",
+        "optionLabel": "{id} - {name}",
+        "options": {
+          "IQ011": { "name": "An individual has died in police custody" },
+          "IQ012": { "name": "An individual has died during police pursuit" },
+          "IQ013": {
+            "name": "An individual has died following a police shooting"
+          },
+          "IQ014": { "name": "An individual has died in prison" },
+          "IQ015": {
+            "name": "An individual has died following release from custody / prison"
+          },
+          "IQ016": {
+            "name": "An individual has died in a young offender’s institution"
+          },
+          "IQ017": {
+            "name": "An individual has died in detention under the Mental Health Act 1983"
+          },
+          "IQ018": {
+            "name": "An individual has died during or following medical care or treatment"
+          },
+          "IQ019": {
+            "name": "An individual has died following failure, or alleged failure, to provide medical treatment"
+          },
+          "IQ020": {
+            "name": "An individual has died while receiving mental health care in the community"
+          },
+          "IQ021": {
+            "name": "An individual has died while receiving care in the community (non-mental health)"
+          },
+          "IQ022": {
+            "name": "An individual has died while in supported living"
+          },
+          "IQ023": {
+            "name": "An individual has died following failure, or alleged failure, to provide care services"
+          },
+          "IQ024": {
+            "name": "An individual has died from alleged safeguarding failures"
+          },
+          "IQ025": {
+            "name": "A child has died that was subject to a care or interim care order"
+          },
+          "IQ026": {
+            "name": "A child has died following from failure, or alleged failure, to take a child into care"
+          },
+          "IQ027": {
+            "name": "A child has died from alleged deliberate abuse of a child in care"
+          },
+          "IQ028": { "name": "A child has died by alleged suicide" },
+          "IQ029": {
+            "name": "A child has died that was subject to safeguarding concerns"
+          },
+          "IQ030": {
+            "name": "A child has died that was referred to social services"
+          },
+          "IQ031": {
+            "name": "A child has died with Special Educational Needs and Disabilities (SEND)"
+          },
+          "IQ032": {
+            "name": "An individual has died in an educational setting"
+          },
+          "IQ033": {
+            "name": "An individual has died from failures, or alleged failures, of an educational institution"
+          },
+          "IQ034": {
+            "name": "An individual has died in immigration detention"
+          },
+          "IQ035": {
+            "name": "An individual has died that was seeking asylum in the country"
+          },
+          "IQ036": {
+            "name": "An individual has died from alleged issues with the condition of housing"
+          },
+          "IQ037": {
+            "name": "An individual has died in connection with their lack of housing"
+          },
+          "IQ038": {
+            "name": "An individual has died following the termination of disability benefits"
+          },
+          "IQ039": {
+            "name": "An individual has died following alleged mental health issues while in the military"
+          },
+          "IQ040": {
+            "name": "An individual has died from a road traffic collision"
+          },
+          "IQ041": {
+            "name": "An individual has died in an incident involving public transport"
+          },
+          "IQ042": { "name": "A family member has died (Other)" }
+        },
         "search": {
           "label": "Search for legal proceedings",
           "hint": "Select the matter type that is closest to the subject matter of the inquest. You must hold a relevant civil contract for the subject matter of your inquest.",
@@ -93,28 +303,106 @@
       },
       "clientDetails": {
         "nameAndDob": {
+          "heading": "Enter your client's details",
+          "firstNameLabel": "First name",
+          "lastNameLabel": "Last name",
+          "characterLimitHint": "Character limit: {max}",
+          "nameChangedLegend": "Has your client ever changed their last name?",
+          "lastNameAtBirthLabel": "What was your client's last name at birth?",
+          "dobLegend": "Date of birth",
+          "dobHint": "For example 31 3 1980",
           "yesRevealHint": "Selecting this option will reveal a field for your client's last name at birth."
         },
         "previousApplication": {
+          "heading": "Has your client applied for legal aid for an inquest before?",
+          "hintIntro": "Let us know if your client has previously applied for legal aid for this, or any other inquests. Please answer even if they did not receive funding.",
+          "hintControlledWork": "You don't need to tell us about controlled work.",
+          "referenceLabel": "Enter the LAA reference for any previous applications (optional)",
+          "dontKnow": "Don't know",
           "yesRevealHint": "Selecting this option will reveal a field for a previous LAA reference."
         },
+        "homeAddress": {
+          "heading": "What is your client's home address?",
+          "hint": "Enter your client's home address, or select 'my client has no fixed abode'.",
+          "noFixedAbodeLabel": "My client has no fixed abode"
+        },
+        "address": {
+          "line1Label": "Address line 1",
+          "line2Label": "Address line 2 (optional)",
+          "townOrCityLabel": "Town or city",
+          "countyLabel": "County (optional)",
+          "postcodeLabel": "Postcode"
+        },
+        "correspondenceAddressSource": {
+          "heading": "Where should we send your client's correspondence?",
+          "hint": "We can not send correspondence to non-UK addresses.",
+          "homeAddressLabel": "My client's UK home address",
+          "specifiedAddressLabel": "Another UK address",
+          "providerAddressLabel": "My office address",
+          "providerAddressHint": "Use this option if your client has no fixed address"
+        },
+        "correspondenceAddress": {
+          "heading": "What is the address you want to send the correspondence to?",
+          "postcodeHint": "This must be a UK postcode, for example SW1A 2AA."
+        },
         "correspondenceRecipient": {
+          "heading": "Do you want to add a 'care of' recipient for your client's mail?",
           "personLabel": "Yes, a person",
           "personRevealHint": "Selecting this option will reveal a field for the person's name.",
+          "personNameLabel": "Person's name",
           "organisationLabel": "Yes, an organisation",
-          "organisationRevealHint": "Selecting this option will reveal a field for the organisation's name."
+          "organisationRevealHint": "Selecting this option will reveal a field for the organisation's name.",
+          "organisationNameLabel": "Organisation name",
+          "noHint": "Correspondence will be addressed to the client"
         },
         "nino": {
+          "heading": "Does your client have a National Insurance number?",
+          "ninoLabel": "Enter your client's National Insurance number",
           "yesRevealHint": "Selecting this option will reveal a field for your client's National Insurance number."
         }
       },
       "deceasedDetails": {
-        "furtherInformation": {
-          "yesRevealHint": "Selecting this option will reveal a field for details of linked or bridged inquests."
+        "name": {
+          "heading": "What is the name of the deceased?",
+          "firstNameLabel": "First name",
+          "lastNameLabel": "Last name"
+        },
+        "dateOfDeath": {
+          "heading": "What was their date of death?",
+          "legend": "Date of death"
+        },
+        "dateOfBirth": {
+          "heading": "What was their date of birth?",
+          "legend": "Date of birth"
+        },
+        "coronerReference": {
+          "heading": "Do you have a reference number from the coroner? (optional)",
+          "hint": "If your correspondence with the coroner has included a reference for this inquest, enter it here."
+        },
+        "familyMember": {
+          "requirement": "To qualify for legal aid, your client must be a family member of the deceased.",
+          "definitionIntro": "A family member is defined as:",
+          "relative": "a relative by either full or half blood, marriage, or civil partnership",
+          "parentalResponsibility": "someone with parental responsibility",
+          "cohabitant": "a cohabitant as defined in the Family Law Act 1996"
         },
         "clientRelationship": {
+          "heading": "Is your client a family member of the deceased?",
           "yesLabel": "Yes, my client is a family member",
-          "yesRevealHint": "Selecting this option will reveal a field for your client's relationship to the deceased."
+          "yesRevealHint": "Selecting this option will reveal a field for your client's relationship to the deceased.",
+          "relationshipLabel": "My client is the deceased's:",
+          "relationshipHint": "For example: mother, brother",
+          "noLabel": "No, my client has a different relationship"
+        },
+        "furtherInformation": {
+          "heading": "Are there any other inquests relating to this incident?",
+          "detailsLabel": "Enter details of any linked or bridged inquests you are aware of (optional)",
+          "dontKnow": "Don't know",
+          "yesRevealHint": "Selecting this option will reveal a field for details of linked or bridged inquests."
+        },
+        "notEligible": {
+          "heading": "Your client does not qualify for inquest legal aid",
+          "newApplicationButton": "Make a new application"
         }
       },
       "publicAuthority": {
@@ -324,11 +612,129 @@
           "notEmpty": "Enter the client name",
           "notChanged": "Change the client name, or select 'Cancel'"
         }
+      },
+      "errors": {
+        "INVALID_DATE": "Please enter a valid date",
+        "NON_NUMERIC_DATE": "Please enter date of birth in the format expected",
+        "NOT_WHOLE_NUMBER_DATE": "Date of birth must be made up of whole numbers",
+        "INVALID_YEAR": "Year of birth must include 4 numbers",
+        "MISSING_DOB_INPUT": "Please enter date of birth",
+        "FUTURE_DATE": "Date of birth must not be in the future",
+        "FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "First name(s) cannot exceed {max} characters",
+        "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Last name cannot exceed {max} characters",
+        "FIRST_NAME_INVALID_CHARACTERS": "First name(s) must only include letters, spaces, hyphens and apostrophes",
+        "LAST_NAME_INVALID_CHARACTERS": "Last name must only include letters, spaces, hyphens and apostrophes",
+        "LAST_NAME_AT_BIRTH_EXCEEDS_MAX_CHARACTER_LENGTH": "Last name at birth cannot exceed {max} characters",
+        "LAST_NAME_AT_BIRTH_INVALID_CHARACTERS": "Last name at birth must only include letters, spaces, hyphens and apostrophes",
+        "MISSING_FIRST_NAME": "Please enter your client's first name",
+        "MISSING_LAST_NAME": "Please enter your client's last name",
+        "MISSING_LAST_NAME_AT_BIRTH": "Please enter the client's birth name",
+        "NAME_CHANGE_NOT_SELECTED": "Select yes if your client has ever changed their last name",
+        "HAS_NINO_NOT_SELECTED": "Select yes if your client has a National Insurance number",
+        "HAS_PREV_APPLICATION_NOT_SELECTED": "Select whether your client has applied for legal aid for an inquest before",
+        "CORRESPONDENCE_ADDRESS_SOURCE_NOT_SELECTED": "Select where we should send your client's correspondence",
+        "CORRESPONDENCE_RECIPIENT_NOT_SELECTED": "Select if you want to add a 'care of' recipient for your client's mail",
+        "MISSING_NINO": "You must enter the client's National Insurance Number",
+        "INVALID_NINO": "You must enter a valid National Insurance Number",
+        "APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Application cannot exceed {max} characters",
+        "APPLICATION_REFERENCE_INVALID_CHARACTERS": "Reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
+        "CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS": "Either select if your client has no fixed abode or enter the client's home address",
+        "MISSING_HOME_ADDRESS_LINE_1": "Enter address line 1, typically the building and street",
+        "HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH": "Address line 1 must be between {min} and {max} characters",
+        "HOME_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER": "Address line 1 must include at least 1 letter or number",
+        "HOME_ADDRESS_LINE_1_INVALID_CHARACTERS": "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
+        "HOME_ADDRESS_LINE_2_MIN_MAX_LENGTH": "Address line 2 must be between {min} and {max} characters",
+        "HOME_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER": "Address line 2 must include at least 1 letter or number",
+        "HOME_ADDRESS_LINE_2_INVALID_CHARACTERS": "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
+        "MISSING_HOME_TOWN_OR_CITY": "Enter town or city",
+        "HOME_TOWN_OR_CITY_MIN_MAX_LENGTH": "Town or city must be between {min} and {max} characters",
+        "HOME_TOWN_OR_CITY_INVALID_CHARACTERS": "Town or city must only include letters, spaces, hyphens and apostrophes",
+        "HOME_COUNTY_MIN_MAX_LENGTH": "County must be between {min} and {max} characters",
+        "HOME_COUNTY_INVALID_CHARACTERS": "County must only include letters, spaces, hyphens and apostrophes",
+        "MISSING_HOME_POSTCODE": "Enter postcode",
+        "HOME_POSTCODE_MIN_MAX_LENGTH": "Postcode must be between {min} and {max} characters",
+        "HOME_POSTCODE_INVALID_CHARACTERS": "Postcode must only include letters, numbers and spaces",
+        "INVALID_HOME_POSTCODE": "Please enter a valid UK postcode",
+        "INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE": "You cannot select your client's UK home address when they have no fixed abode",
+        "MISSING_CORRESPONDENCE_ADDRESS_LINE_1": "Please enter address line 1",
+        "CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH": "Address line 1 must be between {min} and {max} characters",
+        "CORRESPONDENCE_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER": "Address line 1 must include at least 1 letter or number",
+        "CORRESPONDENCE_ADDRESS_LINE_1_INVALID_CHARACTERS": "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
+        "CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH": "Address line 2 must be between {min} and {max} characters",
+        "CORRESPONDENCE_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER": "Address line 2 must include at least 1 letter or number",
+        "CORRESPONDENCE_ADDRESS_LINE_2_INVALID_CHARACTERS": "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
+        "MISSING_CORRESPONDENCE_TOWN_OR_CITY": "Please enter town or city",
+        "CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH": "Town or city must be between {min} and {max} characters",
+        "CORRESPONDENCE_TOWN_OR_CITY_INVALID_CHARACTERS": "Town or city must only include letters, spaces, hyphens and apostrophes",
+        "CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH": "County must be between {min} and {max} characters",
+        "CORRESPONDENCE_COUNTY_INVALID_CHARACTERS": "County must only include letters, spaces, hyphens and apostrophes",
+        "MISSING_CORRESPONDENCE_POSTCODE": "Please enter postcode",
+        "CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH": "Postcode must be between {min} and {max} characters",
+        "CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS": "Postcode must only include letters, numbers and spaces",
+        "INVALID_CORRESPONDENCE_POSTCODE": "Please enter a valid UK postcode",
+        "MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME": "Please enter the person's name",
+        "CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Person's name must be {max} characters or less",
+        "CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS": "Person's name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
+        "MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME": "Please enter the organisation name",
+        "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Organisation name must be {max} characters or less",
+        "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS": "Organisation name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands"
+      }
+    },
+    "deceasedDetails": {
+      "errors": {
+        "MISSING_FIRST_NAME": "Enter the deceased's first name",
+        "MISSING_LAST_NAME": "Enter the deceased's last name",
+        "FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "First name must be {max} characters or less",
+        "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Last name must be {max} characters or less",
+        "FIRST_NAME_INVALID_CHARACTERS": "First name must only include letters, spaces, hyphens and apostrophes",
+        "LAST_NAME_INVALID_CHARACTERS": "Last name must only include letters, spaces, hyphens and apostrophes",
+        "MISSING_DATE_OF_DEATH_INPUT": "Please enter date of death",
+        "NON_NUMERIC_DATE_OF_DEATH": "Please enter date of death in the format expected",
+        "NOT_WHOLE_NUMBER_DATE_OF_DEATH": "Date of death must be made up of whole numbers",
+        "INVALID_YEAR_OF_DEATH": "Year of death must include 4 numbers",
+        "FUTURE_DATE_OF_DEATH": "Date of death must not be in the future",
+        "MISSING_DATE_OF_BIRTH_INPUT": "Please enter date of birth",
+        "NON_NUMERIC_DATE_OF_BIRTH": "Please enter date of birth in the format expected",
+        "NOT_WHOLE_NUMBER_DATE_OF_BIRTH": "Date of birth must be made up of whole numbers",
+        "INVALID_YEAR_OF_BIRTH": "Year of birth must include 4 numbers",
+        "FUTURE_DATE_OF_BIRTH": "Date of birth must not be in the future",
+        "DATE_OF_BIRTH_AFTER_DATE_OF_DEATH": "Date of birth must not be after date of death",
+        "DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH": "Date of death must not be before date of birth",
+        "INVALID_DATE": "Please enter a valid date",
+        "RELATIONSHIP_SELECTION_REQUIRED": "Select yes if your client meets the definition of a family member",
+        "RELATIONSHIP_REQUIRED_MIN_MAX": "Relationship to deceased must be a maximum of {max} characters and a minimum of 1.",
+        "RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH": "Relationship must be {max} characters or less",
+        "RELATIONSHIP_INVALID_CHARACTERS": "Relationship must only include letters, spaces, hyphens and apostrophes",
+        "CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Coroner reference must be {max} characters or less",
+        "CORONER_REFERENCE_INVALID_CHARACTERS": "Coroner reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
+        "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
+        "FURTHER_INFORMATION_MIN_MAX": "Linked case details must be between {min} and {max} characters",
+        "FURTHER_INFORMATION_INVALID_CHARACTERS": "Linked case details must not include < or > or control characters"
       }
     },
     "home": {
       "errors": {
         "NO_JOURNEY_SELECTED": "Select what you need to do"
+      }
+    },
+    "proceedings": {
+      "errors": {
+        "NO_PROCEEDING_SPECIFIED": "Select what your client wants legal aid for"
+      }
+    },
+    "publicAuthority": {
+      "errors": {
+        "NO_SELECTION": "Please select at least one interested party"
+      }
+    },
+    "coronersLetter": {
+      "errors": {
+        "NO_FILE_CHOSEN": "Select a file",
+        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "FILE_IS_EMPTY": "{filename} is empty",
+        "INVALID_FILE_TYPE": "{filename} must be a JPG, PNG, BMP or PDF",
+        "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus",
+        "ONLY_ONE_FILE_ALLOWED": "You can only upload one file. Delete the existing file before uploading a new one"
       }
     }
   },

@@ -3,7 +3,7 @@
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
-{% set pageHeading = "Where should we send your client's correspondence?" %}
+{% set pageHeading = t("pages.apply.clientDetails.correspondenceAddressSource.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/client-details/home-address" %}
@@ -13,7 +13,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.noRadioSelected %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.noRadioSelected.text,
@@ -38,28 +38,28 @@
             }
           },
           hint: {
-            text: "We can not send correspondence to non-UK addresses."
+            text: t("pages.apply.clientDetails.correspondenceAddressSource.hint")
           },
           items: [
             {
               value: "USE_CLIENT_HOME_ADDRESS",
-              text: "My client's UK home address"
+              text: t("pages.apply.clientDetails.correspondenceAddressSource.homeAddressLabel")
             },
             {
               value: "USE_SPECIFIED_ADDRESS",
-              text: "Another UK address"
+              text: t("pages.apply.clientDetails.correspondenceAddressSource.specifiedAddressLabel")
             },
             {
               value: "USE_PROVIDER_ADDRESS",
-              text: "My office address",
+              text: t("pages.apply.clientDetails.correspondenceAddressSource.providerAddressLabel"),
               hint: {
-                text: "Use this option if your client has no fixed address"
+                text: t("pages.apply.clientDetails.correspondenceAddressSource.providerAddressHint")
               }
             }
           ]
         }) }}
         {{ govukButton({
-          text: "Continue"
+          text: t("common.continue")
         }) }}
       </form>
     </div>

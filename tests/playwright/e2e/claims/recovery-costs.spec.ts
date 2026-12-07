@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
 import { FINANCIAL_RECOVERY_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
@@ -8,7 +9,7 @@ async function answerRecoveryCostMadeYesAndContinue(page: Page): Promise<void> {
   await page.goto("/claim/inquest-outcome-recovery");
   const form = page.getByTestId("inquest-outcome-recovery-form");
   await form.getByLabel("Yes", { exact: true }).check();
-  await form.getByRole("button", { name: "Continue" }).click();
+  await form.getByRole("button", { name: copy("common.continue") }).click();
 }
 
 test.describe("Claim - financial recovery costs", () => {
@@ -27,7 +28,9 @@ test.describe("Claim - financial recovery costs", () => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
     await recoveryForm.getByLabel("No", { exact: true }).check();
-    await recoveryForm.getByRole("button", { name: "Continue" }).click();
+    await recoveryForm
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
 
     await authorizeStep("/claim/recovery-costs");
     await page.goto("/claim/recovery-costs");
@@ -96,7 +99,9 @@ test.describe("Claim - financial recovery costs", () => {
 
     test("renders continue button", async ({ page }) => {
       const form = page.getByTestId("recovery-costs-form");
-      const continueButton = form.getByRole("button", { name: "Continue" });
+      const continueButton = form.getByRole("button", {
+        name: copy("common.continue"),
+      });
 
       await expect(continueButton).toBeVisible();
       await expect(continueButton).toHaveAttribute("type", "submit");
@@ -114,7 +119,7 @@ test.describe("Claim - financial recovery costs", () => {
     }) => {
       const form = page.getByTestId("recovery-costs-form");
 
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
 
       await expect(page).toHaveURL("/claim/paying-party");
 
@@ -143,7 +148,7 @@ test.describe("Claim - financial recovery costs", () => {
       const form = page.getByTestId("recovery-costs-form");
 
       await form.getByLabel("Costs, in pounds", { exact: true }).fill("abc");
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
 
       await expect(page).toHaveURL("/claim/recovery-costs");
       await expect(
@@ -162,7 +167,7 @@ test.describe("Claim - financial recovery costs", () => {
       await form.getByLabel("Damages").fill("200");
       await form.getByLabel("Interest").fill("300");
       await form.getByLabel("Previous pre-certificate costs").fill("400");
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
 
       await expect(page).toHaveURL("/claim/paying-party");
 

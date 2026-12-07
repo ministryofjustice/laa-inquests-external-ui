@@ -1,7 +1,7 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Confirm the following" %}
+{% set pageHeading = t("pages.apply.clientDeclaration.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = "/apply/check-your-answers" %}
@@ -9,7 +9,7 @@
 {% block content %}
     {% if errorSummaries.noDeclarationConfirmation %}
         {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
                 { text: errorSummaries.noDeclarationConfirmation.text }
             ]
@@ -20,53 +20,58 @@
             <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
             <form data-testid="client-declaration-form" action="/apply/confirmation/client-declaration" method="post">
                 <input type="hidden" name="_csrf" value="{{csrfToken}}" />
-                <p class="govuk-body">You must obtain a signed declaration from your client which confirms that:</p>
+                <p class="govuk-body">{{ t("pages.apply.clientDeclaration.clientConfirms") }}</p>
+                {% set privacyLinkHtml %}<a class="govuk-link" href="https://www.gov.uk/guidance/legal-aid-agency-privacy-notice" target="_blank" rel="noopener noreferrer">{{ t("pages.apply.clientDeclaration.clientPrivacyPolicyLinkText") }}</a>{% endset %}
                 <ul class="govuk-list govuk-list--bullet">
                     <li>
-                        they, {{clientDetails.firstName}} {{clientDetails.lastName}}, have instructed you, {{providerName}}, to represent them
+                        {{ t("pages.apply.clientDeclaration.clientInstructed", { firstName: clientDetails.firstName, lastName: clientDetails.lastName, providerName: providerName }) }}
                     </li>
                     <li>
-                        they have read and agree to the <a class="govuk-link" href="https://www.gov.uk/guidance/legal-aid-agency-privacy-notice" target="_blank" rel="noopener noreferrer">Legal Aid Agency privacy policy (opens in new tab)</a>
+                        {{ t("pages.apply.clientDeclaration.clientPrivacyPolicy", { link: privacyLinkHtml }) | safe }}
                     </li>
                     <li>
-                        the information they have given is complete and correct
+                        {{ t("pages.apply.clientDeclaration.clientComplete") }}
                     </li>
                 </ul>
                 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
+                {% set penaltyHtml %}
+                    {{ t("pages.apply.clientDeclaration.penaltyIntro") }}
+                    <ul>
+                        <li>{{ t("pages.apply.clientDeclaration.penaltyProsecuted") }}</li>
+                        <li>{{ t("pages.apply.clientDeclaration.penaltyFinancial") }}</li>
+                        <li>{{ t("pages.apply.clientDeclaration.penaltyLegalAidStopped") }}</li>
+                    </ul>
+                {% endset %}
                 {{ govukWarningText({
-                    html: 
-                        "You must also explain to your client that if information they have given is wrong or incomplete, or they don't tell us about any changes, they may:
-                        <ul>
-                            <li>be prosecuted</li>
-                            <li>have to pay a financial penalty</li>
-                            <li>have their legal aid stopped and have to pay back any costs</li>
-                        </ul>",
-                    iconFallbackText: "Warning",
+                    html: penaltyHtml,
+                    iconFallbackText: t("common.warning"),
                     classes: "govuk-!-margin-bottom-0"
                 }) }}
-                <p class="govuk-body">A copy of this declaration will be included in your confirmation email. You can print this for your client to sign.</p>
-                <p class="govuk-body">On behalf of {{providerName}}, you must confirm that:</p>
+                <p class="govuk-body">{{ t("pages.apply.clientDeclaration.emailCopy") }}</p>
+                <p class="govuk-body">{{ t("pages.apply.clientDeclaration.providerConfirms", { providerName: providerName }) }}</p>
                 <ul class="govuk-list govuk-list--bullet">
                     <li>
-                        the information you have provided in this application is complete and correct
+                        {{ t("pages.apply.clientDeclaration.providerComplete") }}
                     </li>
                     <li>
-                        you are authorised by {{providerName}} to submit legal aid applications against this contract
+                        {{ t("pages.apply.clientDeclaration.providerAuthorised", { providerName: providerName }) }}
                     </li>
                     <li>
-                        you will obtain a signed copy of this declaration from your client, keep a copy on file, and provide it to the legal aid agency on request
+                        {{ t("pages.apply.clientDeclaration.providerSignedCopy") }}
                     </li>
                 </ul>
+                {% set falseDeclarationHtml %}
+                    {{ t("pages.apply.clientDeclaration.falseDeclarationIntro") }}
+                    <ul>
+                        <li>{{ t("pages.apply.clientDeclaration.falseDeclarationProsecution") }}</li>
+                        <li>{{ t("pages.apply.clientDeclaration.falseDeclarationNullification") }}</li>
+                        <li>{{ t("pages.apply.clientDeclaration.falseDeclarationSanctions") }}</li>
+                    </ul>
+                {% endset %}
                 {{ govukWarningText({
-                    html:
-                        "Making a false declaration may lead to further action, including:
-                        <ul>
-                            <li>prosecution</li>
-                            <li>nullification of certificates</li>
-                            <li>contract sanctions against your firm</li>
-                        </ul>",
-                    iconFallbackText: "Warning",
+                    html: falseDeclarationHtml,
+                    iconFallbackText: t("common.warning"),
                     classes: "govuk-!-margin-bottom-0"
                 }) }}
                 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
@@ -77,12 +82,12 @@
                 items: [
                     {
                     value: "true",
-                    text: "I confirm that I have read and agree to the declaration"
+                    text: t("pages.apply.declaration.confirmLabel")
                     }
                 ]
                 }) }}
                 {{ govukButton({
-                    text: "Submit",
+                    text: t("pages.apply.clientDeclaration.submitButton"),
                     preventDoubleClick: true,
                     classes: "govuk-!-margin-top-2"
                 }) }}

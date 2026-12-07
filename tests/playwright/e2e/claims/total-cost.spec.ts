@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - total cost", () => {
   test.beforeEach(async ({ page }) => {
@@ -18,7 +19,9 @@ test.describe("Claim - total cost", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("total-cost-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -56,10 +59,10 @@ test.describe("Claim - total cost", () => {
   }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     const backLink = page.getByRole("link", { name: "Back", exact: true });
@@ -78,19 +81,21 @@ test.describe("Claim - total cost", () => {
   }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     await page
       .getByTestId("total-cost-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/claim/total-cost");
-    await expect(page.getByText("There is a problem")).toBeVisible();
+    await expect(
+      page.getByText(copy("common.errorSummaryTitle")),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", {
         name: "Please complete the total value of your claim to continue",
@@ -149,7 +154,7 @@ test.describe("Claim - total cost", () => {
       .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
       .fill("100");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
@@ -198,7 +203,7 @@ test.describe("Claim - total cost", () => {
       )
       .fill("99.99");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
@@ -216,10 +221,10 @@ test.describe("Claim - total cost", () => {
   }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Profit cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     await page.getByLabel("Total for costs charged at 0% VAT").fill("150");
@@ -232,7 +237,7 @@ test.describe("Claim - total cost", () => {
       )
       .fill("440");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
@@ -248,10 +253,10 @@ test.describe("Claim - total cost", () => {
   test("allows all three fields for non-profit POA", async ({ page }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     await page.getByLabel("Total for costs charged at 0% VAT").fill("100.00");
@@ -264,7 +269,7 @@ test.describe("Claim - total cost", () => {
       )
       .fill("340.00");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/evidence");
   });
@@ -272,15 +277,15 @@ test.describe("Claim - total cost", () => {
   test("allows 0% VAT field only for non-profit POA", async ({ page }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
     await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     await page.getByLabel("Total for costs charged at 0% VAT").fill("150.00");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/evidence");
   });
@@ -298,7 +303,7 @@ test.describe("Claim - total cost", () => {
       )
       .fill("400.30");
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/evidence");
   });

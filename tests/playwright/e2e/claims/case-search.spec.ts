@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - case search", () => {
   test.beforeEach(async ({ page }) => {
@@ -39,7 +40,9 @@ test.describe("Claim - case search", () => {
     page,
   }) => {
     const form = page.getByTestId("case-search-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -50,7 +53,7 @@ test.describe("Claim - case search", () => {
   }) => {
     const form = page.getByTestId("case-search-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page.getByText("Case reference is required")).toBeVisible();
   });
@@ -61,7 +64,7 @@ test.describe("Claim - case search", () => {
     const form = page.getByTestId("case-search-form");
 
     await form.getByLabel("Enter the case reference number").fill("ABC-12345");
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/results");
   });
@@ -74,7 +77,7 @@ test.describe("Claim - case search", () => {
     await form
       .getByLabel("Enter the case reference number")
       .fill("force-ineligible");
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/results");
     await expect(page.getByTestId("no-results-message")).toBeVisible();
