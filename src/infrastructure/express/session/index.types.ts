@@ -42,6 +42,7 @@ declare module "express-session" {
     coronersLetterId?: string;
     coronersLetterFileName?: string;
     providerEmail?: string;
+    applicationId?: string;
     claimReferenceNumber?: string;
     claimRejectionReasons?: ClaimRejectionReasonCode[] | string[];
     claim?: ClaimSession;

@@ -22,3 +22,24 @@ export const createRedisClient = (): RedisClientType => {
 
   return client;
 };
+
+let sharedRedisClient: RedisClientType | undefined = undefined;
+
+export const getSharedRedisClient = (): RedisClientType | undefined => {
+  if (config.app.environment === "test" || !config.USE_REDIS) {
+    return undefined;
+  }
+
+  if (sharedRedisClient === undefined) {
+    sharedRedisClient = createRedisClient();
+    sharedRedisClient.connect().catch((err: unknown) => {
+      logger.logError({
+        functionName: "getSharedRedisClient",
+        message: "Failed to connect to Redis",
+        err,
+      });
+    });
+  }
+
+  return sharedRedisClient;
+};

@@ -2,6 +2,7 @@ import { strict as assert } from "assert";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import { v4 as uuidv4 } from "uuid";
 import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
+import type { SubmissionLockPort } from "#src/ports/source/SubmissionLock.port.js";
 import type { ConfirmationSessionState } from "#src/use-cases/apply/confirmation/models/confirmationSessionState.types.js";
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import {
@@ -11,12 +12,17 @@ import {
 import { formatDateISOYYYYMMDD } from "#src/utils/dateFormatter.js";
 
 describe("SubmitApplicationUseCase", () => {
+  const lockKey = "session-id";
   let applySubmitPort: StubbedInstance<ApplySubmitPort>;
+  let submissionLock: StubbedInstance<SubmissionLockPort>;
   let useCase: SubmitApplicationUseCase;
 
   beforeEach(() => {
     applySubmitPort = stubInterface<ApplySubmitPort>();
-    useCase = new SubmitApplicationUseCase(applySubmitPort);
+    submissionLock = stubInterface<SubmissionLockPort>();
+    submissionLock.tryAcquire.resolves(true);
+    submissionLock.release.resolves();
+    useCase = new SubmitApplicationUseCase(applySubmitPort, submissionLock);
   });
 
   it("returns the laa reference when the API succeeds", async () => {
@@ -25,9 +31,10 @@ describe("SubmitApplicationUseCase", () => {
       laaReference: "123456",
     });
 
-    const result = await useCase.execute(state);
+    const result = await useCase.execute(state, lockKey);
 
     assert.deepEqual(result, {
+      status: "SUBMITTED",
       laaReference: "123456",
     });
   });
@@ -38,7 +45,7 @@ describe("SubmitApplicationUseCase", () => {
       laaReference: "123456",
     });
 
-    await useCase.execute(state);
+    await useCase.execute(state, lockKey);
 
     assert.equal(applySubmitPort.submitApplication.calledOnce, true);
 
@@ -114,7 +121,7 @@ describe("SubmitApplicationUseCase", () => {
       officeId: undefined,
     });
 
-    await assert.rejects(useCase.execute(state));
+    await assert.rejects(useCase.execute(state, lockKey));
     assert.equal(applySubmitPort.submitApplication.called, false);
   });
 
@@ -123,7 +130,37 @@ describe("SubmitApplicationUseCase", () => {
     const error = new Error("network failure");
     applySubmitPort.submitApplication.rejects(error);
 
-    await assert.rejects(useCase.execute(state), error);
+    await assert.rejects(useCase.execute(state, lockKey), error);
+  });
+
+  it("does not submit when another submission for the session holds the lock", async () => {
+    submissionLock.tryAcquire.resolves(false);
+
+    const result = await useCase.execute(createValidState(), lockKey);
+
+    assert.deepEqual(result, { status: "ALREADY_IN_PROGRESS" });
+    assert.equal(applySubmitPort.submitApplication.called, false);
+    assert.equal(submissionLock.release.called, false);
+  });
+
+  it("holds the session lock while submitting and releases it afterwards", async () => {
+    applySubmitPort.submitApplication.callsFake(async () => {
+      assert.deepEqual(submissionLock.tryAcquire.getCall(0).args, [lockKey]);
+      assert.equal(submissionLock.release.called, false);
+      return await Promise.resolve({ laaReference: "123456" });
+    });
+
+    await useCase.execute(createValidState(), lockKey);
+
+    assert.deepEqual(submissionLock.release.getCall(0).args, [lockKey]);
+  });
+
+  it("releases the lock when the submission fails", async () => {
+    applySubmitPort.submitApplication.rejects(new Error("network failure"));
+
+    await assert.rejects(useCase.execute(createValidState(), lockKey));
+
+    assert.deepEqual(submissionLock.release.getCall(0).args, [lockKey]);
   });
 });
 
