@@ -52,29 +52,22 @@ describe("DeleteUnsubmittedEvidenceFilesUseCase", () => {
     });
   });
 
-  it("keeps deleting the remaining evidence files when some deletes fail, and reports which failed", async () => {
+  it("still deletes the remaining evidence files when one delete is rejected", async () => {
     deleteCoronersLetterPort.deleteCoronersLetter.resolves({
       status: "DELETE_REJECTED",
     });
-    deleteEvidencePort.deleteEvidence
-      .withArgs({ evidenceFileId: "ev-throws" }, ACCESS_TOKEN)
-      .rejects(new Error("network down"));
 
-    const result = await useCase.execute({
+    await useCase.execute({
       evidenceFiles: [
         { kind: "CORONERS_LETTER", fileId: "cl-rejected" },
-        { kind: "CLAIM_EVIDENCE", fileId: "ev-throws" },
         { kind: "CLAIM_EVIDENCE", fileId: "ev-ok" },
       ],
       accessToken: ACCESS_TOKEN,
     });
 
-    assert.deepEqual(result, {
-      deleted: [{ kind: "CLAIM_EVIDENCE", fileId: "ev-ok" }],
-      failed: [
-        { kind: "CORONERS_LETTER", fileId: "cl-rejected" },
-        { kind: "CLAIM_EVIDENCE", fileId: "ev-throws" },
-      ],
-    });
+    assert.deepEqual(deleteEvidencePort.deleteEvidence.firstCall.args, [
+      { evidenceFileId: "ev-ok" },
+      ACCESS_TOKEN,
+    ]);
   });
 });

@@ -5,7 +5,6 @@ import type { Request } from "express";
 import { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import type { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
-import { logger } from "#src/infrastructure/logging/logger.js";
 
 const ACCESS_TOKEN = "access-token-123";
 
@@ -29,10 +28,7 @@ describe("JourneySession", () => {
   beforeEach(() => {
     deleteUnsubmittedEvidenceFiles =
       stubInterface<DeleteUnsubmittedEvidenceFilesUseCase>();
-    deleteUnsubmittedEvidenceFiles.execute.resolves({
-      deleted: [],
-      failed: [],
-    });
+    deleteUnsubmittedEvidenceFiles.execute.resolves();
     journeySession = new JourneySession(
       new SessionHelper(),
       deleteUnsubmittedEvidenceFiles,
@@ -117,26 +113,5 @@ describe("JourneySession", () => {
     await journeySession.clearFormDataAndDeleteEvidenceFiles(req);
 
     assert.equal(deleteUnsubmittedEvidenceFiles.execute.callCount, 0);
-  });
-
-  it("logs how many evidence files were deleted and failed, without file ids or tokens", async () => {
-    const logInfo = sinon.stub(logger, "logInfo");
-    deleteUnsubmittedEvidenceFiles.execute.resolves({
-      deleted: [{ kind: "CLAIM_EVIDENCE", fileId: "ev-1" }],
-      failed: [{ kind: "CORONERS_LETTER", fileId: "cl-1" }],
-    });
-    const req = buildRequest(buildSessionWithEvidenceFilesInEveryJourney());
-
-    await journeySession.clearFormDataAndDeleteEvidenceFiles(req);
-
-    assert.equal(logInfo.callCount, 1);
-    const [{ request, extraContext }] = logInfo.firstCall.args;
-    assert.equal(request, req);
-    assert.deepEqual(extraContext, {
-      event: "unsubmitted_evidence_files_deleted",
-      scope: "ALL",
-      deleted_count: 1,
-      failed_count: 1,
-    });
   });
 });

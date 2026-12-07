@@ -1,7 +1,6 @@
 import type { Request } from "express";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import { EMPTY_ARR_LENGTH } from "#src/infrastructure/locales/constants.js";
-import { logger } from "#src/infrastructure/logging/logger.js";
 import {
   ALL_JOURNEYS,
   type JourneyScope,
@@ -58,22 +57,9 @@ export class JourneySession {
       return;
     }
 
-    const { deleted, failed } =
-      await this.#deleteUnsubmittedEvidenceFiles.execute({
-        evidenceFiles,
-        accessToken,
-      });
-
-    logger.logInfo({
-      functionName: "journey_session",
-      message: "Deleted unsubmitted evidence files",
-      request: req,
-      extraContext: {
-        event: "unsubmitted_evidence_files_deleted",
-        scope: String(scope),
-        deleted_count: deleted.length,
-        failed_count: failed.length,
-      },
+    await this.#deleteUnsubmittedEvidenceFiles.execute({
+      evidenceFiles,
+      accessToken,
     });
   }
 }

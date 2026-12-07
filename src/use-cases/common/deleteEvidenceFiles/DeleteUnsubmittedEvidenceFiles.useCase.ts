@@ -13,11 +13,6 @@ export interface DeleteUnsubmittedEvidenceFilesInput {
   accessToken: string | undefined;
 }
 
-export interface DeleteUnsubmittedEvidenceFilesResult {
-  deleted: EvidenceFilePendingDelete[];
-  failed: EvidenceFilePendingDelete[];
-}
-
 type DeleteEvidenceFile = (
   fileId: string,
   accessToken: string | undefined,
@@ -50,24 +45,12 @@ export class DeleteUnsubmittedEvidenceFilesUseCase {
   async execute({
     evidenceFiles,
     accessToken,
-  }: DeleteUnsubmittedEvidenceFilesInput): Promise<DeleteUnsubmittedEvidenceFilesResult> {
-    const outcomes = await Promise.allSettled(
+  }: DeleteUnsubmittedEvidenceFilesInput): Promise<void> {
+    await Promise.all(
       evidenceFiles.map(
         async ({ kind, fileId }) =>
           await this.#deleteEvidenceFileByKind[kind](fileId, accessToken),
       ),
     );
-
-    const wasDeleted = (index: number): boolean => {
-      const { [index]: outcome } = outcomes;
-      return (
-        outcome.status === "fulfilled" && outcome.value.status === "SUCCESS"
-      );
-    };
-
-    return {
-      deleted: evidenceFiles.filter((_, index) => wasDeleted(index)),
-      failed: evidenceFiles.filter((_, index) => !wasDeleted(index)),
-    };
   }
 }
