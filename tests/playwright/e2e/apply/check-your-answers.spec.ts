@@ -1,5 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
-import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
+import { coronersLetterUpload } from "../../utils/uploads/index.js";
 import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
 
 test.describe("Apply - check your answers", () => {

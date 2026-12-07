@@ -1,18 +1,18 @@
 import type { Page } from "@playwright/test";
 import { test, type AuthorizeStep } from "../fixtures/index.js";
-import { coronersLetterUpload } from "../utils/coroners-letter-upload.js";
-import { multiFileUpload } from "../utils/multi-file-upload.js";
+import {
+  coronersLetterUpload,
+  multiFileUpload,
+  createTrackedUpload,
+  expectTrackedUploadDeleted,
+  expectTrackedUploadKept,
+} from "../utils/uploads/index.js";
 import { goToUploadCoronersLetter } from "../utils/apply-journey.js";
 import {
   goToClaimEvidence,
   goToFinalBillTemplate,
   submitPoaClaimWithEvidence,
 } from "../utils/claim-journey.js";
-import {
-  createIsolatedUpload,
-  expectUploadDeleted,
-  expectUploadKept,
-} from "../utils/isolated-uploads.js";
 
 const PDF_MIME_TYPE = "application/pdf";
 const XLSX_MIME_TYPE =
@@ -117,13 +117,13 @@ for (const journey of UPLOAD_JOURNEYS) {
         page,
         authorizeStep,
       }) => {
-        const { fileId, fileName } = createIsolatedUpload(journey.extension);
+        const { fileId, fileName } = createTrackedUpload(journey.extension);
 
         await journey.goToUploadPage(page, authorizeStep);
         await journey.uploadFile(page, fileName);
         await journeyExit.leaveJourney(page);
 
-        await expectUploadDeleted(page.request, fileId);
+        await expectTrackedUploadDeleted(page.request, fileId);
       });
     }
   });
@@ -134,7 +134,7 @@ test.describe("Submitted claim evidence uploads", () => {
     page,
     authorizeStep,
   }) => {
-    const { fileId, fileName } = createIsolatedUpload("pdf");
+    const { fileId, fileName } = createTrackedUpload("pdf");
 
     await submitPoaClaimWithEvidence(page, authorizeStep, {
       caseReference: "INQ-YYY-001",
@@ -144,6 +144,6 @@ test.describe("Submitted claim evidence uploads", () => {
 
     await page.goto("/");
 
-    await expectUploadKept(page.request, fileId);
+    await expectTrackedUploadKept(page.request, fileId);
   });
 });

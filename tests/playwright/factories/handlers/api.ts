@@ -6,8 +6,7 @@
  */
 
 import { http, HttpResponse, passthrough } from "msw";
-import { extractIsolatedUploadFileId } from "#tests/playwright/constants/mockUploads.js";
-import { recordDeletedFile } from "#tests/playwright/factories/handlers/deletedFiles.js";
+import { extractTrackedUploadFileId } from "#tests/playwright/utils/uploads/tracked-uploads.js";
 
 // This is a UUID that exists in the coroners_letter table in the dev database
 // It can be recreated by using the /applications/upload-coroners-letter endpoint in the dev environment
@@ -51,6 +50,15 @@ const FILE_CHECK_REJECTIONS: Record<string, { code: string; message: string }> =
       message: "File content does not match its file extension",
     },
   };
+
+const fileIdsDeletedByTheApp = new Set<string>();
+
+const recordDeletedFile = (fileId: string): void => {
+  fileIdsDeletedByTheApp.add(fileId);
+};
+
+export const wasFileDeleted = (fileId: string): boolean =>
+  fileIdsDeletedByTheApp.has(fileId);
 
 export const apiHandlers = [
   http.get("*/applications/public-bodies", ({ request }) => {
@@ -224,9 +232,9 @@ export const apiHandlers = [
         );
       }
 
-      const isolatedFileId =
+      const trackedFileId =
         uploaded instanceof File
-          ? extractIsolatedUploadFileId(uploaded.name)
+          ? extractTrackedUploadFileId(uploaded.name)
           : undefined;
 
       if (uploaded instanceof File && uploaded.name === VIRUS_FILE_NAME) {
@@ -234,10 +242,10 @@ export const apiHandlers = [
           { errorCode: "FILE_SCAN_FOUND_VIRUS" },
           { status: 422 },
         );
-      } else if (isolatedFileId !== undefined && uploaded instanceof File) {
+      } else if (trackedFileId !== undefined && uploaded instanceof File) {
         return HttpResponse.json(
           {
-            coronersLetterId: isolatedFileId,
+            coronersLetterId: trackedFileId,
             coronersLetterFileName: uploaded.name,
           },
           { status: 201 },
@@ -301,7 +309,7 @@ export const apiHandlers = [
       const claimEvidenceId =
         claimEvidenceFileName === evidenceFileName
           ? evidenceFileId
-          : (extractIsolatedUploadFileId(claimEvidenceFileName) ??
+          : (extractTrackedUploadFileId(claimEvidenceFileName) ??
             crypto.randomUUID());
 
       return HttpResponse.json(

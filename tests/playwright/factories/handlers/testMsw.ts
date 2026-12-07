@@ -8,8 +8,8 @@
 import { createServer } from "node:http";
 import { setupServer } from "msw/node";
 import { handlers } from "#tests/playwright/factories/handlers/index.js";
-import { wasFileDeleted } from "#tests/playwright/factories/handlers/deletedFiles.js";
-import { MOCK_INSPECTION_PORT } from "#tests/playwright/constants/mockUploads.js";
+import { wasFileDeleted } from "#tests/playwright/factories/handlers/api.js";
+import { DELETED_FILES_INSPECTION_PORT } from "#tests/playwright/utils/uploads/tracked-uploads.js";
 
 // Initialize MSW before importing the app
 const mswServer = setupServer(...handlers);
@@ -42,7 +42,7 @@ const inspectionServer = createServer((req, res) => {
       JSON.stringify({ deleted: wasFileDeleted(decodeURIComponent(fileId)) }),
     );
 });
-inspectionServer.listen(MOCK_INSPECTION_PORT, "localhost");
+inspectionServer.listen(DELETED_FILES_INSPECTION_PORT, "localhost");
 
 // Set environment variables for the Express app
 process.env.NODE_ENV = "test";

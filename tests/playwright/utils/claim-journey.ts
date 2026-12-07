@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { AuthorizeStep } from "../fixtures/index.js";
-import { multiFileUpload } from "./multi-file-upload.js";
+import { multiFileUpload } from "./uploads/index.js";
 
 export async function searchAndSelectCase(
   page: Page,

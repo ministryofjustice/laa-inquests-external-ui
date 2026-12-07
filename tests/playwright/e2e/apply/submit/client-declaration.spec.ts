@@ -7,7 +7,7 @@ import {
   validateFormAttributes,
   validateHeader,
 } from "../../../utils/govuk-validators.js";
-import { coronersLetterUpload } from "../../../utils/coroners-letter-upload.js";
+import { coronersLetterUpload } from "../../../utils/uploads/index.js";
 
 const previousPage = "/apply/check-your-answers";
 const currentPage = "/apply/confirmation/client-declaration";

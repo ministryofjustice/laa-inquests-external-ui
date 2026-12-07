@@ -1,6 +1,8 @@
 import { test, expect } from "../../fixtures/index.js";
-import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
-import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
+import {
+  testFilenameUploadErrors,
+  coronersLetterUpload,
+} from "../../utils/uploads/index.js";
 import { goToUploadCoronersLetter } from "../../utils/apply-journey.js";
 import {
   validateHeader,

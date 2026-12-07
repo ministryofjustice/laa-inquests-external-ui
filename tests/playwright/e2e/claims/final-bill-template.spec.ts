@@ -1,8 +1,10 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
-import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
+import {
+  testFilenameUploadErrors,
+  multiFileUpload,
+} from "../../utils/uploads/index.js";
 import { goToFinalBillTemplate } from "../../utils/claim-journey.js";
-import { multiFileUpload } from "../../utils/multi-file-upload.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
 const xlsxMimeType =

@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test";
 import { CLAIM_EVIDENCE_ERROR } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../fixtures/index.js";
-import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
+import {
+  testFilenameUploadErrors,
+  multiFileUpload,
+} from "../../utils/uploads/index.js";
 import { goToClaimEvidence } from "../../utils/claim-journey.js";
-import { multiFileUpload } from "../../utils/multi-file-upload.js";
 
 const evidenceUpload = (page: Page) =>
   multiFileUpload(page, {
