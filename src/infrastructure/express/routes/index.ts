@@ -96,11 +96,10 @@ import { HomeAdaptor } from "#src/adaptors/presenters/home/Home.adaptor.js";
 import { requireAuth } from "../middleware/auth/requireAuth.js";
 import { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
 import { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/UploadCoronersLetter.useCase.js";
-import {
-  deleteCoronersLetterSource,
-  deleteEvidenceSource,
-  journeyExitHelper,
-} from "#src/infrastructure/express/composition/journeyExit.js";
+import { DeleteCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/DeleteCoronersLetter/DeleteCoronersLetter.adaptor.js";
+import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/DeleteEvidence/DeleteEvidence.adaptor.js";
+import { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
+import { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 import { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import { UploadEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
@@ -155,6 +154,23 @@ function createAuthSource(): EntraAuthAdaptor {
   return new EntraAuthAdaptor(entraClient, config.AUTH_TOKEN_DEBUG_ENABLED);
 }
 
+const sessionHelper = new SessionHelper();
+const deleteCoronersLetterSource = new DeleteCoronersLetterAdaptor(
+  axios.create(),
+  config.INQUESTS_API_URL,
+);
+const deleteEvidenceSource = new DeleteEvidenceAdaptor(
+  axios.create(),
+  config.INQUESTS_API_URL,
+);
+const journeySession = new JourneySession(
+  sessionHelper,
+  new DeleteUnsubmittedEvidenceFilesUseCase(
+    deleteCoronersLetterSource,
+    deleteEvidenceSource,
+  ),
+);
+
 const authAdaptor = new AuthAdaptor(
   createAuthSource(),
   {
@@ -162,7 +178,7 @@ const authAdaptor = new AuthAdaptor(
     postLogoutUri: config.AUTH_POST_LOGOUT_URI,
     authScopes: config.AUTH_SCOPES,
   },
-  journeyExitHelper,
+  journeySession,
 );
 
 indexRouter.use("/auth", createAuthRouter(express.Router(), authAdaptor));
@@ -214,7 +230,7 @@ indexRouter.use(
 
 indexRouter.use(requireAuth);
 
-const homeAdaptor = new HomeAdaptor(new SessionHelper(), journeyExitHelper);
+const homeAdaptor = new HomeAdaptor(journeySession);
 
 /* GET home page. */
 indexRouter.get("/", async (req: Request, res: Response): Promise<void> => {
@@ -226,8 +242,7 @@ indexRouter.post("/", (req: Request, res: Response): void => {
 
 const applicationDeclarationAdaptor = new ApplicationDeclarationAdaptor(
   new ValidateBeforeYouStartDeclarationUseCase(),
-  new SessionHelper(),
-  journeyExitHelper,
+  journeySession,
 );
 
 const clientDetailsFormValidator = new ClientDetailsValidator();
@@ -268,7 +283,6 @@ const submitApplicationSource = new SubmitApplicationAdaptor(
 );
 
 const confirmationFormatter = new Formatter();
-const sessionHelper = new SessionHelper();
 const confirmationAdaptor = new ConfirmationAdaptor(
   confirmationFormatter,
   submitApplicationSource,
@@ -293,7 +307,7 @@ const coronersLetterAdaptor = new CoronersLetterAdaptor(
 );
 const claimDeclarationAdaptor = new ClaimDeclarationAdaptor(
   new ValidateBeforeYouStartDeclarationUseCase(),
-  journeyExitHelper,
+  journeySession,
 );
 const caseSearchValidator = new CaseSearchValidator();
 const searchCasesSource = new SearchCasesAdaptor(

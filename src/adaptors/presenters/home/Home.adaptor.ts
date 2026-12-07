@@ -1,19 +1,13 @@
 import type { Request, Response } from "express";
-import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
-import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
+import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 import type { WhatDoYouWantToDoFormData } from "../apply/models/form.types.js";
 
 export class HomeAdaptor {
-  readonly #sessionHelper: SessionHelper;
-  readonly #journeyExitHelper: JourneyExitHelper;
+  readonly #journeySession: JourneySession;
 
-  constructor(
-    sessionHelper: SessionHelper,
-    journeyExitHelper: JourneyExitHelper,
-  ) {
-    this.#sessionHelper = sessionHelper;
-    this.#journeyExitHelper = journeyExitHelper;
+  constructor(journeySession: JourneySession) {
+    this.#journeySession = journeySession;
   }
 
   async renderHome(req: Request, res: Response): Promise<void> {
@@ -21,9 +15,7 @@ export class HomeAdaptor {
       locals: { csrfToken },
     } = res;
 
-    await this.#journeyExitHelper.exit(req, "ALL", () => {
-      this.#sessionHelper.clearFormData(req);
-    });
+    await this.#journeySession.clearFormDataAndDeleteEvidenceFiles(req);
     res.render("main/index", { csrfToken });
   }
 

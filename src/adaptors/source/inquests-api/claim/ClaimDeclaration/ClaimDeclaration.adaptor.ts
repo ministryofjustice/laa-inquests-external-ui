@@ -5,18 +5,18 @@ import type { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/co
 import type { ClaimDeclarationFormData } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/models/ClaimDeclaration.types.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
+import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 
 export class ClaimDeclarationAdaptor {
   validateBeforeYouStartDeclarationUseCase: ValidateBeforeYouStartDeclarationUseCase;
-  readonly #journeyExitHelper: JourneyExitHelper;
+  readonly #journeySession: JourneySession;
 
   constructor(
     useCase: ValidateBeforeYouStartDeclarationUseCase,
-    journeyExitHelper: JourneyExitHelper,
+    journeySession: JourneySession,
   ) {
     this.validateBeforeYouStartDeclarationUseCase = useCase;
-    this.#journeyExitHelper = journeyExitHelper;
+    this.#journeySession = journeySession;
   }
 
   async renderForm(req: Request, res: Response): Promise<void> {
@@ -25,9 +25,7 @@ export class ClaimDeclarationAdaptor {
     } = res;
 
     const alreadyDeclared = req.session.claimDeclaration === true;
-    await this.#journeyExitHelper.exit(req, JOURNEY_TYPES.CLAIM, () => {
-      req.session.claim = undefined;
-    });
+    await this.#journeySession.clearClaimAndDeleteEvidenceFiles(req);
 
     res.render("claim/claim-declaration", {
       csrfToken,

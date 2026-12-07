@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import { promisify } from "node:util";
 import type { AuthPort } from "#src/ports/auth/Auth.port.js";
 import { startSessionLifetime } from "#src/infrastructure/express/session/sessionExpiry.js";
@@ -17,7 +17,7 @@ import {
   SESSION_TERMINATION_REASONS,
 } from "#src/infrastructure/locales/constants.js";
 import en from "#src/infrastructure/locales/en.json" with { type: "json" };
-import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
+import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 
 const CALLBACK_FUNCTION_NAME = "auth_adaptor_callback";
 const LOGOUT_FUNCTION_NAME = "auth_adaptor_logout";
@@ -32,7 +32,7 @@ export class AuthAdaptor {
   constructor(
     private readonly authPort: AuthPort,
     private readonly redirectSettings: AuthRedirectSettings,
-    private readonly journeyExitHelper: JourneyExitHelper,
+    private readonly journeySession: JourneySession,
   ) {}
 
   async login(_req: Request, res: Response): Promise<void> {
@@ -106,36 +106,27 @@ export class AuthAdaptor {
     res.redirect("/");
   }
 
-  logout(req: Request, res: Response, next: NextFunction): void {
+  async logout(req: Request, res: Response): Promise<void> {
     const wasAuthenticated = req.session.userId !== undefined;
     const sessionHash = hashSessionId(req.sessionID);
-    const discardUnsubmittedUploads = this.journeyExitHelper.snapshot(
-      req,
-      "ALL",
-    );
-    req.session.destroy((err) => {
+    try {
+      await this.journeySession.destroyAndDeleteEvidenceFiles(req);
+    } finally {
       res.clearCookie(config.session.name);
-      if (err !== undefined && err !== null) {
-        next(err);
-        return;
-      }
+    }
 
-      if (wasAuthenticated) {
-        logSessionTerminated(
-          req,
-          LOGOUT_FUNCTION_NAME,
-          sessionHash,
-          SESSION_TERMINATION_REASONS.USER_LOGOUT,
-        );
-      }
+    if (wasAuthenticated) {
+      logSessionTerminated(
+        req,
+        LOGOUT_FUNCTION_NAME,
+        sessionHash,
+        SESSION_TERMINATION_REASONS.USER_LOGOUT,
+      );
+    }
 
-      const url = `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${this.redirectSettings.postLogoutUri}`;
-      discardUnsubmittedUploads()
-        .then(() => {
-          res.redirect(url);
-        })
-        .catch(next);
-    });
+    res.redirect(
+      `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${this.redirectSettings.postLogoutUri}`,
+    );
   }
 
   // Records the audit failure and rethrows so the error middleware still owns the response.

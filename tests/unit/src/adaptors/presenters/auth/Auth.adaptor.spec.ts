@@ -12,11 +12,7 @@ import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
 } from "#src/use-cases/common/ApplicationError.js";
-import type { JourneyExitHelper } from "#src/adaptors/presenters/utils/JourneyExit.helper.js";
-import {
-  stubJourneyExitHelper,
-  waitForPendingDiscards,
-} from "#tests/unit/helpers/journeyExit.js";
+import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
 import {
   AUTH_FAILURE_REASONS,
   SESSION_ABSOLUTE_TIMEOUT_MS,
@@ -51,7 +47,7 @@ describe("AuthAdaptor", () => {
   let req: StubbedInstance<Request>;
   let res: StubbedInstance<Response>;
   let next: sinon.SinonStub;
-  let journeyExitHelper: StubbedInstance<JourneyExitHelper>;
+  let journeySession: StubbedInstance<JourneySession>;
   let adaptor: AuthAdaptor;
 
   beforeEach(() => {
@@ -62,7 +58,7 @@ describe("AuthAdaptor", () => {
     res.status.returns(res);
     next = sinon.stub();
     req.session = {} as any;
-    journeyExitHelper = stubJourneyExitHelper();
+    journeySession = stubInterface<JourneySession>();
     adaptor = new AuthAdaptor(
       authPort,
       {
@@ -70,7 +66,7 @@ describe("AuthAdaptor", () => {
         postLogoutUri: POST_LOGOUT_URI,
         authScopes: AUTH_SCOPES,
       },
-      journeyExitHelper,
+      journeySession,
     );
   });
 
@@ -544,39 +540,24 @@ describe("AuthAdaptor", () => {
   });
 
   describe("logout", () => {
+    const POST_LOGOUT_REDIRECT = `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${POST_LOGOUT_URI}`;
+
     describe("audit logging", () => {
       let logAuditStub: AuditLogStub;
-      let session: StubbedInstance<Request["session"]>;
-      let complete: ((err?: unknown) => void) | undefined;
 
       beforeEach(() => {
         logAuditStub = sinon.stub(logger, "logAudit");
         Object.defineProperty(req, "path", { value: "/auth/logout" });
-        session = stubInterface<Request["session"]>();
-        session.userId = "private-user-id";
-        complete = undefined;
-        session.destroy.callsFake((callback) => {
-          complete = callback;
-          return session;
+        req.session = { userId: "private-user-id" } as any;
+        journeySession.destroyAndDeleteEvidenceFiles.callsFake(async () => {
+          assert.equal(logAuditStub.callCount, 0);
+          Reflect.deleteProperty(req, "session");
+          req.sessionID = "replacement-session-id";
         });
-        req.session = session;
       });
 
-      const startLogout = (): void => {
-        adaptor.logout(req, res, next as NextFunction);
-
-        assert.equal(session.destroy.callCount, 1);
-        assert.equal(logAuditStub.callCount, 0);
-        Reflect.deleteProperty(req, "session");
-        req.sessionID = "replacement-session-id";
-      };
-
       it("logs a user_logout termination with the hash of the destroyed session", async () => {
-        startLogout();
-
-        assert.ok(complete);
-        complete();
-        await waitForPendingDiscards();
+        await adaptor.logout(req, res);
 
         assert.deepEqual(auditEvents(logAuditStub), [
           {
@@ -586,95 +567,48 @@ describe("AuthAdaptor", () => {
             route: "/auth/logout",
           },
         ]);
-        assert.equal(next.callCount, 0);
         assert.equal(res.redirect.callCount, 1);
       });
 
-      it("does not log a termination when destroying the session fails", () => {
-        const error = new Error("store failure");
-        startLogout();
+      it("does not log a termination when destroying the session fails", async () => {
+        journeySession.destroyAndDeleteEvidenceFiles.rejects(
+          new Error("store failure"),
+        );
 
-        assert.ok(complete);
-        complete(error);
+        await assert.rejects(adaptor.logout(req, res), /store failure/);
 
         assert.equal(logAuditStub.callCount, 0);
-        assert.equal(next.callCount, 1);
-        assert.equal(next.firstCall.args[0], error);
         assert.equal(res.redirect.callCount, 0);
       });
 
       it("does not log a termination when no user was signed in", async () => {
-        session.userId = undefined;
-        startLogout();
+        req.session.userId = undefined;
 
-        assert.ok(complete);
-        complete();
-        await waitForPendingDiscards();
+        await adaptor.logout(req, res);
 
         assert.equal(logAuditStub.callCount, 0);
-        assert.equal(next.callCount, 0);
         assert.equal(res.redirect.callCount, 1);
       });
     });
 
-    it("destroys session and redirects to post logout URI", async () => {
-      req.session.destroy = sinon.stub().callsArg(0) as any;
+    it("destroys the session, deletes unsubmitted evidence files and redirects to the post logout URI", async () => {
+      journeySession.destroyAndDeleteEvidenceFiles.resolves();
 
-      adaptor.logout(req, res, next as NextFunction);
-      await waitForPendingDiscards();
+      await adaptor.logout(req, res);
 
-      assert.equal((req.session.destroy as sinon.SinonStub).callCount, 1);
-      assert.deepEqual(res.clearCookie.firstCall.args, [config.session.name]);
-      assert.equal(res.redirect.callCount, 1);
-      assert.equal(
-        res.redirect.firstCall.args[0],
-        `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${POST_LOGOUT_URI}`,
+      assert.ok(
+        journeySession.destroyAndDeleteEvidenceFiles.calledOnceWith(req),
       );
+      assert.deepEqual(res.clearCookie.firstCall.args, [config.session.name]);
+      assert.deepEqual(res.redirect.firstCall.args, [POST_LOGOUT_REDIRECT]);
     });
 
-    it("discards unsubmitted uploads from every journey after destroying the session and before redirecting", async () => {
-      const steps: string[] = [];
-      journeyExitHelper.snapshot.callsFake(() => {
-        steps.push("snapshot");
-        return async () => {
-          steps.push("discard");
-        };
-      });
-      req.session.destroy = sinon.stub().callsFake((callback) => {
-        steps.push("destroy");
-        callback();
-      }) as any;
-      res.redirect.callsFake(() => {
-        steps.push("redirect");
-      });
-
-      adaptor.logout(req, res, next as NextFunction);
-      await waitForPendingDiscards();
-
-      assert.deepEqual(steps, ["snapshot", "destroy", "discard", "redirect"]);
-      assert.ok(journeyExitHelper.snapshot.calledWith(req, "ALL"));
-    });
-
-    it("does not discard uploads when destroying the session fails, because the session still references them", () => {
-      const discardUnsubmittedUploads = sinon.stub().resolves();
-      journeyExitHelper.snapshot.returns(discardUnsubmittedUploads);
-      req.session.destroy = sinon
-        .stub()
-        .callsArgWith(0, new Error("store failure")) as any;
-
-      adaptor.logout(req, res, next as NextFunction);
-
-      assert.equal(discardUnsubmittedUploads.callCount, 0);
-    });
-
-    it("calls next with error when session destroy fails", () => {
+    it("rejects with the error and still clears the cookie when destroying the session fails", async () => {
       const destroyError = new Error("store failure");
-      req.session.destroy = sinon.stub().callsArgWith(0, destroyError) as any;
+      journeySession.destroyAndDeleteEvidenceFiles.rejects(destroyError);
 
-      adaptor.logout(req, res, next as NextFunction);
+      await assert.rejects(adaptor.logout(req, res), destroyError);
 
-      assert.equal(next.callCount, 1);
-      assert.equal(next.firstCall.args[0], destroyError);
       assert.equal(res.clearCookie.callCount, 1);
       assert.equal(res.redirect.callCount, 0);
     });

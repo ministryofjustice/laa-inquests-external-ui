@@ -6,7 +6,7 @@ import { CLAIM_REJECTION_REASON_LABEL } from "#src/infrastructure/locales/consta
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
-import { collectPendingUploads } from "#src/adaptors/presenters/utils/journeyUploads.js";
+import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
@@ -869,7 +869,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         },
       },
     ].forEach(({ outcome, data }) => {
-      it(`leaves no uploads to discard once the claim is ${outcome}, but keeps the claim type for the confirmation heading`, async () => {
+      it(`leaves no evidence files to delete once the claim is ${outcome}, but keeps the claim type for the confirmation heading`, async () => {
         submitClaimUseCase.execute.resolves({ status: "SUCCESS", data });
         const adaptor = new ConfirmAndSubmitAdaptor(
           formatter,
@@ -892,14 +892,17 @@ describe("ConfirmAndSubmit adaptor", () => {
         await adaptor.processForm(requestStub, responseStub);
 
         assert.deepEqual(
-          collectPendingUploads(requestStub.session, JOURNEY_TYPES.CLAIM),
+          new SessionHelper().getEvidenceFilesToDelete(
+            requestStub,
+            JOURNEY_TYPES.CLAIM,
+          ),
           [],
         );
         assert.equal(requestStub.session.claim.type, "FINAL_BILL");
       });
     });
 
-    it("keeps the uploads when the submission fails validation, because the provider is still in the journey", async () => {
+    it("keeps the evidence files when the submission fails validation, because the provider is still in the journey", async () => {
       submitClaimUseCase.execute.resolves({
         status: "VALIDATION_FAILED",
         errorSummaries: { submitError: { text: "Something went wrong" } },
@@ -918,7 +921,10 @@ describe("ConfirmAndSubmit adaptor", () => {
       await adaptor.processForm(requestStub, responseStub);
 
       assert.deepEqual(
-        collectPendingUploads(requestStub.session, JOURNEY_TYPES.CLAIM),
+        new SessionHelper().getEvidenceFilesToDelete(
+          requestStub,
+          JOURNEY_TYPES.CLAIM,
+        ),
         [{ kind: "CLAIM_EVIDENCE", fileId: "ev-1" }],
       );
     });

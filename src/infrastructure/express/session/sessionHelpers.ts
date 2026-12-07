@@ -1,6 +1,97 @@
 import type { Request } from "express";
+import { promisify } from "node:util";
+import type { SessionData } from "express-session";
+import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
+import type {
+  EvidenceFileKind,
+  EvidenceFilePendingDelete,
+} from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
+
+export const ALL_JOURNEYS = "ALL" as const;
+export type JourneyScope = JOURNEY_TYPES | typeof ALL_JOURNEYS;
+
+type JourneySessionData = Partial<SessionData>;
+
+interface EvidenceFilesInJourneySession {
+  get: (session: JourneySessionData) => EvidenceFilePendingDelete[];
+  deleteFromSession: (session: JourneySessionData) => void;
+}
+
+const toEvidenceFilesPendingDelete = (
+  kind: EvidenceFileKind,
+  fileIds: Array<string | undefined>,
+): EvidenceFilePendingDelete[] =>
+  fileIds
+    .filter(
+      (fileId): fileId is string => typeof fileId === "string" && fileId !== "",
+    )
+    .map((fileId) => ({ kind, fileId }));
+
+const EVIDENCE_FILES_IN_SESSION: Record<
+  JOURNEY_TYPES,
+  EvidenceFilesInJourneySession
+> = {
+  [JOURNEY_TYPES.APPLY]: {
+    get: (session) =>
+      toEvidenceFilesPendingDelete("CORONERS_LETTER", [
+        session.coronersLetterId,
+      ]),
+    deleteFromSession: (session) => {
+      session.coronersLetterId = undefined;
+      session.coronersLetterFileName = undefined;
+    },
+  },
+  [JOURNEY_TYPES.CLAIM]: {
+    get: ({ claim }) =>
+      toEvidenceFilesPendingDelete("CLAIM_EVIDENCE", [
+        ...(claim?.evidenceFiles ?? []).map((file) => file.id),
+        claim?.finalBillCostTemplate?.costTemplateId,
+      ]),
+    deleteFromSession: (session) => {
+      if (session.claim === undefined) {
+        return;
+      }
+      session.claim = {
+        ...session.claim,
+        evidenceFiles: undefined,
+        finalBillCostTemplate: undefined,
+      };
+    },
+  },
+};
+
+const isJourneyType = (value: unknown): value is JOURNEY_TYPES =>
+  typeof value === "number";
+
+const getJourneysInScope = (scope: JourneyScope): JOURNEY_TYPES[] =>
+  scope === ALL_JOURNEYS
+    ? Object.values(JOURNEY_TYPES).filter(isJourneyType)
+    : [scope];
 
 export class SessionHelper {
+  getEvidenceFilesToDelete(
+    req: Request,
+    scope: JourneyScope,
+  ): EvidenceFilePendingDelete[] {
+    return getJourneysInScope(scope).flatMap((journey) =>
+      EVIDENCE_FILES_IN_SESSION[journey].get(req.session),
+    );
+  }
+
+  deleteEvidenceFilesFromSession(req: Request, journey: JOURNEY_TYPES): void {
+    EVIDENCE_FILES_IN_SESSION[journey].deleteFromSession(req.session);
+  }
+
+  clearClaimData(req: Request): void {
+    req.session.claim = undefined;
+  }
+
+  async destroySession(req: Request): Promise<void> {
+    await promisify((callback: (err: unknown) => void): void => {
+      req.session.destroy(callback);
+    })();
+  }
+
   storeSessionData(
     req: Request,
     namespace: string,

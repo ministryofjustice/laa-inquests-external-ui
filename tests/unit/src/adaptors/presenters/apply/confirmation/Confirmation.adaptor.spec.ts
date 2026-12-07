@@ -12,7 +12,6 @@ import {
   JOURNEY_TYPES,
 } from "#src/infrastructure/config/journeySequences.js";
 import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
-import { collectPendingUploads } from "#src/adaptors/presenters/utils/journeyUploads.js";
 
 describe("Confirmation adaptor", () => {
   let confirmationFormatter: Formatter;
@@ -863,7 +862,7 @@ describe("Confirmation adaptor", () => {
       assert.equal(requestStub.session.applicationReferenceNumber, "123");
     });
 
-    it("leaves no uploads to discard once the application is submitted", async () => {
+    it("deletes the evidence file references from the session before clearing it once the application is submitted", async () => {
       populateSubmittableApplication(requestStub);
       applySubmitPortStub.submitApplication.resolves({
         laaReference: "123",
@@ -874,9 +873,16 @@ describe("Confirmation adaptor", () => {
         responseStub,
       );
 
-      assert.deepEqual(
-        collectPendingUploads(requestStub.session, JOURNEY_TYPES.APPLY),
-        [],
+      assert.ok(
+        sessionHelper.deleteEvidenceFilesFromSession.calledOnceWith(
+          requestStub,
+          JOURNEY_TYPES.APPLY,
+        ),
+      );
+      assert.ok(
+        sessionHelper.deleteEvidenceFilesFromSession.calledBefore(
+          sessionHelper.clearFormData,
+        ),
       );
     });
   });

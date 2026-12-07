@@ -1,33 +1,39 @@
 import type { DeleteCoronersLetterPort } from "#src/ports/source/inquests-api/DeleteCoronersLetter.port.js";
 import type { DeleteEvidencePort } from "#src/ports/source/inquests-api/DeleteEvidence.port.js";
-import type {
-  PendingUpload,
-  UploadKind,
-} from "#src/use-cases/common/discardUploads/models/pendingUpload.types.js";
 
-export interface DiscardUnsubmittedUploadsInput {
-  uploads: PendingUpload[];
+export type EvidenceFileKind = "CORONERS_LETTER" | "CLAIM_EVIDENCE";
+
+export interface EvidenceFilePendingDelete {
+  kind: EvidenceFileKind;
+  fileId: string;
+}
+
+export interface DeleteUnsubmittedEvidenceFilesInput {
+  evidenceFiles: EvidenceFilePendingDelete[];
   accessToken: string | undefined;
 }
 
-export interface DiscardUnsubmittedUploadsResult {
-  discarded: PendingUpload[];
-  failed: PendingUpload[];
+export interface DeleteUnsubmittedEvidenceFilesResult {
+  deleted: EvidenceFilePendingDelete[];
+  failed: EvidenceFilePendingDelete[];
 }
 
-type DeleteUpload = (
+type DeleteEvidenceFile = (
   fileId: string,
   accessToken: string | undefined,
 ) => Promise<{ status: string }>;
 
-export class DiscardUnsubmittedUploadsUseCase {
-  readonly #deleteUploadByKind: Record<UploadKind, DeleteUpload>;
+export class DeleteUnsubmittedEvidenceFilesUseCase {
+  readonly #deleteEvidenceFileByKind: Record<
+    EvidenceFileKind,
+    DeleteEvidenceFile
+  >;
 
   constructor(
     deleteCoronersLetterPort: DeleteCoronersLetterPort,
     deleteEvidencePort: DeleteEvidencePort,
   ) {
-    this.#deleteUploadByKind = {
+    this.#deleteEvidenceFileByKind = {
       CORONERS_LETTER: async (coronersLetterId, accessToken) =>
         await deleteCoronersLetterPort.deleteCoronersLetter(
           { coronersLetterId },
@@ -41,16 +47,14 @@ export class DiscardUnsubmittedUploadsUseCase {
     };
   }
 
-  // Best effort: one failed delete must not stop the others. The adaptors log
-  // and report their own failures, so this only reports the outcome.
   async execute({
-    uploads,
+    evidenceFiles,
     accessToken,
-  }: DiscardUnsubmittedUploadsInput): Promise<DiscardUnsubmittedUploadsResult> {
+  }: DeleteUnsubmittedEvidenceFilesInput): Promise<DeleteUnsubmittedEvidenceFilesResult> {
     const outcomes = await Promise.allSettled(
-      uploads.map(
+      evidenceFiles.map(
         async ({ kind, fileId }) =>
-          await this.#deleteUploadByKind[kind](fileId, accessToken),
+          await this.#deleteEvidenceFileByKind[kind](fileId, accessToken),
       ),
     );
 
@@ -62,8 +66,8 @@ export class DiscardUnsubmittedUploadsUseCase {
     };
 
     return {
-      discarded: uploads.filter((_, index) => wasDeleted(index)),
-      failed: uploads.filter((_, index) => !wasDeleted(index)),
+      deleted: evidenceFiles.filter((_, index) => wasDeleted(index)),
+      failed: evidenceFiles.filter((_, index) => !wasDeleted(index)),
     };
   }
 }

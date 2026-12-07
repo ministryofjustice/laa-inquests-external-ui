@@ -83,6 +83,29 @@ export default [
       ],
     },
   },
+  // regex is used because a leading "#" in a gitignore-style group pattern is treated as a comment.
+  {
+    files: ["src/use-cases/common/deleteEvidenceFiles/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^#src/infrastructure/logging(/|$)",
+              message:
+                "Use cases must not import the concrete logger. Perform logging at the adapter/presenter boundary.",
+            },
+            {
+              regex: "^#src/(adaptors/presenters|infrastructure/express)/",
+              message:
+                "This use case must not depend on presenters or Express infrastructure. Pass plain data in and depend on ports.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Add a separate config for declaration files
   {
     files: ["**/*.d.ts"],

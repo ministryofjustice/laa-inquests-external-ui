@@ -19,7 +19,6 @@ import { ValidateClientDeclarationUseCase } from "#src/use-cases/apply/confirmat
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
-import { releaseSubmittedUploads } from "#src/adaptors/presenters/utils/journeyUploads.js";
 
 interface ConfirmationUseCases {
   buildCheckYourAnswers: BuildCheckYourAnswersUseCase;
@@ -170,7 +169,7 @@ export class ConfirmationAdaptor {
         laa_reference: laaReference,
       },
     });
-    releaseSubmittedUploads(session, JOURNEY_TYPES.APPLY);
+    this.sessionHelper.deleteEvidenceFilesFromSession(req, JOURNEY_TYPES.APPLY);
     this.sessionHelper.clearFormData(req);
     session.applicationReferenceNumber = laaReference;
     completeStepAndRedirect(

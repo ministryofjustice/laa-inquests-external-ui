@@ -2,14 +2,14 @@ import { strict as assert } from "assert";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { DeleteCoronersLetterPort } from "#src/ports/source/inquests-api/DeleteCoronersLetter.port.js";
 import type { DeleteEvidencePort } from "#src/ports/source/inquests-api/DeleteEvidence.port.js";
-import { DiscardUnsubmittedUploadsUseCase } from "#src/use-cases/common/discardUploads/DiscardUnsubmittedUploads.useCase.js";
+import { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
 
 const ACCESS_TOKEN = "access-token-123";
 
-describe("DiscardUnsubmittedUploadsUseCase", () => {
+describe("DeleteUnsubmittedEvidenceFilesUseCase", () => {
   let deleteCoronersLetterPort: StubbedInstance<DeleteCoronersLetterPort>;
   let deleteEvidencePort: StubbedInstance<DeleteEvidencePort>;
-  let useCase: DiscardUnsubmittedUploadsUseCase;
+  let useCase: DeleteUnsubmittedEvidenceFilesUseCase;
 
   beforeEach(() => {
     deleteCoronersLetterPort = stubInterface<DeleteCoronersLetterPort>();
@@ -18,7 +18,7 @@ describe("DiscardUnsubmittedUploadsUseCase", () => {
       status: "SUCCESS",
     });
     deleteEvidencePort.deleteEvidence.resolves({ status: "SUCCESS" });
-    useCase = new DiscardUnsubmittedUploadsUseCase(
+    useCase = new DeleteUnsubmittedEvidenceFilesUseCase(
       deleteCoronersLetterPort,
       deleteEvidencePort,
     );
@@ -40,9 +40,9 @@ describe("DiscardUnsubmittedUploadsUseCase", () => {
       }),
     },
   ].forEach(({ kind, expectedCall }) => {
-    it(`deletes a ${kind} upload through its port with the access token`, async () => {
+    it(`deletes a ${kind} evidence file through its port with the access token`, async () => {
       await useCase.execute({
-        uploads: [{ kind, fileId: "file-1" }],
+        evidenceFiles: [{ kind, fileId: "file-1" }],
         accessToken: ACCESS_TOKEN,
       });
 
@@ -52,7 +52,7 @@ describe("DiscardUnsubmittedUploadsUseCase", () => {
     });
   });
 
-  it("keeps deleting the remaining uploads when some deletes fail, and reports which failed", async () => {
+  it("keeps deleting the remaining evidence files when some deletes fail, and reports which failed", async () => {
     deleteCoronersLetterPort.deleteCoronersLetter.resolves({
       status: "DELETE_REJECTED",
     });
@@ -61,7 +61,7 @@ describe("DiscardUnsubmittedUploadsUseCase", () => {
       .rejects(new Error("network down"));
 
     const result = await useCase.execute({
-      uploads: [
+      evidenceFiles: [
         { kind: "CORONERS_LETTER", fileId: "cl-rejected" },
         { kind: "CLAIM_EVIDENCE", fileId: "ev-throws" },
         { kind: "CLAIM_EVIDENCE", fileId: "ev-ok" },
@@ -70,7 +70,7 @@ describe("DiscardUnsubmittedUploadsUseCase", () => {
     });
 
     assert.deepEqual(result, {
-      discarded: [{ kind: "CLAIM_EVIDENCE", fileId: "ev-ok" }],
+      deleted: [{ kind: "CLAIM_EVIDENCE", fileId: "ev-ok" }],
       failed: [
         { kind: "CORONERS_LETTER", fileId: "cl-rejected" },
         { kind: "CLAIM_EVIDENCE", fileId: "ev-throws" },
