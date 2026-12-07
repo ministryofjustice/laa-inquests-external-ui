@@ -1,10 +1,19 @@
 import type { Page } from "@playwright/test";
-import { CLAIM_EVIDENCE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { CLAIM_EVIDENCE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../fixtures/index.js";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import { multiFileUpload } from "../../utils/multi-file-upload.js";
-import { copy, errorTitlePrefix } from "../../utils/copy.js";
+import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
+
+const EVIDENCE = "pages.claim.evidence";
+const UPLOAD = "pages.claim.upload";
+const EVIDENCE_ERRORS = "forms.claimEvidence.errors";
+const tooLarge = (filename: string): string =>
+  copy(`${EVIDENCE_ERRORS}.FILE_TOO_LARGE`, {
+    filename,
+    maxSize: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
+  });
 
 const evidenceUpload = (page: Page) =>
   multiFileUpload(page, {
@@ -22,7 +31,7 @@ test.describe("Claim - evidence", () => {
   testFilenameUploadErrors(
     "test-evidence.pdf",
     "application/pdf",
-    "a JPG, PNG, BMP or PDF",
+    EVIDENCE_ERRORS,
     ".moj-multi-file-upload__error",
   );
 
@@ -30,7 +39,10 @@ test.describe("Claim - evidence", () => {
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/total-cost");
@@ -39,41 +51,44 @@ test.describe("Claim - evidence", () => {
 
   test("renders page heading", async ({ page }) => {
     await expect(
-      page.getByRole("heading", { level: 1, name: "Upload evidence" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: copy(`${EVIDENCE}.heading`),
+      }),
     ).toBeVisible();
   });
 
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${EVIDENCE}.heading`)));
+  });
+
   test("renders upload requirements and guidance content", async ({ page }) => {
-    await expect(page.getByText("You can upload:")).toBeVisible();
-    await expect(page.getByText(".jpg, .png, .pdf, .bmp")).toBeVisible();
-    await expect(page.getByText("10mb max")).toBeVisible();
-
+    await expect(page.getByText(copy(`${UPLOAD}.canUpload`))).toBeVisible();
+    await expect(page.getByText(copy(`${EVIDENCE}.fileTypes`))).toBeVisible();
     await expect(
       page.getByText(
-        "Examples of evidence include: a court order, court attendance notes, an evidence bundle.",
+        copy(`${UPLOAD}.maxSize`, { maxSize: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB }),
       ),
+    ).toBeVisible();
+
+    await expect(page.getByText(copy(`${EVIDENCE}.examples`))).toBeVisible();
+
+    await expect(
+      page.getByText(copy(`${EVIDENCE}.fileNameMatch`)),
     ).toBeVisible();
 
     await expect(
       page.getByText(
-        "When uploading evidence, make sure file names match the names used in the uploaded LAA cost claim evidence template",
+        copy(`${EVIDENCE}.help`, { link: copy(`${UPLOAD}.guidanceLinkText`) }),
       ),
-    ).toBeVisible();
-
-    await expect(
-      page.getByText("for help and guidance, read", { exact: false }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "How to complete the LAA cost claim template and submit evidence",
+        name: copy(`${UPLOAD}.guidanceLinkText`),
       }),
     ).toHaveAttribute("href", "#");
 
-    await expect(
-      page.getByText(
-        "You can upload all your files at once, or one at a time.",
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(copy(`${EVIDENCE}.uploadAll`))).toBeVisible();
   });
 
   test("renders upload new files section with MOJ multi file upload", async ({
@@ -92,7 +107,7 @@ test.describe("Claim - evidence", () => {
     await expect(
       page
         .locator("label[for='documents']")
-        .filter({ hasText: "Upload new files" }),
+        .filter({ hasText: copy(`${UPLOAD}.uploadNewFiles`) }),
     ).toBeVisible();
   });
 
@@ -116,7 +131,7 @@ test.describe("Claim - evidence", () => {
 
     await expect(page).toHaveURL("/claim/evidence");
     await expect(page.locator(".govuk-error-summary")).toContainText(
-      "Minimum of one evidence file required",
+      copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`),
     );
   });
 
@@ -129,7 +144,7 @@ test.describe("Claim - evidence", () => {
       .click();
 
     await expect(page.locator(".govuk-error-summary")).toContainText(
-      CLAIM_EVIDENCE_ERROR.MINIMUM_ONE_FILE_REQUIRED,
+      copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`),
     );
     await expect(page).toHaveTitle(errorTitlePrefix());
 
@@ -200,7 +215,9 @@ test.describe("Claim - evidence", () => {
 
     expect(response.status()).toBe(422);
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "mismatch-evidence.pdf must be a JPG, PNG, BMP or PDF",
+      copy(`${EVIDENCE_ERRORS}.INVALID_FILE_TYPE`, {
+        filename: "mismatch-evidence.pdf",
+      }),
     );
     await checkAccessibility();
   });
@@ -267,7 +284,7 @@ test.describe("Claim - evidence", () => {
         .filter({ hasText: "test-evidence.pdf" }),
     ).toHaveCount(0);
   });
-  test("identifies the filename when the file exceeds 10MB", async ({
+  test("identifies the filename when the file is too large", async ({
     page,
     checkAccessibility,
   }) => {
@@ -281,9 +298,7 @@ test.describe("Claim - evidence", () => {
 
     const errorSummary = page.locator(".moj-multi-file-upload__error");
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toHaveText(
-      "test-evidence.pdf must be smaller than 10MB",
-    );
+    await expect(errorSummary).toHaveText(tooLarge("test-evidence.pdf"));
     await checkAccessibility();
   });
   test("keeps a previous file's error visible after a different file uploads successfully for claims evidence uploads", async ({
@@ -295,7 +310,7 @@ test.describe("Claim - evidence", () => {
       buffer: Buffer.alloc(11 * 1024 * 1024),
     });
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "too-big.pdf must be smaller than 10MB",
+      tooLarge("too-big.pdf"),
     );
 
     await Promise.all([

@@ -20,6 +20,10 @@
       "refused": "Refused",
       "granted": "Granted",
       "pending": "Pending"
+    },
+    "fileUpload": {
+      "invalidFileName": "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-",
+      "uploaded": "{filename} uploaded"
     }
   },
   "navigation": {
@@ -464,6 +468,29 @@
           "NON_EXPERT_DISBURSEMENT": "Non-expert disbursement"
         }
       },
+      "upload": {
+        "canUpload": "You can upload:",
+        "maxSize": "{maxSize}mb max",
+        "uploadNewFiles": "Upload new files",
+        "uploadFileButton": "Upload file",
+        "uploadedFiles": "Uploaded files",
+        "guidanceLinkText": "How to complete the LAA cost claim template and submit evidence"
+      },
+      "evidence": {
+        "heading": "Upload evidence",
+        "fileTypes": ".jpg, .png, .pdf, .bmp",
+        "examples": "Examples of evidence include: a court order, court attendance notes, an evidence bundle.",
+        "fileNameMatch": "When uploading evidence, make sure file names match the names used in the uploaded LAA cost claim evidence template",
+        "help": "For help and guidance, read {link}",
+        "uploadAll": "You can upload all your files at once, or one at a time."
+      },
+      "finalBillTemplate": {
+        "heading": "Upload claim cost template",
+        "breakdown": "Provide us with a breakdown of all the line items associated with this case.",
+        "mustUseTemplate": "You must use the LAA cost claim evidence template for Inquest final bills. Final bills submitted which don't use this template will be rejected.",
+        "moreInfo": "For more information on how to complete the template, please read {link} page.",
+        "fileTypes": ".xlsx"
+      },
       "payingParty": {
         "heading": "Who is the paying party?",
         "hint": "Add the name of the organisation where the costs are being claimed back from"
@@ -876,6 +903,28 @@
         "INVALID_DAMAGES": "Damages must be a valid amount with up to 2 decimal places",
         "INVALID_INTEREST": "Interest must be a valid amount with up to 2 decimal places",
         "INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places"
+      }
+    },
+    "claimEvidence": {
+      "errors": {
+        "NO_FILE_CHOSEN": "Select a file",
+        "MINIMUM_ONE_FILE_REQUIRED": "Minimum of one evidence file required",
+        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "FILE_IS_EMPTY": "{filename} is empty",
+        "INVALID_FILE_TYPE": "{filename} must be a JPG, PNG, BMP or PDF",
+        "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus"
+      }
+    },
+    "finalBillTemplate": {
+      "errors": {
+        "NO_FILE_CHOSEN": "Select a file",
+        "FILE_REQUIRED": "Upload the LAA cost claim evidence template",
+        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "FILE_IS_EMPTY": "{filename} is empty",
+        "INVALID_FILE_TYPE": "{filename} must be a valid .xlsx file",
+        "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus",
+        "MACROS_NOT_ALLOWED": "{filename} must not contain macros",
+        "ONLY_ONE_FILE_ALLOWED": "You can only upload one file. Delete the existing file before uploading a new one"
       }
     },
     "preCertificateCosts": {

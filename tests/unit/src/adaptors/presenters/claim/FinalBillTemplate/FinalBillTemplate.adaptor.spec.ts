@@ -7,13 +7,19 @@ import { FinalBillTemplateAdaptor } from "#src/adaptors/presenters/claim/FinalBi
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import type { FinalBillTemplateValidator } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.validator.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import {
-  CLAIM_FINAL_BILL_TEMPLATE_ERROR,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
 } from "#src/infrastructure/locales/constants.js";
+
+const CLAIM_FINAL_BILL_TEMPLATE_ERROR = copyGroup(
+  "forms.finalBillTemplate.errors",
+);
+const templateError = (code: string, filename: string): string =>
+  copy(`forms.finalBillTemplate.errors.${code}`, { filename });
 
 describe("FinalBillTemplate adaptor", () => {
   let uploadEvidenceUseCase: StubbedInstance<UploadEvidenceUseCase>;
@@ -259,6 +265,11 @@ describe("FinalBillTemplate adaptor", () => {
         responseStub.status.getCall(0).args[0],
         HTTP_SERVICE_UNAVAILABLE,
       );
+      assert.equal(
+        (responseStub.json.getCall(0).args[0] as { error: { message: string } })
+          .error.message,
+        copy("pages.error.serviceUnavailable"),
+      );
     });
 
     const buildUploadStubs = (
@@ -297,7 +308,9 @@ describe("FinalBillTemplate adaptor", () => {
         HTTP_UNPROCESSABLE_CONTENT,
       );
       assert.deepEqual(responseStub.json.getCall(0).args[0], {
-        error: { message: "cost-template.xlsx must not contain macros" },
+        error: {
+          message: templateError("MACROS_NOT_ALLOWED", "cost-template.xlsx"),
+        },
         file: { filename: "", originalname: "cost-template.xlsx" },
       });
     });
@@ -316,7 +329,9 @@ describe("FinalBillTemplate adaptor", () => {
         HTTP_UNPROCESSABLE_CONTENT,
       );
       assert.deepEqual(responseStub.json.getCall(0).args[0], {
-        error: { message: "cost-template.xlsx must be a valid .xlsx file" },
+        error: {
+          message: templateError("INVALID_FILE_TYPE", "cost-template.xlsx"),
+        },
         file: { filename: "", originalname: "cost-template.xlsx" },
       });
     });
@@ -335,7 +350,9 @@ describe("FinalBillTemplate adaptor", () => {
         .args as unknown as [string, { errorSummaries: unknown }];
       assert.equal(view, "claim/final-bill-template");
       assert.deepEqual(viewModel.errorSummaries, {
-        templateError: { text: "cost-template.xlsx must not contain macros" },
+        templateError: {
+          text: templateError("MACROS_NOT_ALLOWED", "cost-template.xlsx"),
+        },
       });
     });
   });

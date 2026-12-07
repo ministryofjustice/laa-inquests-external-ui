@@ -1,5 +1,7 @@
 import { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
 import { assert } from "chai";
+import { CORONERS_LETTER_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 
 describe("UploadCoronersLetterValidator", () => {
   describe("validateCoronersLetterUploadFile", () => {
@@ -52,7 +54,9 @@ describe("UploadCoronersLetterValidator", () => {
 
         assert.deepEqual(errorSummaries, {
           coronersLetterError: {
-            text: "coroners-letter.pdf is empty",
+            text: copy("forms.coronersLetter.errors.FILE_IS_EMPTY", {
+              filename: "coroners-letter.pdf",
+            }),
           },
         });
       });
@@ -70,7 +74,10 @@ describe("UploadCoronersLetterValidator", () => {
 
         assert.deepEqual(errorSummaries, {
           coronersLetterError: {
-            text: "coroners-letter.pdf must be smaller than 10MB",
+            text: copy("forms.coronersLetter.errors.FILE_TOO_LARGE", {
+              filename: "coroners-letter.pdf",
+              maxSize: CORONERS_LETTER_MAX_FILE_SIZE_MB,
+            }),
           },
         });
       });
@@ -124,7 +131,9 @@ describe("UploadCoronersLetterValidator", () => {
 
           assert.deepEqual(errorSummaries, {
             coronersLetterError: {
-              text: `${originalname} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-`,
+              text: copy("common.fileUpload.invalidFileName", {
+                filename: originalname,
+              }),
             },
           });
         });

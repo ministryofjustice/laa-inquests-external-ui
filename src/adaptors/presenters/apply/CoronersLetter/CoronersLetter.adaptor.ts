@@ -395,8 +395,12 @@ export class CoronersLetterAdaptor {
 
       res.status(HTTP_CREATED).json({
         success: {
-          messageText: `${data.coronersLetterFileName} uploaded`,
-          messageHtml: `${escapeHtml(data.coronersLetterFileName)} uploaded`,
+          messageText: t("common.fileUpload.uploaded", {
+            filename: data.coronersLetterFileName,
+          }),
+          messageHtml: t("common.fileUpload.uploaded", {
+            filename: escapeHtml(data.coronersLetterFileName),
+          }),
         },
         file: {
           filename: data.coronersLetterId,

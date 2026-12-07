@@ -10,7 +10,7 @@ import type { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersL
 import type { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import type { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
 import en from "#src/infrastructure/locales/en.json" with { type: "json" };
-import { copyGroup } from "#tests/unit/helpers/copy.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import {
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
@@ -282,6 +282,21 @@ describe("Coroners Letter adaptor", () => {
       await adaptor.processCoronersLetterUpload(requestStub, responseStub);
 
       assert.equal(responseStub.status.getCall(0).args[0], HTTP_CREATED);
+      assert.deepEqual(
+        (
+          responseStub.json.getCall(0).args[0] as {
+            success: { messageText: string; messageHtml: string };
+          }
+        ).success,
+        {
+          messageText: copy("common.fileUpload.uploaded", {
+            filename: testCoronersLetterFileName,
+          }),
+          messageHtml: copy("common.fileUpload.uploaded", {
+            filename: testCoronersLetterFileName,
+          }),
+        },
+      );
       assert.equal(requestStub.session.coronersLetterId, testCoronersLetterId);
       assert.equal(
         requestStub.session.coronersLetterFileName,
@@ -401,7 +416,9 @@ describe("Coroners Letter adaptor", () => {
       assert.equal(
         (responseStub.json.getCall(0).args[0] as { error: { message: string } })
           .error.message,
-        "test-coroners-letter.pdf contains a virus",
+        copy("forms.coronersLetter.errors.FILE_SCAN_FOUND_VIRUS", {
+          filename: "test-coroners-letter.pdf",
+        }),
       );
     });
   });

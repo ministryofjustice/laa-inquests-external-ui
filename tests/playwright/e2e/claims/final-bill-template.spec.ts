@@ -3,8 +3,19 @@ import type { Page } from "@playwright/test";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import { multiFileUpload } from "../../utils/multi-file-upload.js";
-import { copy, errorTitlePrefix } from "../../utils/copy.js";
-import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
+import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
+
+const TEMPLATE = "pages.claim.finalBillTemplate";
+const UPLOAD = "pages.claim.upload";
+const TEMPLATE_ERRORS = "forms.finalBillTemplate.errors";
+const templateError = (code: string, filename: string): string =>
+  copy(`${TEMPLATE_ERRORS}.${code}`, { filename });
+const tooLarge = (filename: string): string =>
+  copy(`${TEMPLATE_ERRORS}.FILE_TOO_LARGE`, {
+    filename,
+    maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
+  });
 
 const xlsxMimeType =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -17,10 +28,14 @@ const templateUpload = (page: Page) =>
 
 async function goToFinalBillTemplate(page: Page): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
-  await page.getByLabel("Final bill").check();
+  await page
+    .getByLabel(copy("pages.claim.claimType.options.FINAL_BILL"))
+    .check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
-  await page.getByLabel("Enter the total gross amount").fill("1250.50");
+  await page
+    .getByLabel(copy("pages.claim.totalCost.finalBill.grossAmountLabel"))
+    .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");
 }
@@ -33,15 +48,22 @@ test.describe("Claim - final bill template", () => {
   testFilenameUploadErrors(
     "cost-template.xlsx",
     xlsxMimeType,
-    "a valid .xlsx file",
+    TEMPLATE_ERRORS,
     ".moj-multi-file-upload__error",
   );
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${TEMPLATE}.heading`)));
+  });
 
   test("renders back link to total cost", async ({
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/total-cost");
@@ -52,35 +74,40 @@ test.describe("Claim - final bill template", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Upload claim cost template",
+        name: copy(`${TEMPLATE}.heading`),
       }),
+    ).toBeVisible();
+
+    await expect(page.getByText(copy(`${TEMPLATE}.breakdown`))).toBeVisible();
+
+    await expect(
+      page.getByText(copy(`${TEMPLATE}.mustUseTemplate`)),
     ).toBeVisible();
 
     await expect(
       page.getByText(
-        "Provide us with a breakdown of all the line items associated with. this case.",
+        copy(`${TEMPLATE}.moreInfo`, {
+          link: copy(`${UPLOAD}.guidanceLinkText`),
+        }),
       ),
-    ).toBeVisible();
-
-    await expect(
-      page.getByText(
-        "You must use the LAA cost claim evidence template for Inquest final bills. Final bills submitted which don't use this template will be rejected.",
-      ),
-    ).toBeVisible();
-
-    await expect(
-      page.getByText("For more information on how to complete the template", {
-        exact: false,
-      }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "How to complete the LAA cost claim template and submit evidence",
+        name: copy(`${UPLOAD}.guidanceLinkText`),
       }),
     ).toHaveAttribute("href", "#");
 
-    await expect(page.getByText(".xlsx", { exact: true })).toBeVisible();
-    await expect(page.getByText("10mb max")).toBeVisible();
+    await expect(page.getByText(copy(`${UPLOAD}.canUpload`))).toBeVisible();
+    await expect(
+      page.getByText(copy(`${TEMPLATE}.fileTypes`), { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        copy(`${UPLOAD}.maxSize`, {
+          maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
+        }),
+      ),
+    ).toBeVisible();
     await expect(page.locator("#documents")).toHaveAttribute("accept", ".xlsx");
   });
 
@@ -96,7 +123,7 @@ test.describe("Claim - final bill template", () => {
     await expect(
       page
         .locator("label[for='documents']")
-        .filter({ hasText: "Upload new files" }),
+        .filter({ hasText: copy(`${UPLOAD}.uploadNewFiles`) }),
     ).toBeVisible();
   });
 
@@ -120,7 +147,7 @@ test.describe("Claim - final bill template", () => {
 
     await expect(page).toHaveURL("/claim/final-bill-template");
     await expect(page.locator(".govuk-error-summary")).toContainText(
-      CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED,
+      copy(`${TEMPLATE_ERRORS}.FILE_REQUIRED`),
     );
   });
 
@@ -133,7 +160,7 @@ test.describe("Claim - final bill template", () => {
       .click();
 
     await expect(page.locator(".govuk-error-summary")).toContainText(
-      CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED,
+      copy(`${TEMPLATE_ERRORS}.FILE_REQUIRED`),
     );
     await expect(page).toHaveTitle(errorTitlePrefix());
 
@@ -227,7 +254,7 @@ test.describe("Claim - final bill template", () => {
     expect(uploadResponse.status()).not.toBe(201);
     await expect(
       page.locator(".moj-multi-file-upload__error").last(),
-    ).toContainText(CLAIM_FINAL_BILL_TEMPLATE_ERROR.ONLY_ONE_FILE_ALLOWED);
+    ).toContainText(copy(`${TEMPLATE_ERRORS}.ONLY_ONE_FILE_ALLOWED`));
   });
 
   test("redirects to /claim/evidence when continue is clicked with an uploaded file", async ({
@@ -394,7 +421,7 @@ test.describe("Claim - final bill template", () => {
     expect(uploadResponse.status()).not.toBe(201);
     await expect(
       page.locator(".moj-multi-file-upload__error").last(),
-    ).toContainText(CLAIM_FINAL_BILL_TEMPLATE_ERROR.ONLY_ONE_FILE_ALLOWED);
+    ).toContainText(copy(`${TEMPLATE_ERRORS}.ONLY_ONE_FILE_ALLOWED`));
   });
   test("identifies the filename when the file exceeds 10MB", async ({
     page,
@@ -410,9 +437,7 @@ test.describe("Claim - final bill template", () => {
 
     const errorSummary = page.locator(".moj-multi-file-upload__error");
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toHaveText(
-      "cost-template.xlsx must be smaller than 10MB",
-    );
+    await expect(errorSummary).toHaveText(tooLarge("cost-template.xlsx"));
     await checkAccessibility();
   });
 
@@ -435,7 +460,7 @@ test.describe("Claim - final bill template", () => {
 
     expect(response.status()).toBe(422);
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "cost-template.xls must be a valid .xlsx file",
+      templateError("INVALID_FILE_TYPE", "cost-template.xls"),
     );
     await checkAccessibility();
   });
@@ -459,7 +484,7 @@ test.describe("Claim - final bill template", () => {
 
     expect(response.status()).toBe(422);
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "macro-template.xlsx must not contain macros",
+      templateError("MACROS_NOT_ALLOWED", "macro-template.xlsx"),
     );
     await checkAccessibility();
   });
@@ -482,7 +507,7 @@ test.describe("Claim - final bill template", () => {
 
     expect(response.status()).toBe(422);
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "mismatch-template.xlsx must be a valid .xlsx file",
+      templateError("INVALID_FILE_TYPE", "mismatch-template.xlsx"),
     );
   });
 
@@ -503,7 +528,7 @@ test.describe("Claim - final bill template", () => {
     ]);
     expect(rejected.status()).toBe(422);
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "mismatch-template.xlsx must be a valid .xlsx file",
+      templateError("INVALID_FILE_TYPE", "mismatch-template.xlsx"),
     );
 
     const [accepted] = await Promise.all([
@@ -538,7 +563,7 @@ test.describe("Claim - final bill template", () => {
       buffer: Buffer.alloc(11 * 1024 * 1024),
     });
     await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-      "cost-template.xlsx must be smaller than 10MB",
+      tooLarge("cost-template.xlsx"),
     );
 
     await Promise.all([
@@ -575,12 +600,17 @@ test.describe("Claim - final bill template", () => {
             r.url().includes("/claim/final-bill-template/upload") &&
             r.request().method() === "POST",
         ),
-        page.getByRole("button", { name: "Upload file", exact: true }).click(),
+        page
+          .getByRole("button", {
+            name: copy(`${UPLOAD}.uploadFileButton`),
+            exact: true,
+          })
+          .click(),
       ]);
 
       expect(response.status()).toBe(400);
       await expect(page.locator(".govuk-error-summary")).toContainText(
-        "macro-template.xlsx must not contain macros",
+        templateError("MACROS_NOT_ALLOWED", "macro-template.xlsx"),
       );
     });
   });

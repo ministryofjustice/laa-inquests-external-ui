@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 import {
-  CLAIM_FINAL_BILL_TEMPLATE_ERROR,
   EMPTY_ARR_LENGTH,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
@@ -198,7 +197,9 @@ export class FinalBillTemplateAdaptor {
         tags: { no_js_upload: false },
       });
       res.status(HTTP_BAD_REQUEST).json({
-        error: { message: CLAIM_FINAL_BILL_TEMPLATE_ERROR.NO_FILE_CHOSEN },
+        error: {
+          message: t("forms.finalBillTemplate.errors.NO_FILE_CHOSEN"),
+        },
       });
       return;
     }
@@ -241,7 +242,7 @@ export class FinalBillTemplateAdaptor {
       this.#renderNoJsError(
         req,
         res,
-        CLAIM_FINAL_BILL_TEMPLATE_ERROR.NO_FILE_CHOSEN,
+        t("forms.finalBillTemplate.errors.NO_FILE_CHOSEN"),
         HTTP_BAD_REQUEST,
       );
       return;
@@ -321,7 +322,7 @@ export class FinalBillTemplateAdaptor {
   ): void {
     const message =
       errors.templateError?.text ??
-      CLAIM_FINAL_BILL_TEMPLATE_ERROR.NO_FILE_CHOSEN;
+      t("forms.finalBillTemplate.errors.NO_FILE_CHOSEN");
 
     reportClientError({
       message: "Final bill template upload validation failed",
@@ -370,15 +371,12 @@ export class FinalBillTemplateAdaptor {
     result: UploadEvidenceResponse,
   ): { message: string; jsStatusCode: number; noJsStatusCode: number } {
     if (result.status === "FILE_REJECTED") {
-      const rejectionMessage =
+      const rejectionKey =
         result.code === MACROS_NOT_ALLOWED_REJECTION_CODE
-          ? CLAIM_FINAL_BILL_TEMPLATE_ERROR.MACROS_NOT_ALLOWED
-          : CLAIM_FINAL_BILL_TEMPLATE_ERROR.INVALID_FILE_TYPE;
+          ? "forms.finalBillTemplate.errors.MACROS_NOT_ALLOWED"
+          : "forms.finalBillTemplate.errors.INVALID_FILE_TYPE";
       return {
-        message: rejectionMessage.replace(
-          "{filename}",
-          () => req.file!.originalname,
-        ),
+        message: t(rejectionKey, { filename: req.file!.originalname }),
         jsStatusCode: HTTP_UNPROCESSABLE_CONTENT,
         noJsStatusCode: HTTP_BAD_REQUEST,
       };
@@ -386,10 +384,9 @@ export class FinalBillTemplateAdaptor {
       return {
         message: resolveUploadFailureMessage(
           result,
-          CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_SCAN_FOUND_VIRUS.replace(
-            "{filename}",
-            () => req.file!.originalname,
-          ),
+          t("forms.finalBillTemplate.errors.FILE_SCAN_FOUND_VIRUS", {
+            filename: req.file!.originalname,
+          }),
           t("pages.error.serviceUnavailable"),
         ),
         jsStatusCode: HTTP_SERVICE_UNAVAILABLE,
@@ -433,8 +430,12 @@ export class FinalBillTemplateAdaptor {
 
       res.status(HTTP_CREATED).json({
         success: {
-          messageText: `${file.originalname} uploaded`,
-          messageHtml: `${escapeHtml(file.originalname)} uploaded`,
+          messageText: t("common.fileUpload.uploaded", {
+            filename: file.originalname,
+          }),
+          messageHtml: t("common.fileUpload.uploaded", {
+            filename: escapeHtml(file.originalname),
+          }),
         },
         file: {
           filename: data.evidenceFileId,
