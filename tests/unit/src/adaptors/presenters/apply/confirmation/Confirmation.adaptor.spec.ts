@@ -12,7 +12,7 @@ import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/Subm
 import { v4 as uuidv4 } from "uuid";
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
 import {
-  VALIDATE_APPLICATION_ERROR
+  VALIDATE_APPLICATION_ERROR,
   SUBMISSION_WAIT_POLL_INTERVAL_MS,
   SUBMISSION_WAIT_TIMEOUT_MS,
 } from "#src/infrastructure/locales/constants.js";

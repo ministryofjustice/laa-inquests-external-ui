@@ -150,7 +150,7 @@ async function completeApplicationUpToClientDeclaration(
   await page.waitForLoadState("domcontentloaded");
   await expect(page.url()).toContain("/apply/upload-coroners-letter");
 
-  await uploadDummyCoronersLetter();
+  await coronersLetterUpload(page).upload();
   await continueNextPage("upload-coroners-letter-form");
   await expect(page.url()).toContain("/apply/check-your-answers");
 
