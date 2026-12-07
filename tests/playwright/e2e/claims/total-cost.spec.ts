@@ -1,5 +1,16 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, escapeRegExp, pageTitle } from "#tests/playwright/utils/copy.js";
+// The total claim messages are owned by the SubmitClaim use case, so they stay in constants for now
+import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+
+const TOTAL_COST = "pages.claim.totalCost";
+const zeroVatLabel = (): string => copy(`${TOTAL_COST}.poa.zeroVatTotalLabel`);
+const netTotalLabel = (): string => copy(`${TOTAL_COST}.poa.netTotalLabel`);
+const grossTotalLabel = (): string => copy(`${TOTAL_COST}.poa.grossTotalLabel`);
+const poaLabel = (): string =>
+  copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT");
+const subtype = (code: string): string =>
+  copy(`pages.claim.claimSubtype.options.${code}`);
 
 test.describe("Claim - total cost", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,11 +21,15 @@ test.describe("Claim - total cost", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "What is your total claim cost?",
+        name: copy(`${TOTAL_COST}.heading`),
       }),
     ).toBeVisible();
 
     await checkAccessibility();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${TOTAL_COST}.heading`)));
   });
 
   test("renders continue button", async ({ page }) => {
@@ -28,19 +43,9 @@ test.describe("Claim - total cost", () => {
   });
 
   test("renders total cost input fields", async ({ page }) => {
-    await expect(
-      page.getByLabel("Total for costs charged at 0% VAT"),
-    ).toBeVisible();
-    await expect(
-      page.getByLabel(
-        "Net total excluding VAT, for costs where VAT can be charged",
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByLabel(
-        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
-      ),
-    ).toBeVisible();
+    await expect(page.getByLabel(zeroVatLabel())).toBeVisible();
+    await expect(page.getByLabel(netTotalLabel())).toBeVisible();
+    await expect(page.getByLabel(grossTotalLabel())).toBeVisible();
   });
 
   test("announces the currency in the accessible name of every money input", async ({
@@ -50,7 +55,9 @@ test.describe("Claim - total cost", () => {
 
     await expect(inputs).toHaveCount(3);
     for (const input of await inputs.all()) {
-      await expect(input).toHaveAccessibleName(/, in pounds$/);
+      await expect(input).toHaveAccessibleName(
+        new RegExp(`${escapeRegExp(copy("common.inPounds"))}$`),
+      );
     }
   });
 
@@ -58,21 +65,27 @@ test.describe("Claim - total cost", () => {
     page,
   }) => {
     await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByLabel(poaLabel()).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Expert cost").check();
+    await page.getByLabel(subtype("EXPERT_COST")).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     await expect(backLink).toHaveAttribute("href", "/claim/subtype");
   });
 
   test("back link points to /claim/type when the total cost page is opened without a POA claim in session", async ({
     page,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     await expect(backLink).toHaveAttribute("href", "/claim/type");
   });
 
@@ -80,10 +93,10 @@ test.describe("Claim - total cost", () => {
     page,
   }) => {
     await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByLabel(poaLabel()).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Expert cost").check();
+    await page.getByLabel(subtype("EXPERT_COST")).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
@@ -98,56 +111,48 @@ test.describe("Claim - total cost", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Please complete the total value of your claim to continue",
+        name: TOTAL_CLAIM_ERROR.MISSING_TOTAL_CLAIM_COST,
       }),
     ).toBeVisible();
     await expect(page.locator("#zero-vat-total-error")).toContainText(
-      "Please complete the total value of your claim to continue",
+      TOTAL_CLAIM_ERROR.MISSING_TOTAL_CLAIM_COST,
     );
   });
 
   test("shows validation error when net total is entered without gross total", async ({
     page,
   }) => {
-    await page
-      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
-      .fill("100");
+    await page.getByLabel(netTotalLabel()).fill("100");
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
       page.getByRole("link", {
-        name: "Please complete the gross total value of your claim",
+        name: TOTAL_CLAIM_ERROR.MISSING_GROSS_TOTAL_WHEN_NET_ENTERED,
       }),
     ).toBeVisible();
     await expect(page.locator("#gross-total-error")).toContainText(
-      "Please complete the gross total value of your claim",
+      TOTAL_CLAIM_ERROR.MISSING_GROSS_TOTAL_WHEN_NET_ENTERED,
     );
   });
 
   test("shows validation error when net total is higher than gross total", async ({
     page,
   }) => {
-    await page
-      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
-      .fill("100");
-    await page
-      .getByLabel(
-        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
-      )
-      .fill("99.99");
+    await page.getByLabel(netTotalLabel()).fill("100");
+    await page.getByLabel(grossTotalLabel()).fill("99.99");
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
       page.getByRole("link", {
-        name: "Net total cannot be higher than the gross total value",
+        name: TOTAL_CLAIM_ERROR.NET_TOTAL_HIGHER_THAN_GROSS_TOTAL,
       }),
     ).toBeVisible();
     await expect(page.locator("#net-total-error")).toContainText(
-      "Net total cannot be higher than the gross total value",
+      TOTAL_CLAIM_ERROR.NET_TOTAL_HIGHER_THAN_GROSS_TOTAL,
     );
   });
 
@@ -155,54 +160,42 @@ test.describe("Claim - total cost", () => {
     page,
   }) => {
     await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByLabel(poaLabel()).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Profit cost").check();
+    await page.getByLabel(subtype("PROFIT_COST")).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
-    await page.getByLabel("Total for costs charged at 0% VAT").fill("150");
-    await page
-      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
-      .fill("200");
-    await page
-      .getByLabel(
-        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
-      )
-      .fill("440");
+    await page.getByLabel(zeroVatLabel()).fill("150");
+    await page.getByLabel(netTotalLabel()).fill("200");
+    await page.getByLabel(grossTotalLabel()).fill("440");
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
       page.getByRole("link", {
-        name: "You cannot submit a profit cost claim with both 0% and 20% VAT",
+        name: TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT,
       }),
     ).toBeVisible();
     await expect(page.locator("#zero-vat-total-error")).toContainText(
-      "You cannot submit a profit cost claim with both 0% and 20% VAT",
+      TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT,
     );
   });
 
   test("allows all three fields for non-profit POA", async ({ page }) => {
     await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByLabel(poaLabel()).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Expert cost").check();
+    await page.getByLabel(subtype("EXPERT_COST")).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
-    await page.getByLabel("Total for costs charged at 0% VAT").fill("100.00");
-    await page
-      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
-      .fill("200.00");
-    await page
-      .getByLabel(
-        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
-      )
-      .fill("340.00");
+    await page.getByLabel(zeroVatLabel()).fill("100.00");
+    await page.getByLabel(netTotalLabel()).fill("200.00");
+    await page.getByLabel(grossTotalLabel()).fill("340.00");
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
@@ -211,14 +204,14 @@ test.describe("Claim - total cost", () => {
 
   test("allows 0% VAT field only for non-profit POA", async ({ page }) => {
     await page.goto("/claim/type");
-    await page.getByLabel("Payment on account (POA)").check();
+    await page.getByLabel(poaLabel()).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/subtype");
-    await page.getByLabel("Expert cost").check();
+    await page.getByLabel(subtype("EXPERT_COST")).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
-    await page.getByLabel("Total for costs charged at 0% VAT").fill("150.00");
+    await page.getByLabel(zeroVatLabel()).fill("150.00");
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
@@ -228,15 +221,9 @@ test.describe("Claim - total cost", () => {
   test("redirects to /claim/evidence when valid values are submitted", async ({
     page,
   }) => {
-    await page.getByLabel("Total for costs charged at 0% VAT").fill("100");
-    await page
-      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
-      .fill("250.25");
-    await page
-      .getByLabel(
-        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
-      )
-      .fill("400.30");
+    await page.getByLabel(zeroVatLabel()).fill("100");
+    await page.getByLabel(netTotalLabel()).fill("250.25");
+    await page.getByLabel(grossTotalLabel()).fill("400.30");
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 

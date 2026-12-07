@@ -458,6 +458,10 @@
           "PAYMENT_ON_ACCOUNT": "Payment on account (POA)",
           "NIL_BILL": "Nil bill",
           "FINAL_BILL": "Final bill"
+        },
+        "headingLabels": {
+          "PAYMENT_ON_ACCOUNT": "Payment on account",
+          "FINAL_BILL": "Final bill"
         }
       },
       "claimSubtype": {
@@ -495,6 +499,46 @@
         "heading": "Who is the paying party?",
         "hint": "Add the name of the organisation where the costs are being claimed back from"
       },
+      "declaration": {
+        "heading": "Before you make a claim",
+        "saveWarning": "You can't save your claim as you go, so please ensure you have all the information you need before you start.",
+        "intro": "To complete your inquest legal aid claim, you'll need the following:",
+        "needs": {
+          "legalAidReference": "the legal aid reference for the certificate you're claiming against",
+          "workDetails": "details of the work you're claiming for",
+          "evidence": "supporting evidence for the costs you're claiming, such as receipts"
+        },
+        "warning": {
+          "intro": "By submitting this claim, you are confirming that:",
+          "accounted": "all work has been accurately accounted for as per the terms of your contract",
+          "evidenced": "all work can be evidenced, if required",
+          "authorised": "you are authorised to submit a claim for costs"
+        },
+        "confirmLabel": "I confirm that I have read and agree to the declaration",
+        "startButton": "Start"
+      },
+      "confirmSuccess": {
+        "heading": "{claimType} claim has been submitted",
+        "referenceLabel": "Claim reference number",
+        "copyReferenceButton": "Copy reference number",
+        "whatHappensNextHeading": "What happens next",
+        "body": "Your claim has been successfully submitted, we will get back to you shortly with our decision and next steps.",
+        "newClaimButton": "Make a new claim"
+      },
+      "confirmReject": {
+        "heading": "{claimType} claim has been rejected",
+        "reasonsHeading": "Your claim has been rejected because:",
+        "reasons": {
+          "MAX_POA_CLAIMS_EXCEEDED": "Maximum number of POAs exceeded",
+          "CLAIM_EXCEEDS_SUBSTANTIVE_COST_LIMIT": "Claim exceeds cost limit",
+          "APPLICATION_CLAIMS_EXCEED_COST_LIMIT": "Aggregate cost limit exceeded",
+          "PROFIT_COST_POA_CLAIM_SUBMITTED_TOO_EARLY": "Submitted too early, claim is less than 3 calendar months after certificate was issued"
+        },
+        "whatHappensNextHeading": "What happens next",
+        "cannotEdit": "You cannot go back and edit your claim.",
+        "makeNew": "You need to make a new claim.",
+        "newClaimButton": "Make a new claim"
+      },
       "cannotClaim": {
         "title": "You cannot make a claim against this certificate",
         "referenceLabel": "Application reference",
@@ -503,8 +547,8 @@
         "backToSearch": "Back to search"
       },
       "totalCost": {
+        "heading": "What is your total claim cost?",
         "finalBill": {
-          "heading": "What is your total claim cost?",
           "paragraph": "A complete breakdown of your costs will be validated during your claim assessment. This includes disbursement, VAT, and other costs.",
           "grossAmountLabel": "Enter the total gross amount",
           "grossAmountHint": "Enter '0' if there is no claim cost (nil bill)."

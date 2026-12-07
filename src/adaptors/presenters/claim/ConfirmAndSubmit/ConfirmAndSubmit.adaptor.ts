@@ -3,9 +3,8 @@ import type { Request, Response } from "express";
 import type { ClaimSession } from "#src/infrastructure/express/session/index.types.js";
 import {
   EMPTY_ARR_LENGTH,
-  CLAIM_REJECTION_REASON_LABEL,
+  CLAIM_REJECTION_REASON_CODES,
   CLAIM_SUBTYPE_LABEL,
-  CLAIM_TYPE_HEADING_LABEL,
   CLAIM_TYPE_LABEL,
   CLAIM_TYPE_VALUE,
   COUNSEL_NUMBER_ZERO,
@@ -15,6 +14,7 @@ import {
 } from "#src/infrastructure/locales/constants.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import type { Formatter } from "#src/utils/Formatter.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import {
   SubmitClaimUseCase,
   type SubmitClaimErrorSummaries,
@@ -501,10 +501,8 @@ export class ConfirmAndSubmitAdaptor {
     const rejectionReasonDescriptions = (
       req.session.claimRejectionReasons ?? []
     ).map((reason) =>
-      reason in CLAIM_REJECTION_REASON_LABEL
-        ? CLAIM_REJECTION_REASON_LABEL[
-            reason as keyof typeof CLAIM_REJECTION_REASON_LABEL
-          ]
+      CLAIM_REJECTION_REASON_CODES.some((code) => code === reason)
+        ? t(`pages.claim.confirmReject.reasons.${reason}`)
         : reason,
     );
 
@@ -521,7 +519,7 @@ export class ConfirmAndSubmitAdaptor {
       claim?.type === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
         ? CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
         : CLAIM_TYPE_VALUE.FINAL_BILL;
-    return this.#labelFor(CLAIM_TYPE_HEADING_LABEL, type);
+    return t(`pages.claim.claimType.headingLabels.${type}`);
   }
 
   #buildCaseDetails(claim?: ClaimSession): {
