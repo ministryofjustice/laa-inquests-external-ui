@@ -1,8 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
 import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
-// The declaration error is owned by a shared use case, so it stays in constants for now
-import { BEFORE_YOU_START_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
-
 const DECLARATION = "pages.claim.declaration";
 const confirmLabel = (): string => copy(`${DECLARATION}.confirmLabel`);
 const startLabel = (): string => copy(`${DECLARATION}.startButton`);
@@ -92,7 +89,7 @@ test.describe("Claim - declaration", () => {
     const errorSummary = page.getByRole("alert");
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toContainText(
-      BEFORE_YOU_START_DECLARATION_ERROR,
+      copy("forms.beforeYouStartDeclaration.errors.NO_CONFIRMATION"),
     );
 
     const errorMessageElement = form.locator(
@@ -100,7 +97,7 @@ test.describe("Claim - declaration", () => {
     );
     await expect(errorMessageElement).toBeVisible();
     await expect(errorMessageElement).toContainText(
-      BEFORE_YOU_START_DECLARATION_ERROR,
+      copy("forms.beforeYouStartDeclaration.errors.NO_CONFIRMATION"),
     );
   });
 

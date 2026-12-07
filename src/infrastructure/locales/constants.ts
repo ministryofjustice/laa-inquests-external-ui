@@ -6,9 +6,6 @@ export const SUBMISSION_LOCK_TTL_MS = 60000;
 export const SUBMISSION_WAIT_TIMEOUT_MS = 30000;
 export const SUBMISSION_WAIT_POLL_INTERVAL_MS = 250;
 
-export const BEFORE_YOU_START_DECLARATION_ERROR =
-  "Confirm you have read and agree to the declaration";
-
 export const CASE_REFERENCE_MAX_CHARACTER_LENGTH = 50;
 
 export const COUNSEL_NUMBER_ZERO = "0";
@@ -25,31 +22,22 @@ export const COUNSEL_NUMBER_VALUES = [
   "6_OR_MORE",
 ] as const;
 
-export const TOTAL_CLAIM_ERROR = {
-  MISSING_TOTAL_CLAIM_COST:
-    "Please complete the total value of your claim to continue",
-  ZERO_VAT_TOTAL_TOO_LONG:
-    "Total for costs charged at 0% VAT must be 35 characters or fewer",
-  INVALID_ZERO_VAT_TOTAL:
-    "Total for costs charged at 0% VAT must be a valid amount with up to 2 decimal places",
-  NET_TOTAL_TOO_LONG: "Net total excluding VAT must be 35 characters or fewer",
-  INVALID_NET_TOTAL:
-    "Net total excluding VAT must be a valid amount with up to 2 decimal places",
-  GROSS_TOTAL_TOO_LONG:
-    "Gross total of claim including VAT must be 35 characters or fewer",
-  INVALID_GROSS_TOTAL:
-    "Gross total of claim including VAT must be a valid amount with up to 2 decimal places",
-  MISSING_GROSS_TOTAL_WHEN_NET_ENTERED:
-    "Please complete the gross total value of your claim",
-  PROFIT_COST_MIXED_VAT:
-    "You cannot submit a profit cost claim with both 0% and 20% VAT",
-  NET_TOTAL_HIGHER_THAN_GROSS_TOTAL:
-    "Net total cannot be higher than the gross total value",
-  FINAL_BILL_GROSS_TOTAL_TOO_LONG:
-    "Total gross amount must be 35 characters or fewer",
-  MISSING_FINAL_BILL_GROSS_TOTAL: "Enter the total gross amount",
-  INVALID_FINAL_BILL_GROSS_TOTAL: "Total gross amount must be a number",
-};
+// Codes of the messages in en.json under forms.totalClaim.errors
+export const TOTAL_CLAIM_ERROR_CODES = [
+  "MISSING_TOTAL_CLAIM_COST",
+  "INVALID_ZERO_VAT_TOTAL",
+  "INVALID_NET_TOTAL",
+  "INVALID_GROSS_TOTAL",
+  "MISSING_GROSS_TOTAL_WHEN_NET_ENTERED",
+  "PROFIT_COST_MIXED_VAT",
+  "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL",
+  "MISSING_FINAL_BILL_GROSS_TOTAL",
+  "INVALID_FINAL_BILL_GROSS_TOTAL",
+  "ZERO_VAT_TOTAL_TOO_LONG",
+  "NET_TOTAL_TOO_LONG",
+  "GROSS_TOTAL_TOO_LONG",
+  "FINAL_BILL_GROSS_TOTAL_TOO_LONG",
+] as const;
 
 export const CLAIM_TYPE_VALUE = {
   PAYMENT_ON_ACCOUNT: "PAYMENT_ON_ACCOUNT",
@@ -77,32 +65,20 @@ export const CLAIM_REJECTION_REASON_CODES = [
 export type ClaimRejectionReasonCode =
   (typeof CLAIM_REJECTION_REASON_CODES)[number];
 
-export const SUBMIT_CLAIM_FALLBACK_ERROR =
-  "Your claim could not be submitted. Please check your answers and try again.";
-
-export const CLAIM_SUBMIT_ERROR = {
-  MISSING_CLAIM_EVIDENCE: "Claim evidence is required",
-  APPLICATION_NOT_GRANTED:
-    "Claims may only be submitted for applications that have been granted.",
-  MISSING_INQUEST_OUTCOMES:
-    "Select at least one inquest outcome to continue submitting your claim.",
-  INQUEST_OUTCOMES_NOT_ALLOWED:
-    "Inquest outcomes can only be provided for final bill and nil bill claims.",
-  MISSING_COST_TEMPLATE_FILE:
-    "Upload the LAA cost claim evidence template to continue submitting your claim.",
-  COST_TEMPLATE_FILE_NOT_ALLOWED:
-    "A cost claim evidence template can only be provided for final bill and nil bill claims.",
-  MISSING_FINAL_BILL_DETAILS:
-    "Complete all final bill details before submitting your claim.",
-  FINAL_BILL_DETAILS_NOT_ALLOWED:
-    "Final bill details can only be provided for final bill and nil bill claims.",
-  MISSING_COUNSEL_DETAILS:
-    "Complete all counsel details before submitting your claim.",
-  COUNSEL_DETAILS_NOT_ALLOWED:
-    "Counsel details can only be provided for final bill claims.",
-  LAST_WORKING_DATE_IN_FUTURE:
-    "Last working date must be today or in the past.",
-};
+// Codes of the messages in en.json under forms.claimSubmit.errors
+export const CLAIM_SUBMIT_ERROR_CODES = [
+  "MISSING_CLAIM_EVIDENCE",
+  "APPLICATION_NOT_GRANTED",
+  "MISSING_INQUEST_OUTCOMES",
+  "INQUEST_OUTCOMES_NOT_ALLOWED",
+  "MISSING_COST_TEMPLATE_FILE",
+  "COST_TEMPLATE_FILE_NOT_ALLOWED",
+  "MISSING_FINAL_BILL_DETAILS",
+  "FINAL_BILL_DETAILS_NOT_ALLOWED",
+  "MISSING_COUNSEL_DETAILS",
+  "COUNSEL_DETAILS_NOT_ALLOWED",
+  "LAST_WORKING_DATE_IN_FUTURE",
+] as const;
 
 export const CLAIM_NET_TOTAL_VALUE = 1000;
 export const CLAIM_GROSS_TOTAL_VALUE = 1200;
@@ -268,14 +244,7 @@ export const PROCEEDING_OPTIONS = [
 ];
 
 // Used only by the browser bundle, which cannot read en.json; slice 7 renders it into data attributes.
-// The server uses forms.coronersLetter.errors.FILE_TOO_LARGE, and an E2E test checks they match.
-export const CORONERS_LETTER_ERROR = {
-  FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-};
-
 export const INVALID_FILE_NAME_REGEX = /^[A-Za-z0-9.!\(\)_ \-]+$/iv;
-export const INVALID_FILE_NAME =
-  "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-";
 const BYTES_PER_KILOBYTE = 1024;
 
 export const CORONERS_LETTER_MAX_FILE_SIZE_MB = 10;
@@ -291,11 +260,6 @@ export const CORONERS_LETTER_ALLOWED_FILE_TYPES = [
   "application/pdf",
 ];
 
-// Only the browser upload script still reads this; the server messages are in en.json.
-export const CLAIM_EVIDENCE_ERROR = {
-  FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-};
-
 export const CLAIM_EVIDENCE_MAX_FILE_SIZE_MB = 10;
 
 export const CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES =
@@ -309,11 +273,6 @@ export const CLAIM_EVIDENCE_ALLOWED_FILE_TYPES = [
   "application/pdf",
 ];
 
-// Only the browser upload script still reads this; the server messages are in en.json.
-export const CLAIM_FINAL_BILL_TEMPLATE_ERROR = {
-  FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-};
-
 export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB = 10;
 
 export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES =
@@ -326,24 +285,8 @@ export const CLAIM_FINAL_BILL_TEMPLATE_ALLOWED_FILE_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
 
-export const FILE_DELETED_MESSAGE = "{filename} has been deleted successfully";
-
 // Code the inquests API returns when an uploaded spreadsheet contains macros.
 export const MACROS_NOT_ALLOWED_REJECTION_CODE = "MACROS_NOT_ALLOWED";
-
-export const CLIENT_DECLARATION_ERROR = {
-  NO_CONFIRMATION:
-    "You need to confirm the declaration to submit this application",
-};
-
-export const VALIDATE_APPLICATION_ERROR = {
-  NO_CORONERS_LETTER:
-    "A coroner's letter is required to submit this application",
-};
-
-export const OFFICE_ACCOUNTS_ERROR = {
-  NO_OFFICE_SELECTED: "Select an office",
-};
 
 // Buffer before the Entra access-token expiry at which the session is treated as expired.
 export const SESSION_EXPIRY_BUFFER_MS = 60_000;

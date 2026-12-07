@@ -2,11 +2,10 @@ import { strict as assert } from "assert";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
-import {
-  CLAIM_SUBMIT_ERROR,
-  SUBMIT_CLAIM_FALLBACK_ERROR,
-  TOTAL_CLAIM_ERROR,
-} from "#src/infrastructure/locales/constants.js";
+import { copyGroup, copy } from "#tests/unit/helpers/copy.js";
+
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
+const CLAIM_SUBMIT_ERROR = copyGroup("forms.claimSubmit.errors");
 
 describe("SubmitClaimUseCase", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
@@ -169,7 +168,11 @@ describe("SubmitClaimUseCase", () => {
           errorSummaries: { submitError: { text: string } };
         }
       ).errorSummaries,
-      { submitError: { text: SUBMIT_CLAIM_FALLBACK_ERROR } },
+      {
+        submitError: {
+          text: copy("forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK"),
+        },
+      },
     );
   });
 
@@ -242,7 +245,7 @@ describe("SubmitClaimUseCase", () => {
       );
       assert.notEqual(
         CLAIM_SUBMIT_ERROR[errorCode],
-        SUBMIT_CLAIM_FALLBACK_ERROR,
+        CLAIM_SUBMIT_ERROR.SUBMIT_CLAIM_FALLBACK,
       );
     });
   }

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "#tests/playwright/fixtures/index.js";
-import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
 import {
   continueToNextPage,
@@ -10,8 +10,8 @@ import {
   validateHeader,
 } from "../../../utils/govuk-validators.js";
 import { coronersLetterUpload } from "../../../utils/coroners-letter-upload.js";
-// Copy owned by a use case; moving it to en.json is deferred to the use-case codes ticket
-import { CLIENT_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
+
+const CLIENT_DECLARATION_ERROR = copyGroup("forms.clientDeclaration.errors");
 
 const previousPage = "/apply/check-your-answers";
 const currentPage = "/apply/confirmation/client-declaration";

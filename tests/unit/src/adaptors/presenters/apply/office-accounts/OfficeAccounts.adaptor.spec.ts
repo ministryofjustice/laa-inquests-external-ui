@@ -3,7 +3,9 @@ import type { Request, Response } from "express";
 import { stubInterface } from "ts-sinon";
 import { OfficeAccountsAdaptor } from "#src/adaptors/presenters/apply/OfficeAccounts/OfficeAccounts.adaptor.js";
 import type { GetProviderOfficesPort } from "#src/ports/source/inquests-api/GetProviderOffices.port.js";
-import { OFFICE_ACCOUNTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const OFFICE_ACCOUNTS_ERROR = copyGroup("forms.officeAccounts.errors");
 
 const PROVIDER_OFFICES = [
   {

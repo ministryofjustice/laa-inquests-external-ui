@@ -1,7 +1,13 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy, escapeRegExp, pageTitle } from "#tests/playwright/utils/copy.js";
-// The total claim messages are owned by the SubmitClaim use case, so they stay in constants for now
-import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 const TOTAL_COST = "pages.claim.totalCost";
 const zeroVatLabel = (): string => copy(`${TOTAL_COST}.poa.zeroVatTotalLabel`);
@@ -130,7 +136,9 @@ test.describe("Claim - total cost", () => {
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(page.locator("#zero-vat-total-error")).toContainText(
-      TOTAL_CLAIM_ERROR.ZERO_VAT_TOTAL_TOO_LONG,
+      copy("forms.totalClaim.errors.ZERO_VAT_TOTAL_TOO_LONG", {
+        max: MAX_MONETARY_INPUT_LENGTH,
+      }),
     );
   });
 
@@ -148,7 +156,9 @@ test.describe("Claim - total cost", () => {
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(page.locator("#net-total-error")).toContainText(
-      TOTAL_CLAIM_ERROR.NET_TOTAL_TOO_LONG,
+      copy("forms.totalClaim.errors.NET_TOTAL_TOO_LONG", {
+        max: MAX_MONETARY_INPUT_LENGTH,
+      }),
     );
   });
 

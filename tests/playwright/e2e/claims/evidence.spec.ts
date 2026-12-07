@@ -269,6 +269,21 @@ test.describe("Claim - evidence", () => {
     ).toBeVisible();
   });
 
+  test("renders the drop zone texts the upload script adds", async ({
+    page,
+  }) => {
+    const dropzone = page.locator(".moj-multi-file-upload__upload");
+
+    await expect(dropzone).toContainText(
+      copy("common.fileUpload.dropzoneHint"),
+    );
+    await expect(
+      dropzone.getByText(copy("common.fileUpload.dropzoneButton"), {
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("evidence-form");
     const continueButton = form.getByRole("button", {
@@ -518,7 +533,9 @@ test.describe("Claim - evidence", () => {
 
       await evidence.expectDeleteAnnounced(
         "first-evidence.pdf",
-        page.getByRole("button", { name: "Delete second-evidence.pdf" }),
+        page.getByRole("button", {
+          name: `${copy("common.delete")} second-evidence.pdf`,
+        }),
       );
     });
 
@@ -533,7 +550,9 @@ test.describe("Claim - evidence", () => {
 
       await evidence.expectDeleteAnnounced(
         "second-evidence.pdf",
-        page.getByRole("button", { name: "Delete first-evidence.pdf" }),
+        page.getByRole("button", {
+          name: `${copy("common.delete")} first-evidence.pdf`,
+        }),
       );
     });
 

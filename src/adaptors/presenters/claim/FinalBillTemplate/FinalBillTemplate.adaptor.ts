@@ -298,7 +298,7 @@ export class FinalBillTemplateAdaptor {
             message: { text: template.costTemplateFilename },
             fileName: template.costTemplateId,
             originalFileName: template.costTemplateFilename,
-            deleteButton: { text: "Delete" },
+            deleteButton: { text: t("common.delete") },
           },
         ];
   }

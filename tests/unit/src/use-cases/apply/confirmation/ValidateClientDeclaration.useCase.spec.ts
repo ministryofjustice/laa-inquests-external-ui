@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { ValidateClientDeclarationUseCase } from "#src/use-cases/apply/confirmation/ValidateClientDeclaration.useCase.js";
-import { CLIENT_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const CLIENT_DECLARATION_ERROR = copyGroup("forms.clientDeclaration.errors");
 
 describe("ValidateClientDeclarationUseCase", () => {
   it("returns validation failure when declaration is not confirmed", () => {
