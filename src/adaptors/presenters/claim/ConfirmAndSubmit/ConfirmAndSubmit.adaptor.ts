@@ -26,6 +26,7 @@ import {
 } from "#src/use-cases/claim/SubmitClaim.useCase.js";
 import { logger as appLogger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
+import { releaseSubmittedUploads } from "../../utils/journeyUploads.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import { formatDateISOYYYYMMDD } from "#src/utils/dateFormatter.js";
 
@@ -110,6 +111,7 @@ export class ConfirmAndSubmitAdaptor {
     });
     session.claimReferenceNumber = data?.claimReference ?? "";
     session.claimRejectionReasons = data?.rejectionReasons;
+    releaseSubmittedUploads(session, JOURNEY_TYPES.CLAIM);
     const hasRejectionReasons =
       (data?.rejectionReasons?.length ?? EMPTY_ARR_LENGTH) > EMPTY_ARR_LENGTH;
 

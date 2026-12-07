@@ -6,6 +6,8 @@ import { CLAIM_REJECTION_REASON_LABEL } from "#src/infrastructure/locales/consta
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
+import { collectPendingUploads } from "#src/adaptors/presenters/utils/journeyUploads.js";
+import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
@@ -852,6 +854,73 @@ describe("ConfirmAndSubmit adaptor", () => {
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
       assert.equal(redirectUrl, "/claim/confirmation/reject");
       assert.equal(requestStub.session.lastCompletedStepIndex, 19);
+    });
+
+    [
+      {
+        outcome: "submitted",
+        data: { claimReference: "INQC-TEST-0042" },
+      },
+      {
+        outcome: "submitted with rejection reasons",
+        data: {
+          claimReference: "INQC-TEST-0042",
+          rejectionReasons: ["MAX_POA_CLAIMS_EXCEEDED"],
+        },
+      },
+    ].forEach(({ outcome, data }) => {
+      it(`leaves no uploads to discard once the claim is ${outcome}, but keeps the claim type for the confirmation heading`, async () => {
+        submitClaimUseCase.execute.resolves({ status: "SUCCESS", data });
+        const adaptor = new ConfirmAndSubmitAdaptor(
+          formatter,
+          claimSubmitPort,
+          { submitClaim: submitClaimUseCase },
+        );
+        const responseStub = stubInterface<Response>();
+        const requestStub = stubInterface<Request>();
+        requestStub.session.claim = {
+          caseReference: "1",
+          type: "FINAL_BILL",
+          grossTotal: "1200",
+          evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
+          finalBillCostTemplate: {
+            costTemplateId: "tpl-1",
+            costTemplateFilename: "template.xlsx",
+          },
+        };
+
+        await adaptor.processForm(requestStub, responseStub);
+
+        assert.deepEqual(
+          collectPendingUploads(requestStub.session, JOURNEY_TYPES.CLAIM),
+          [],
+        );
+        assert.equal(requestStub.session.claim.type, "FINAL_BILL");
+      });
+    });
+
+    it("keeps the uploads when the submission fails validation, because the provider is still in the journey", async () => {
+      submitClaimUseCase.execute.resolves({
+        status: "VALIDATION_FAILED",
+        errorSummaries: { submitError: { text: "Something went wrong" } },
+      });
+      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
+        submitClaim: submitClaimUseCase,
+      });
+      const responseStub = stubInterface<Response>();
+      responseStub.locals = { csrfToken: "test-token" };
+      const requestStub = stubInterface<Request>();
+      requestStub.session.claim = {
+        caseReference: "1",
+        evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
+      };
+
+      await adaptor.processForm(requestStub, responseStub);
+
+      assert.deepEqual(
+        collectPendingUploads(requestStub.session, JOURNEY_TYPES.CLAIM),
+        [{ kind: "CLAIM_EVIDENCE", fileId: "ev-1" }],
+      );
     });
 
     it("re-renders the check-your-answers page with error summaries when the use case returns VALIDATION_FAILED", async () => {

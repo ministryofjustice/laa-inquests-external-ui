@@ -7,8 +7,12 @@ import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitAppli
 import { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import { v4 as uuidv4 } from "uuid";
-import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
+import {
+  APPLY_JOURNEY_SEQUENCE,
+  JOURNEY_TYPES,
+} from "#src/infrastructure/config/journeySequences.js";
 import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
+import { collectPendingUploads } from "#src/adaptors/presenters/utils/journeyUploads.js";
 
 describe("Confirmation adaptor", () => {
   let confirmationFormatter: Formatter;
@@ -845,42 +849,7 @@ describe("Confirmation adaptor", () => {
     });
 
     it("calls clearFormData on successful submission and sets applicationReferenceNumber in session after", async () => {
-      requestStub.body["client-declaration-confirmation"] = "true";
-      requestStub.session.clientFirstName = "Client";
-      requestStub.session.clientLastName = "One";
-      requestStub.session.clientLastNameAtBirth = "Birthname";
-      requestStub.session.clientDobDay = "05";
-      requestStub.session.clientDobMonth = "10";
-      requestStub.session.clientDobYear = "1989";
-      requestStub.session.clientNino = "AB123456C";
-      requestStub.session.selectedOfficeId = "001";
-      requestStub.session.providerEmail = "test@example.com";
-      requestStub.session.deceasedClientRelationship = "Spouse";
-
-      requestStub.session.deceasedFirstName = "Deceased";
-      requestStub.session.deceasedLastName = "Two";
-      requestStub.session.deceasedDateOfBirthDay = "01";
-      requestStub.session.deceasedDateOfBirthMonth = "02";
-      requestStub.session.deceasedDateOfBirthYear = "1975";
-      requestStub.session.deceasedDateOfDeathDay = "10";
-      requestStub.session.deceasedDateOfDeathMonth = "03";
-      requestStub.session.deceasedDateOfDeathYear = "2024";
-      requestStub.session.deceasedCoronerReference = "COR-123";
-      requestStub.session.deceasedFurtherInformation = "Further info";
-
-      requestStub.session.selectedProceeding = {
-        proceedingId: "IQPC",
-        proceedingName: "Death in police custody",
-        matterType: "INQUEST",
-      };
-
-      requestStub.session.selectedPublicAuthorities = [
-        {
-          publicAuthorityId: "Home Office",
-          publicAuthorityDescription: "Home Office",
-        },
-      ];
-
+      populateSubmittableApplication(requestStub);
       applySubmitPortStub.submitApplication.resolves({
         laaReference: "123",
       });
@@ -893,5 +862,62 @@ describe("Confirmation adaptor", () => {
       assert.equal(sessionHelper.clearFormData.callCount, 1);
       assert.equal(requestStub.session.applicationReferenceNumber, "123");
     });
+
+    it("leaves no uploads to discard once the application is submitted", async () => {
+      populateSubmittableApplication(requestStub);
+      applySubmitPortStub.submitApplication.resolves({
+        laaReference: "123",
+      });
+
+      await confirmationAdaptor.processClientDeclarationForm(
+        requestStub,
+        responseStub,
+      );
+
+      assert.deepEqual(
+        collectPendingUploads(requestStub.session, JOURNEY_TYPES.APPLY),
+        [],
+      );
+    });
   });
 });
+
+function populateSubmittableApplication(
+  requestStub: StubbedInstance<Request>,
+): void {
+  requestStub.body["client-declaration-confirmation"] = "true";
+  requestStub.session.clientFirstName = "Client";
+  requestStub.session.clientLastName = "One";
+  requestStub.session.clientLastNameAtBirth = "Birthname";
+  requestStub.session.clientDobDay = "05";
+  requestStub.session.clientDobMonth = "10";
+  requestStub.session.clientDobYear = "1989";
+  requestStub.session.clientNino = "AB123456C";
+  requestStub.session.selectedOfficeId = "001";
+  requestStub.session.providerEmail = "test@example.com";
+  requestStub.session.deceasedClientRelationship = "Spouse";
+
+  requestStub.session.deceasedFirstName = "Deceased";
+  requestStub.session.deceasedLastName = "Two";
+  requestStub.session.deceasedDateOfBirthDay = "01";
+  requestStub.session.deceasedDateOfBirthMonth = "02";
+  requestStub.session.deceasedDateOfBirthYear = "1975";
+  requestStub.session.deceasedDateOfDeathDay = "10";
+  requestStub.session.deceasedDateOfDeathMonth = "03";
+  requestStub.session.deceasedDateOfDeathYear = "2024";
+  requestStub.session.deceasedCoronerReference = "COR-123";
+  requestStub.session.deceasedFurtherInformation = "Further info";
+
+  requestStub.session.selectedProceeding = {
+    proceedingId: "IQPC",
+    proceedingName: "Death in police custody",
+    matterType: "INQUEST",
+  };
+
+  requestStub.session.selectedPublicAuthorities = [
+    {
+      publicAuthorityId: "Home Office",
+      publicAuthorityDescription: "Home Office",
+    },
+  ];
+}
