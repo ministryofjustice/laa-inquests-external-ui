@@ -62,6 +62,7 @@ export default [
   },
   // Use cases are application core: they must not import the concrete logger.
   // Logging belongs at the adapter/presenter boundary.
+  // regex is used because a leading "#" in a gitignore-style group pattern is treated as a comment.
   {
     files: ["src/use-cases/**/*.ts"],
     rules: {
@@ -70,11 +71,7 @@ export default [
         {
           patterns: [
             {
-              group: [
-                "#src/infrastructure/logging",
-                "#src/infrastructure/logging/*",
-                "#src/infrastructure/logging/**",
-              ],
+              regex: "^#src/infrastructure/logging(/|$)",
               message:
                 "Use cases must not import the concrete logger. Perform logging at the adapter/presenter boundary.",
             },
@@ -83,7 +80,7 @@ export default [
       ],
     },
   },
-  // regex is used because a leading "#" in a gitignore-style group pattern is treated as a comment.
+  // Flat config replaces rather than merges no-restricted-imports, so the logger pattern is repeated here.
   {
     files: ["src/use-cases/common/deleteEvidenceFiles/**/*.ts"],
     rules: {
