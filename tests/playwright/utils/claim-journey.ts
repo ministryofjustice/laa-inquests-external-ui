@@ -22,3 +22,13 @@ export async function searchAndSelectCase(
     .click();
   await page.waitForURL("**/claim/type");
 }
+
+export async function goToFinalBillTemplate(page: Page): Promise<void> {
+  await searchAndSelectCase(page, "INQ-YYY-001");
+  await page.getByLabel("Final bill").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/total-cost");
+  await page.getByLabel("Enter the total gross amount").fill("1250.50");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/claim/final-bill-template");
+}

@@ -6,6 +6,8 @@
  */
 
 import { http, HttpResponse, passthrough } from "msw";
+import { extractIsolatedUploadFileId } from "#tests/playwright/constants/mockUploads.js";
+import { recordDeletedFile } from "#tests/playwright/factories/handlers/deletedFiles.js";
 
 // This is a UUID that exists in the coroners_letter table in the dev database
 // It can be recreated by using the /applications/upload-coroners-letter endpoint in the dev environment
@@ -222,10 +224,23 @@ export const apiHandlers = [
         );
       }
 
+      const isolatedFileId =
+        uploaded instanceof File
+          ? extractIsolatedUploadFileId(uploaded.name)
+          : undefined;
+
       if (uploaded instanceof File && uploaded.name === VIRUS_FILE_NAME) {
         return HttpResponse.json(
           { errorCode: "FILE_SCAN_FOUND_VIRUS" },
           { status: 422 },
+        );
+      } else if (isolatedFileId !== undefined && uploaded instanceof File) {
+        return HttpResponse.json(
+          {
+            coronersLetterId: isolatedFileId,
+            coronersLetterFileName: uploaded.name,
+          },
+          { status: 201 },
         );
       } else {
         return HttpResponse.json(
@@ -243,7 +258,10 @@ export const apiHandlers = [
   ),
   http.delete(
     `${process.env.INQUESTS_API_URL}/applications/coroners-letter/:coronersLetterId`,
-    () => new HttpResponse(null, { status: 204 }),
+    ({ params }) => {
+      recordDeletedFile(String(params.coronersLetterId));
+      return new HttpResponse(null, { status: 204 });
+    },
   ),
 
   http.post(
@@ -283,7 +301,8 @@ export const apiHandlers = [
       const claimEvidenceId =
         claimEvidenceFileName === evidenceFileName
           ? evidenceFileId
-          : crypto.randomUUID();
+          : (extractIsolatedUploadFileId(claimEvidenceFileName) ??
+            crypto.randomUUID());
 
       return HttpResponse.json(
         {
@@ -296,7 +315,10 @@ export const apiHandlers = [
   ),
   http.delete(
     `${process.env.INQUESTS_API_URL}/claims/:claimEvidenceId`,
-    () => new HttpResponse(null, { status: 204 }),
+    ({ params }) => {
+      recordDeletedFile(String(params.claimEvidenceId));
+      return new HttpResponse(null, { status: 204 });
+    },
   ),
   http.get(
     `${process.env.INQUESTS_API_URL}/claims/:evidenceId`,

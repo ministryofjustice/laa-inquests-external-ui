@@ -5,8 +5,11 @@
  * It initializes MSW to intercept outgoing API calls and serve mock responses.
  */
 
+import { createServer } from "node:http";
 import { setupServer } from "msw/node";
 import { handlers } from "#tests/playwright/factories/handlers/index.js";
+import { wasFileDeleted } from "#tests/playwright/factories/handlers/deletedFiles.js";
+import { MOCK_INSPECTION_PORT } from "#tests/playwright/constants/mockUploads.js";
 
 // Initialize MSW before importing the app
 const mswServer = setupServer(...handlers);
@@ -23,6 +26,23 @@ mswServer.listen({
   },
 });
 console.log("🎭 MSW server started - intercepting outbound requests");
+
+// Lets Playwright specs ask whether the app deleted a file via the mock API,
+// since those calls happen server-side and are invisible to the browser.
+const DELETED_FILE_ROUTE = /^\/deleted-files\/(?<fileId>[^\/]+)$/v;
+const inspectionServer = createServer((req, res) => {
+  const fileId = DELETED_FILE_ROUTE.exec(req.url ?? "")?.groups?.fileId;
+  if (req.method !== "GET" || fileId === undefined) {
+    res.writeHead(404).end();
+    return;
+  }
+  res
+    .writeHead(200, { "Content-Type": "application/json" })
+    .end(
+      JSON.stringify({ deleted: wasFileDeleted(decodeURIComponent(fileId)) }),
+    );
+});
+inspectionServer.listen(MOCK_INSPECTION_PORT, "localhost");
 
 // Set environment variables for the Express app
 process.env.NODE_ENV = "test";
@@ -61,6 +81,7 @@ const gracefulShutdown = (signal: string): void => {
   console.log(`\n🛑 Received ${signal}, shutting down gracefully...`);
 
   mswServer.close();
+  inspectionServer.close();
   process.exit(SUCCESS_EXIT_CODE);
 };
 
