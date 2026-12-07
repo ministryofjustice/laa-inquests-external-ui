@@ -14,12 +14,14 @@ import {
   CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES,
   CORONERS_LETTER_ERROR,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
+  EMPTY_ARR_LENGTH,
   FILE_DELETED_MESSAGE,
   INVALID_FILE_NAME,
   INVALID_FILE_NAME_REGEX,
 } from "#src/infrastructure/locales/constants.js";
 import { escapeHtml } from "#src/utils/html.js";
 import { initialiseCoronersLetterUpload } from "#src/infrastructure/build/coronersLetterUpload.js";
+import { initialiseUploadContinueGuard } from "#src/infrastructure/build/uploadContinueGuard.js";
 
 const COPY_RESET_DELAY_MS = 10000;
 const DELETE_ANNOUNCEMENT_DELAY_MS = 250;
@@ -38,6 +40,30 @@ interface PendingDelete {
   button: HTMLButtonElement;
   fileName: string;
   focusTarget: HTMLElement | null;
+}
+
+interface ContinueGuardElements {
+  form: HTMLFormElement;
+  status: HTMLElement;
+  waitMessage: string;
+}
+
+function getContinueGuardElements(): ContinueGuardElements {
+  const form = document.querySelector<HTMLFormElement>(
+    "[data-upload-continue-form]",
+  );
+  const status = form?.querySelector<HTMLElement>("[data-upload-status]");
+  const waitMessage = status?.dataset.waitMessage;
+  if (
+    form === null ||
+    status === undefined ||
+    status === null ||
+    waitMessage === undefined ||
+    waitMessage === ""
+  ) {
+    throw new Error("Missing upload Continue form or waiting message");
+  }
+  return { form, status, waitMessage };
 }
 
 // Mirrors the row/error markup the widget renders for a server-rejected file, since the
@@ -104,6 +130,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
   readonly #sizeLimit: FileSizeLimit;
   readonly #clearFailedRowsOnNewAttempt: boolean;
   readonly #pendingFiles: File[] = [];
+  readonly #clearWaitingMessage: () => void;
   #pendingDeletes: PendingDelete[] = [];
   #isUploading = false;
 
@@ -111,11 +138,18 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
     root: Element,
     config: MultiFileUploadConfig,
     behaviour: MultiFileUploadBehaviour,
+    continueGuard: ContinueGuardElements,
   ) {
     super(root, config);
     const { sizeLimit, clearFailedRowsOnNewAttempt } = behaviour;
     this.#sizeLimit = sizeLimit;
     this.#clearFailedRowsOnNewAttempt = clearFailedRowsOnNewAttempt;
+    this.#clearWaitingMessage = initialiseUploadContinueGuard(
+      continueGuard.form,
+      continueGuard.status,
+      continueGuard.waitMessage,
+      () => this.#isUploading || this.#pendingFiles.length > EMPTY_ARR_LENGTH,
+    );
 
     // Detect upload completion by wrapping the widget's own exit/error hooks, which fire once the
     // XHR resolves. The base class populates these hooks with no-ops, so wrapping is safe.
@@ -206,6 +240,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
 
     const file = this.#pendingFiles.shift();
     if (file === undefined) {
+      this.#clearWaitingMessage();
       return;
     }
 
@@ -387,6 +422,7 @@ function initialiseMultiFileUpload(): void {
         },
       },
       behaviour,
+      getContinueGuardElements(),
     );
   }
 }

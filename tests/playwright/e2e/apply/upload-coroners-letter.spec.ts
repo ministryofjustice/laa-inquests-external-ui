@@ -121,6 +121,81 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     ).toBeVisible();
   });
 
+  test("prevents Continue while a coroner's letter is uploading", async ({
+    page,
+  }) => {
+    const uploadStarted = Promise.withResolvers<void>();
+    const releaseUpload = Promise.withResolvers<void>();
+    await page.route(
+      "**/apply/upload-coroners-letter/upload",
+      async (route) => {
+        uploadStarted.resolve();
+        await releaseUpload.promise;
+        await route.continue();
+      },
+    );
+
+    const form = page.getByTestId("upload-coroners-letter-form");
+    const continueButton = form.getByRole("button", { name: "Continue" });
+    const observedState = Promise.withResolvers<{
+      disabled: boolean;
+      submitted: boolean;
+    }>();
+    await page.exposeFunction(
+      "reportPendingCoronersLetterState",
+      (state: { disabled: boolean; submitted: boolean }) => {
+        observedState.resolve(state);
+      },
+    );
+    await page.evaluate(() => {
+      const input = document.querySelector<HTMLInputElement>(
+        'input[type="file"][name="documents"]',
+      );
+      input?.addEventListener("change", () => {
+        const form = document.querySelector<HTMLFormElement>(
+          '[data-testid="upload-coroners-letter-form"]',
+        );
+        const button = form?.querySelector<HTMLButtonElement>(
+          'button[type="submit"]',
+        );
+        const submitted = form?.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        );
+        Reflect.apply(
+          Reflect.get(window, "reportPendingCoronersLetterState"),
+          window,
+          [{ disabled: button?.disabled, submitted }],
+        );
+      });
+    });
+
+    try {
+      const selection = page.setInputFiles(
+        'input[type="file"][name="documents"]',
+        {
+          name: "test-coroners-letter.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from("coroners letter content"),
+        },
+      );
+      await uploadStarted.promise;
+      expect(await observedState.promise).toEqual({
+        disabled: true,
+        submitted: false,
+      });
+
+      releaseUpload.resolve();
+      await selection;
+      await expect(page.getByTestId("uploaded-coroners-letter")).toBeVisible();
+      await expect(page).toHaveURL("/apply/upload-coroners-letter");
+      await expect(continueButton).toBeEnabled();
+      await continueButton.click();
+      await expect(page).toHaveURL("/apply/check-your-answers");
+    } finally {
+      releaseUpload.resolve();
+    }
+  });
+
   test("uploads on file selection and only proceeds when Continue is clicked", async ({
     page,
   }) => {
