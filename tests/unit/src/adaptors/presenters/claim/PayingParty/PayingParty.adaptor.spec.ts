@@ -4,7 +4,9 @@ import type { Request, Response } from "express";
 import { PayingPartyAdaptor } from "#src/adaptors/presenters/claim/PayingParty/PayingParty.adaptor.js";
 import { PayingPartyValidator } from "#src/adaptors/presenters/claim/PayingParty/PayingParty.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { PAYING_PARTY_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const PAYING_PARTY_ERROR = copyGroup("forms.payingParty.errors");
 
 describe("PayingParty adaptor", () => {
   describe("renderForm", () => {

@@ -1,4 +1,4 @@
-import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 
 export interface LastWorkingDateFormData {
@@ -24,13 +24,18 @@ export class LastWorkingDateValidator extends FormValidator {
     } = formBody;
 
     const errorMessage = this.validateDateInput(day, month, year, {
-      missing: LAST_WORKING_DATE_ERROR.MISSING_LAST_WORKING_DATE,
-      nonNumeric: LAST_WORKING_DATE_ERROR.NON_NUMERIC_LAST_WORKING_DATE,
-      notWholeNumber:
-        LAST_WORKING_DATE_ERROR.NOT_WHOLE_NUMBER_LAST_WORKING_DATE,
-      invalidYear: LAST_WORKING_DATE_ERROR.INVALID_YEAR_LAST_WORKING_DATE,
-      invalidDate: LAST_WORKING_DATE_ERROR.INVALID_LAST_WORKING_DATE,
-      futureDate: LAST_WORKING_DATE_ERROR.FUTURE_LAST_WORKING_DATE,
+      missing: t("forms.lastWorkingDate.errors.MISSING_LAST_WORKING_DATE"),
+      nonNumeric: t(
+        "forms.lastWorkingDate.errors.NON_NUMERIC_LAST_WORKING_DATE",
+      ),
+      notWholeNumber: t(
+        "forms.lastWorkingDate.errors.NOT_WHOLE_NUMBER_LAST_WORKING_DATE",
+      ),
+      invalidYear: t(
+        "forms.lastWorkingDate.errors.INVALID_YEAR_LAST_WORKING_DATE",
+      ),
+      invalidDate: t("forms.lastWorkingDate.errors.INVALID_LAST_WORKING_DATE"),
+      futureDate: t("forms.lastWorkingDate.errors.FUTURE_LAST_WORKING_DATE"),
     });
 
     if (typeof errorMessage === "string") {

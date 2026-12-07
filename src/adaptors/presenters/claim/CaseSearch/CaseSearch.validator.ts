@@ -1,10 +1,10 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
 import {
   CASE_REFERENCE_MAX_CHARACTER_LENGTH,
-  CASE_SEARCH_ERROR,
   CONTROL_CHARACTERS_REGEX,
 } from "#src/infrastructure/locales/constants.js";
 import { normaliseFreeText } from "#src/utils/textRules.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface CaseSearchError {
   caseReferenceInputError?: { text: string };
@@ -29,17 +29,20 @@ export class CaseSearchValidator extends FormValidator {
     // results. The length is counted on the value as sent, because the API caps it as received.
     if (normaliseFreeText(caseReference) === "") {
       errorSummaries.caseReferenceInputError = {
-        text: CASE_SEARCH_ERROR.MISSING_CASE_REFERENCE,
+        text: t("forms.caseSearch.errors.MISSING_CASE_REFERENCE"),
       };
     } else if (CONTROL_CHARACTERS_REGEX.test(caseReference)) {
       errorSummaries.caseReferenceInputError = {
-        text: CASE_SEARCH_ERROR.CASE_REFERENCE_INVALID_CHARACTERS,
+        text: t("forms.caseSearch.errors.CASE_REFERENCE_INVALID_CHARACTERS"),
       };
     } else if (
       this.exceedsMaxLength(caseReference, CASE_REFERENCE_MAX_CHARACTER_LENGTH)
     ) {
       errorSummaries.caseReferenceInputError = {
-        text: CASE_SEARCH_ERROR.CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
+        text: t(
+          "forms.caseSearch.errors.CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: CASE_REFERENCE_MAX_CHARACTER_LENGTH },
+        ),
       };
     }
 

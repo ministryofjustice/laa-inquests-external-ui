@@ -3,7 +3,7 @@
 {% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
 {% from "moj/components/multi-file-upload/macro.njk" import mojMultiFileUpload %}
 {%- from "govuk/components/error-summary/macro.njk" import govukErrorSummary -%}
-{% set pageHeading = "Upload claim cost template" %}
+{% set pageHeading = t("pages.claim.finalBillTemplate.heading") %}
 {% set pageTitle = pageHeading %}
 
 
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-two-thirds">
     {% if errorSummaries and errorSummaries.templateError %}
           {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [{
               text: errorSummaries.templateError.text,
               href: "#documents"
@@ -23,18 +23,18 @@
         {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
-        
+        {%- set guidanceLinkHtml -%}<a class="govuk-link" href="#">{{ t("pages.claim.upload.guidanceLinkText") }}</a>{%- endset %}
 
-        <p class="govuk-body">Provide us with a breakdown of all the line items associated with. this case.</p>
+        <p class="govuk-body">{{ t("pages.claim.finalBillTemplate.breakdown") }}</p>
 
-        <p class="govuk-body">You must use the LAA cost claim evidence template for Inquest final bills. Final bills submitted which don't use this template will be rejected.</p>
+        <p class="govuk-body">{{ t("pages.claim.finalBillTemplate.mustUseTemplate") }}</p>
 
-        <p class="govuk-body">For more information on how to complete the template, please read <a class="govuk-link" href="#">How to complete the LAA cost claim template and submit evidence</a> page.</p>
+        <p class="govuk-body">{{ t("pages.claim.finalBillTemplate.moreInfo", { link: guidanceLinkHtml }) | safe }}</p>
 
-        <p class="govuk-body">You can upload:</p>
+        <p class="govuk-body">{{ t("pages.claim.upload.canUpload") }}</p>
         <ul class="govuk-list govuk-list--bullet">
-          <li>.xlsx</li>
-          <li>10mb max</li>
+          <li>{{ t("pages.claim.finalBillTemplate.fileTypes") }}</li>
+          <li>{{ t("pages.claim.upload.maxSize", { maxSize: limits.claimFinalBillTemplateMaxFileSizeMb }) }}</li>
         </ul>
 
         <form action="/claim/final-bill-template/upload" method="post" enctype="multipart/form-data">
@@ -47,7 +47,7 @@
               name: "documents",
               classes: "moj-multi-file-upload__input",
               label: {
-                text: "Upload new files",
+                text: t("pages.claim.upload.uploadNewFiles"),
                 classes: "govuk-label--m"
               },
               attributes: { accept: ".xlsx" },
@@ -55,14 +55,14 @@
             }) }}
 
             {{ govukButton({
-              text: "Upload file",
+              text: t("pages.claim.upload.uploadFileButton"),
               classes: "govuk-button--secondary moj-multi-file-upload__button"
             }) }}
           {% endset %}
 
             {{ mojMultiFileUpload({
               uploadedFiles: {
-              heading: { text: "Uploaded files" },
+              heading: { text: t("pages.claim.upload.uploadedFiles") },
               items: uploadedFiles
             },
             uploadHtml: uploadHtml
@@ -73,7 +73,7 @@
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <p class="govuk-body" data-upload-status data-wait-message="{{ t('common.uploadInProgress') }}" role="status" aria-live="polite"></p>
           {{ govukButton({
-            text: "Continue",
+            text: t("common.continue"),
             type: "submit"
           }) }}
         </form>

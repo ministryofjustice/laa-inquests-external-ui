@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { COUNSEL_PAY_CONFIRMATION_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface CounselPayConfirmationError {
   counselPayConfirmationInputError?: { text: string };
@@ -18,7 +18,7 @@ export class CounselPayConfirmationValidator extends FormValidator {
 
     if (counselBillsPaid !== "true") {
       errorSummaries.counselPayConfirmationInputError = {
-        text: COUNSEL_PAY_CONFIRMATION_ERROR.MISSING_CONFIRMATION,
+        text: t("forms.counselPayConfirmation.errors.MISSING_CONFIRMATION"),
       };
     }
 

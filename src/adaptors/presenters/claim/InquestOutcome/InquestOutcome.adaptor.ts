@@ -1,9 +1,7 @@
 import type { Request, Response } from "express";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
-import {
-  EMPTY_ARR_LENGTH,
-  INQUEST_OUTCOME_OPTIONS,
-} from "#src/infrastructure/locales/constants.js";
+import { EMPTY_ARR_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { Formatter } from "#src/utils/Formatter.js";
 import type {
   InquestOutcomeError,
   InquestOutcomeFormData,
@@ -16,13 +14,16 @@ import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 export class InquestOutcomeAdaptor {
   formValidator: InquestOutcomeValidator;
   navigationHelper: ClaimNavigationHelper;
+  formatter: Formatter;
 
   constructor(
     formValidator: InquestOutcomeValidator,
     navigationHelper: ClaimNavigationHelper = new ClaimNavigationHelper(),
+    formatter: Formatter = new Formatter(),
   ) {
     this.formValidator = formValidator;
     this.navigationHelper = navigationHelper;
+    this.formatter = formatter;
   }
 
   renderForm(req: Request, res: Response): void {
@@ -40,12 +41,8 @@ export class InquestOutcomeAdaptor {
         req,
         "/claim/last-working-date",
       ),
-      outcomeOptions: INQUEST_OUTCOME_OPTIONS.map((option) => ({
-        value: option.value,
-        text: option.text,
-        hint: { text: option.hint },
-        checked: selectedOutcomes.includes(option.value),
-      })),
+      outcomeOptions:
+        this.formatter.formatInquestOutcomeOptions(selectedOutcomes),
     });
   }
 
@@ -67,12 +64,7 @@ export class InquestOutcomeAdaptor {
           req,
           "/claim/last-working-date",
         ),
-        outcomeOptions: INQUEST_OUTCOME_OPTIONS.map((option) => ({
-          value: option.value,
-          text: option.text,
-          hint: { text: option.hint },
-          checked: false,
-        })),
+        outcomeOptions: this.formatter.formatInquestOutcomeOptions([]),
         errorSummaries,
       });
       return;

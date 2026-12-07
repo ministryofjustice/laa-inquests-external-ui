@@ -1,10 +1,11 @@
 import {
   CLAIM_EVIDENCE_ALLOWED_FILE_TYPES,
-  CLAIM_EVIDENCE_ERROR,
   CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
+  CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
   CLAIM_EVIDENCE_TOO_SMALL_FILE_SIZE_BYTES,
   EMPTY_ARR_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 import { validateUploadedFile } from "#src/adaptors/presenters/claim/common/fileUploadValidator.utils.js";
 
@@ -22,7 +23,7 @@ export class UploadEvidenceValidator extends FormValidator {
     ) {
       return {
         evidenceError: {
-          text: CLAIM_EVIDENCE_ERROR.MINIMUM_ONE_FILE_REQUIRED,
+          text: t("forms.claimEvidence.errors.MINIMUM_ONE_FILE_REQUIRED"),
         },
       };
     }
@@ -35,7 +36,7 @@ export class UploadEvidenceValidator extends FormValidator {
   ): Partial<UploadEvidenceError> {
     if (fileInput === undefined) {
       return {
-        evidenceError: { text: CLAIM_EVIDENCE_ERROR.NO_FILE_CHOSEN },
+        evidenceError: { text: t("forms.claimEvidence.errors.NO_FILE_CHOSEN") },
       };
     }
 
@@ -43,9 +44,15 @@ export class UploadEvidenceValidator extends FormValidator {
       allowedFileTypes: CLAIM_EVIDENCE_ALLOWED_FILE_TYPES,
       maxFileSizeBytes: CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
       emptyFileSizeBytes: CLAIM_EVIDENCE_TOO_SMALL_FILE_SIZE_BYTES,
-      invalidFileTypeMessage: CLAIM_EVIDENCE_ERROR.INVALID_FILE_TYPE,
-      fileTooLargeMessage: CLAIM_EVIDENCE_ERROR.FILE_TOO_LARGE,
-      fileIsEmptyMessage: CLAIM_EVIDENCE_ERROR.FILE_IS_EMPTY,
+      invalidFileTypeMessage: (filename) =>
+        t("forms.claimEvidence.errors.INVALID_FILE_TYPE", { filename }),
+      fileTooLargeMessage: (filename) =>
+        t("forms.claimEvidence.errors.FILE_TOO_LARGE", {
+          filename,
+          maxSize: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
+        }),
+      fileIsEmptyMessage: (filename) =>
+        t("forms.claimEvidence.errors.FILE_IS_EMPTY", { filename }),
     });
     return errorText === undefined
       ? {}

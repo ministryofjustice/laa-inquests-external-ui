@@ -1,8 +1,6 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import {
-  EMPTY_ARR_LENGTH,
-  INQUEST_OUTCOME_ERROR,
-} from "#src/infrastructure/locales/constants.js";
+import { EMPTY_ARR_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface InquestOutcomeError {
   inquestOutcomeInputError?: { text: string };
@@ -25,7 +23,7 @@ export class InquestOutcomeValidator extends FormValidator {
 
     if (!hasSelection) {
       errorSummaries.inquestOutcomeInputError = {
-        text: INQUEST_OUTCOME_ERROR.MISSING_SELECTION,
+        text: t("forms.inquestOutcome.errors.MISSING_SELECTION"),
       };
     }
 

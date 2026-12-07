@@ -12,7 +12,7 @@
     <div class="govuk-grid-column-full">
       {% if errorSummaries and errorSummaries.selectionError %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [{ text: errorSummaries.selectionError.text }]
         }) }}
       {% endif %}
@@ -22,12 +22,12 @@
       <table class="govuk-table">
         <thead class="govuk-table__head">
           <tr class="govuk-table__row">
-            <th scope="col" class="govuk-table__header">Reference</th>
-            <th scope="col" class="govuk-table__header">Client's name</th>
-            <th scope="col" class="govuk-table__header">Date of birth</th>
-            <th scope="col" class="govuk-table__header">Date submitted</th>
-            <th scope="col" class="govuk-table__header">Firm name<br>and number</th>
-            <th scope="col" class="govuk-table__header">Status</th>
+            <th scope="col" class="govuk-table__header">{{ t("pages.claim.caseSearch.results.columns.reference") }}</th>
+            <th scope="col" class="govuk-table__header">{{ t("pages.claim.caseSearch.results.columns.clientName") }}</th>
+            <th scope="col" class="govuk-table__header">{{ t("pages.claim.caseSearch.results.columns.dateOfBirth") }}</th>
+            <th scope="col" class="govuk-table__header">{{ t("pages.claim.caseSearch.results.columns.dateSubmitted") }}</th>
+            <th scope="col" class="govuk-table__header">{{ t("pages.claim.caseSearch.results.columns.firmNameAndNumber") }}</th>
+            <th scope="col" class="govuk-table__header">{{ t("pages.claim.caseSearch.results.columns.status") }}</th>
           </tr>
         </thead>
         <tbody class="govuk-table__body">
@@ -44,9 +44,9 @@
         </tbody>
       </table>
       {% else %}
-      <p class="govuk-body" data-testid="no-results-message">There are no results that match the search criteria</p>
+      <p class="govuk-body" data-testid="no-results-message">{{ t("pages.claim.caseSearch.results.noResults") }}</p>
       {{ govukButton({
-        text: "Refine your search",
+        text: t("pages.claim.caseSearch.results.refineSearch"),
         href: "/claim/search"
       }) }}
       {% endif %}

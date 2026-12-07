@@ -1,5 +1,3 @@
-/* eslint-disable max-lines -- Want to keep constants in singular location. */
-
 export const MAX_CHARACTER_LENGTH = 100;
 export const MAX_MONETARY_INPUT_LENGTH = 35;
 
@@ -13,51 +11,18 @@ export const BEFORE_YOU_START_DECLARATION_ERROR =
 
 export const CASE_REFERENCE_MAX_CHARACTER_LENGTH = 50;
 
-export const CASE_SEARCH_ERROR = {
-  MISSING_CASE_REFERENCE: "Case reference is required",
-  CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Case reference must be 50 characters or less",
-  CASE_REFERENCE_INVALID_CHARACTERS:
-    "Case reference must not contain line breaks or control characters",
-  NO_RESULTS: "There are no results that match the search criteria",
-  SELECTION_FAILED:
-    "There was a problem selecting the case. Select the case again.",
-};
-
-export const PAYING_PARTY_ERROR = {
-  MISSING_PAYING_PARTY: "Enter the name of the paying party",
-  PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH:
-    "Paying party must be 100 characters or less",
-  INVALID_PAYING_PARTY_CHARACTERS:
-    "Paying party must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-};
-
-export const CLAIM_TYPE_ERROR = {
-  MISSING_CLAIM_TYPE: "Please select a claim type",
-  MISSING_CLAIM_SUBTYPE: "Please select a Payment on Account claim type",
-};
-
-export const COUNSEL_NUMBER_ERROR = {
-  MISSING_COUNSEL_NUMBER:
-    "Select how many counsel were instructed on this case",
-};
-
-export const COUNSEL_PAY_CONFIRMATION_ERROR = {
-  MISSING_CONFIRMATION: "Confirm that all counsel bills have been paid",
-};
-
 export const COUNSEL_NUMBER_ZERO = "0";
 
 export const CHECK_YOUR_ANSWERS_ORIGIN = "check-your-answers";
 
-export const COUNSEL_NUMBER_OPTIONS = [
-  { value: "0", text: "0" },
-  { value: "1", text: "1" },
-  { value: "2", text: "2" },
-  { value: "3", text: "3" },
-  { value: "4", text: "4" },
-  { value: "5", text: "5" },
-  { value: "6_OR_MORE", text: "6 or more" },
+export const COUNSEL_NUMBER_VALUES = [
+  "0",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6_OR_MORE",
 ] as const;
 
 export const TOTAL_CLAIM_ERROR = {
@@ -96,22 +61,11 @@ export const CLAIM_TYPE_VALUE = {
 export const BLOCKING_CLAIM_TYPES = ["FINAL_BILL", "NIL_BILL"] as const;
 export const BLOCKING_CLAIM_STATUSES = ["SUBMITTED", "PAY_IN_FULL"] as const;
 
-export const CLAIM_TYPE_LABEL: Record<string, string> = {
-  PAYMENT_ON_ACCOUNT: "Payment on account (POA)",
-  NIL_BILL: "Nil bill",
-  FINAL_BILL: "Final bill",
-};
-
-export const CLAIM_TYPE_HEADING_LABEL: Record<string, string> = {
-  PAYMENT_ON_ACCOUNT: "Payment on account",
-  FINAL_BILL: "Final bill",
-};
-
-export const CLAIM_SUBTYPE_LABEL: Record<string, string> = {
-  PROFIT_COST: "Profit cost",
-  EXPERT_COST: "Expert cost",
-  NON_EXPERT_DISBURSEMENT: "Non-expert disbursement",
-};
+export const CLAIM_SUBTYPE_VALUES = [
+  "PROFIT_COST",
+  "EXPERT_COST",
+  "NON_EXPERT_DISBURSEMENT",
+] as const;
 
 export const CLAIM_REJECTION_REASON_CODES = [
   "MAX_POA_CLAIMS_EXCEEDED",
@@ -122,17 +76,6 @@ export const CLAIM_REJECTION_REASON_CODES = [
 
 export type ClaimRejectionReasonCode =
   (typeof CLAIM_REJECTION_REASON_CODES)[number];
-
-export const CLAIM_REJECTION_REASON_LABEL: Record<
-  ClaimRejectionReasonCode,
-  string
-> = {
-  MAX_POA_CLAIMS_EXCEEDED: "Maximum number of POAs exceeded",
-  CLAIM_EXCEEDS_SUBSTANTIVE_COST_LIMIT: "Claim exceeds cost limit",
-  APPLICATION_CLAIMS_EXCEED_COST_LIMIT: "Aggregate cost limit exceeded",
-  PROFIT_COST_POA_CLAIM_SUBMITTED_TOO_EARLY:
-    "Submitted too early, claim is less than 3 calendar months after certificate was issued",
-};
 
 export const SUBMIT_CLAIM_FALLBACK_ERROR =
   "Your claim could not be submitted. Please check your answers and try again.";
@@ -253,62 +196,11 @@ export const CORRESPONDENCE_RECIPIENT_TYPE = {
   ORGANISATION: "ORGANISATION",
 } as const;
 
-export const LAST_WORKING_DATE_ERROR = {
-  MISSING_LAST_WORKING_DATE: "Enter the last working date",
-  NON_NUMERIC_LAST_WORKING_DATE:
-    "Enter the last working date in the format expected",
-  NOT_WHOLE_NUMBER_LAST_WORKING_DATE:
-    "Last working date must be made up of whole numbers",
-  INVALID_YEAR_LAST_WORKING_DATE:
-    "Year of last working date must include 4 numbers",
-  INVALID_LAST_WORKING_DATE: "Enter a valid last working date",
-  FUTURE_LAST_WORKING_DATE: "Last working date must be today or in the past",
-};
-
-export const INQUEST_OUTCOME_ERROR = {
-  MISSING_SELECTION: "You must select at least one inquest outcome",
-};
-
-export const FUNDING_POST_INQUEST_ERROR = {
-  MISSING_SELECTION:
-    "Select whether the matter has progressed to alternate funding post-inquest",
-};
-
-export const RECOVERY_COST_ERROR = {
-  MISSING_SELECTION: "Select whether the recovery cost has been made",
-};
-
 export const RECOVERY_COST_VALUE = {
   YES: "YES",
   NO: "NO",
   DONT_KNOW: "DONT_KNOW",
 } as const;
-
-export const FINANCIAL_RECOVERY_COSTS_ERROR = {
-  COSTS_TOO_LONG: "Costs must be 35 characters or fewer",
-  DAMAGES_TOO_LONG: "Damages must be 35 characters or fewer",
-  INTEREST_TOO_LONG: "Interest must be 35 characters or fewer",
-  PREVIOUS_PRE_CERTIFICATE_COSTS_TOO_LONG:
-    "Previous pre-certificate costs must be 35 characters or fewer",
-  MISSING_COSTS: "Enter the costs",
-  INVALID_COSTS: "Costs must be a valid amount with up to 2 decimal places",
-  MISSING_DAMAGES: "Enter the damages",
-  INVALID_DAMAGES: "Damages must be a valid amount with up to 2 decimal places",
-  MISSING_INTEREST: "Enter the interest",
-  INVALID_INTEREST:
-    "Interest must be a valid amount with up to 2 decimal places",
-  MISSING_PREVIOUS_PRE_CERTIFICATE_COSTS:
-    "Enter the previous pre-certificate costs",
-  INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS:
-    "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
-};
-
-export const PRE_CERTIFICATE_COSTS_ERROR = {
-  TOO_LONG: "Pre-certificate costs must be 35 characters or fewer",
-  MISSING: "Enter the previous pre-certificate costs",
-  INVALID:
-    "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
-};
 
 export const FUNDING_POST_INQUEST_VALUE = {
   YES: "YES",
@@ -316,73 +208,20 @@ export const FUNDING_POST_INQUEST_VALUE = {
   DONT_KNOW: "DONT_KNOW",
 } as const;
 
-export const FUNDING_POST_INQUEST_OPTIONS = [
-  { value: "YES", text: "Yes" },
-  { value: "NO", text: "No" },
-  { value: "DONT_KNOW", text: "Don't know" },
+export const INQUEST_OUTCOME_VALUES = [
+  "ACCIDENT_OR_MISADVENTURE",
+  "ALCOHOL_OR_DRUGS_RELATED",
+  "INDUSTRIAL_DISEASE",
+  "NARRATIVE_CONCLUSION",
+  "NATURAL_CAUSES",
+  "OPEN_CONCLUSION",
+  "ROAD_TRAFFIC_COLLISION",
+  "STILLBIRTH",
+  "SUICIDE",
+  "UNLAWFUL_OR_LAWFUL_KILLING",
 ] as const;
 
-export const RECOVERY_COST_OPTIONS = [
-  { value: "YES", text: "Yes" },
-  { value: "NO", text: "No" },
-  { value: "DONT_KNOW", text: "Don't know" },
-] as const;
-
-export const INQUEST_OUTCOME_OPTIONS = [
-  {
-    value: "ACCIDENT_OR_MISADVENTURE",
-    text: "Accident or misadventure",
-    hint: "An unintended or unexpected outcome, with misadventure occasionally involving a deliberate risk that unfortunately turned fatal.",
-  },
-  {
-    value: "ALCOHOL_OR_DRUGS_RELATED",
-    text: "Alcohol or drugs related",
-    hint: "Alcohol, drugs or both has been the ultimate cause of death.",
-  },
-  {
-    value: "INDUSTRIAL_DISEASE",
-    text: "Industrial disease",
-    hint: "Death resulting from an illness contracted at work.",
-  },
-  {
-    value: "NARRATIVE_CONCLUSION",
-    text: "Narrative conclusion",
-    hint: "A number of words that make up a brief factual statement of how the deceased came by their death.",
-  },
-  {
-    value: "NATURAL_CAUSES",
-    text: "Natural causes",
-    hint: "Death without outside triggers or suspicious circumstances.",
-  },
-  {
-    value: "OPEN_CONCLUSION",
-    text: "Open conclusion",
-    hint: "Used when there is insufficient evidence to safely conclude any other specific outcome.",
-  },
-  {
-    value: "ROAD_TRAFFIC_COLLISION",
-    text: "Road traffic collision",
-    hint: "Deaths that arise from collisions involving vehicles on a public road from other accidental events involving vehicles.",
-  },
-  {
-    value: "STILLBIRTH",
-    text: "Stillbirth",
-    hint: "The death of a baby before or during birth after a defined number of weeks of pregnancy.",
-  },
-  {
-    value: "SUICIDE",
-    text: "Suicide",
-    hint: "A conclusion confirming an individual or their actions deliberately ended their own life.",
-  },
-  {
-    value: "UNLAWFUL_OR_LAWFUL_KILLING",
-    text: "Unlawful or lawful killing",
-    hint: "Findings of homicide (such as murder or manslaughter) or justifiable deaths (such as lawful self-defense).",
-  },
-] as const;
-
-export type InquestOutcomeValue =
-  (typeof INQUEST_OUTCOME_OPTIONS)[number]["value"];
+export type InquestOutcomeValue = (typeof INQUEST_OUTCOME_VALUES)[number];
 
 // Anchored at both ends, ASCII only and with spaces only between the blocks, as in the API.
 // `i` with `v` would otherwise let "ſ" pass as "s". At most 3 spaces per gap keeps a value
@@ -452,16 +291,15 @@ export const CORONERS_LETTER_ALLOWED_FILE_TYPES = [
   "application/pdf",
 ];
 
+// Only the browser upload script still reads this; the server messages are in en.json.
 export const CLAIM_EVIDENCE_ERROR = {
-  NO_FILE_CHOSEN: "Select a file",
-  MINIMUM_ONE_FILE_REQUIRED: "Minimum of one evidence file required",
   FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-  FILE_IS_EMPTY: "{filename} is empty",
-  INVALID_FILE_TYPE: "{filename} must be a JPG, PNG, BMP or PDF",
-  FILE_SCAN_FOUND_VIRUS: "{filename} contains a virus",
 };
 
-export const CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES = 10485760; // 10 * 1024 * 1024 (10MB)
+export const CLAIM_EVIDENCE_MAX_FILE_SIZE_MB = 10;
+
+export const CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES =
+  CLAIM_EVIDENCE_MAX_FILE_SIZE_MB * BYTES_PER_KILOBYTE * BYTES_PER_KILOBYTE;
 export const CLAIM_EVIDENCE_TOO_SMALL_FILE_SIZE_BYTES = 0;
 
 export const CLAIM_EVIDENCE_ALLOWED_FILE_TYPES = [
@@ -471,19 +309,17 @@ export const CLAIM_EVIDENCE_ALLOWED_FILE_TYPES = [
   "application/pdf",
 ];
 
+// Only the browser upload script still reads this; the server messages are in en.json.
 export const CLAIM_FINAL_BILL_TEMPLATE_ERROR = {
-  NO_FILE_CHOSEN: "Select a file",
-  FILE_REQUIRED: "Upload the LAA cost claim evidence template",
   FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-  FILE_IS_EMPTY: "{filename} is empty",
-  INVALID_FILE_TYPE: "{filename} must be a valid .xlsx file",
-  FILE_SCAN_FOUND_VIRUS: "{filename} contains a virus",
-  MACROS_NOT_ALLOWED: "{filename} must not contain macros",
-  ONLY_ONE_FILE_ALLOWED:
-    "You can only upload one file. Delete the existing file before uploading a new one",
 };
 
-export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES = 10485760; // 10 * 1024 * 1024 (10MB)
+export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB = 10;
+
+export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES =
+  CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB *
+  BYTES_PER_KILOBYTE *
+  BYTES_PER_KILOBYTE;
 export const CLAIM_FINAL_BILL_TEMPLATE_TOO_SMALL_FILE_SIZE_BYTES = 0;
 
 export const CLAIM_FINAL_BILL_TEMPLATE_ALLOWED_FILE_TYPES = [

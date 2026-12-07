@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { CLAIM_TYPE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface ClaimTypeError {
   claimTypeInputError?: { text: string };
@@ -26,7 +26,7 @@ export class ClaimTypeValidator extends FormValidator {
 
     if (typeof claimType !== "string") {
       errorSummaries.claimTypeInputError = {
-        text: CLAIM_TYPE_ERROR.MISSING_CLAIM_TYPE,
+        text: t("forms.claimType.errors.MISSING_CLAIM_TYPE"),
       };
     }
 
@@ -41,7 +41,7 @@ export class ClaimTypeValidator extends FormValidator {
 
     if (typeof claimSubtype !== "string") {
       errorSummaries.claimSubtypeInputError = {
-        text: CLAIM_TYPE_ERROR.MISSING_CLAIM_SUBTYPE,
+        text: t("forms.claimType.errors.MISSING_CLAIM_SUBTYPE"),
       };
     }
 

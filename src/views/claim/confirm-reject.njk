@@ -1,7 +1,7 @@
 {% extends "base.njk" %}
 {% from "govuk/components/panel/macro.njk" import govukPanel %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% set pageHeading = claimTypeHeading ~ " claim has been rejected" %}
+{% set pageHeading = t("pages.claim.confirmReject.heading", { claimType: claimTypeHeading }) %}
 {% set pageTitle = pageHeading %}
 
 {% block content %}
@@ -13,22 +13,22 @@
       classes: "app-panel--rejected"
     }) }}
     <div class="govuk-grid-column-two-thirds">
-      <h2 class="govuk-heading-l govuk-!-padding-top-5">Your claim has been rejected because:</h2>
+      <h2 class="govuk-heading-l govuk-!-padding-top-5">{{ t("pages.claim.confirmReject.reasonsHeading") }}</h2>
       <ul class="govuk-list govuk-list--bullet">
         {% for reason in rejectionReasonDescriptions %}
           <li>{{ reason }}</li>
         {% endfor %}
       </ul>
 
-      <h2 class="govuk-heading-l">What happens next</h2>
+      <h2 class="govuk-heading-l">{{ t("pages.claim.confirmReject.whatHappensNextHeading") }}</h2>
       <p class="govuk-body">
-        You cannot go back and edit your claim.
+        {{ t("pages.claim.confirmReject.cannotEdit") }}
       </p>
       <p class="govuk-body">
-        You need to make a new claim.
+        {{ t("pages.claim.confirmReject.makeNew") }}
       </p>
       {{ govukButton({
-        text: "Make a new claim",
+        text: t("pages.claim.confirmReject.newClaimButton"),
         href: "/claim",
         classes: "govuk-!-margin-top-4"
       }) }}
