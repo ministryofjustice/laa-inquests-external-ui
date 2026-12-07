@@ -29,6 +29,8 @@ All user-facing copy lives in `src/infrastructure/locales/en.json`: page text, h
 - Presenters, validators and formatters (inbound adapter layer): import `t` from the project's `i18nLoader` and call it when rendering or validating, never at module load (`const MSG = t(...)` at top level), so a request-scoped translator can be swapped in later.
 - Use cases and the domain return stable codes (e.g. `NO_OFFICE_SELECTED`), not copy, and do not import `locales/constants` or `en.json`. The presenter or validator maps the code to `t("forms.<form>.errors.<CODE>")` and builds `errorSummaries`.
 - Client-side JS holds no copy. Render strings into `data-*` attributes from `t()` in the template.
+- For messages the script fills in (e.g. a filename), render the sentence with the placeholder kept: `t("...", { filename: "{filename}" })`. The script only does the substitution. Text supplied by third-party widgets (MoJ multi-file upload, GOV.UK file upload) is passed through their config or macro parameters.
+- Known exception: some use cases still return copy from `constants.ts` (`BEFORE_YOU_START_DECLARATION_ERROR`, `CLIENT_DECLARATION_ERROR`, `OFFICE_ACCOUNTS_ERROR`, `TOTAL_CLAIM_ERROR`, `SUBMIT_CLAIM_FALLBACK_ERROR`, `CLAIM_SUBMIT_ERROR`). Do not add to these. A follow-up ticket converts them to codes.
 - i18next renders the raw key when a key is missing, so check each new key exists in `en.json` and view the page.
 
 ## Testing

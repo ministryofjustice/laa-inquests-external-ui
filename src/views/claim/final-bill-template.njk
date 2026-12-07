@@ -40,6 +40,16 @@
         <form action="/claim/final-bill-template/upload" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <input type="hidden" name="uploadMode" value="html" />
+          {% set uploadCopyAttributes = {
+            "data-file-too-large-message": t("forms.finalBillTemplate.errors.FILE_TOO_LARGE", { filename: "{filename}", maxSize: limits.claimFinalBillTemplateMaxFileSizeMb }),
+            "data-invalid-file-name-message": t("common.fileUpload.invalidFileName", { filename: "{filename}" }),
+            "data-file-deleted-message": t("common.fileUpload.deleted", { filename: "{filename}" }),
+            "data-error-title-prefix": t("common.titleWithError", { title: "" }),
+            "data-uploading-status-text": t("common.fileUpload.uploadingStatus"),
+            "data-dropzone-hint-text": t("common.fileUpload.dropzoneHint"),
+            "data-dropzone-button-text": t("common.fileUpload.dropzoneButton"),
+            "data-delete-button-text": t("common.delete")
+          } %}
           {% set uploadHtml %}
             {% set errorMessage = errorSummaries.templateError if errorSummaries and errorSummaries.templateError %}
             {{ govukFileUpload({
@@ -65,7 +75,8 @@
               heading: { text: t("pages.claim.upload.uploadedFiles") },
               items: uploadedFiles
             },
-            uploadHtml: uploadHtml
+            uploadHtml: uploadHtml,
+            attributes: uploadCopyAttributes
           }) }}
         </form>
 

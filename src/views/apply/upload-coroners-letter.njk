@@ -47,7 +47,7 @@
         {% endset %}
         {% set deleteButtonHtml %}
           {{ govukButton({
-            text: t("pages.apply.coronersLetter.deleteFileButton"),
+            text: t("common.delete"),
             classes: "govuk-button--secondary govuk-!-margin-bottom-0",
             name: "delete",
             value: uploadedFile.fileName,
@@ -66,7 +66,9 @@
       </form>
 
       <form action="/apply/upload-coroners-letter/upload" method="post" enctype="multipart/form-data"
-        data-module="coroners-letter-upload">
+        data-module="coroners-letter-upload"
+        data-file-too-large-message="{{ t("forms.coronersLetter.errors.FILE_TOO_LARGE", { filename: "{filename}", maxSize: limits.coronersLetterMaxFileSizeMb }) }}"
+        data-invalid-file-name-message="{{ t("common.fileUpload.invalidFileName", { filename: "{filename}" }) }}">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
         <input type="hidden" name="uploadMode" value="html" />
 
@@ -80,6 +82,15 @@
               classes: "govuk-label--m"
             },
             javascript: true,
+            chooseFilesButtonText: t("common.fileUpload.chooseFile"),
+            dropInstructionText: t("common.fileUpload.dropInstruction"),
+            noFileChosenText: t("common.fileUpload.noFileChosen"),
+            multipleFilesChosenText: {
+              one: t("common.fileUpload.filesChosen.one", { number: "%{count}" }),
+              other: t("common.fileUpload.filesChosen.other", { number: "%{count}" })
+            },
+            enteredDropZoneText: t("common.fileUpload.enteredDropZone"),
+            leftDropZoneText: t("common.fileUpload.leftDropZone"),
             disabled: uploadedFile is defined,
             attributes: { accept: ".pdf,.jpg,.jpeg,.png,.bmp" },
             errorMessage: errorMessage

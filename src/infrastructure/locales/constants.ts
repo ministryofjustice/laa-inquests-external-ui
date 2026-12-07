@@ -246,14 +246,7 @@ export const PROCEEDING_OPTIONS = [
 ];
 
 // Used only by the browser bundle, which cannot read en.json; slice 7 renders it into data attributes.
-// The server uses forms.coronersLetter.errors.FILE_TOO_LARGE, and an E2E test checks they match.
-export const CORONERS_LETTER_ERROR = {
-  FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-};
-
 export const INVALID_FILE_NAME_REGEX = /^[A-Za-z0-9.!\(\)_ \-]+$/iv;
-export const INVALID_FILE_NAME =
-  "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-";
 const BYTES_PER_KILOBYTE = 1024;
 
 export const CORONERS_LETTER_MAX_FILE_SIZE_MB = 10;
@@ -269,11 +262,6 @@ export const CORONERS_LETTER_ALLOWED_FILE_TYPES = [
   "application/pdf",
 ];
 
-// Only the browser upload script still reads this; the server messages are in en.json.
-export const CLAIM_EVIDENCE_ERROR = {
-  FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-};
-
 export const CLAIM_EVIDENCE_MAX_FILE_SIZE_MB = 10;
 
 export const CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES =
@@ -287,11 +275,6 @@ export const CLAIM_EVIDENCE_ALLOWED_FILE_TYPES = [
   "application/pdf",
 ];
 
-// Only the browser upload script still reads this; the server messages are in en.json.
-export const CLAIM_FINAL_BILL_TEMPLATE_ERROR = {
-  FILE_TOO_LARGE: "{filename} must be smaller than 10MB",
-};
-
 export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB = 10;
 
 export const CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES =
@@ -303,8 +286,6 @@ export const CLAIM_FINAL_BILL_TEMPLATE_TOO_SMALL_FILE_SIZE_BYTES = 0;
 export const CLAIM_FINAL_BILL_TEMPLATE_ALLOWED_FILE_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
-
-export const FILE_DELETED_MESSAGE = "{filename} has been deleted successfully";
 
 // Code the inquests API returns when an uploaded spreadsheet contains macros.
 export const MACROS_NOT_ALLOWED_REJECTION_CODE = "MACROS_NOT_ALLOWED";

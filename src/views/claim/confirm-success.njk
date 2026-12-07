@@ -11,7 +11,7 @@
   <div class="govuk-grid-row">
     {{ govukPanel({
       titleText: pageHeading,
-      html: (t("pages.claim.confirmSuccess.referenceLabel") | escape) ~ " <br><strong><span id='claim-reference-number'>" ~ (claimReferenceNumber | escape) ~ "</span></strong><br><button class='govuk-button govuk-button--secondary copy-button govuk-!-margin-top-4 govuk-!-margin-bottom-0' id='copy-claim-reference-number'>" ~ (t("pages.claim.confirmSuccess.copyReferenceButton") | escape) ~ "</button>"
+      html: (t("pages.claim.confirmSuccess.referenceLabel") | escape) ~ " <br><strong><span id='claim-reference-number'>" ~ (claimReferenceNumber | escape) ~ "</span></strong><br><button class='govuk-button govuk-button--secondary copy-button govuk-!-margin-top-4 govuk-!-margin-bottom-0' id='copy-claim-reference-number' data-copied-text='" ~ (t("pages.claim.confirmSuccess.copiedButton") | escape) ~ "' data-copied-alert='" ~ (t("pages.claim.confirmSuccess.copiedAlert") | escape) ~ "'>" ~ (t("pages.claim.confirmSuccess.copyReferenceButton") | escape) ~ "</button>"
     }) }}
     <div class="govuk-grid-column-two-thirds">
       <h2 class="govuk-heading-l govuk-!-padding-top-5">{{ t("pages.claim.confirmSuccess.whatHappensNextHeading") }}</h2>

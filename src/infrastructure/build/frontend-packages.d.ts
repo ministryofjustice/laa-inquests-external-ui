@@ -35,6 +35,9 @@ declare module "@ministryofjustice/frontend/moj/components/multi-file-upload/mul
   export interface MultiFileUploadConfig {
     uploadUrl: string;
     deleteUrl: string;
+    uploadStatusText?: string;
+    dropzoneHintText?: string;
+    dropzoneButtonText?: string;
     hooks?: MultiFileUploadHooks;
   }
 

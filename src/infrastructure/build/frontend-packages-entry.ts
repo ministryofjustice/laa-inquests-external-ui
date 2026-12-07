@@ -8,14 +8,9 @@ import {
   type UploadResponseSuccess,
 } from "@ministryofjustice/frontend/moj/components/multi-file-upload/multi-file-upload.mjs";
 import {
-  CLAIM_EVIDENCE_ERROR,
   CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
-  CLAIM_FINAL_BILL_TEMPLATE_ERROR,
   CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES,
-  CORONERS_LETTER_ERROR,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
-  FILE_DELETED_MESSAGE,
-  INVALID_FILE_NAME,
   INVALID_FILE_NAME_REGEX,
 } from "#src/infrastructure/locales/constants.js";
 import { escapeHtml } from "#src/utils/html.js";
@@ -26,12 +21,32 @@ const DELETE_ANNOUNCEMENT_DELAY_MS = 250;
 
 interface FileSizeLimit {
   maxFileSizeBytes: number;
+}
+
+// Texts rendered from en.json by the page template into data attributes
+interface UploadCopy {
   fileTooLargeMessage: string;
+  invalidFileNameMessage: string;
+  fileDeletedMessage: string;
+  errorTitlePrefix: string;
+  deleteButtonText: string;
 }
 
 interface MultiFileUploadBehaviour {
   sizeLimit: FileSizeLimit;
   clearFailedRowsOnNewAttempt: boolean;
+  copy: UploadCopy;
+}
+
+function readUploadCopy(root: HTMLElement): UploadCopy {
+  const { dataset } = root;
+  return {
+    fileTooLargeMessage: dataset.fileTooLargeMessage ?? "",
+    invalidFileNameMessage: dataset.invalidFileNameMessage ?? "",
+    fileDeletedMessage: dataset.fileDeletedMessage ?? "",
+    errorTitlePrefix: dataset.errorTitlePrefix ?? "",
+    deleteButtonText: dataset.deleteButtonText ?? "",
+  };
 }
 
 interface PendingDelete {
@@ -74,7 +89,7 @@ function findNeighbouringDeleteButton(
 
 /* Clears the server-rendered "minimum/file required" validation error (summary banner, file
 input error state, and title prefix) left over from a prior full-page submit */
-function clearStaleValidationError(root: Element): void {
+function clearStaleValidationError(root: Element, titlePrefix: string): void {
   document.querySelector(".govuk-error-summary")?.remove();
 
   const $formGroup = root.querySelector(".govuk-form-group--error");
@@ -87,9 +102,8 @@ function clearStaleValidationError(root: Element): void {
     $input.classList.remove("govuk-file-upload--error");
   });
 
-  const ERROR_TITLE_PREFIX = "Error: ";
-  if (document.title.startsWith(ERROR_TITLE_PREFIX)) {
-    document.title = document.title.slice(ERROR_TITLE_PREFIX.length);
+  if (titlePrefix !== "" && document.title.startsWith(titlePrefix)) {
+    document.title = document.title.slice(titlePrefix.length);
   }
 }
 
@@ -102,6 +116,7 @@ function clearStaleValidationError(root: Element): void {
 // each request finish (and persist its session change) before the next one starts.
 class SizeValidatedMultiFileUpload extends MultiFileUpload {
   readonly #sizeLimit: FileSizeLimit;
+  readonly #copy: UploadCopy;
   readonly #clearFailedRowsOnNewAttempt: boolean;
   readonly #pendingFiles: File[] = [];
   #pendingDeletes: PendingDelete[] = [];
@@ -113,8 +128,9 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
     behaviour: MultiFileUploadBehaviour,
   ) {
     super(root, config);
-    const { sizeLimit, clearFailedRowsOnNewAttempt } = behaviour;
+    const { sizeLimit, clearFailedRowsOnNewAttempt, copy } = behaviour;
     this.#sizeLimit = sizeLimit;
+    this.#copy = copy;
     this.#clearFailedRowsOnNewAttempt = clearFailedRowsOnNewAttempt;
 
     // Detect upload completion by wrapping the widget's own exit/error hooks, which fire once the
@@ -130,7 +146,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
       } = hooks;
       hooks.exitHook = (upload, file, xhr, textStatus): void => {
         originalExitHook?.(upload, file, xhr, textStatus);
-        clearStaleValidationError(this.$root);
+        clearStaleValidationError(this.$root, this.#copy.errorTitlePrefix);
         this.#onUploadComplete();
       };
       hooks.errorHook = (upload, file, xhr, textStatus): void => {
@@ -164,6 +180,8 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
     const $label = $button.querySelector(".govuk-visually-hidden");
     if ($label !== null) {
       $label.textContent = originalname;
+      // The widget hardcodes English "Delete" before the hidden file name
+      $label.previousSibling?.replaceWith(`${this.#copy.deleteButtonText} `);
     }
     return $button;
   }
@@ -257,7 +275,10 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
 
     this.#moveFocusAfterDelete(latest.focusTarget);
     this.#announce(
-      FILE_DELETED_MESSAGE.replace("{filename}", () => latest.fileName),
+      this.#copy.fileDeletedMessage.replace(
+        "{filename}",
+        () => latest.fileName,
+      ),
     );
   }
 
@@ -286,10 +307,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
       renderClientSideUploadError(
         this,
         file,
-        this.#sizeLimit.fileTooLargeMessage.replace(
-          "{filename}",
-          () => file.name,
-        ),
+        this.#copy.fileTooLargeMessage.replace("{filename}", () => file.name),
       );
       // Rejected in the browser, so no XHR completion hook will fire.
       this.#onUploadComplete();
@@ -301,7 +319,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
 
 function resolveUploadConfig(): {
   uploadRouteBase: string;
-  behaviour: MultiFileUploadBehaviour;
+  behaviour: Omit<MultiFileUploadBehaviour, "copy">;
 } {
   const isFinalBillTemplatePage = window.location.pathname.startsWith(
     "/claim/final-bill-template",
@@ -316,7 +334,6 @@ function resolveUploadConfig(): {
       behaviour: {
         sizeLimit: {
           maxFileSizeBytes: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES,
-          fileTooLargeMessage: CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_TOO_LARGE,
         },
         clearFailedRowsOnNewAttempt: true,
       },
@@ -327,7 +344,6 @@ function resolveUploadConfig(): {
       behaviour: {
         sizeLimit: {
           maxFileSizeBytes: CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
-          fileTooLargeMessage: CORONERS_LETTER_ERROR.FILE_TOO_LARGE,
         },
         clearFailedRowsOnNewAttempt: false,
       },
@@ -338,7 +354,6 @@ function resolveUploadConfig(): {
       behaviour: {
         sizeLimit: {
           maxFileSizeBytes: CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
-          fileTooLargeMessage: CLAIM_EVIDENCE_ERROR.FILE_TOO_LARGE,
         },
         clearFailedRowsOnNewAttempt: false,
       },
@@ -363,6 +378,8 @@ function initialiseMultiFileUpload(): void {
         : "";
 
     const { uploadRouteBase, behaviour } = resolveUploadConfig();
+    const { dataset } = multiFileUploadElement as HTMLElement;
+    const copy = readUploadCopy(multiFileUploadElement as HTMLElement);
 
     // Constructed for its side effects (registers DOM listeners); the instance is not retained.
     // eslint-disable-next-line no-new -- see comment above
@@ -371,12 +388,15 @@ function initialiseMultiFileUpload(): void {
       {
         uploadUrl: `${uploadRouteBase}/upload${csrfQuery}`,
         deleteUrl: `${uploadRouteBase}/delete${csrfQuery}`,
+        uploadStatusText: dataset.uploadingStatusText ?? "",
+        dropzoneHintText: dataset.dropzoneHintText ?? "",
+        dropzoneButtonText: dataset.dropzoneButtonText ?? "",
         hooks: {
           entryHook: (upload: MultiFileUploadInstance, file: File): void => {
             /* eslint-disable-next-line require-unicode-regexp -- not expected to have unicode in filenames */
             const filepathRegex = new RegExp(INVALID_FILE_NAME_REGEX);
             if (!filepathRegex.test(file.name)) {
-              const message = INVALID_FILE_NAME.replace(
+              const message = copy.invalidFileNameMessage.replace(
                 "{filename}",
                 () => file.name,
               );
@@ -386,17 +406,12 @@ function initialiseMultiFileUpload(): void {
           },
         },
       },
-      behaviour,
+      { ...behaviour, copy },
     );
   }
 }
 
-function copyText(
-  textElementId: string,
-  copyElementId: string,
-  screenReaderAlertText: string,
-  originalCopyText = "Copy",
-): void {
+function copyText(textElementId: string, copyElementId: string): void {
   const textElement = document.querySelector(textElementId);
   const copyElement = document.querySelector<HTMLButtonElement>(copyElementId);
   const screenReaderAlert = document.getElementById("copy-alert");
@@ -406,6 +421,9 @@ function copyText(
     copyElement !== null &&
     screenReaderAlert !== null
   ) {
+    const { textContent: originalCopyText } = copyElement;
+    const copiedText = copyElement.dataset.copiedText ?? "";
+    const screenReaderAlertText = copyElement.dataset.copiedAlert ?? "";
     copyElement.addEventListener("click", (e) => {
       e.preventDefault();
 
@@ -413,7 +431,7 @@ function copyText(
       void window.navigator.clipboard.writeText(text);
       screenReaderAlert.textContent = screenReaderAlertText;
       copyElement.classList.add("disable-click");
-      copyElement.textContent = "Copied";
+      copyElement.textContent = copiedText;
 
       setTimeout(() => {
         screenReaderAlert.textContent = "";
@@ -433,12 +451,7 @@ const initialiseFrontendPackages = (): void => {
       initialiseCoronersLetterUpload();
       initMOJ();
       initialiseMultiFileUpload();
-      copyText(
-        "#claim-reference-number",
-        "#copy-claim-reference-number",
-        "Reference copied",
-        "Copy reference number",
-      );
+      copyText("#claim-reference-number", "#copy-claim-reference-number");
 
       if (process.env.NODE_ENV !== "production") {
         console.log("Frontend packages loaded and initialised");

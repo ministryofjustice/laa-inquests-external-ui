@@ -322,7 +322,7 @@ export class EvidenceAdaptor {
         message: { text: file.fileName },
         fileName: file.id,
         originalFileName: file.fileName,
-        deleteButton: { text: "Delete" },
+        deleteButton: { text: t("common.delete") },
       }));
     } else {
       return [];

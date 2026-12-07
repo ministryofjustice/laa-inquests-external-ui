@@ -140,7 +140,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(
       page.getByRole("button", {
         name: new RegExp(
-          `${copy(`${CORONERS_LETTER}.uploadNewFile`)}.*Choose file`,
+          `${copy(`${CORONERS_LETTER}.uploadNewFile`)}.*${copy("common.fileUpload.chooseFile")}`,
         ),
       }),
     ).toBeVisible();
@@ -625,7 +625,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     });
 
     const deleteButton = page.getByRole("button", {
-      name: new RegExp(`Delete ${MOCK_UPLOADED_FILE_NAME}`, "i"),
+      name: new RegExp(
+        `${copy("common.delete")} ${MOCK_UPLOADED_FILE_NAME}`,
+        "i",
+      ),
     });
 
     const [deleteResponse] = await Promise.all([
