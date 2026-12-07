@@ -5,7 +5,7 @@ import { ClientDetailsAdaptor } from "#src/adaptors/presenters/apply/ClientDetai
 import { ClientDetailsValidator } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.validator.js";
 import { Address } from "#src/domain/Client/Address.js";
 import { CorrespondenceRecipient } from "#src/domain/Client/CorrespondenceRecipient.js";
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
 
 describe("Client details adaptor", () => {
@@ -302,7 +302,8 @@ describe("Client details adaptor", () => {
     };
     assert.deepEqual(renderModel.errorSummaries, {
       noFixedAbodeInputError: {
-        text: CLIENT_DETAILS_ERROR.CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS,
+        text: en.forms.clientDetails.errors
+          .CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS,
       },
     });
     assert.equal(renderModel.client.hasNoFixedAbode, true);

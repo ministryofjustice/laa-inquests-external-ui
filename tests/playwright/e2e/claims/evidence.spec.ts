@@ -7,7 +7,7 @@ import {
   multiFileUpload,
   testContinueDuringUpload,
 } from "../../utils/multi-file-upload.js";
-import { errorTitlePrefix } from "../../utils/copy.js";
+import { copy, errorTitlePrefix } from "../../utils/copy.js";
 
 const evidenceUpload = (page: Page) =>
   multiFileUpload(page, {
@@ -256,7 +256,9 @@ test.describe("Claim - evidence", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("evidence-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -267,7 +269,7 @@ test.describe("Claim - evidence", () => {
   }) => {
     await page
       .getByTestId("evidence-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/claim/evidence");
@@ -281,7 +283,7 @@ test.describe("Claim - evidence", () => {
   }) => {
     await page
       .getByTestId("evidence-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page.locator(".govuk-error-summary")).toContainText(
@@ -380,7 +382,7 @@ test.describe("Claim - evidence", () => {
 
     await page
       .getByTestId("evidence-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/claim/check-your-answers");

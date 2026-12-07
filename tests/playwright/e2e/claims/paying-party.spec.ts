@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
 
 test.describe("Claim - paying party", () => {
@@ -14,7 +15,9 @@ test.describe("Claim - paying party", () => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
     await recoveryForm.getByLabel("Yes", { exact: true }).check();
-    await recoveryForm.getByRole("button", { name: "Continue" }).click();
+    await recoveryForm
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
     await authorizeStep("/claim/paying-party");
     await page.goto("/claim/paying-party");
 
@@ -33,7 +36,9 @@ test.describe("Claim - paying party", () => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
     await recoveryForm.getByLabel("No", { exact: true }).check();
-    await recoveryForm.getByRole("button", { name: "Continue" }).click();
+    await recoveryForm
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
     await authorizeStep("/claim/paying-party");
     await page.goto("/claim/paying-party");
 
@@ -72,7 +77,7 @@ test.describe("Claim - paying party", () => {
   }) => {
     const form = page.getByTestId("paying-party-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page.locator(".govuk-error-summary")).toContainText(
       "Enter the name of the paying party",
@@ -81,7 +86,9 @@ test.describe("Claim - paying party", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("paying-party-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -93,7 +100,7 @@ test.describe("Claim - paying party", () => {
     const form = page.getByTestId("paying-party-form");
 
     await form.locator("#paying-party").fill("Acme Ltd");
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/check-your-answers");
 

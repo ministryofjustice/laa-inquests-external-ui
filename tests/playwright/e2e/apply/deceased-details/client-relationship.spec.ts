@@ -1,6 +1,12 @@
 import { test, expect } from "../../../fixtures/index.js";
 import type { Locator } from "playwright-core";
-import { DECEASED_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
 import {
   validateHeader,
   validateBackButton,
@@ -9,6 +15,11 @@ import {
   validateFormAttributes,
   continueToNextPage,
 } from "../../../utils/govuk-validators.js";
+
+const DECEASED_DETAILS_ERROR = copyGroup("forms.deceasedDetails.errors");
+const RELATIONSHIP = "pages.apply.deceasedDetails.clientRelationship";
+const FAMILY_MEMBER = "pages.apply.deceasedDetails.familyMember";
+const NOT_ELIGIBLE = "pages.apply.deceasedDetails.notEligible";
 
 test.describe("Provider can", () => {
   let form: Locator;
@@ -21,11 +32,7 @@ test.describe("Provider can", () => {
     page,
     checkAccessibility,
   }) => {
-    await validateHeader(
-      page,
-      "Is your client a family member of the deceased?",
-      1,
-    );
+    await validateHeader(page, copy(`${RELATIONSHIP}.heading`), 1);
     await validateBackButton(page, "/apply/deceased-details/dob");
     await validateFormAttributes(
       form,
@@ -33,38 +40,37 @@ test.describe("Provider can", () => {
     );
     await validateCSRFToken(form);
     await validateContinueButton(form);
+    await expect(page).toHaveTitle(pageTitle(copy(`${RELATIONSHIP}.heading`)));
 
     await expect(
-      page.getByText(
-        "To qualify for legal aid, your client must be a family member of the deceased.",
-      ),
+      page.getByText(copy(`${FAMILY_MEMBER}.requirement`)),
     ).toBeVisible();
     await expect(
-      page.getByText("A family member is defined as:"),
+      page.getByText(copy(`${FAMILY_MEMBER}.definitionIntro`)),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "a relative by either full or half blood, marriage, or civil partnership",
-      ),
+      page.getByText(copy(`${FAMILY_MEMBER}.relative`)),
     ).toBeVisible();
     await expect(
-      page.getByText("someone with parental responsibility"),
+      page.getByText(copy(`${FAMILY_MEMBER}.parentalResponsibility`)),
     ).toBeVisible();
     await expect(
-      page.getByText("a cohabitant as defined in the Family Law Act 1996"),
+      page.getByText(copy(`${FAMILY_MEMBER}.cohabitant`)),
     ).toBeVisible();
 
-    const yesRadioLabel = form.getByLabel("Yes, my client is a family member");
-    const noRadioLabel = form.getByLabel(
-      "No, my client has a different relationship",
+    const yesRadioLabel = form.getByLabel(copy(`${RELATIONSHIP}.yesLabel`));
+    const noRadioLabel = form.getByLabel(copy(`${RELATIONSHIP}.noLabel`));
+    const relationshipInput = form.getByLabel(
+      copy(`${RELATIONSHIP}.relationshipLabel`),
     );
-    const relationshipInput = form.getByLabel("My client is the deceased's:");
     await expect(yesRadioLabel).toBeVisible();
     await expect(noRadioLabel).toBeVisible();
     await expect(relationshipInput).toBeHidden();
     await yesRadioLabel.click();
     await expect(relationshipInput).toBeVisible();
-    await expect(form.getByText("For example: mother, brother")).toBeVisible();
+    await expect(
+      form.getByText(copy(`${RELATIONSHIP}.relationshipHint`)),
+    ).toBeVisible();
 
     await checkAccessibility();
   });
@@ -87,13 +93,15 @@ test.describe("Provider can", () => {
     );
 
     await expect(yesRadio).toHaveAccessibleName(
-      /^Yes, my client is a family member\s+\.\s+Selecting this option will reveal a field for your client's relationship to the deceased\.$/,
+      new RegExp(
+        `^${escapeRegExp(copy(`${RELATIONSHIP}.yesLabel`))}\\s+\\.\\s+${escapeRegExp(copy(`${RELATIONSHIP}.yesRevealHint`))}$`,
+      ),
     );
 
     await yesRadio.check();
     await expect(
       form.getByRole("textbox", {
-        name: "My client is the deceased's:",
+        name: copy(`${RELATIONSHIP}.relationshipLabel`),
         exact: true,
       }),
     ).toBeVisible();
@@ -116,9 +124,7 @@ test.describe("Provider can", () => {
     page,
     checkAccessibility,
   }) => {
-    const noRadioLabel = form.getByLabel(
-      "No, my client has a different relationship",
-    );
+    const noRadioLabel = form.getByLabel(copy(`${RELATIONSHIP}.noLabel`));
     await noRadioLabel.click();
 
     await continueToNextPage(form, page);
@@ -127,24 +133,25 @@ test.describe("Provider can", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Your client does not qualify for inquest legal aid",
+        name: copy(`${NOT_ELIGIBLE}.heading`),
       }),
     ).toBeVisible();
+    await expect(page).toHaveTitle(pageTitle(copy(`${NOT_ELIGIBLE}.heading`)));
     await expect(
-      page.getByText(
-        "To qualify for legal aid, your client must be a family member of the deceased.",
-      ),
+      page.getByText(copy(`${FAMILY_MEMBER}.requirement`)),
     ).toBeVisible();
     await expect(
-      page.getByText("A family member is defined as:"),
+      page.getByText(copy(`${FAMILY_MEMBER}.definitionIntro`)),
     ).toBeVisible();
     await expect(page.locator(".govuk-list--bullet li")).toHaveText([
-      "a relative by either full or half blood, marriage, or civil partnership",
-      "someone with parental responsibility",
-      "a cohabitant as defined in the Family Law Act 1996",
+      copy(`${FAMILY_MEMBER}.relative`),
+      copy(`${FAMILY_MEMBER}.parentalResponsibility`),
+      copy(`${FAMILY_MEMBER}.cohabitant`),
     ]);
     await expect(
-      page.getByRole("button", { name: "Make a new application" }),
+      page.getByRole("button", {
+        name: copy(`${NOT_ELIGIBLE}.newApplicationButton`),
+      }),
     ).toHaveAttribute("href", "/apply/new-application");
 
     await checkAccessibility();
@@ -153,10 +160,13 @@ test.describe("Provider can", () => {
   test("back link returns from the ineligible page to the relationship form", async ({
     page,
   }) => {
-    await form.getByLabel("No, my client has a different relationship").click();
+    await form.getByLabel(copy(`${RELATIONSHIP}.noLabel`)).click();
     await continueToNextPage(form, page);
 
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     await expect(backLink).toHaveAttribute(
       "href",
       "/apply/deceased-details/client-relationship",
@@ -168,7 +178,7 @@ test.describe("Provider can", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Is your client a family member of the deceased?",
+        name: copy(`${RELATIONSHIP}.heading`),
       }),
     ).toBeVisible();
   });
@@ -177,16 +187,20 @@ test.describe("Provider can", () => {
     page,
     authorizeStep,
   }) => {
-    await form.getByLabel("No, my client has a different relationship").click();
+    await form.getByLabel(copy(`${RELATIONSHIP}.noLabel`)).click();
     await continueToNextPage(form, page);
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Your client does not qualify for inquest legal aid",
+        name: copy(`${NOT_ELIGIBLE}.heading`),
       }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Make a new application" }).click();
+    await page
+      .getByRole("button", {
+        name: copy(`${NOT_ELIGIBLE}.newApplicationButton`),
+      })
+      .click();
     await expect(page).toHaveURL("/apply");
 
     // Journey progress is cleared, so later steps are no longer reachable
@@ -199,14 +213,14 @@ test.describe("Provider can", () => {
     await expect(
       page
         .getByTestId("deceased-client-relationship-form")
-        .getByLabel("No, my client has a different relationship"),
+        .getByLabel(copy(`${RELATIONSHIP}.noLabel`)),
     ).not.toBeChecked();
   });
 
   test("shows an error when yes is selected but relationship is empty", async ({
     page,
   }) => {
-    const yesRadioLabel = form.getByLabel("Yes, my client is a family member");
+    const yesRadioLabel = form.getByLabel(copy(`${RELATIONSHIP}.yesLabel`));
     await yesRadioLabel.click();
 
     await continueToNextPage(form, page);
@@ -215,17 +229,23 @@ test.describe("Provider can", () => {
       "/apply/deceased-details/client-relationship",
     );
     await expect(
-      form.getByText(DECEASED_DETAILS_ERROR.RELATIONSHIP_REQUIRED_MIN_MAX),
+      form.getByText(
+        copy("forms.deceasedDetails.errors.RELATIONSHIP_REQUIRED_MIN_MAX", {
+          max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+        }),
+      ),
     ).toBeVisible();
   });
 
   test("shows an error when relationship exceeds 70 characters", async ({
     page,
   }) => {
-    const yesRadioLabel = form.getByLabel("Yes");
+    const yesRadioLabel = form.getByLabel(copy("common.yes"));
     await yesRadioLabel.click();
 
-    const relationshipInput = form.getByLabel("My client is the deceased's:");
+    const relationshipInput = form.getByLabel(
+      copy(`${RELATIONSHIP}.relationshipLabel`),
+    );
     await relationshipInput.fill("a".repeat(71));
 
     await continueToNextPage(form, page);
@@ -235,7 +255,10 @@ test.describe("Provider can", () => {
     );
     await expect(
       form.getByText(
-        DECEASED_DETAILS_ERROR.RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH,
+        copy(
+          "forms.deceasedDetails.errors.RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH },
+        ),
       ),
     ).toBeVisible();
   });
@@ -247,17 +270,21 @@ test.describe("Provider can", () => {
     await continueToNextPage(form, page);
 
     await page.goto("/apply/deceased-details/client-relationship");
-    const yesRadioLabel = form.getByLabel("Yes, my client is a family member");
+    const yesRadioLabel = form.getByLabel(copy(`${RELATIONSHIP}.yesLabel`));
     await expect(yesRadioLabel).toBeChecked();
-    const yesInputLabel = form.getByLabel("My client is the deceased's:");
+    const yesInputLabel = form.getByLabel(
+      copy(`${RELATIONSHIP}.relationshipLabel`),
+    );
     await expect(yesInputLabel).toHaveValue("Father");
   });
 
   async function fillClientRelationshipInput(form: Locator) {
-    const yesRadioLabel = form.getByLabel("Yes, my client is a family member");
+    const yesRadioLabel = form.getByLabel(copy(`${RELATIONSHIP}.yesLabel`));
     await yesRadioLabel.click();
 
-    const yesInputLabel = form.getByLabel("My client is the deceased's:");
+    const yesInputLabel = form.getByLabel(
+      copy(`${RELATIONSHIP}.relationshipLabel`),
+    );
     await yesInputLabel.fill("Father");
   }
 });

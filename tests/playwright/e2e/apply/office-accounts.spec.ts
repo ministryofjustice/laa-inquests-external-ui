@@ -1,6 +1,11 @@
 import { loginAtStepWithParams } from "#tests/playwright/fixtures/index.js";
+// Copy owned by a use case; moving it to en.json is deferred to the use-case codes ticket
+import { OFFICE_ACCOUNTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
 import { validateBackButton } from "../../utils/govuk-validators.js";
+
+const OFFICE_ACCOUNTS = "pages.apply.officeAccounts";
 
 test.describe("Office accounts", () => {
   test.beforeEach(async ({ page, checkAccessibility }) => {
@@ -11,18 +16,14 @@ test.describe("Office accounts", () => {
   test("has the correct page heading", async ({ page }) => {
     await expect(
       page.getByRole("heading", {
-        name: "Select an office",
+        name: copy(`${OFFICE_ACCOUNTS}.selectOffice.title`),
       }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "Choose which office is handling this application. The office must hold a civil contract for the matter type of the inquest.",
-      ),
+      page.getByText(copy(`${OFFICE_ACCOUNTS}.selectOffice.hint`)),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "If you can't find the correct office in the list, please contact your administrator.",
-      ),
+      page.getByText(copy(`${OFFICE_ACCOUNTS}.selectOffice.paragraph`)),
     ).toBeVisible();
   });
 
@@ -76,7 +77,7 @@ test.describe("Office accounts", () => {
     page,
   }) => {
     await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL(/\/apply\/client-details\/name-and-dob$/);
   });
@@ -88,10 +89,12 @@ test.describe("Office accounts", () => {
       name: /2 Test Street, Manchester/,
     });
     await manchesterOffice.check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL(/\/apply\/client-details\/name-and-dob$/);
 
-    await page.getByRole("link", { name: "Back", exact: true }).click();
+    await page
+      .getByRole("link", { name: copy("common.back"), exact: true })
+      .click();
 
     await expect(page).toHaveURL(/\/apply\/office-accounts$/);
     await expect(manchesterOffice).toBeChecked();
@@ -101,16 +104,18 @@ test.describe("Office accounts", () => {
     page,
     checkAccessibility,
   }) => {
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL(/\/apply\/office-accounts$/);
     const errorSummary = page.locator(".govuk-error-summary");
     await expect(errorSummary).toBeVisible();
     await expect(
-      errorSummary.getByRole("link", { name: "Select an office" }),
+      errorSummary.getByRole("link", {
+        name: OFFICE_ACCOUNTS_ERROR.NO_OFFICE_SELECTED,
+      }),
     ).toHaveAttribute("href", "#office-accounts");
     await expect(page.locator("#office-accounts-error")).toContainText(
-      "Select an office",
+      OFFICE_ACCOUNTS_ERROR.NO_OFFICE_SELECTED,
     );
     await expect(page.getByRole("radio")).toHaveCount(2);
 
@@ -137,22 +142,24 @@ test.describe("Office accounts", () => {
       await expect(
         panel.getByRole("heading", {
           level: 1,
-          name: "You cannot continue with your application",
+          name: copy(`${OFFICE_ACCOUNTS}.noOffices.title`),
         }),
       ).toBeVisible();
       await expect(panel).toContainText(
-        "When you apply for legal aid, we check your office has the correct contract to do the work. Your account is not linked to any offices, so you cannot continue. Please contact your administrator.",
+        copy(`${OFFICE_ACCOUNTS}.noOffices.body`),
       );
       await expect(page).toHaveTitle(
-        /You cannot continue with your application/,
+        pageTitle(copy(`${OFFICE_ACCOUNTS}.noOffices.title`)),
       );
       await expect(page.getByRole("radio")).toHaveCount(0);
-      await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(
-        0,
-      );
+      await expect(
+        page.getByRole("button", { name: copy("common.continue") }),
+      ).toHaveCount(0);
 
       await panel
-        .getByRole("link", { name: "Return to legal aid service" })
+        .getByRole("link", {
+          name: copy(`${OFFICE_ACCOUNTS}.noOffices.returnLink`),
+        })
         .click();
       await expect(page).toHaveURL(/\/$/);
 
@@ -178,7 +185,9 @@ test.describe("Office accounts", () => {
     const panel = page.locator(".govuk-panel--interruption");
     await expect(panel).toBeVisible();
     await panel
-      .getByRole("link", { name: "Return to legal aid service" })
+      .getByRole("link", {
+        name: copy(`${OFFICE_ACCOUNTS}.noOffices.returnLink`),
+      })
       .click();
     await expect(page).toHaveURL(/\/$/);
 
@@ -203,7 +212,9 @@ test.describe("Office accounts", () => {
     const panel = page.locator(".govuk-panel--interruption");
     await expect(panel).toBeVisible();
     const returnLink = panel
-      .getByRole("link", { name: "Return to legal aid service" })
+      .getByRole("link", {
+        name: copy(`${OFFICE_ACCOUNTS}.noOffices.returnLink`),
+      })
       .getAttribute("href");
     await expect(returnLink).resolves.toContain(
       "your-legal-aid-services.service.justice.gov.uk/home",

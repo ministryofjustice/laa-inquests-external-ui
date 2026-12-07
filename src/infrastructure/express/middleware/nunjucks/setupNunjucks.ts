@@ -4,10 +4,12 @@ import type { Application } from "express";
 import { getLatestBuildFile } from "#src/infrastructure/build/getBuildInfo.js";
 import { nunjucksT } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import {
+  CORONERS_LETTER_MAX_FILE_SIZE_MB,
+  MAX_APP_REF_LENGTH,
+  MAX_CHARACTER_LENGTH,
   MAX_DATE_DAY_LENGTH,
   MAX_DATE_MONTH_LENGTH,
   MAX_DATE_YEAR_LENGTH,
-  MAX_APP_REF_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 
 // Sets up Nunjucks as the template engine
@@ -44,4 +46,9 @@ export const setupNunjucks = (app: Application): void => {
   nunjucksEnv.addGlobal("maxDateMonthLength", MAX_DATE_MONTH_LENGTH);
   nunjucksEnv.addGlobal("maxDateYearLength", MAX_DATE_YEAR_LENGTH);
   nunjucksEnv.addGlobal("maxAppRefLength", MAX_APP_REF_LENGTH);
+  // Validation limits that templates quote in copy, so hints and validation share one value
+  nunjucksEnv.addGlobal("limits", {
+    maxCharacterLength: MAX_CHARACTER_LENGTH,
+    coronersLetterMaxFileSizeMb: CORONERS_LETTER_MAX_FILE_SIZE_MB,
+  });
 };

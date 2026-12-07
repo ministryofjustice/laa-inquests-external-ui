@@ -1,7 +1,5 @@
-import {
-  PublicAuthorityValidator,
-  PUBLIC_AUTHORITY_ERROR,
-} from "#src/adaptors/presenters/apply/PublicAuthority/PublicAuthority.validator.js";
+import { PublicAuthorityValidator } from "#src/adaptors/presenters/apply/PublicAuthority/PublicAuthority.validator.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import { assert } from "chai";
 
 describe("PublicAuthorityValidator", () => {
@@ -18,7 +16,7 @@ describe("PublicAuthorityValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         noPublicAuthoritySelected: {
-          text: PUBLIC_AUTHORITY_ERROR.NO_SELECTION,
+          text: en.forms.publicAuthority.errors.NO_SELECTION,
         },
       });
     });

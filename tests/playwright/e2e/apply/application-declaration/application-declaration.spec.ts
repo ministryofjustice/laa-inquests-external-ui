@@ -1,4 +1,10 @@
 import { test, expect } from "../../../fixtures/index.js";
+import { copy, pageTitle } from "../../../utils/copy.js";
+// Copy owned by a use case; moving it to en.json is deferred to the use-case codes ticket
+import { BEFORE_YOU_START_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
+
+const DECLARATION = "pages.apply.applicationDeclaration";
+const CONFIRM_LABEL = "pages.apply.declaration.confirmLabel";
 
 test.describe("Application - declaration", () => {
   test.beforeEach(async ({ page }) => {
@@ -9,7 +15,10 @@ test.describe("Application - declaration", () => {
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/");
@@ -21,15 +30,31 @@ test.describe("Application - declaration", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Before you start your application",
+        name: copy(`${DECLARATION}.heading`),
       }),
     ).toBeVisible();
+    await expect(page).toHaveTitle(pageTitle(copy(`${DECLARATION}.heading`)));
   });
 
   test("renders application declaration form", async ({ page }) => {
     const form = page.getByTestId("application-declaration-form");
 
     await expect(form).toBeVisible();
+  });
+
+  test("renders what the provider needs before starting", async ({ page }) => {
+    for (const key of [
+      "cannotSave",
+      "needFollowing",
+      "clientDetails",
+      "deceasedDetails",
+      "coronerInformation",
+      "coronerCorrespondence",
+      "matterType",
+      "civilContract",
+    ]) {
+      await expect(page.getByText(copy(`${DECLARATION}.${key}`))).toBeVisible();
+    }
   });
 
   test("renders declaration subheader, copy text and back button", async ({
@@ -39,29 +64,24 @@ test.describe("Application - declaration", () => {
     page.goto("/apply");
     const declarationHeading = await page.getByRole("heading", {
       level: 1,
-      name: "Before you start your application",
+      name: copy(`${DECLARATION}.heading`),
     });
 
-    const declarationCopy = page.getByText(
-      "By submitting this application, you confirm that:",
-    );
+    const declarationCopy = page.getByText(copy(`${DECLARATION}.confirmIntro`));
     const representationDeclaration = await page
       .getByRole("list")
-      .getByText(
-        "you are authorised to make this application on behalf of your client",
-      );
+      .getByText(copy(`${DECLARATION}.confirmAuthorised`));
     const clientDeclaration = await page
       .getByRole("list")
-      .getByText(
-        "you'll go through all parts of this application with your client",
-      );
+      .getByText(copy(`${DECLARATION}.confirmGoThroughWithClient`));
     const correctDeclaration = await page
       .getByRole("list")
-      .getByText(
-        "all the information you provide is true and complete to the best of your knowledge",
-      );
+      .getByText(copy(`${DECLARATION}.confirmTrueAndComplete`));
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(declarationHeading).toBeVisible();
     await expect(declarationCopy).toBeVisible();
@@ -77,7 +97,9 @@ test.describe("Application - declaration", () => {
 
   test("renders start button", async ({ page }) => {
     const form = page.getByTestId("application-declaration-form");
-    const startButton = form.getByRole("button", { name: "Start" });
+    const startButton = form.getByRole("button", {
+      name: copy(`${DECLARATION}.startButton`),
+    });
 
     await expect(startButton).toBeVisible();
     await expect(startButton).toContainClass("govuk-button--start");
@@ -88,12 +110,15 @@ test.describe("Application - declaration", () => {
   }) => {
     const form = page.getByTestId("application-declaration-form");
 
-    await form.getByRole("button", { name: "Start" }).click();
+    await form
+      .getByRole("button", { name: copy(`${DECLARATION}.startButton`) })
+      .click();
 
     const errorSummary = page.getByRole("alert");
     await expect(errorSummary).toBeVisible();
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
-      "Confirm you have read and agree to the declaration",
+      BEFORE_YOU_START_DECLARATION_ERROR,
     );
 
     const errorMessageElement = form.locator(
@@ -101,7 +126,7 @@ test.describe("Application - declaration", () => {
     );
     await expect(errorMessageElement).toBeVisible();
     await expect(errorMessageElement).toContainText(
-      "Confirm you have read and agree to the declaration",
+      BEFORE_YOU_START_DECLARATION_ERROR,
     );
   });
 
@@ -110,10 +135,10 @@ test.describe("Application - declaration", () => {
   }) => {
     const form = page.getByTestId("application-declaration-form");
 
+    await form.getByLabel(copy(CONFIRM_LABEL)).check();
     await form
-      .getByLabel("I confirm that I have read and agree to the declaration")
-      .check();
-    await form.getByRole("button", { name: "Start" }).click();
+      .getByRole("button", { name: copy(`${DECLARATION}.startButton`) })
+      .click();
 
     await expect(page).toHaveURL("/apply/office-accounts");
   });
@@ -123,20 +148,18 @@ test.describe("Application - declaration", () => {
   }) => {
     const form = page.getByTestId("application-declaration-form");
 
+    await form.getByLabel(copy(CONFIRM_LABEL)).check();
     await form
-      .getByLabel("I confirm that I have read and agree to the declaration")
-      .check();
-    await form.getByRole("button", { name: "Start" }).click();
+      .getByRole("button", { name: copy(`${DECLARATION}.startButton`) })
+      .click();
 
     await expect(page).toHaveURL("/apply/office-accounts");
 
-    await page.getByRole("link", { name: "Back", exact: true }).click();
+    await page
+      .getByRole("link", { name: copy("common.back"), exact: true })
+      .click();
     await expect(page).toHaveURL("/apply");
 
-    await expect(
-      form.getByLabel(
-        "I confirm that I have read and agree to the declaration",
-      ),
-    ).toBeChecked();
+    await expect(form.getByLabel(copy(CONFIRM_LABEL))).toBeChecked();
   });
 });

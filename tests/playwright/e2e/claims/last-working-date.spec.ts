@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import type { Page } from "playwright-core";
 import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
 
@@ -29,7 +30,7 @@ test.describe("Claim - last working date", () => {
       await form.getByLabel("Day").fill(day);
       await form.getByLabel("Month").fill(month);
       await form.getByLabel("Year").fill(year);
-      await form.getByRole("button", { name: "Continue" }).click();
+      await form.getByRole("button", { name: copy("common.continue") }).click();
     };
 
     test("a date part is not a whole number", async ({

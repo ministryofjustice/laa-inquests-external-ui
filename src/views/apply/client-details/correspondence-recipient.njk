@@ -4,7 +4,7 @@
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
-{% set pageHeading = "Do you want to add a 'care of' recipient for your client's mail?" %}
+{% set pageHeading = t("pages.apply.clientDetails.correspondenceRecipient.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/client-details/correspondence-address-source" %}
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.recipientPersonNameInputError.text,
@@ -57,7 +57,7 @@
                   spellcheck: false,
                   classes: "govuk-!-width-two-thirds",
                   label: {
-                    text: "Person's name"
+                    text: t("pages.apply.clientDetails.correspondenceRecipient.personNameLabel")
                   },
                   errorMessage: errorSummaries.recipientPersonNameInputError,
                   value: client.correspondenceRecipientPersonName
@@ -75,7 +75,7 @@
                   spellcheck: false,
                   classes: "govuk-!-width-two-thirds",
                   label: {
-                    text: "Organisation name"
+                    text: t("pages.apply.clientDetails.correspondenceRecipient.organisationNameLabel")
                   },
                   errorMessage: errorSummaries.recipientOrganisationNameInputError,
                   value: client.correspondenceRecipientOrganisationName
@@ -84,15 +84,15 @@
             },
             {
               value: "NONE",
-              text: "No",
+              text: t("common.no"),
               hint: {
-                text: "Correspondence will be addressed to the client"
+                text: t("pages.apply.clientDetails.correspondenceRecipient.noHint")
               }
             }
           ]
         }) }}
         {{ govukButton({
-            text: "Continue"
+            text: t("common.continue")
           }) }}
       </form>
     </div>

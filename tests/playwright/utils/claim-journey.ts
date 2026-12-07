@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { copy } from "./copy.js";
 
 export async function searchAndSelectCase(
   page: Page,
@@ -11,7 +12,7 @@ export async function searchAndSelectCase(
     .fill(caseReference);
   await page
     .getByTestId("case-search-form")
-    .getByRole("button", { name: "Continue" })
+    .getByRole("button", { name: copy("common.continue") })
     .click();
   await page.waitForURL("**/claim/results");
   await page

@@ -13,7 +13,7 @@
 
   {% if errorSummaries.noOfficeSelected %}
     {{ govukErrorSummary({
-      titleText: "There is a problem",
+      titleText: t("common.errorSummaryTitle"),
       errorList: [
         {
           text: errorSummaries.noOfficeSelected.text,
@@ -48,7 +48,7 @@
           <p class="govuk-body">{{ t("pages.apply.officeAccounts.selectOffice.paragraph") }}</p>
 
           {{ govukButton({
-              text: "Continue",
+              text: t("common.continue"),
               type: "submit"
           }) }}
         </form>

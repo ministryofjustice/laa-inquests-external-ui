@@ -3,7 +3,7 @@
 {% from "govuk/components/textarea/macro.njk" import govukTextarea %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Are there any other inquests relating to this incident?" %}
+{% set pageHeading = t("pages.apply.deceasedDetails.furtherInformation.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/deceased-details/coroner-reference" %}
@@ -13,7 +13,7 @@
         <div class="govuk-grid-column-two-thirds">
             {% if errorSummaries.hasFurtherInformationInputError or errorSummaries.furtherInformationInputError %}
                 {{ govukErrorSummary({
-                    titleText: "There is a problem",
+                    titleText: t("common.errorSummaryTitle"),
                     errorList: [
                         {
                             text: errorSummaries.hasFurtherInformationInputError.text,
@@ -51,7 +51,7 @@
                                     type: "text",
                                     spellcheck: false,
                                     label: {
-                                        text: "Enter details of any linked or bridged inquests you are aware of (optional)"
+                                        text: t("pages.apply.deceasedDetails.furtherInformation.detailsLabel")
                                     },
                                     errorMessage: errorSummaries.furtherInformationInputError,
                                     value: deceasedDetails.furtherInformation
@@ -60,16 +60,16 @@
                         },
                         {
                             value: "false",
-                            text: "No"
+                            text: t("common.no")
                         },
                         {
                             value: "false",
-                            text: "Don't know"
+                            text: t("pages.apply.deceasedDetails.furtherInformation.dontKnow")
                         }
                     ]
                 }) }}
                 {{ govukButton({
-                    text: "Continue"
+                    text: t("common.continue")
                 }) }}
             </form>
         </div>
