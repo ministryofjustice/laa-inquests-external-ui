@@ -4,6 +4,8 @@ import type {
 } from "#src/infrastructure/express/session/index.types.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import {
+  CLAIM_SUBTYPE_VALUES,
+  CLAIM_TYPE_VALUE,
   COUNSEL_NUMBER_VALUES,
   FUNDING_POST_INQUEST_VALUE,
   INQUEST_OUTCOME_VALUES,
@@ -113,6 +115,30 @@ export class Formatter {
     return known === undefined
       ? ""
       : t(`${COUNSEL_NUMBER_COPY_PREFIX}.${known}`);
+  }
+
+  // Unknown values are shown as they were stored
+  formatClaimType(value?: string): string {
+    if (typeof value !== "string") {
+      return "";
+    }
+    const known = Object.values(CLAIM_TYPE_VALUE).find(
+      (type) => type === value,
+    );
+    return known === undefined
+      ? value
+      : t(`pages.claim.claimType.options.${known}`);
+  }
+
+  // Unknown values are shown as they were stored
+  formatClaimSubtype(value?: string): string {
+    if (typeof value !== "string") {
+      return "";
+    }
+    const known = CLAIM_SUBTYPE_VALUES.find((subtype) => subtype === value);
+    return known === undefined
+      ? value
+      : t(`pages.claim.claimSubtype.options.${known}`);
   }
 
   formatFundingPostInquestOptions(): Option[] {

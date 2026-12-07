@@ -40,7 +40,9 @@ test.describe("Claim - confirm success", () => {
     await page.goto("/claim/check-your-answers");
     await page
       .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
+      .getByRole("button", {
+        name: copy("pages.claim.checkYourAnswers.submitButton"),
+      })
       .click();
     await page.waitForURL("**/claim/confirmation/success");
   });

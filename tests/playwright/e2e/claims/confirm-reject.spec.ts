@@ -59,7 +59,9 @@ test.describe("Claim - confirm reject", () => {
 
     await page
       .getByTestId("confirm-and-submit-form")
-      .getByRole("button", { name: "Finish and submit claim" })
+      .getByRole("button", {
+        name: copy("pages.claim.checkYourAnswers.submitButton"),
+      })
       .click();
 
     await page.waitForURL("**/claim/confirmation/reject");

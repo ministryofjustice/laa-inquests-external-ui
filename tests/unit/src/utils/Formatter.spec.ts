@@ -274,5 +274,27 @@ describe("Formatter", () => {
         expect(formatter.formatInquestOutcome("OTHER")).to.equal("OTHER");
       });
     });
+
+    describe("formatClaimType / formatClaimSubtype", () => {
+      it("returns the en.json text for known claim types and subtypes", () => {
+        const formatter = new Formatter();
+
+        expect(formatter.formatClaimType("NIL_BILL")).to.equal(
+          copy("pages.claim.claimType.options.NIL_BILL"),
+        );
+        expect(formatter.formatClaimSubtype("PROFIT_COST")).to.equal(
+          copy("pages.claim.claimSubtype.options.PROFIT_COST"),
+        );
+      });
+
+      it("shows unknown values as stored and nothing when absent", () => {
+        const formatter = new Formatter();
+
+        expect(formatter.formatClaimType("OTHER")).to.equal("OTHER");
+        expect(formatter.formatClaimType(undefined)).to.equal("");
+        expect(formatter.formatClaimSubtype("OTHER")).to.equal("OTHER");
+        expect(formatter.formatClaimSubtype(undefined)).to.equal("");
+      });
+    });
   });
 });

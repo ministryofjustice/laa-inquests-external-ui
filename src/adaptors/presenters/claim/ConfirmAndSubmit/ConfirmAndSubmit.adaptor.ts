@@ -4,8 +4,6 @@ import type { ClaimSession } from "#src/infrastructure/express/session/index.typ
 import {
   EMPTY_ARR_LENGTH,
   CLAIM_REJECTION_REASON_CODES,
-  CLAIM_SUBTYPE_LABEL,
-  CLAIM_TYPE_LABEL,
   CLAIM_TYPE_VALUE,
   COUNSEL_NUMBER_ZERO,
   FUNDING_POST_INQUEST_VALUE,
@@ -327,8 +325,8 @@ export class ConfirmAndSubmitAdaptor {
       isNilBill,
       caseDetails: this.#buildCaseDetails(claim),
       claimDetails: {
-        claimType: this.#labelFor(CLAIM_TYPE_LABEL, claim?.type),
-        claimSubtype: this.#labelFor(CLAIM_SUBTYPE_LABEL, claim?.subtype),
+        claimType: this.formatter.formatClaimType(claim?.type),
+        claimSubtype: this.formatter.formatClaimSubtype(claim?.subtype),
       },
       cost: this.#buildCostDetails(claim),
       evidence: {
@@ -388,7 +386,9 @@ export class ConfirmAndSubmitAdaptor {
       show,
       hasCounsel,
       counselNumber: this.#counselNumberLabel(counselNumber),
-      counselPaid: claim?.counselBillsPaid === true ? "Yes" : "No",
+      counselPaid: t(
+        claim?.counselBillsPaid === true ? "common.yes" : "common.no",
+      ),
       endDate: this.#formatEndDate(
         claim?.endDateDay,
         claim?.endDateMonth,
@@ -537,13 +537,6 @@ export class ConfirmAndSubmitAdaptor {
     };
   }
 
-  #labelFor(labels: Record<string, string>, value?: string): string {
-    if (typeof value !== "string") {
-      return "";
-    }
-    return labels[value] ?? value;
-  }
-
   #buildCostDetails(claim?: ClaimSession): {
     zeroVatTotal: string;
     netTotal: string;
@@ -562,7 +555,7 @@ export class ConfirmAndSubmitAdaptor {
     const formattedCurrency = this.formatter.formatCurrency(inputValue);
 
     if (formattedCurrency === "") {
-      return "None";
+      return t("pages.claim.checkYourAnswers.none");
     } else {
       return formattedCurrency;
     }

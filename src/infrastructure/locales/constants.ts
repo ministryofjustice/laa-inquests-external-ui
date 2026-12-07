@@ -48,17 +48,11 @@ export const CLAIM_TYPE_VALUE = {
 export const BLOCKING_CLAIM_TYPES = ["FINAL_BILL", "NIL_BILL"] as const;
 export const BLOCKING_CLAIM_STATUSES = ["SUBMITTED", "PAY_IN_FULL"] as const;
 
-export const CLAIM_TYPE_LABEL: Record<string, string> = {
-  PAYMENT_ON_ACCOUNT: "Payment on account (POA)",
-  NIL_BILL: "Nil bill",
-  FINAL_BILL: "Final bill",
-};
-
-export const CLAIM_SUBTYPE_LABEL: Record<string, string> = {
-  PROFIT_COST: "Profit cost",
-  EXPERT_COST: "Expert cost",
-  NON_EXPERT_DISBURSEMENT: "Non-expert disbursement",
-};
+export const CLAIM_SUBTYPE_VALUES = [
+  "PROFIT_COST",
+  "EXPERT_COST",
+  "NON_EXPERT_DISBURSEMENT",
+] as const;
 
 export const CLAIM_REJECTION_REASON_CODES = [
   "MAX_POA_CLAIMS_EXCEEDED",
