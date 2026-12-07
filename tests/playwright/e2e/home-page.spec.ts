@@ -1,6 +1,7 @@
 import { test, expect } from "../fixtures/index.js";
 import { validateMojHeader } from "#tests/playwright/utils/govuk-validators.js";
 import { PROVIDER_DISPLAY_NAME } from "#tests/playwright/constants/Provider.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 
 test.describe("Home page", () => {
   test.beforeEach(async ({ page, checkAccessibility }) => {
@@ -10,9 +11,7 @@ test.describe("Home page", () => {
   });
 
   test("should have the correct title", async ({ page }) => {
-    await expect(page).toHaveTitle(
-      "What do you want to do? – Legal aid at inquests – GOV.UK",
-    );
+    await expect(page).toHaveTitle(pageTitle(copy("pages.home.title")));
   });
 
   test("should display correct navigation content", async ({ page }) => {
@@ -42,10 +41,10 @@ test.describe("Home page", () => {
   }) => {
     await page
       .getByRole("radio", {
-        name: "Apply for inquest legal aid",
+        name: copy("pages.home.options.apply.label"),
       })
       .check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/apply");
 
@@ -59,7 +58,7 @@ test.describe("Home page", () => {
     await expect(page).toHaveURL("/");
     await expect(
       page.getByRole("heading", {
-        name: "What do you want to do?",
+        name: copy("pages.home.title"),
       }),
     ).toBeVisible();
   });
@@ -84,7 +83,9 @@ test.describe("Home page", () => {
   });
 
   test("should have the correct link for sign out button", async ({ page }) => {
-    const signOutLink = page.getByRole("link", { name: "Sign out" });
+    const signOutLink = page.getByRole("link", {
+      name: copy("navigation.header.signOut"),
+    });
     await expect(signOutLink).toHaveAttribute("href", "/auth/logout");
   });
 
@@ -113,7 +114,7 @@ test.describe("Home page", () => {
     const navItems = navigation.getByRole("listitem");
 
     await expect(navItems.nth(0)).toHaveText(PROVIDER_DISPLAY_NAME);
-    await expect(navItems.nth(1)).toHaveText("Sign out");
+    await expect(navItems.nth(1)).toHaveText(copy("navigation.header.signOut"));
   });
 
   test("should display the authenticated user name in the header", async ({
@@ -138,7 +139,7 @@ test.describe("Home page", () => {
     const navLinks = navigation.getByRole("link");
 
     await expect(navLinks).toHaveCount(1);
-    await expect(navLinks.nth(0)).toHaveText("Sign out");
+    await expect(navLinks.nth(0)).toHaveText(copy("navigation.header.signOut"));
   });
 
   test("should show error summary if you do not select a journey type", async ({
@@ -147,19 +148,38 @@ test.describe("Home page", () => {
     const errorSummary = page.getByRole("alert");
     await expect(errorSummary).not.toBeVisible();
 
-    const submitButton = page.getByRole("button", { name: "Continue" });
+    const submitButton = page.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await submitButton.click();
 
-    await expect(errorSummary).toHaveText(/Select what you need to do/);
+    await expect(errorSummary).toContainText(
+      copy("forms.home.errors.NO_JOURNEY_SELECTED"),
+    );
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
+  });
+
+  test("should display a hint for each journey option", async ({ page }) => {
+    await expect(
+      page.getByRole("heading", { level: 1, name: copy("pages.home.title") }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(copy("pages.home.options.apply.hint")),
+    ).toBeVisible();
+    await expect(
+      page.getByText(copy("pages.home.options.claim.hint")),
+    ).toBeVisible();
   });
 
   test("should go to /apply if Apply selected", async ({ page }) => {
     const applyRadio = page.getByRole("radio", {
-      name: "Apply for inquest legal aid",
+      name: copy("pages.home.options.apply.label"),
     });
     await applyRadio.check();
 
-    const submitButton = page.getByRole("button", { name: "Continue" });
+    const submitButton = page.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await submitButton.click();
 
     await expect(page).toHaveURL("/apply");
@@ -167,11 +187,13 @@ test.describe("Home page", () => {
 
   test("should go to /claim if Claim selected", async ({ page }) => {
     const claimRadio = page.getByRole("radio", {
-      name: "Make a claim against a certificate",
+      name: copy("pages.home.options.claim.label"),
     });
     await claimRadio.check();
 
-    const submitButton = page.getByRole("button", { name: "Continue" });
+    const submitButton = page.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await submitButton.click();
 
     await expect(page).toHaveURL("/claim");
@@ -210,10 +232,10 @@ test.describe("Home page", () => {
     }) => {
       await page.goto("/auth/test-login?role=application");
       const applyRadio = page.getByRole("radio", {
-        name: "Apply for inquest legal aid",
+        name: copy("pages.home.options.apply.label"),
       });
       const claimRadio = page.getByRole("radio", {
-        name: "Make a claim against a certificate",
+        name: copy("pages.home.options.claim.label"),
       });
 
       await expect(applyRadio).toBeVisible();
@@ -224,10 +246,10 @@ test.describe("Home page", () => {
     }) => {
       await page.goto("/auth/test-login?role=claims");
       const applyRadio = page.getByRole("radio", {
-        name: "Apply for inquest legal aid",
+        name: copy("pages.home.options.apply.label"),
       });
       const claimRadio = page.getByRole("radio", {
-        name: "Make a claim against a certificate",
+        name: copy("pages.home.options.claim.label"),
       });
 
       await expect(applyRadio).not.toBeVisible();

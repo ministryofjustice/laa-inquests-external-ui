@@ -6,14 +6,13 @@ import type { UploadCoronersLetterResponse } from "#src/adaptors/source/inquests
 import {
   CORONERS_LETTER_ERROR,
   EMPTY_ARR_LENGTH,
-  ERROR_PAGE_MESSAGE,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
-  SERVICE_UNAVAILABLE_MESSAGE,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { saveSession } from "#src/infrastructure/express/session/sessionConcurrency.js";
 import { reportClientError } from "#src/infrastructure/logging/reportClientError.js";
@@ -195,7 +194,7 @@ export class CoronersLetterAdaptor {
         },
       });
       res.status(HTTP_INTERNAL_SERVER_ERROR).json({
-        error: { message: SERVICE_UNAVAILABLE_MESSAGE },
+        error: { message: t("pages.error.serviceUnavailable") },
       });
       return;
     }
@@ -236,7 +235,7 @@ export class CoronersLetterAdaptor {
       this.#renderNoJsError(
         req,
         res,
-        SERVICE_UNAVAILABLE_MESSAGE,
+        t("pages.error.serviceUnavailable"),
         HTTP_SERVICE_UNAVAILABLE,
       );
       return;
@@ -338,7 +337,7 @@ export class CoronersLetterAdaptor {
     if (isNoJsUpload && result.status === "UPLOAD_REJECTED") {
       res.status(HTTP_INTERNAL_SERVER_ERROR).render("main/error", {
         status: HTTP_INTERNAL_SERVER_ERROR,
-        message: ERROR_PAGE_MESSAGE.INTERNAL_SERVER_ERROR,
+        message: t("pages.error.internalServerError"),
       });
       return;
     }
@@ -348,7 +347,7 @@ export class CoronersLetterAdaptor {
         "{filename}",
         () => req.file!.originalname,
       ),
-      SERVICE_UNAVAILABLE_MESSAGE,
+      t("pages.error.serviceUnavailable"),
     );
 
     if (isNoJsUpload) {

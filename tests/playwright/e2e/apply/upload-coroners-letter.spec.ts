@@ -1,5 +1,6 @@
 import { test, expect } from "../../fixtures/index.js";
 import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
+import { errorTitlePrefix } from "../../utils/copy.js";
 import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
 import {
   validateHeader,
@@ -543,7 +544,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(errorSummary).toContainText(
       CORONERS_LETTER_ERROR.NO_FILE_CHOSEN,
     );
-    await expect(page).toHaveTitle(/^Error:/);
+    await expect(page).toHaveTitle(errorTitlePrefix());
 
     await coronersLetterUpload(page).upload();
 
@@ -552,7 +553,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(
       page.locator('input[type="file"][name="documents"]'),
     ).not.toHaveClass(/govuk-file-upload--error/);
-    await expect(page).not.toHaveTitle(/^Error:/);
+    await expect(page).not.toHaveTitle(errorTitlePrefix());
   });
 
   test("shows the automatically uploaded coroner's letter in the summary list", async ({

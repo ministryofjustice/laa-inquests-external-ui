@@ -7,7 +7,7 @@ import {
   handleServerErrors,
 } from "#src/infrastructure/express/middleware/errors/errors.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
-import { ERROR_PAGE_MESSAGE } from "#src/infrastructure/locales/constants.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
@@ -49,7 +49,7 @@ describe("error middleware", () => {
         "main/error",
         {
           status: 404,
-          message: ERROR_PAGE_MESSAGE.NOT_FOUND,
+          message: en.pages.error.notFound,
         },
       ]);
     });
@@ -94,7 +94,7 @@ describe("error middleware", () => {
         "main/error",
         {
           status: 500,
-          message: ERROR_PAGE_MESSAGE.INTERNAL_SERVER_ERROR,
+          message: en.pages.error.internalServerError,
         },
       ]);
       assert.equal(next.callCount, 0);

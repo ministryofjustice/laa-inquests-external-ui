@@ -2,6 +2,7 @@ import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import assert from "assert";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
+import { copy } from "../../utils/copy.js";
 import { CLAIM_SUBMIT_ERROR } from "#src/infrastructure/locales/constants.js";
 
 // Mirrors the ids/name returned by the mocked claim evidence endpoints in
@@ -278,7 +279,7 @@ test.describe("Claim - confirm and submit", () => {
     );
 
     expect(response.status()).toBe(404);
-    expect(await response.text()).toContain("Page not found");
+    expect(await response.text()).toContain(copy("pages.error.notFound"));
   });
 
   test("renders Change links pointing to the correct pages", async ({

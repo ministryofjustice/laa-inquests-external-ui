@@ -24,6 +24,10 @@ It is particularly important to keep these small as they are expensive to test.
 - Keep framework-specific code (annotations, decorators, routing) confined to this layer.
 - Should instantiate the tree of objects. No instantiation of adapters, use-cases or their dependencies should happen anywhere else.
 
+## User-facing copy
+
+Load the `localisation` skill before adding or changing any text a user can see. In short: map use-case result codes to copy here with `t()` at render time, and never hardcode copy in presenters or validators.
+
 ## Error handling
 
 Load the `error-handling` skill before changing any failure path. In short:

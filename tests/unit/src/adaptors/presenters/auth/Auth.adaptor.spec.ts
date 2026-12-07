@@ -8,6 +8,7 @@ import { APP_ROLES } from "#src/infrastructure/config/accessControl.js";
 import config from "#src/infrastructure/config/config.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { hashSessionId } from "#src/infrastructure/express/session/sessionHash.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
@@ -342,7 +343,7 @@ describe("AuthAdaptor", () => {
           assert.equal(res.render.callCount, 1);
           assert.deepEqual(res.render.firstCall.args, [
             "main/error",
-            { status: 400, message: "Invalid request" },
+            { status: 400, message: en.pages.error.invalidRequest },
           ]);
           assert.deepEqual(auditEvents(logAuditStub), [
             {
