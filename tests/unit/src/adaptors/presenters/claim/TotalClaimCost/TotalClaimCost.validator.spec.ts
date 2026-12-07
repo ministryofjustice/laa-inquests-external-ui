@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { TotalClaimCostValidator } from "#src/adaptors/presenters/claim/TotalClaimCost/TotalClaimCost.validator.js";
-import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 describe("TotalClaimValidator", () => {
   describe("validateTotalClaim", () => {

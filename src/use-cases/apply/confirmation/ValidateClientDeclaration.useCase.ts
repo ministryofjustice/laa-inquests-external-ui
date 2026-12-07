@@ -1,4 +1,4 @@
-import { CLIENT_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import type { ClientDeclarationError } from "#src/adaptors/presenters/apply/models/form.types.js";
 import type { UseCaseResult } from "#src/use-cases/common/useCaseResult.types.js";
 
@@ -16,7 +16,7 @@ export class ValidateClientDeclarationUseCase {
         status: "VALIDATION_FAILED",
         errorSummaries: {
           noDeclarationConfirmation: {
-            text: CLIENT_DECLARATION_ERROR.NO_CONFIRMATION,
+            text: t("forms.clientDeclaration.errors.NO_CONFIRMATION"),
           },
         },
       };

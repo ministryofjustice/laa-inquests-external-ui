@@ -1,6 +1,6 @@
 import { strict as assert } from "assert";
-import { BEFORE_YOU_START_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 
 describe("ValidateBeforeYouStartDeclarationUseCase", () => {
   it("returns validation failure when declaration is not confirmed", () => {
@@ -12,7 +12,7 @@ describe("ValidateBeforeYouStartDeclarationUseCase", () => {
       status: "VALIDATION_FAILED",
       errorSummaries: {
         noDeclarationConfirmation: {
-          text: BEFORE_YOU_START_DECLARATION_ERROR,
+          text: copy("forms.beforeYouStartDeclaration.errors.NO_CONFIRMATION"),
         },
       },
     });

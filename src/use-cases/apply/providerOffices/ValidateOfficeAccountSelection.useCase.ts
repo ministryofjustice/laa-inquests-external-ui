@@ -1,4 +1,4 @@
-import { OFFICE_ACCOUNTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import type { OfficeAccountsError } from "#src/adaptors/presenters/apply/models/form.types.js";
 import type { UseCaseResult } from "#src/use-cases/common/useCaseResult.types.js";
 
@@ -14,7 +14,9 @@ export class ValidateOfficeAccountSelectionUseCase {
       return {
         status: "VALIDATION_FAILED",
         errorSummaries: {
-          noOfficeSelected: { text: OFFICE_ACCOUNTS_ERROR.NO_OFFICE_SELECTED },
+          noOfficeSelected: {
+            text: t("forms.officeAccounts.errors.NO_OFFICE_SELECTED"),
+          },
         },
       };
     }

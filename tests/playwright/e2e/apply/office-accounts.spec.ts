@@ -1,9 +1,9 @@
 import { loginAtStepWithParams } from "#tests/playwright/fixtures/index.js";
-// Copy owned by a use case; moving it to en.json is deferred to the use-case codes ticket
-import { OFFICE_ACCOUNTS_ERROR } from "#src/infrastructure/locales/constants.js";
-import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import { test, expect } from "../../fixtures/index.js";
 import { validateBackButton } from "../../utils/govuk-validators.js";
+
+const OFFICE_ACCOUNTS_ERROR = copyGroup("forms.officeAccounts.errors");
 
 const OFFICE_ACCOUNTS = "pages.apply.officeAccounts";
 

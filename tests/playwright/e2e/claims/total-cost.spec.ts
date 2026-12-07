@@ -1,7 +1,12 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy, escapeRegExp, pageTitle } from "#tests/playwright/utils/copy.js";
-// The total claim messages are owned by the SubmitClaim use case, so they stay in constants for now
-import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 const TOTAL_COST = "pages.claim.totalCost";
 const zeroVatLabel = (): string => copy(`${TOTAL_COST}.poa.zeroVatTotalLabel`);

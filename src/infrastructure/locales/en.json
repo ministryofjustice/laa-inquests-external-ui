@@ -800,6 +800,47 @@
     }
   },
   "forms": {
+    "beforeYouStartDeclaration": {
+      "errors": {
+        "NO_CONFIRMATION": "Confirm you have read and agree to the declaration"
+      }
+    },
+    "clientDeclaration": {
+      "errors": {
+        "NO_CONFIRMATION": "You need to confirm the declaration to submit this application"
+      }
+    },
+    "officeAccounts": {
+      "errors": {
+        "NO_OFFICE_SELECTED": "Select an office"
+      }
+    },
+    "totalClaim": {
+      "errors": {
+        "MISSING_TOTAL_CLAIM_COST": "Please complete the total value of your claim to continue",
+        "INVALID_ZERO_VAT_TOTAL": "Total for costs charged at 0% VAT must be a valid amount with up to 2 decimal places",
+        "INVALID_NET_TOTAL": "Net total excluding VAT must be a valid amount with up to 2 decimal places",
+        "INVALID_GROSS_TOTAL": "Gross total of claim including VAT must be a valid amount with up to 2 decimal places",
+        "MISSING_GROSS_TOTAL_WHEN_NET_ENTERED": "Please complete the gross total value of your claim",
+        "PROFIT_COST_MIXED_VAT": "You cannot submit a profit cost claim with both 0% and 20% VAT",
+        "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL": "Net total cannot be higher than the gross total value",
+        "MISSING_FINAL_BILL_GROSS_TOTAL": "Enter the total gross amount",
+        "INVALID_FINAL_BILL_GROSS_TOTAL": "Total gross amount must be a number"
+      }
+    },
+    "claimSubmit": {
+      "errors": {
+        "MISSING_CLAIM_EVIDENCE": "Claim evidence is required",
+        "APPLICATION_NOT_GRANTED": "Claims may only be submitted for applications that have been granted.",
+        "MISSING_INQUEST_OUTCOMES": "Select at least one inquest outcome to continue submitting your claim.",
+        "INQUEST_OUTCOMES_NOT_ALLOWED": "Inquest outcomes can only be provided for final bill and nil bill claims.",
+        "MISSING_COST_TEMPLATE_FILE": "Upload the LAA cost claim evidence template to continue submitting your claim.",
+        "COST_TEMPLATE_FILE_NOT_ALLOWED": "A cost claim evidence template can only be provided for final bill and nil bill claims.",
+        "MISSING_FINAL_BILL_DETAILS": "Complete all final bill details before submitting your claim.",
+        "FINAL_BILL_DETAILS_NOT_ALLOWED": "Final bill details can only be provided for final bill and nil bill claims.",
+        "SUBMIT_CLAIM_FALLBACK": "Your claim could not be submitted. Please check your answers and try again."
+      }
+    },
     "name": {
       "label": "Full name",
       "title": "Change your name",

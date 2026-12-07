@@ -2,12 +2,10 @@ import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import assert from "assert";
 import { searchAndSelectCase } from "../../utils/claim-journey.js";
-import { copy, pageTitle } from "../../utils/copy.js";
-// These messages are owned by the SubmitClaim use case, so they stay in constants for now
-import {
-  CLAIM_SUBMIT_ERROR,
-  TOTAL_CLAIM_ERROR,
-} from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup, pageTitle } from "../../utils/copy.js";
+
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
+const CLAIM_SUBMIT_ERROR = copyGroup("forms.claimSubmit.errors");
 
 const CYA = "pages.claim.checkYourAnswers";
 const text = (path: string): string => copy(`${CYA}.${path}`);
