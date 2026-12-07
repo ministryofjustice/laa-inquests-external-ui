@@ -570,13 +570,13 @@ describe("AuthAdaptor", () => {
         assert.equal(res.redirect.callCount, 1);
       });
 
-      it("does not log a termination when destroying the session fails", async () => {
-        journeySession.destroyAndDeleteEvidenceFiles.rejects(
-          new Error("store failure"),
-        );
+      it("rejects with the error, still clears the cookie and does not log a termination when destroying the session fails", async () => {
+        const destroyError = new Error("store failure");
+        journeySession.destroyAndDeleteEvidenceFiles.rejects(destroyError);
 
-        await assert.rejects(adaptor.logout(req, res), /store failure/);
+        await assert.rejects(adaptor.logout(req, res), destroyError);
 
+        assert.equal(res.clearCookie.callCount, 1);
         assert.equal(logAuditStub.callCount, 0);
         assert.equal(res.redirect.callCount, 0);
       });
@@ -601,16 +601,6 @@ describe("AuthAdaptor", () => {
       );
       assert.deepEqual(res.clearCookie.firstCall.args, [config.session.name]);
       assert.deepEqual(res.redirect.firstCall.args, [POST_LOGOUT_REDIRECT]);
-    });
-
-    it("rejects with the error and still clears the cookie when destroying the session fails", async () => {
-      const destroyError = new Error("store failure");
-      journeySession.destroyAndDeleteEvidenceFiles.rejects(destroyError);
-
-      await assert.rejects(adaptor.logout(req, res), destroyError);
-
-      assert.equal(res.clearCookie.callCount, 1);
-      assert.equal(res.redirect.callCount, 0);
     });
   });
 });

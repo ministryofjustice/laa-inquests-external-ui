@@ -114,10 +114,7 @@ export class ConfirmAndSubmitAdaptor {
     });
     session.claimReferenceNumber = data?.claimReference ?? "";
     session.claimRejectionReasons = data?.rejectionReasons;
-    this.#sessionHelper.deleteEvidenceFilesFromSession(
-      req,
-      JOURNEY_TYPES.CLAIM,
-    );
+    this.#sessionHelper.deleteClaimEvidenceFilesFromSession(req);
     const hasRejectionReasons =
       (data?.rejectionReasons?.length ?? EMPTY_ARR_LENGTH) > EMPTY_ARR_LENGTH;
 

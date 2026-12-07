@@ -169,7 +169,6 @@ export class ConfirmationAdaptor {
         laa_reference: laaReference,
       },
     });
-    this.sessionHelper.deleteEvidenceFilesFromSession(req, JOURNEY_TYPES.APPLY);
     this.sessionHelper.clearFormData(req);
     session.applicationReferenceNumber = laaReference;
     completeStepAndRedirect(

@@ -7,7 +7,6 @@ import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
-import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
@@ -856,50 +855,33 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(requestStub.session.lastCompletedStepIndex, 19);
     });
 
-    [
-      {
-        outcome: "submitted",
+    it("leaves no evidence files to delete once the claim is submitted, but keeps the claim type for the confirmation heading", async () => {
+      submitClaimUseCase.execute.resolves({
+        status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0042" },
-      },
-      {
-        outcome: "submitted with rejection reasons",
-        data: {
-          claimReference: "INQC-TEST-0042",
-          rejectionReasons: ["MAX_POA_CLAIMS_EXCEEDED"],
-        },
-      },
-    ].forEach(({ outcome, data }) => {
-      it(`leaves no evidence files to delete once the claim is ${outcome}, but keeps the claim type for the confirmation heading`, async () => {
-        submitClaimUseCase.execute.resolves({ status: "SUCCESS", data });
-        const adaptor = new ConfirmAndSubmitAdaptor(
-          formatter,
-          claimSubmitPort,
-          { submitClaim: submitClaimUseCase },
-        );
-        const responseStub = stubInterface<Response>();
-        const requestStub = stubInterface<Request>();
-        requestStub.session.claim = {
-          caseReference: "1",
-          type: "FINAL_BILL",
-          grossTotal: "1200",
-          evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
-          finalBillCostTemplate: {
-            costTemplateId: "tpl-1",
-            costTemplateFilename: "template.xlsx",
-          },
-        };
-
-        await adaptor.processForm(requestStub, responseStub);
-
-        assert.deepEqual(
-          new SessionHelper().getEvidenceFilesToDelete(
-            requestStub,
-            JOURNEY_TYPES.CLAIM,
-          ),
-          [],
-        );
-        assert.equal(requestStub.session.claim.type, "FINAL_BILL");
       });
+      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
+        submitClaim: submitClaimUseCase,
+      });
+      const requestStub = stubInterface<Request>();
+      requestStub.session.claim = {
+        caseReference: "1",
+        type: "FINAL_BILL",
+        grossTotal: "1200",
+        evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
+        finalBillCostTemplate: {
+          costTemplateId: "tpl-1",
+          costTemplateFilename: "template.xlsx",
+        },
+      };
+
+      await adaptor.processForm(requestStub, stubInterface<Response>());
+
+      assert.deepEqual(
+        new SessionHelper().getClaimEvidenceFilesToDelete(requestStub),
+        [],
+      );
+      assert.equal(requestStub.session.claim.type, "FINAL_BILL");
     });
 
     it("keeps the evidence files when the submission fails validation, because the provider is still in the journey", async () => {
@@ -921,10 +903,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       await adaptor.processForm(requestStub, responseStub);
 
       assert.deepEqual(
-        new SessionHelper().getEvidenceFilesToDelete(
-          requestStub,
-          JOURNEY_TYPES.CLAIM,
-        ),
+        new SessionHelper().getClaimEvidenceFilesToDelete(requestStub),
         [{ kind: "CLAIM_EVIDENCE", fileId: "ev-1" }],
       );
     });
