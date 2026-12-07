@@ -1,6 +1,7 @@
 import { test, expect } from "../../../fixtures/index.js";
 import type { Locator } from "playwright-core";
-import { DECEASED_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 import {
   validateBackButton,
   validateContinueButton,
@@ -9,6 +10,8 @@ import {
   validateHeader,
   continueToNextPage,
 } from "../../../utils/govuk-validators.js";
+
+const CORONER_REFERENCE = "pages.apply.deceasedDetails.coronerReference";
 
 test.describe("Provider can", () => {
   let form: Locator;
@@ -21,11 +24,7 @@ test.describe("Provider can", () => {
     page,
     checkAccessibility,
   }) => {
-    await validateHeader(
-      page,
-      "Do you have a reference number from the coroner? (optional)",
-      1,
-    );
+    await validateHeader(page, copy(`${CORONER_REFERENCE}.heading`), 1);
     await validateBackButton(
       page,
       "/apply/deceased-details/client-relationship",
@@ -38,9 +37,15 @@ test.describe("Provider can", () => {
     await validateContinueButton(form);
 
     const inputField = await form.getByLabel(
-      "Do you have a reference number from the coroner? (optional)",
+      copy(`${CORONER_REFERENCE}.heading`),
     );
     await expect(inputField).toBeVisible();
+    await expect(
+      form.getByText(copy(`${CORONER_REFERENCE}.hint`)),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(
+      pageTitle(copy(`${CORONER_REFERENCE}.heading`)),
+    );
 
     await checkAccessibility();
   });
@@ -57,9 +62,7 @@ test.describe("Provider can", () => {
   test("shows an error when coroner reference exceeds 50 characters", async ({
     page,
   }) => {
-    const inputField = form.getByLabel(
-      "Do you have a reference number from the coroner? (optional)",
-    );
+    const inputField = form.getByLabel(copy(`${CORONER_REFERENCE}.heading`));
     await inputField.fill("a".repeat(51));
 
     await continueToNextPage(form, page);
@@ -69,7 +72,10 @@ test.describe("Provider can", () => {
     );
     await expect(
       form.getByText(
-        DECEASED_DETAILS_ERROR.CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
+        copy(
+          "forms.deceasedDetails.errors.CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH },
+        ),
       ),
     ).toBeVisible();
   });
@@ -77,7 +83,7 @@ test.describe("Provider can", () => {
     page,
   }) => {
     const referenceInput = form.getByLabel(
-      "Do you have a reference number from the coroner? (optional)",
+      copy(`${CORONER_REFERENCE}.heading`),
     );
     await referenceInput.fill("Test");
 

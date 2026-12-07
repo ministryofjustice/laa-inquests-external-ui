@@ -1,6 +1,9 @@
 import { test, expect } from "../../../fixtures/index.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
-import { CLIENT_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CLIENT_DETAILS_ERROR = copyGroup("forms.clientDetails.errors");
+const SOURCE = "pages.apply.clientDetails.correspondenceAddressSource";
 
 test.describe("Client details - correspondence address source", () => {
   test("renders source page with title, guidance, options and hint", async ({
@@ -9,24 +12,28 @@ test.describe("Client details - correspondence address source", () => {
   }) => {
     await page.goto("/apply/client-details/correspondence-address-source");
 
-    const backButton = page.getByRole("link", { name: "Back", exact: true });
+    const backButton = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
     const heading = page.getByRole("heading", {
       level: 1,
-      name: "Where should we send your client's correspondence?",
+      name: copy(`${SOURCE}.heading`),
     });
-    const guidance = page.getByText(
-      "We can not send correspondence to non-UK addresses.",
-    );
+    const guidance = page.getByText(copy(`${SOURCE}.hint`));
 
     const form = page.getByTestId("correspondence-address-source-form");
-    const homeAddress = form.getByLabel("My client's UK home address");
-    const anotherAddress = form.getByLabel("Another UK address");
-    const officeAddress = form.getByLabel("My office address");
-    const officeHint = form.getByText(
-      "Use this option if your client has no fixed address",
+    const homeAddress = form.getByLabel(copy(`${SOURCE}.homeAddressLabel`));
+    const anotherAddress = form.getByLabel(
+      copy(`${SOURCE}.specifiedAddressLabel`),
     );
+    const officeAddress = form.getByLabel(
+      copy(`${SOURCE}.providerAddressLabel`),
+    );
+    const officeHint = form.getByText(copy(`${SOURCE}.providerAddressHint`));
     const continueButton = form.getByRole("button");
 
+    await expect(page).toHaveTitle(pageTitle(copy(`${SOURCE}.heading`)));
     await expect(backButton).toBeVisible();
     await expect(heading).toBeVisible();
     await expect(guidance).toBeVisible();
@@ -35,7 +42,7 @@ test.describe("Client details - correspondence address source", () => {
     await expect(anotherAddress).toBeVisible();
     await expect(officeAddress).toBeVisible();
     await expect(officeHint).toBeVisible();
-    await expect(continueButton).toHaveText("Continue");
+    await expect(continueButton).toHaveText(copy("common.continue"));
 
     await checkAccessibility();
   });
@@ -48,7 +55,7 @@ test.describe("Client details - correspondence address source", () => {
     await expect(errorSummary).not.toBeVisible();
 
     const form = page.getByTestId("correspondence-address-source-form");
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
@@ -65,8 +72,8 @@ test.describe("Client details - correspondence address source", () => {
   }) => {
     await page.goto("/apply/client-details/correspondence-address-source");
 
-    await page.getByLabel("Another UK address").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel(copy(`${SOURCE}.specifiedAddressLabel`)).check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -79,8 +86,8 @@ test.describe("Client details - correspondence address source", () => {
   }) => {
     await page.goto("/apply/client-details/correspondence-address-source");
 
-    await page.getByLabel("My office address").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel(copy(`${SOURCE}.providerAddressLabel`)).check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -95,8 +102,12 @@ test.describe("Client details - correspondence address source", () => {
     const errorSummary = await page.getByRole("alert");
     await expect(errorSummary).not.toBeVisible();
 
-    await page.getByLabel("Client has no fixed abode").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page
+      .getByLabel(
+        copy("pages.apply.clientDetails.homeAddress.noFixedAbodeLabel"),
+      )
+      .check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(page.url()).toContain(
@@ -104,14 +115,14 @@ test.describe("Client details - correspondence address source", () => {
     );
 
     await getAndUpdateFormFields(page, {
-      "My client's UK home address": "",
+      [copy(`${SOURCE}.homeAddressLabel`)]: "",
     });
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForLoadState("domcontentloaded");
 
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
       CLIENT_DETAILS_ERROR.INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE,
     );

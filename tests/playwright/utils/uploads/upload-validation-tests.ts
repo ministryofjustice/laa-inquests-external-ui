@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "../copy.js";
 
 export function testFilenameUploadErrors(
   validFileName: string,
@@ -96,7 +97,9 @@ export function testContinueDuringUpload({
     });
 
     const form = page.getByTestId(formTestId);
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
     const status = form.getByRole("status");
     let continueRequests = 0;
     page.on("request", (request) => {
@@ -118,9 +121,7 @@ export function testContinueDuringUpload({
       await continueButton.click();
 
       await expect(page).toHaveURL(routeBase);
-      await expect(status).toHaveText(
-        "Your files are still uploading. Wait for them to finish, then select Continue again.",
-      );
+      await expect(status).toHaveText(copy("common.uploadInProgress"));
       await expect(page.locator(".govuk-error-summary")).toHaveCount(0);
       expect(continueRequests).toBe(0);
       await checkAccessibility({ waitForNetworkIdle: false });

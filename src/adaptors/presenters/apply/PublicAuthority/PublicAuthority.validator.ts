@@ -1,4 +1,5 @@
 import { EMPTY_ARR_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 
 export interface PublicAuthorityError {
@@ -8,10 +9,6 @@ export interface PublicAuthorityError {
 export interface PublicAuthorityFormData {
   publicAuthorityOption?: string | string[];
 }
-
-export const PUBLIC_AUTHORITY_ERROR = {
-  NO_SELECTION: "Please select at least one interested party",
-};
 
 export class PublicAuthorityValidator extends FormValidator {
   validatePublicAuthorityInput(
@@ -29,7 +26,7 @@ export class PublicAuthorityValidator extends FormValidator {
 
     if (selectedOptions.length === EMPTY_ARR_LENGTH) {
       errorSummaries.noPublicAuthoritySelected = {
-        text: PUBLIC_AUTHORITY_ERROR.NO_SELECTION,
+        text: t("forms.publicAuthority.errors.NO_SELECTION"),
       };
     }
 

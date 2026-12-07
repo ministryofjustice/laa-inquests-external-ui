@@ -29,6 +29,26 @@ export function copy(
   );
 }
 
+/** Escapes copy so it can be embedded in a RegExp. */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Lazy view of an en.json branch: `copyGroup("forms.x.errors").MISSING_Y` reads
+ * the key when accessed, so a missing key fails only the test that uses it.
+ * Messages with `{placeholders}` must go through `copy()` with values instead.
+ */
+export function copyGroup(prefix: string): Record<string, string> {
+  return new Proxy(
+    {},
+    {
+      get: (_target, key) =>
+        typeof key === "string" ? copy(`${prefix}.${key}`) : undefined,
+    },
+  ) as Record<string, string>;
+}
+
 /** Full browser title for a page that sets `pageTitle`. */
 export function pageTitle(title: string): string {
   return copy("common.pageTitle", {

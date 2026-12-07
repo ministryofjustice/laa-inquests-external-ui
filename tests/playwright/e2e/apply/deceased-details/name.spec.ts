@@ -1,9 +1,7 @@
 import { Page, type Locator } from "@playwright/test";
 import { test, expect } from "../../../fixtures/index.js";
-import {
-  DECEASED_DETAILS_ERROR,
-  DECEASED_NAME_PAGE,
-} from "#src/infrastructure/locales/constants.js";
+import { MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/playwright/utils/copy.js";
 import {
   continueToNextPage,
   validateBackButton,
@@ -12,6 +10,24 @@ import {
   validateFormAttributes,
   validateHeader,
 } from "../../../utils/govuk-validators.js";
+
+const DECEASED_DETAILS_ERROR = copyGroup("forms.deceasedDetails.errors");
+const NAME = "pages.apply.deceasedDetails.name";
+// Paths are fixed values; the copy getters read en.json when a test uses them
+const DECEASED_NAME_PAGE = {
+  FORM_PATH: "/apply/deceased-details/name",
+  BACK_PATH: "/apply/proceeding",
+  NEXT_PATH: "apply/deceased-details/dod",
+  get HEADING() {
+    return copy(`${NAME}.heading`);
+  },
+  get FIRST_NAME_LABEL() {
+    return copy(`${NAME}.firstNameLabel`);
+  },
+  get LAST_NAME_LABEL() {
+    return copy(`${NAME}.lastNameLabel`);
+  },
+};
 
 test.describe("Provider can", () => {
   let form: Locator;
@@ -72,10 +88,10 @@ test.describe("Provider can", () => {
     test("when first name and last names are over character limit", async ({
       page,
     }) => {
-      const firstName = form.getByLabel("First name");
+      const firstName = form.getByLabel(DECEASED_NAME_PAGE.FIRST_NAME_LABEL);
       await firstName.fill("a".repeat(101));
 
-      const lastName = form.getByLabel("Last name", {
+      const lastName = form.getByLabel(DECEASED_NAME_PAGE.LAST_NAME_LABEL, {
         exact: true,
       });
       await lastName.fill("b".repeat(101));
@@ -86,13 +102,19 @@ test.describe("Provider can", () => {
       const firstNameErrorMessage = form.locator("#deceased-first-name-error");
       await expect(firstNameErrorMessage).toBeVisible();
       await expect(firstNameErrorMessage).toContainText(
-        DECEASED_DETAILS_ERROR.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+        copy(
+          "forms.deceasedDetails.errors.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: MAX_CHARACTER_LENGTH },
+        ),
       );
 
       const lastNameErrorMessage = form.locator("#deceased-last-name-error");
       await expect(lastNameErrorMessage).toBeVisible();
       await expect(lastNameErrorMessage).toContainText(
-        DECEASED_DETAILS_ERROR.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+        copy(
+          "forms.deceasedDetails.errors.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: MAX_CHARACTER_LENGTH },
+        ),
       );
     });
   });

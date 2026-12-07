@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { FUNDING_POST_INQUEST_ERROR } from "#src/infrastructure/locales/constants.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
 
@@ -43,7 +44,9 @@ test.describe("Claim - funding post-inquest", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("funding-post-inquest-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -54,7 +57,7 @@ test.describe("Claim - funding post-inquest", () => {
   }) => {
     const form = page.getByTestId("funding-post-inquest-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/funding-post-inquest");
     await expect(
@@ -68,7 +71,7 @@ test.describe("Claim - funding post-inquest", () => {
     const form = page.getByTestId("funding-post-inquest-form");
 
     await form.getByLabel("No", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/check-your-answers");
   });
@@ -79,7 +82,7 @@ test.describe("Claim - funding post-inquest", () => {
     const form = page.getByTestId("funding-post-inquest-form");
 
     await form.getByLabel("Yes", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome-recovery");
   });
@@ -90,7 +93,7 @@ test.describe("Claim - funding post-inquest", () => {
     const form = page.getByTestId("funding-post-inquest-form");
 
     await form.getByLabel("Don't know", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome-recovery");
   });
@@ -101,7 +104,7 @@ test.describe("Claim - funding post-inquest", () => {
     const form = page.getByTestId("funding-post-inquest-form");
 
     await form.getByLabel("Yes", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/inquest-outcome-recovery");
 
     await page.goto("/claim/funding-post-inquest");

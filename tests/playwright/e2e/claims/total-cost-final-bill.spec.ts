@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import type { Page } from "@playwright/test";
 import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
@@ -15,7 +16,7 @@ const invalidAmountError = TOTAL_CLAIM_ERROR.INVALID_FINAL_BILL_GROSS_TOTAL;
 async function goToFinalBillTotalCost(page: Page): Promise<void> {
   await page.goto("/claim/type");
   await page.getByLabel("Final bill").check();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
 }
 
@@ -40,7 +41,9 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     );
     await expect(page.getByText(grossAmountHint)).toBeVisible();
 
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
 
@@ -68,7 +71,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
   }) => {
     await page
       .getByTestId("total-cost-form")
-      .getByRole("button", { name: "Continue" })
+      .getByRole("button", { name: copy("common.continue") })
       .click();
 
     await expect(page).toHaveURL("/claim/total-cost");
@@ -93,7 +96,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     page,
   }) => {
     await page.getByLabel(grossAmountLabel).fill("abc");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(
@@ -108,7 +111,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     page,
   }) => {
     await page.getByLabel(grossAmountLabel).fill("0");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome");
   });
@@ -117,7 +120,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     page,
   }) => {
     await page.getByLabel(grossAmountLabel).fill("0.00");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome");
   });
@@ -126,7 +129,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     page,
   }) => {
     await page.getByLabel(grossAmountLabel).fill("1250.50");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/final-bill-template");
   });

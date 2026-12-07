@@ -4,7 +4,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
 
-{% set pageHeading = "What is the address you want to send the correspondence to?" %}
+{% set pageHeading = t("pages.apply.clientDetails.correspondenceAddress.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/apply/client-details/correspondence-address-source" %}
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.addressLine1InputError.text,
@@ -51,7 +51,7 @@
         }) %}
         {{ govukInput({
           label: {
-            text: "Address line 1",
+            text: t("pages.apply.clientDetails.address.line1Label"),
             classes: "govuk-label--s"
           },
           id: "correspondence-address-line-1",
@@ -61,7 +61,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Address line 2 (optional)",
+            text: t("pages.apply.clientDetails.address.line2Label"),
             classes: "govuk-label--s"
           },
           id: "correspondence-address-line-2",
@@ -71,7 +71,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Town or city",
+            text: t("pages.apply.clientDetails.address.townOrCityLabel"),
             classes: "govuk-label--s"
           },
           id: "correspondence-town-or-city",
@@ -81,7 +81,7 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "County (optional)",
+            text: t("pages.apply.clientDetails.address.countyLabel"),
             classes: "govuk-label--s"
           },
           id: "correspondence-county",
@@ -91,11 +91,11 @@
         }) }}
         {{ govukInput({
           label: {
-            text: "Postcode",
+            text: t("pages.apply.clientDetails.address.postcodeLabel"),
             classes: "govuk-label--s"
           },
           hint: {
-            text: "This must be a UK postcode, for example SW1A 2AA."
+            text: t("pages.apply.clientDetails.correspondenceAddress.postcodeHint")
           },
           id: "correspondence-postcode",
           name: "correspondence-postcode",
@@ -105,7 +105,7 @@
         }) }}
         {% endcall %}
         {{ govukButton({
-          text: "Continue"
+          text: t("common.continue")
         }) }}
       </form>
     </div>

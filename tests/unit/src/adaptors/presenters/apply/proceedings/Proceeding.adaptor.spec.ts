@@ -5,6 +5,7 @@ import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceeding/Pr
 import { ProceedingValidator } from "#src/adaptors/presenters/apply/Proceeding/Proceeding.validator.js";
 import { PROCEEDING_OPTIONS } from "#src/infrastructure/locales/constants.js";
 import { Formatter } from "#src/utils/Formatter.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 
 describe("Proceedings adaptor", () => {
   describe("renderProceedingSelectForm", () => {
@@ -24,12 +25,13 @@ describe("Proceedings adaptor", () => {
       };
       const expectedRenderOptions = {
         csrfToken: "abcdefg",
-        proceedingOptions: PROCEEDING_OPTIONS.map(
-          ({ proceedingId, proceedingName }) => ({
-            text: `${proceedingId} - ${proceedingName}`,
-            value: proceedingId,
+        proceedingOptions: PROCEEDING_OPTIONS.map(({ proceedingId }) => ({
+          text: copy("pages.apply.proceedings.optionLabel", {
+            id: proceedingId,
+            name: copy(`pages.apply.proceedings.options.${proceedingId}.name`),
           }),
-        ),
+          value: proceedingId,
+        })),
         proceedingOption: "",
       };
       proceedingsAdaptor.renderProceedingSelectForm(requestStub, responseStub);

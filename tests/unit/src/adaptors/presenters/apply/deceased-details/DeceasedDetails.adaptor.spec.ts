@@ -3,7 +3,7 @@ import { stubInterface } from "ts-sinon";
 import { type Request, type Response, type Locals, response } from "express";
 import { DeceasedDetailsValidator } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.validator.js";
 import { DeceasedDetailsAdaptor } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.adaptor.js";
-import { DECEASED_DETAILS_ERROR } from "#src/infrastructure/locales/constants.js";
+import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
 
 describe("Deceased details adaptor", () => {
@@ -213,7 +213,7 @@ describe("Deceased details adaptor", () => {
       const renderModel = renderArgs[1] as Record<string, any>;
       assert.equal(
         renderModel.errorSummaries.dateOfDeathInputError.text,
-        DECEASED_DETAILS_ERROR.DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH,
+        en.forms.deceasedDetails.errors.DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH,
       );
     });
   });
@@ -345,7 +345,7 @@ describe("Deceased details adaptor", () => {
       const renderModel = renderArgs[1] as Record<string, any>;
       assert.equal(
         renderModel.errorSummaries.dateOfBirthInputError.text,
-        DECEASED_DETAILS_ERROR.DATE_OF_BIRTH_AFTER_DATE_OF_DEATH,
+        en.forms.deceasedDetails.errors.DATE_OF_BIRTH_AFTER_DATE_OF_DEATH,
       );
     });
 

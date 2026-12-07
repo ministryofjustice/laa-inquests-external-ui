@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 
 test.describe("Claim - counsel number", () => {
   test.beforeEach(async ({ page }) => {
@@ -47,7 +48,9 @@ test.describe("Claim - counsel number", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("counsel-number-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -58,7 +61,7 @@ test.describe("Claim - counsel number", () => {
   }) => {
     const form = page.getByTestId("counsel-number-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/counsel-number");
     await expect(
@@ -74,7 +77,7 @@ test.describe("Claim - counsel number", () => {
     const form = page.getByTestId("counsel-number-form");
 
     await form.getByLabel("0", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/last-working-date");
 
@@ -88,7 +91,7 @@ test.describe("Claim - counsel number", () => {
     const form = page.getByTestId("counsel-number-form");
 
     await form.getByLabel("2", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/counsel-pay-confirmation");
   });
@@ -99,7 +102,7 @@ test.describe("Claim - counsel number", () => {
     const form = page.getByTestId("counsel-number-form");
 
     await form.getByLabel("2", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/counsel-pay-confirmation");
 
     await page.goto("/claim/counsel-number");
@@ -115,14 +118,16 @@ test.describe("Claim - counsel number", () => {
     const form = page.getByTestId("counsel-number-form");
 
     await form.getByLabel("0", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/last-working-date");
 
     await page.goto("/claim/counsel-number?from=check-your-answers");
 
     const changeForm = page.getByTestId("counsel-number-form");
     await changeForm.getByLabel("2", { exact: true }).check();
-    await changeForm.getByRole("button", { name: "Continue" }).click();
+    await changeForm
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
 
     await expect(page).toHaveURL("/claim/counsel-pay-confirmation");
   });
@@ -133,14 +138,16 @@ test.describe("Claim - counsel number", () => {
     const form = page.getByTestId("counsel-number-form");
 
     await form.getByLabel("2", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/counsel-pay-confirmation");
 
     await page.goto("/claim/counsel-number?from=check-your-answers");
 
     const changeForm = page.getByTestId("counsel-number-form");
     await changeForm.getByLabel("0", { exact: true }).check();
-    await changeForm.getByRole("button", { name: "Continue" }).click();
+    await changeForm
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
 
     await expect(page).toHaveURL("/claim/check-your-answers");
   });

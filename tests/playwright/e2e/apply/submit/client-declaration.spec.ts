@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "#tests/playwright/fixtures/index.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
 import {
   continueToNextPage,
@@ -9,12 +10,22 @@ import {
   validateHeader,
 } from "../../../utils/govuk-validators.js";
 import { coronersLetterUpload } from "../../../utils/uploads/index.js";
+// Copy owned by a use case; moving it to en.json is deferred to the use-case codes ticket
+import { CLIENT_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
 
 const previousPage = "/apply/check-your-answers";
 const currentPage = "/apply/confirmation/client-declaration";
 const nextPage = "/apply/confirmation/success";
 
-const headerText = "Confirm the following";
+const CLIENT_DECLARATION = "pages.apply.clientDeclaration";
+const CONFIRM_LABEL = "pages.apply.declaration.confirmLabel";
+const headerText = (): string => copy(`${CLIENT_DECLARATION}.heading`);
+const PROVIDER_NAME = "Test Firm";
+const proceedingLabel = (proceedingId: string): string =>
+  copy("pages.apply.proceedings.optionLabel", {
+    id: proceedingId,
+    name: copy(`pages.apply.proceedings.options.${proceedingId}.name`),
+  });
 
 async function completeApplicationUpToClientDeclaration(
   page: Page,
@@ -187,65 +198,80 @@ test.describe("Provider can", () => {
     await page.goto(currentPage);
     const form = await page.getByTestId("client-declaration-form");
 
-    await validateHeader(page, headerText, 1);
+    await validateHeader(page, headerText(), 1);
     await validateBackButton(page, previousPage);
     await validateFormAttributes(form, currentPage);
     await validateCSRFToken(form);
 
+    await expect(page).toHaveTitle(pageTitle(headerText()));
+
     await expect(
-      form.getByText(
-        "You must obtain a signed declaration from your client which confirms that:",
-      ),
+      form.getByText(copy(`${CLIENT_DECLARATION}.clientConfirms`)),
     ).toBeVisible();
 
     const lists = await form.getByRole("list").all();
     await expect(lists[0].getByRole("listitem")).toHaveText([
-      `they, ${firstName} ${surname}, have instructed you, Test Firm, to represent them`,
-      "they have read and agree to the Legal Aid Agency privacy policy (opens in new tab)",
-      "the information they have given is complete and correct",
+      copy(`${CLIENT_DECLARATION}.clientInstructed`, {
+        firstName,
+        lastName: surname,
+        providerName: PROVIDER_NAME,
+      }),
+      copy(`${CLIENT_DECLARATION}.clientPrivacyPolicy`, {
+        link: copy(`${CLIENT_DECLARATION}.clientPrivacyPolicyLinkText`),
+      }),
+      copy(`${CLIENT_DECLARATION}.clientComplete`),
     ]);
 
     const warnings = await form.locator(".govuk-warning-text").all();
     await expect(warnings).toHaveLength(2);
     await expect(warnings[0]).toContainText(
-      "You must also explain to your client that if information they have given is wrong or incomplete, or they don't tell us about any changes, they may:",
+      copy(`${CLIENT_DECLARATION}.penaltyIntro`),
     );
     await expect(lists[1].getByRole("listitem")).toHaveText([
-      "be prosecuted",
-      "have to pay a financial penalty",
-      "have their legal aid stopped and have to pay back any costs",
+      copy(`${CLIENT_DECLARATION}.penaltyProsecuted`),
+      copy(`${CLIENT_DECLARATION}.penaltyFinancial`),
+      copy(`${CLIENT_DECLARATION}.penaltyLegalAidStopped`),
     ]);
+    await expect(
+      form.getByText(copy(`${CLIENT_DECLARATION}.emailCopy`)),
+    ).toBeVisible();
     await expect(
       form.getByText(
-        "A copy of this declaration will be included in your confirmation email. You can print this for your client to sign.",
+        copy(`${CLIENT_DECLARATION}.providerConfirms`, {
+          providerName: PROVIDER_NAME,
+        }),
       ),
     ).toBeVisible();
-    await expect(
-      form.getByText("On behalf of Test Firm, you must confirm that:"),
-    ).toBeVisible();
     await expect(lists[2].getByRole("listitem")).toHaveText([
-      "the information you have provided in this application is complete and correct",
-      "you are authorised by Test Firm to submit legal aid applications against this contract",
-      "you will obtain a signed copy of this declaration from your client, keep a copy on file, and provide it to the legal aid agency on request",
+      copy(`${CLIENT_DECLARATION}.providerComplete`),
+      copy(`${CLIENT_DECLARATION}.providerAuthorised`, {
+        providerName: PROVIDER_NAME,
+      }),
+      copy(`${CLIENT_DECLARATION}.providerSignedCopy`),
     ]);
     await expect(warnings[1]).toContainText(
-      "Making a false declaration may lead to further action, including:",
+      copy(`${CLIENT_DECLARATION}.falseDeclarationIntro`),
     );
     await expect(lists[3].getByRole("listitem")).toHaveText([
-      "prosecution",
-      "nullification of certificates",
-      "contract sanctions against your firm",
+      copy(`${CLIENT_DECLARATION}.falseDeclarationProsecution`),
+      copy(`${CLIENT_DECLARATION}.falseDeclarationNullification`),
+      copy(`${CLIENT_DECLARATION}.falseDeclarationSanctions`),
     ]);
 
     const checkBox = await form.getByRole("checkbox", {
-      name: "I confirm that I have read and agree to the declaration",
+      name: copy(CONFIRM_LABEL),
     });
     await expect(checkBox).toBeVisible();
-    await expect(form.getByRole("button", { name: "Submit" })).toBeVisible();
-    await expect(form.getByRole("button", { name: "Submit" })).toHaveAttribute(
-      "data-prevent-double-click",
-      "true",
-    );
+    await expect(
+      form.getByRole("button", {
+        name: copy(`${CLIENT_DECLARATION}.submitButton`),
+      }),
+    ).toBeVisible();
+    await expect(
+      form.getByRole("button", {
+        name: copy(`${CLIENT_DECLARATION}.submitButton`),
+      }),
+    ).toHaveAttribute("data-prevent-double-click", "true");
     await checkAccessibility();
   });
 
@@ -255,12 +281,10 @@ test.describe("Provider can", () => {
     await completeApplicationUpToClientDeclaration(page);
 
     const form = await page.getByTestId("client-declaration-form");
+    await form.getByRole("checkbox", { name: copy(CONFIRM_LABEL) }).check();
     await form
-      .getByRole("checkbox", {
-        name: "I confirm that I have read and agree to the declaration",
-      })
-      .check();
-    await form.getByRole("button", { name: "Submit" }).click();
+      .getByRole("button", { name: copy(`${CLIENT_DECLARATION}.submitButton`) })
+      .click();
     await page.waitForLoadState("domcontentloaded");
     await expect(page.url()).toContain(nextPage);
   });
@@ -294,14 +318,16 @@ test.describe("Provider can", () => {
   }) => {
     await page.goto(currentPage);
     const form = await page.getByTestId("client-declaration-form");
-    await form.getByRole("button", { name: "Submit" }).click();
+    await form
+      .getByRole("button", { name: copy(`${CLIENT_DECLARATION}.submitButton`) })
+      .click();
     await page.waitForLoadState("domcontentloaded");
     await expect(page.url()).toContain(currentPage);
     const errorSummary = page.locator(".govuk-error-summary");
     await expect(errorSummary).toBeVisible();
-    await expect(errorSummary).toContainText("There is a problem");
+    await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
-      "You need to confirm the declaration to submit this application",
+      CLIENT_DECLARATION_ERROR.NO_CONFIRMATION,
     );
     await checkAccessibility();
   });

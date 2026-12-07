@@ -1,6 +1,15 @@
-import { PROCEEDING_OPTIONS } from "#src/infrastructure/locales/constants.js";
+import { PROCEEDING_OPTIONS as PROCEEDING_IDS } from "#src/infrastructure/locales/constants.js";
 import { Formatter } from "#src/utils/Formatter.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 import { expect } from "chai";
+
+// The constant holds ids only; names are read from en.json like the adaptor does
+const PROCEEDING_OPTIONS = PROCEEDING_IDS.map((option) => ({
+  ...option,
+  proceedingName: copy(
+    `pages.apply.proceedings.options.${option.proceedingId}.name`,
+  ),
+}));
 
 describe("Formatter", () => {
   describe("formatCurrency", () => {
@@ -178,7 +187,10 @@ describe("Formatter", () => {
       expect(options.length).to.equal(32);
       options.forEach((option, i) => {
         expect(option.text).to.equal(
-          `${allProceedings[i].proceedingId} - ${allProceedings[i].proceedingName}`,
+          copy("pages.apply.proceedings.optionLabel", {
+            id: allProceedings[i].proceedingId,
+            name: allProceedings[i].proceedingName,
+          }),
         );
         expect(option.value).to.equal(allProceedings[i].proceedingId);
       });

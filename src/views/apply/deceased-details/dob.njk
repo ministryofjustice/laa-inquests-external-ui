@@ -2,7 +2,7 @@
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "What was their date of birth?" %}
+{% set pageHeading = t("pages.apply.deceasedDetails.dateOfBirth.heading") %}
 {% set pageTitle = pageHeading %}
 
 
@@ -13,7 +13,7 @@
         <div class="govuk-grid-column-one-half">
             {% if errorSummaries.dateOfBirthInputError %}
                 {{ govukErrorSummary({
-                    titleText: "There is a problem",
+                    titleText: t("common.errorSummaryTitle"),
                     errorList: [
                         {
                             text: errorSummaries.dateOfBirthInputError.text,
@@ -30,7 +30,7 @@
                     namePrefix: "deceased-date-of-birth",
                     fieldset: {
                         legend: {
-                            text: "Date of birth",
+                            text: t("pages.apply.deceasedDetails.dateOfBirth.legend"),
                             classes: "govuk-fieldset__legend--s"
                         }
                     },
@@ -57,7 +57,7 @@
                     ]
                 }) }}
                 {{ govukButton({
-                    text: "Continue"
+                    text: t("common.continue")
                 }) }}
             </form>
         </div>

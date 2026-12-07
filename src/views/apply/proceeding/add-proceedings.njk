@@ -15,7 +15,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.noProceedingSelected %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
               text: errorSummaries.noProceedingSelected.text,
@@ -46,7 +46,7 @@
           }}
           {{
             govukButton({
-              text: "Continue"
+              text: t("common.continue")
             })
           }}
       </form>

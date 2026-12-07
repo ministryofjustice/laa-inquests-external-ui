@@ -1,7 +1,7 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Before you start your application" %}
+{% set pageHeading = t("pages.apply.applicationDeclaration.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = "/" %}
@@ -9,7 +9,7 @@
 {% block content %}
     {% if errorSummaries.noDeclarationConfirmation %}
         {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
                 {
                     text: errorSummaries.noDeclarationConfirmation.text,
@@ -23,35 +23,37 @@
             <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
             <form data-testid="application-declaration-form" action="/apply" method="post">
                 <input type="hidden" name="_csrf" value="{{csrfToken}}" />
-                <p class="govuk-body">You can't save your application as you go, so please ensure you have all the information you need before you start.</p>
-                <p class="govuk-body">To complete your inquest legal aid application, you'll need the following:</p>
+                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.cannotSave") }}</p>
+                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.needFollowing") }}</p>
                 <ul class="govuk-list govuk-list--bullet">
                     <li>
-                        details of your client, including their national insurance number
+                        {{ t("pages.apply.applicationDeclaration.clientDetails") }}
                     </li>
                     <li>
-                        details of the deceased, including their date of birth and death
+                        {{ t("pages.apply.applicationDeclaration.deceasedDetails") }}
                     </li>
                     <li>
-                        information from the coroner, including:
+                        {{ t("pages.apply.applicationDeclaration.coronerInformation") }}
                         <ul>
-                            <li>a digital copy of correspondence that references one or more public authorities as interested parties</li>
-                            <li>the matter type this inquest relates to</li>
+                            <li>{{ t("pages.apply.applicationDeclaration.coronerCorrespondence") }}</li>
+                            <li>{{ t("pages.apply.applicationDeclaration.matterType") }}</li>
                         </ul>
                     </li>
                 </ul>
-                <p class="govuk-body">Your firm must hold an appropriate civil contract for the subject matter for your inquest.</p>
+                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.civilContract") }}</p>
                 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
+                {% set confirmationHtml %}
+                    {{ t("pages.apply.applicationDeclaration.confirmIntro") }}
+                    <ul>
+                        <li>{{ t("pages.apply.applicationDeclaration.confirmAuthorised") }}</li>
+                        <li>{{ t("pages.apply.applicationDeclaration.confirmGoThroughWithClient") }}</li>
+                        <li>{{ t("pages.apply.applicationDeclaration.confirmTrueAndComplete") }}</li>
+                    </ul>
+                {% endset %}
                 {{ govukWarningText({
-                    html: 
-                        "By submitting this application, you confirm that:
-                        <ul>
-                            <li>you are authorised to make this application on behalf of your client</li>
-                            <li>you'll go through all parts of this application with your client</li>
-                            <li>all the information you provide is true and complete to the best of your knowledge</li>
-                        </ul>",
-                    iconFallbackText: "Warning"
+                    html: confirmationHtml,
+                    iconFallbackText: t("common.warning")
                 }) }}
                 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 
@@ -61,13 +63,13 @@
                 items: [
                     {
                         value: "true",
-                        text: "I confirm that I have read and agree to the declaration",
+                        text: t("pages.apply.declaration.confirmLabel"),
                         checked: alreadyDeclared
                     }
                 ]
                 }) }}
                 {{ govukButton({
-                    text: "Start",
+                    text: t("pages.apply.applicationDeclaration.startButton"),
                     isStartButton: true
                 }) }}
             </form>

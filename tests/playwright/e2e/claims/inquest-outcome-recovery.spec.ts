@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { copy } from "#tests/playwright/utils/copy.js";
 import { RECOVERY_COST_ERROR } from "#src/infrastructure/locales/constants.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
 
@@ -46,7 +47,9 @@ test.describe("Claim - inquest outcome recovery", () => {
 
   test("renders continue button", async ({ page }) => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
 
     await expect(continueButton).toBeVisible();
     await expect(continueButton).toHaveAttribute("type", "submit");
@@ -57,7 +60,7 @@ test.describe("Claim - inquest outcome recovery", () => {
   }) => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome-recovery");
     await expect(
@@ -71,7 +74,7 @@ test.describe("Claim - inquest outcome recovery", () => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
     await form.getByLabel("Yes", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/recovery-costs");
   });
@@ -82,7 +85,7 @@ test.describe("Claim - inquest outcome recovery", () => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
     await form.getByLabel("No", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/pre-cert-costs");
   });
@@ -93,7 +96,7 @@ test.describe("Claim - inquest outcome recovery", () => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
     await form.getByLabel("Don't know", { exact: true }).check();
-    await form.getByRole("button", { name: "Continue" }).click();
+    await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/pre-cert-costs");
   });

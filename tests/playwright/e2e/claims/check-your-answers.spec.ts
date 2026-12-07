@@ -184,12 +184,12 @@ test.describe("Claim - confirm and submit", () => {
         "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
       )
       .fill("133.33");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/evidence");
 
     await attachEvidenceFile(page);
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/check-your-answers");
 
     const card = page.getByTestId("cost-summary-list");
@@ -383,7 +383,7 @@ test.describe("Claim - confirm and submit", () => {
 
     await expect(page).toHaveURL("/claim/check-your-answers");
     await expect(
-      page.getByRole("heading", { name: "There is a problem" }),
+      page.getByRole("heading", { name: copy("common.errorSummaryTitle") }),
     ).toBeVisible();
     await expect(page.getByText("Claim evidence is required")).toBeVisible();
     await expect(page.getByText("Claim evidence is required")).toHaveAttribute(
@@ -408,7 +408,7 @@ test.describe("Claim - confirm and submit", () => {
 
     await expect(page).toHaveURL("/claim/check-your-answers");
     await expect(
-      page.getByRole("heading", { name: "There is a problem" }),
+      page.getByRole("heading", { name: copy("common.errorSummaryTitle") }),
     ).toBeVisible();
     await expect(
       page.getByText("Net total cannot be higher than the gross total value"),
@@ -435,7 +435,7 @@ test.describe("Claim - confirm and submit", () => {
   }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Final bill").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     await authorizeStep("/claim/check-your-answers");
@@ -451,13 +451,13 @@ test.describe("Claim - confirm and submit", () => {
   }) => {
     await page.getByRole("link", { name: "Change type of claim" }).click();
     await page.getByLabel("Final bill").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
     await page.getByLabel("Enter the total gross amount").fill("0");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/inquest-outcome");
     await page.getByLabel("Accident or misadventure").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/funding-post-inquest");
     await checkAccessibility();
@@ -487,9 +487,9 @@ test.describe("Claim - confirm and submit", () => {
     await expect(page.getByTestId("cost-template-summary-list")).toBeVisible();
     await page.getByRole("link", { name: "Change type of claim" }).click();
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.getByLabel("Expert cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await authorizeStep("/claim/check-your-answers");
     await page.goto("/claim/check-your-answers");
 
@@ -513,24 +513,24 @@ test.describe("Claim - confirm and submit", () => {
   }) => {
     await page.goto("/claim/type");
     await page.getByLabel("Final bill").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
     await authorizeStep("/claim/inquest-outcome");
     await page.goto("/claim/inquest-outcome");
     await page.getByLabel("Accident or misadventure").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.getByLabel("Yes", { exact: true }).check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.getByLabel("Yes", { exact: true }).check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/recovery-costs");
 
     await page.goto("/claim/type");
     await page.getByLabel("Payment on account (POA)").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.getByLabel("Profit cost").check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
     await authorizeStep("/claim/check-your-answers");
     const response = await page.goto("/claim/check-your-answers");
@@ -563,7 +563,7 @@ test.describe("Claim - confirm and submit", () => {
     test.beforeEach(async ({ page, authorizeStep }) => {
       await page.goto("/claim/type");
       await page.getByLabel("Final bill").check();
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/total-cost");
       await authorizeStep("/claim/check-your-answers");
       await page.goto("/claim/check-your-answers");
@@ -573,16 +573,16 @@ test.describe("Claim - confirm and submit", () => {
       await answerFunding(page, "Yes");
       await page.waitForURL("**/claim/inquest-outcome-recovery");
       await page.getByLabel("Yes", { exact: true }).check();
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/recovery-costs");
       await page.getByLabel("Costs, in pounds", { exact: true }).fill("100");
       await page.getByLabel("Damages").fill("200");
       await page.getByLabel("Interest").fill("300");
       await page.getByLabel("Previous pre-certificate costs").fill("400");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/paying-party");
       await page.getByLabel("Who is the paying party?").fill("Acme Ltd");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/check-your-answers");
     }
 
@@ -590,13 +590,13 @@ test.describe("Claim - confirm and submit", () => {
       await answerFunding(page, "Yes");
       await page.waitForURL("**/claim/inquest-outcome-recovery");
       await page.getByLabel("No", { exact: true }).check();
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/pre-cert-costs");
       await page.getByLabel("Enter the total amount").fill("400");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/paying-party");
       await page.getByLabel("Who is the paying party?").fill("Acme Ltd");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/check-your-answers");
     }
 
@@ -709,15 +709,15 @@ test.describe("Claim - confirm and submit", () => {
         .click();
       await page.waitForURL("**/claim/inquest-outcome-recovery**");
       await page.getByLabel("No", { exact: true }).check();
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/pre-cert-costs");
       await page.getByLabel("Enter the total amount").fill("400");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/check-your-answers");
 
       await page.goto("/claim/inquest-outcome-recovery");
       await page.getByLabel("Yes", { exact: true }).check();
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
       await page.waitForURL("**/claim/recovery-costs");
 
       await expect(
@@ -740,7 +740,7 @@ test.describe("Claim - confirm and submit", () => {
       ).toHaveAttribute("href", "/claim/check-your-answers");
 
       await page.getByLabel("Costs, in pounds", { exact: true }).fill("150");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
 
       await page.waitForURL("**/claim/check-your-answers");
       await expect(
@@ -763,7 +763,7 @@ test.describe("Claim - confirm and submit", () => {
       ).toHaveAttribute("href", "/claim/check-your-answers");
 
       await page.getByLabel("Enter the total amount").fill("450");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
 
       await page.waitForURL("**/claim/check-your-answers");
       await expect(
@@ -784,7 +784,7 @@ test.describe("Claim - confirm and submit", () => {
         .click();
       await page.waitForURL("**/claim/inquest-outcome-recovery**");
       await page.getByLabel("No", { exact: true }).check();
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
 
       await page.waitForURL("**/claim/pre-cert-costs");
       await expect(
@@ -792,7 +792,7 @@ test.describe("Claim - confirm and submit", () => {
       ).toHaveAttribute("href", "/claim/inquest-outcome-recovery");
 
       await page.getByLabel("Enter the total amount").fill("400");
-      await page.getByRole("button", { name: "Continue" }).click();
+      await page.getByRole("button", { name: copy("common.continue") }).click();
 
       await page.waitForURL("**/claim/check-your-answers");
     });

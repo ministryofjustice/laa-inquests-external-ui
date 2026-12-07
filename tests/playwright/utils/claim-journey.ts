@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { AuthorizeStep } from "../fixtures/index.js";
+import { copy } from "./copy.js";
 import { multiFileUpload } from "./uploads/index.js";
 
 export async function searchAndSelectCase(
@@ -13,7 +14,7 @@ export async function searchAndSelectCase(
     .fill(caseReference);
   await page
     .getByTestId("case-search-form")
-    .getByRole("button", { name: "Continue" })
+    .getByRole("button", { name: copy("common.continue") })
     .click();
   await page.waitForURL("**/claim/results");
   await page
@@ -28,10 +29,10 @@ export async function searchAndSelectCase(
 export async function goToFinalBillTemplate(page: Page): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
   await page.getByLabel("Final bill").check();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await page.getByLabel("Enter the total gross amount").fill("1250.50");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");
 }
 
@@ -51,10 +52,10 @@ export async function submitPoaClaimWithEvidence(
 ): Promise<void> {
   await searchAndSelectCase(page, caseReference);
   await page.getByLabel("Payment on account (POA)").check();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/subtype");
   await page.getByLabel("Profit cost").check();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await authorizeStep("/claim/evidence");
   await page.goto("/claim/evidence");

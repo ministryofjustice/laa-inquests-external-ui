@@ -1,12 +1,13 @@
 import {
   DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH,
-  DECEASED_DETAILS_ERROR,
   DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
   DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
   DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
   EMPTY_ARR_LENGTH,
+  MAX_CHARACTER_LENGTH,
   REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 import type { DateParts } from "#src/utils/FormValidator.js";
 import {
@@ -31,20 +32,28 @@ export class DeceasedDetailsValidator extends FormValidator {
       formBody;
 
     const firstNameError = this.validateWordsInput(firstName, {
-      missing: DECEASED_DETAILS_ERROR.MISSING_FIRST_NAME,
-      invalidCharacters: DECEASED_DETAILS_ERROR.FIRST_NAME_INVALID_CHARACTERS,
-      exceedsMaxLength:
-        DECEASED_DETAILS_ERROR.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t("forms.deceasedDetails.errors.MISSING_FIRST_NAME"),
+      invalidCharacters: t(
+        "forms.deceasedDetails.errors.FIRST_NAME_INVALID_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.deceasedDetails.errors.FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     });
     if (firstNameError !== undefined) {
       errorSummaries.firstNameInputError = firstNameError;
     }
 
     const lastNameError = this.validateWordsInput(lastName, {
-      missing: DECEASED_DETAILS_ERROR.MISSING_LAST_NAME,
-      invalidCharacters: DECEASED_DETAILS_ERROR.LAST_NAME_INVALID_CHARACTERS,
-      exceedsMaxLength:
-        DECEASED_DETAILS_ERROR.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH,
+      missing: t("forms.deceasedDetails.errors.MISSING_LAST_NAME"),
+      invalidCharacters: t(
+        "forms.deceasedDetails.errors.LAST_NAME_INVALID_CHARACTERS",
+      ),
+      exceedsMaxLength: t(
+        "forms.deceasedDetails.errors.LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
+        { max: MAX_CHARACTER_LENGTH },
+      ),
     });
     if (lastNameError !== undefined) {
       errorSummaries.lastNameInputError = lastNameError;
@@ -70,12 +79,14 @@ export class DeceasedDetailsValidator extends FormValidator {
       dateOfDeathMonth,
       dateOfDeathYear,
       {
-        missing: DECEASED_DETAILS_ERROR.MISSING_DATE_OF_DEATH_INPUT,
-        nonNumeric: DECEASED_DETAILS_ERROR.NON_NUMERIC_DATE_OF_DEATH,
-        notWholeNumber: DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_DEATH,
-        invalidYear: DECEASED_DETAILS_ERROR.INVALID_YEAR_OF_DEATH,
-        invalidDate: DECEASED_DETAILS_ERROR.INVALID_DATE,
-        futureDate: DECEASED_DETAILS_ERROR.FUTURE_DATE_OF_DEATH,
+        missing: t("forms.deceasedDetails.errors.MISSING_DATE_OF_DEATH_INPUT"),
+        nonNumeric: t("forms.deceasedDetails.errors.NON_NUMERIC_DATE_OF_DEATH"),
+        notWholeNumber: t(
+          "forms.deceasedDetails.errors.NOT_WHOLE_NUMBER_DATE_OF_DEATH",
+        ),
+        invalidYear: t("forms.deceasedDetails.errors.INVALID_YEAR_OF_DEATH"),
+        invalidDate: t("forms.deceasedDetails.errors.INVALID_DATE"),
+        futureDate: t("forms.deceasedDetails.errors.FUTURE_DATE_OF_DEATH"),
       },
     );
 
@@ -95,7 +106,9 @@ export class DeceasedDetailsValidator extends FormValidator {
       })
     ) {
       errorSummaries.dateOfDeathInputError = {
-        text: DECEASED_DETAILS_ERROR.DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH,
+        text: t(
+          "forms.deceasedDetails.errors.DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH",
+        ),
       };
     }
 
@@ -119,12 +132,14 @@ export class DeceasedDetailsValidator extends FormValidator {
       dateOfBirthMonth,
       dateOfBirthYear,
       {
-        missing: DECEASED_DETAILS_ERROR.MISSING_DATE_OF_BIRTH_INPUT,
-        nonNumeric: DECEASED_DETAILS_ERROR.NON_NUMERIC_DATE_OF_BIRTH,
-        notWholeNumber: DECEASED_DETAILS_ERROR.NOT_WHOLE_NUMBER_DATE_OF_BIRTH,
-        invalidYear: DECEASED_DETAILS_ERROR.INVALID_YEAR_OF_BIRTH,
-        invalidDate: DECEASED_DETAILS_ERROR.INVALID_DATE,
-        futureDate: DECEASED_DETAILS_ERROR.FUTURE_DATE_OF_BIRTH,
+        missing: t("forms.deceasedDetails.errors.MISSING_DATE_OF_BIRTH_INPUT"),
+        nonNumeric: t("forms.deceasedDetails.errors.NON_NUMERIC_DATE_OF_BIRTH"),
+        notWholeNumber: t(
+          "forms.deceasedDetails.errors.NOT_WHOLE_NUMBER_DATE_OF_BIRTH",
+        ),
+        invalidYear: t("forms.deceasedDetails.errors.INVALID_YEAR_OF_BIRTH"),
+        invalidDate: t("forms.deceasedDetails.errors.INVALID_DATE"),
+        futureDate: t("forms.deceasedDetails.errors.FUTURE_DATE_OF_BIRTH"),
       },
     );
 
@@ -147,7 +162,9 @@ export class DeceasedDetailsValidator extends FormValidator {
       )
     ) {
       errorSummaries.dateOfBirthInputError = {
-        text: DECEASED_DETAILS_ERROR.DATE_OF_BIRTH_AFTER_DATE_OF_DEATH,
+        text: t(
+          "forms.deceasedDetails.errors.DATE_OF_BIRTH_AFTER_DATE_OF_DEATH",
+        ),
       };
     }
 
@@ -165,7 +182,7 @@ export class DeceasedDetailsValidator extends FormValidator {
 
     if (typeof hasClientRelationship !== "string") {
       errorSummaries.hasClientRelationshipInputError = {
-        text: DECEASED_DETAILS_ERROR.RELATIONSHIP_SELECTION_REQUIRED,
+        text: t("forms.deceasedDetails.errors.RELATIONSHIP_SELECTION_REQUIRED"),
       };
       return errorSummaries;
     }
@@ -177,11 +194,19 @@ export class DeceasedDetailsValidator extends FormValidator {
     const relationshipError = this.validateWordsInput(
       clientRelationship,
       {
-        missing: DECEASED_DETAILS_ERROR.RELATIONSHIP_REQUIRED_MIN_MAX,
-        invalidCharacters:
-          DECEASED_DETAILS_ERROR.RELATIONSHIP_INVALID_CHARACTERS,
-        exceedsMaxLength:
-          DECEASED_DETAILS_ERROR.RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH,
+        missing: t(
+          "forms.deceasedDetails.errors.RELATIONSHIP_REQUIRED_MIN_MAX",
+          {
+            max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+          },
+        ),
+        invalidCharacters: t(
+          "forms.deceasedDetails.errors.RELATIONSHIP_INVALID_CHARACTERS",
+        ),
+        exceedsMaxLength: t(
+          "forms.deceasedDetails.errors.RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH },
+        ),
       },
       DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
     );
@@ -208,7 +233,9 @@ export class DeceasedDetailsValidator extends FormValidator {
       !REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX.test(normalizedCoronerReference)
     ) {
       errorSummaries.coronerReferenceInputError = {
-        text: DECEASED_DETAILS_ERROR.CORONER_REFERENCE_INVALID_CHARACTERS,
+        text: t(
+          "forms.deceasedDetails.errors.CORONER_REFERENCE_INVALID_CHARACTERS",
+        ),
       };
     } else if (
       this.exceedsMaxLength(
@@ -217,7 +244,10 @@ export class DeceasedDetailsValidator extends FormValidator {
       )
     ) {
       errorSummaries.coronerReferenceInputError = {
-        text: DECEASED_DETAILS_ERROR.CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH,
+        text: t(
+          "forms.deceasedDetails.errors.CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
+          { max: DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH },
+        ),
       };
     }
 
@@ -235,7 +265,9 @@ export class DeceasedDetailsValidator extends FormValidator {
 
     if (typeof hasFurtherInformation !== "string") {
       errorSummaries.hasFurtherInformationInputError = {
-        text: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_SELECTION_REQUIRED,
+        text: t(
+          "forms.deceasedDetails.errors.FURTHER_INFORMATION_SELECTION_REQUIRED",
+        ),
       };
       return errorSummaries;
     }
@@ -246,7 +278,9 @@ export class DeceasedDetailsValidator extends FormValidator {
     ) {
       if (hasUnsafeProseCharacters(furtherInformation)) {
         errorSummaries.furtherInformationInputError = {
-          text: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_INVALID_CHARACTERS,
+          text: t(
+            "forms.deceasedDetails.errors.FURTHER_INFORMATION_INVALID_CHARACTERS",
+          ),
         };
       } else if (
         furtherInformation.length > EMPTY_ARR_LENGTH &&
@@ -257,7 +291,10 @@ export class DeceasedDetailsValidator extends FormValidator {
         )
       ) {
         errorSummaries.furtherInformationInputError = {
-          text: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_MIN_MAX,
+          text: t("forms.deceasedDetails.errors.FURTHER_INFORMATION_MIN_MAX", {
+            min: DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+            max: DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+          }),
         };
       }
     }

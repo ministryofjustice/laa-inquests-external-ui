@@ -2,9 +2,10 @@ import type { UploadCoronersLetterError } from "#src/adaptors/presenters/apply/m
 import {
   CORONERS_LETTER_ALLOWED_FILE_TYPES,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
+  CORONERS_LETTER_MAX_FILE_SIZE_MB,
   CORONERS_LETTER_TOO_SMALL_FILE_SIZE_BYTES,
-  CORONERS_LETTER_ERROR,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 import { validateUploadedFileName } from "#src/adaptors/presenters/claim/common/fileUploadValidator.utils.js";
 
@@ -14,7 +15,9 @@ export class UploadCoronersLetterValidator extends FormValidator {
   ): Partial<UploadCoronersLetterError> {
     if (coronersLetterId === undefined || coronersLetterId === "") {
       return {
-        coronersLetterError: { text: CORONERS_LETTER_ERROR.NO_FILE_CHOSEN },
+        coronersLetterError: {
+          text: t("forms.coronersLetter.errors.NO_FILE_CHOSEN"),
+        },
       };
     }
 
@@ -27,7 +30,9 @@ export class UploadCoronersLetterValidator extends FormValidator {
   ): Partial<UploadCoronersLetterError> {
     if (fileInput === undefined) {
       return {
-        coronersLetterError: { text: CORONERS_LETTER_ERROR.NO_FILE_CHOSEN },
+        coronersLetterError: {
+          text: t("forms.coronersLetter.errors.NO_FILE_CHOSEN"),
+        },
       };
     }
 
@@ -37,7 +42,7 @@ export class UploadCoronersLetterValidator extends FormValidator {
     ) {
       return {
         coronersLetterError: {
-          text: CORONERS_LETTER_ERROR.ONLY_ONE_FILE_ALLOWED,
+          text: t("forms.coronersLetter.errors.ONLY_ONE_FILE_ALLOWED"),
         },
       };
     }
@@ -53,23 +58,18 @@ export class UploadCoronersLetterValidator extends FormValidator {
     if (fileNameError !== undefined) {
       return fileNameError;
     }
+    const { originalname: filename } = fileInput;
     if (!CORONERS_LETTER_ALLOWED_FILE_TYPES.includes(fileInput.mimetype)) {
-      return CORONERS_LETTER_ERROR.INVALID_FILE_TYPE.replace(
-        "{filename}",
-        () => fileInput.originalname,
-      );
+      return t("forms.coronersLetter.errors.INVALID_FILE_TYPE", { filename });
     }
     if (fileInput.size > CORONERS_LETTER_MAX_FILE_SIZE_BYTES) {
-      return CORONERS_LETTER_ERROR.FILE_TOO_LARGE.replace(
-        "{filename}",
-        () => fileInput.originalname,
-      );
+      return t("forms.coronersLetter.errors.FILE_TOO_LARGE", {
+        filename,
+        maxSize: CORONERS_LETTER_MAX_FILE_SIZE_MB,
+      });
     }
     if (fileInput.size === CORONERS_LETTER_TOO_SMALL_FILE_SIZE_BYTES) {
-      return CORONERS_LETTER_ERROR.FILE_IS_EMPTY.replace(
-        "{filename}",
-        () => fileInput.originalname,
-      );
+      return t("forms.coronersLetter.errors.FILE_IS_EMPTY", { filename });
     }
   }
 }

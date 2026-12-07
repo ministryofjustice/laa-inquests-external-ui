@@ -1,4 +1,4 @@
-import { PROCEEDING_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
 import type {
   ProceedingsError,
@@ -15,7 +15,7 @@ export class ProceedingValidator extends FormValidator {
 
     if (typeof proceedingOption !== "string") {
       errorSummaries.noProceedingSelected = {
-        text: PROCEEDING_ERROR.NO_PROCEEDING_SPECIFIED,
+        text: t("forms.proceedings.errors.NO_PROCEEDING_SPECIFIED"),
       };
     }
 

@@ -23,6 +23,7 @@ import { ValidateClientDeclarationUseCase } from "#src/use-cases/apply/confirmat
 import type { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 interface ConfirmationUseCases {
   buildCheckYourAnswers: BuildCheckYourAnswersUseCase;
@@ -328,7 +329,7 @@ export class ConfirmationAdaptor {
         this.#getClientCorrespondenceAddressSummary(data),
       clientCorrespondenceRecipient:
         data.client.clientCorrespondenceRecipient?.recipientName ??
-        "Correspondence will be addressed to the client",
+        t("pages.apply.clientDetails.correspondenceRecipient.noHint"),
     };
   }
 
@@ -385,7 +386,7 @@ export class ConfirmationAdaptor {
     const { clientHasNoFixedAbode, clientHomeAddress } = client;
 
     if (clientHasNoFixedAbode === true) {
-      return "No fixed abode";
+      return t("pages.apply.checkYourAnswers.values.noFixedAbode");
     }
 
     if (clientHomeAddress === null || clientHomeAddress === undefined) {
@@ -425,11 +426,13 @@ export class ConfirmationAdaptor {
     } = client;
 
     if (source === CORRESPONDENCE_ADDRESS_SOURCE.USE_CLIENT_HOME_ADDRESS) {
-      return "Same as client's home address";
+      return t("pages.apply.checkYourAnswers.values.sameAsHomeAddress");
     }
 
     if (source === CORRESPONDENCE_ADDRESS_SOURCE.USE_PROVIDER_ADDRESS) {
-      return "My office address";
+      return t(
+        "pages.apply.clientDetails.correspondenceAddressSource.providerAddressLabel",
+      );
     }
 
     if (correspondenceAddress === null || correspondenceAddress === undefined) {
