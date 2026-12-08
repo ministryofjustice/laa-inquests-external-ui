@@ -1,7 +1,9 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
-import { RECOVERY_COST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
+
+const RECOVERY = "pages.claim.inquestOutcomeRecovery";
+const RECOVERY_COST_ERROR = copyGroup("forms.recoveryCostMade.errors");
 
 test.describe("Claim - inquest outcome recovery", () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +14,10 @@ test.describe("Claim - inquest outcome recovery", () => {
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute(
@@ -27,8 +32,20 @@ test.describe("Claim - inquest outcome recovery", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Has the recovery cost been made?",
+        name: copy(`${RECOVERY}.heading`),
       }),
+    ).toBeVisible();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${RECOVERY}.heading`)));
+  });
+
+  test("renders the hint about selecting Yes", async ({ page }) => {
+    await expect(
+      page
+        .getByTestId("inquest-outcome-recovery-form")
+        .getByText(copy(`${RECOVERY}.hint`)),
     ).toBeVisible();
   });
 
@@ -36,9 +53,15 @@ test.describe("Claim - inquest outcome recovery", () => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
     await expect(form).toBeVisible();
-    await expect(form.getByLabel("Yes", { exact: true })).toBeVisible();
-    await expect(form.getByLabel("No", { exact: true })).toBeVisible();
-    await expect(form.getByLabel("Don't know", { exact: true })).toBeVisible();
+    await expect(
+      form.getByLabel(copy("common.yes"), { exact: true }),
+    ).toBeVisible();
+    await expect(
+      form.getByLabel(copy("common.no"), { exact: true }),
+    ).toBeVisible();
+    await expect(
+      form.getByLabel(copy("common.dontKnow"), { exact: true }),
+    ).toBeVisible();
   });
 
   test("includes a csrf token in the form", async ({ page }) => {
@@ -73,7 +96,7 @@ test.describe("Claim - inquest outcome recovery", () => {
   test("continues to recovery costs when Yes is selected", async ({ page }) => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
-    await form.getByLabel("Yes", { exact: true }).check();
+    await form.getByLabel(copy("common.yes"), { exact: true }).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/recovery-costs");
@@ -84,7 +107,7 @@ test.describe("Claim - inquest outcome recovery", () => {
   }) => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
-    await form.getByLabel("No", { exact: true }).check();
+    await form.getByLabel(copy("common.no"), { exact: true }).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/pre-cert-costs");
@@ -95,7 +118,7 @@ test.describe("Claim - inquest outcome recovery", () => {
   }) => {
     const form = page.getByTestId("inquest-outcome-recovery-form");
 
-    await form.getByLabel("Don't know", { exact: true }).check();
+    await form.getByLabel(copy("common.dontKnow"), { exact: true }).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/pre-cert-costs");

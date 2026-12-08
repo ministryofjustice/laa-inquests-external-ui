@@ -4,6 +4,8 @@ import type { Application } from "express";
 import { getLatestBuildFile } from "#src/infrastructure/build/getBuildInfo.js";
 import { nunjucksT } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import {
+  CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
+  CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
   CORONERS_LETTER_MAX_FILE_SIZE_MB,
   MAX_APP_REF_LENGTH,
   MAX_CHARACTER_LENGTH,
@@ -50,5 +52,8 @@ export const setupNunjucks = (app: Application): void => {
   nunjucksEnv.addGlobal("limits", {
     maxCharacterLength: MAX_CHARACTER_LENGTH,
     coronersLetterMaxFileSizeMb: CORONERS_LETTER_MAX_FILE_SIZE_MB,
+    claimEvidenceMaxFileSizeMb: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
+    claimFinalBillTemplateMaxFileSizeMb:
+      CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
   });
 };

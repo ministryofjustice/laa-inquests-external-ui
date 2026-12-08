@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "What is the amount for previous pre-certificate costs?" %}
+{% set pageHeading = t("pages.claim.preCertCosts.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/claim/inquest-outcome-recovery" %}
@@ -12,7 +12,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.preCertificateCostsInputError %}
           {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
                 text: errorSummaries.preCertificateCostsInputError.text,
@@ -22,7 +22,7 @@
           }) }}
       {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
-      <p class="govuk-body">These costs are for any legal help claimed before a legal aid certificate was issued.</p>
+      <p class="govuk-body">{{ t("pages.claim.preCertCosts.intro") }}</p>
       <form data-testid="pre-certificate-costs-form" action="/claim/pre-cert-costs" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
         {{ govukInput({
@@ -39,7 +39,7 @@
           errorMessage: errorSummaries.preCertificateCostsInputError
         }) }}
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           type: "submit"
         }) }}
       </form>

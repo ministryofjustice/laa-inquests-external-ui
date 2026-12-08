@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { RecoveryCostMadeValidator } from "#src/adaptors/presenters/claim/RecoveryCostMade/RecoveryCostMade.validator.js";
-import { RECOVERY_COST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const RECOVERY_COST_ERROR = copyGroup("forms.recoveryCostMade.errors");
 
 describe("RecoveryCostMade validator", () => {
   describe("validateRecoveryCostMade", () => {

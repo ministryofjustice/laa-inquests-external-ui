@@ -1,5 +1,8 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CASE_SEARCH = "pages.claim.caseSearch";
+const CASE_SEARCH_ERRORS = "forms.caseSearch.errors";
 
 test.describe("Claim - case search", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +13,10 @@ test.describe("Claim - case search", () => {
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim");
@@ -22,9 +28,13 @@ test.describe("Claim - case search", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Which certificate do you want to make a claim against?",
+        name: copy(`${CASE_SEARCH}.title`),
       }),
     ).toBeVisible();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${CASE_SEARCH}.title`)));
   });
 
   test("renders case reference input with label", async ({ page }) => {
@@ -32,7 +42,7 @@ test.describe("Claim - case search", () => {
 
     await expect(form).toBeVisible();
     await expect(
-      form.getByLabel("Enter the case reference number"),
+      form.getByLabel(copy(`${CASE_SEARCH}.caseReferenceLabel`)),
     ).toBeVisible();
   });
 
@@ -55,7 +65,9 @@ test.describe("Claim - case search", () => {
 
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
-    await expect(page.getByText("Case reference is required")).toBeVisible();
+    await expect(
+      page.getByText(copy(`${CASE_SEARCH_ERRORS}.MISSING_CASE_REFERENCE`)),
+    ).toBeVisible();
   });
 
   test("submits form when case reference is provided and redirects to results", async ({
@@ -63,7 +75,9 @@ test.describe("Claim - case search", () => {
   }) => {
     const form = page.getByTestId("case-search-form");
 
-    await form.getByLabel("Enter the case reference number").fill("ABC-12345");
+    await form
+      .getByLabel(copy(`${CASE_SEARCH}.caseReferenceLabel`))
+      .fill("ABC-12345");
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/results");
@@ -75,7 +89,7 @@ test.describe("Claim - case search", () => {
     const form = page.getByTestId("case-search-form");
 
     await form
-      .getByLabel("Enter the case reference number")
+      .getByLabel(copy(`${CASE_SEARCH}.caseReferenceLabel`))
       .fill("force-ineligible");
     await form.getByRole("button", { name: copy("common.continue") }).click();
 

@@ -3,22 +3,16 @@ import type { Request, Response } from "express";
 import type { ClaimSession } from "#src/infrastructure/express/session/index.types.js";
 import {
   EMPTY_ARR_LENGTH,
-  CLAIM_REJECTION_REASON_LABEL,
-  CLAIM_SUBTYPE_LABEL,
-  CLAIM_TYPE_HEADING_LABEL,
-  CLAIM_TYPE_LABEL,
+  CLAIM_REJECTION_REASON_CODES,
   CLAIM_TYPE_VALUE,
-  COUNSEL_NUMBER_OPTIONS,
   COUNSEL_NUMBER_ZERO,
-  FUNDING_POST_INQUEST_OPTIONS,
   FUNDING_POST_INQUEST_VALUE,
-  INQUEST_OUTCOME_OPTIONS,
   NIL_BILL_GROSS_TOTAL,
-  RECOVERY_COST_OPTIONS,
   RECOVERY_COST_VALUE,
 } from "#src/infrastructure/locales/constants.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import type { Formatter } from "#src/utils/Formatter.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import {
   SubmitClaimUseCase,
   type SubmitClaimErrorSummaries,
@@ -352,8 +346,8 @@ export class ConfirmAndSubmitAdaptor {
       isNilBill,
       caseDetails: this.#buildCaseDetails(claim),
       claimDetails: {
-        claimType: this.#labelFor(CLAIM_TYPE_LABEL, claim?.type),
-        claimSubtype: this.#labelFor(CLAIM_SUBTYPE_LABEL, claim?.subtype),
+        claimType: this.formatter.formatClaimType(claim?.type),
+        claimSubtype: this.formatter.formatClaimSubtype(claim?.subtype),
       },
       cost: this.#buildCostDetails(claim),
       evidence: {
@@ -413,7 +407,9 @@ export class ConfirmAndSubmitAdaptor {
       show,
       hasCounsel,
       counselNumber: this.#counselNumberLabel(counselNumber),
-      counselPaid: claim?.counselBillsPaid === true ? "Yes" : "No",
+      counselPaid: t(
+        claim?.counselBillsPaid === true ? "common.yes" : "common.no",
+      ),
       lastWorkingDate: this.#formatLastWorkingDate(
         claim?.lastWorkingDateDay,
         claim?.lastWorkingDateMonth,
@@ -423,10 +419,7 @@ export class ConfirmAndSubmitAdaptor {
   }
 
   #counselNumberLabel(value?: string): string {
-    return (
-      COUNSEL_NUMBER_OPTIONS.find((option) => option.value === value)?.text ??
-      ""
-    );
+    return this.formatter.formatCounselNumber(value);
   }
 
   #buildInquestDetails(claim?: ClaimSession): {
@@ -446,12 +439,8 @@ export class ConfirmAndSubmitAdaptor {
     const fundingPostInquest = claim?.fundingPostInquest;
     return {
       inquestOutcomes: this.#buildInquestOutcomeLabels(claim),
-      funding: this.#optionLabel(
-        FUNDING_POST_INQUEST_OPTIONS,
-        fundingPostInquest,
-      ),
-      recoveryCostMade: this.#optionLabel(
-        RECOVERY_COST_OPTIONS,
+      funding: this.formatter.formatYesNoDontKnow(fundingPostInquest),
+      recoveryCostMade: this.formatter.formatYesNoDontKnow(
         claim?.recoveryCostMade,
       ),
       recoveryCosts: this.formatter.formatCurrency(claim?.recoveryCosts),
@@ -482,10 +471,7 @@ export class ConfirmAndSubmitAdaptor {
   #buildInquestOutcomeLabels(claim?: ClaimSession): string {
     const outcomes = claim?.inquestOutcomes ?? [];
     return outcomes
-      .map(
-        (value) =>
-          INQUEST_OUTCOME_OPTIONS.find((o) => o.value === value)?.text ?? value,
-      )
+      .map((value) => this.formatter.formatInquestOutcome(value))
       .join(", ");
   }
 
@@ -494,16 +480,6 @@ export class ConfirmAndSubmitAdaptor {
       fundingPostInquest === FUNDING_POST_INQUEST_VALUE.YES ||
       fundingPostInquest === FUNDING_POST_INQUEST_VALUE.DONT_KNOW
     );
-  }
-
-  #optionLabel(
-    options: ReadonlyArray<{ value: string; text: string }>,
-    value?: string,
-  ): string {
-    if (typeof value !== "string") {
-      return "";
-    }
-    return options.find((option) => option.value === value)?.text ?? value;
   }
 
   #formatLastWorkingDate(day?: string, month?: string, year?: string): string {
@@ -546,10 +522,8 @@ export class ConfirmAndSubmitAdaptor {
     const rejectionReasonDescriptions = (
       req.session.claimRejectionReasons ?? []
     ).map((reason) =>
-      reason in CLAIM_REJECTION_REASON_LABEL
-        ? CLAIM_REJECTION_REASON_LABEL[
-            reason as keyof typeof CLAIM_REJECTION_REASON_LABEL
-          ]
+      CLAIM_REJECTION_REASON_CODES.some((code) => code === reason)
+        ? t(`pages.claim.confirmReject.reasons.${reason}`)
         : reason,
     );
 
@@ -566,7 +540,7 @@ export class ConfirmAndSubmitAdaptor {
       claim?.type === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
         ? CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
         : CLAIM_TYPE_VALUE.FINAL_BILL;
-    return this.#labelFor(CLAIM_TYPE_HEADING_LABEL, type);
+    return t(`pages.claim.claimType.headingLabels.${type}`);
   }
 
   #buildCaseDetails(claim?: ClaimSession): {
@@ -582,13 +556,6 @@ export class ConfirmAndSubmitAdaptor {
       clientLastName: client?.clientLastName ?? "",
       clientDateOfBirth: client?.dateOfBirth ?? "",
     };
-  }
-
-  #labelFor(labels: Record<string, string>, value?: string): string {
-    if (typeof value !== "string") {
-      return "";
-    }
-    return labels[value] ?? value;
   }
 
   #buildCostDetails(claim?: ClaimSession): {
@@ -609,7 +576,7 @@ export class ConfirmAndSubmitAdaptor {
     const formattedCurrency = this.formatter.formatCurrency(inputValue);
 
     if (formattedCurrency === "") {
-      return "None";
+      return t("pages.claim.checkYourAnswers.none");
     } else {
       return formattedCurrency;
     }

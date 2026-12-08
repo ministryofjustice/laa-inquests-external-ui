@@ -16,24 +16,13 @@
           <span class="govuk-!-font-weight-bold">{{ caseReference }}</span>
         </p>
 
-        {% if variant == "submit" %}
-          <p class="govuk-body">Your claim has not been submitted.</p>
-          <p class="govuk-body">{{ t("pages.claim.cannotClaim.pendingReviewBody") }}</p>
-          <p class="govuk-body">{{ t("pages.claim.cannotClaim.cannotSubmitBody") }}</p>
-          {{ govukButton({
-            text: t("pages.claim.cannotClaim.backToStart"),
-            href: "/claim",
-            classes: "govuk-!-margin-top-4"
-          }) }}
-        {% else %}
-          <p class="govuk-body">{{ t("pages.claim.cannotClaim.pendingReviewBody") }}</p>
-          <p class="govuk-body">{{ t("pages.claim.cannotClaim.cannotSubmitBody") }}</p>
-          {{ govukButton({
-            text: t("pages.claim.cannotClaim.backToSearch"),
-            href: "/claim/search",
-            classes: "govuk-!-margin-top-4"
-          }) }}
-        {% endif %}
+        <p class="govuk-body">{{ t("pages.claim.cannotClaim.pendingReviewBody") }}</p>
+        <p class="govuk-body">{{ t("pages.claim.cannotClaim.cannotSubmitBody") }}</p>
+        {{ govukButton({
+          text: t("pages.claim.cannotClaim.backToSearch"),
+          href: "/claim/search",
+          classes: "govuk-!-margin-top-4"
+        }) }}
       </div>
     </div>
   </main>

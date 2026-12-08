@@ -1,8 +1,6 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import {
-  FINANCIAL_RECOVERY_COSTS_ERROR,
-  MAX_MONETARY_INPUT_LENGTH,
-} from "#src/infrastructure/locales/constants.js";
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 const VALID_MONETARY_INPUT_REGEX = /^(?:[0-9]+(?:\.[0-9]{1,2})?)$/v;
 
@@ -33,25 +31,43 @@ export class FinancialRecoveryCostsValidator extends FormValidator {
 
     const errorSummaries: Partial<FinancialRecoveryCostsError> = {
       ...this.#validateField(costs, {
-        invalidMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_COSTS,
-        tooLongMessage: FINANCIAL_RECOVERY_COSTS_ERROR.COSTS_TOO_LONG,
+        invalidMessage: t("forms.financialRecoveryCosts.errors.INVALID_COSTS"),
+        tooLongMessage: t(
+          "forms.financialRecoveryCosts.errors.COSTS_TOO_LONG",
+          {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          },
+        ),
         errorKey: "costsInputError",
       }),
       ...this.#validateField(damages, {
-        invalidMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_DAMAGES,
-        tooLongMessage: FINANCIAL_RECOVERY_COSTS_ERROR.DAMAGES_TOO_LONG,
+        invalidMessage: t(
+          "forms.financialRecoveryCosts.errors.INVALID_DAMAGES",
+        ),
+        tooLongMessage: t(
+          "forms.financialRecoveryCosts.errors.DAMAGES_TOO_LONG",
+          { max: MAX_MONETARY_INPUT_LENGTH },
+        ),
         errorKey: "damagesInputError",
       }),
       ...this.#validateField(interest, {
-        invalidMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_INTEREST,
-        tooLongMessage: FINANCIAL_RECOVERY_COSTS_ERROR.INTEREST_TOO_LONG,
+        invalidMessage: t(
+          "forms.financialRecoveryCosts.errors.INVALID_INTEREST",
+        ),
+        tooLongMessage: t(
+          "forms.financialRecoveryCosts.errors.INTEREST_TOO_LONG",
+          { max: MAX_MONETARY_INPUT_LENGTH },
+        ),
         errorKey: "interestInputError",
       }),
       ...this.#validateField(previousPreCertificateCosts, {
-        invalidMessage:
-          FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS,
-        tooLongMessage:
-          FINANCIAL_RECOVERY_COSTS_ERROR.PREVIOUS_PRE_CERTIFICATE_COSTS_TOO_LONG,
+        invalidMessage: t(
+          "forms.financialRecoveryCosts.errors.INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS",
+        ),
+        tooLongMessage: t(
+          "forms.financialRecoveryCosts.errors.PREVIOUS_PRE_CERTIFICATE_COSTS_TOO_LONG",
+          { max: MAX_MONETARY_INPUT_LENGTH },
+        ),
         errorKey: "previousPreCertificateCostsInputError",
       }),
     };

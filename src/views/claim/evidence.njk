@@ -3,7 +3,7 @@
 {% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
 {% from "moj/components/multi-file-upload/macro.njk" import mojMultiFileUpload %}
 {%- from "govuk/components/error-summary/macro.njk" import govukErrorSummary -%}
-{% set pageHeading = "Upload evidence" %}
+{% set pageHeading = t("pages.claim.evidence.heading") %}
 {% set pageTitle = pageHeading %}
 
 
@@ -14,7 +14,7 @@
     <div class="govuk-grid-column-two-thirds">
     {% if errorSummaries and errorSummaries.evidenceError %}
       {{ govukErrorSummary({
-        titleText: "There is a problem",
+        titleText: t("common.errorSummaryTitle"),
         errorList: [{
           text: errorSummaries.evidenceError.text,
           href: "#documents"
@@ -22,19 +22,20 @@
       }) }}
     {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
-        <p class="govuk-body">You can upload:</p>
+        {%- set guidanceLinkHtml -%}<a class="govuk-link" href="#">{{ t("pages.claim.upload.guidanceLinkText") }}</a>{%- endset %}
+        <p class="govuk-body">{{ t("pages.claim.upload.canUpload") }}</p>
         <ul class="govuk-list govuk-list--bullet">
-          <li>.jpg, .png, .pdf, .bmp</li>
-          <li>10mb max</li>
+          <li>{{ t("pages.claim.evidence.fileTypes") }}</li>
+          <li>{{ t("pages.claim.upload.maxSize", { maxSize: limits.claimEvidenceMaxFileSizeMb }) }}</li>
         </ul>
 
-        <p class="govuk-body">Examples of evidence include: a court order, court attendance notes, an evidence bundle.</p>
+        <p class="govuk-body">{{ t("pages.claim.evidence.examples") }}</p>
 
-        <p class="govuk-body">When uploading evidence, make sure file names match the names used in the uploaded LAA cost claim evidence template</p>
+        <p class="govuk-body">{{ t("pages.claim.evidence.fileNameMatch") }}</p>
 
-        <p class="govuk-body">for help and guidance, read <a class="govuk-link" href="#">How to complete the LAA cost claim template and submit evidence</a></p>
+        <p class="govuk-body">{{ t("pages.claim.evidence.help", { link: guidanceLinkHtml }) | safe }}</p>
 
-        <p class="govuk-body">You can upload all your files at once, or one at a time.</p>
+        <p class="govuk-body">{{ t("pages.claim.evidence.uploadAll") }}</p>
 
         <form action="/claim/evidence/upload" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="{{csrfToken}}" />
@@ -47,7 +48,7 @@
               classes: "moj-multi-file-upload__input",
               multiple: true,
               label: {
-                text: "Upload new files",
+                text: t("pages.claim.upload.uploadNewFiles"),
                 classes: "govuk-label--m"
               },
               attributes: { accept: ".pdf,.jpg,.jpeg,.png,.bmp" },
@@ -55,14 +56,14 @@
             }) }}
 
             {{ govukButton({
-              text: "Upload file",
+              text: t("pages.claim.upload.uploadFileButton"),
               classes: "govuk-button--secondary moj-multi-file-upload__button"
             }) }}
           {% endset %}
 
             {{ mojMultiFileUpload({
               uploadedFiles: {
-              heading: { text: "Uploaded files" },
+              heading: { text: t("pages.claim.upload.uploadedFiles") },
               items: uploadedFiles
             },
             uploadHtml: uploadHtml
@@ -73,7 +74,7 @@
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <p class="govuk-body" data-upload-status data-wait-message="{{ t('common.uploadInProgress') }}" role="status" aria-live="polite"></p>
           {{ govukButton({
-            text: "Continue",
+            text: t("common.continue"),
             type: "submit"
           }) }}
         </form>

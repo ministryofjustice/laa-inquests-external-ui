@@ -4,7 +4,7 @@
 
 {% if errors.grossTotalInputError %}
     {{ govukErrorSummary({
-      titleText: "There is a problem",
+      titleText: t("common.errorSummaryTitle"),
       errorList: [
         {
           text: errors.grossTotalInputError.text,
@@ -14,7 +14,7 @@
     }) }}
 {% endif %}
 
-<h1 class="govuk-heading-l">{{ t("pages.claim.totalCost.finalBill.heading") }}</h1>
+<h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
 <p class="govuk-body">{{ t("pages.claim.totalCost.finalBill.paragraph") }}</p>
 
@@ -39,7 +39,7 @@
   }) }}
 
   {{ govukButton({
-    text: "Continue",
+    text: t("common.continue"),
     type: "submit"
   }) }}
 </form>

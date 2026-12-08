@@ -3,7 +3,9 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { CounselNumberAdaptor } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.adaptor.js";
 import { CounselNumberValidator } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.validator.js";
-import { COUNSEL_NUMBER_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const COUNSEL_NUMBER_ERROR = copyGroup("forms.counselNumber.errors");
 
 describe("CounselNumber adaptor", () => {
   describe("renderForm", () => {

@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "What type of claim are you making?" %}
+{% set pageHeading = t("pages.claim.claimType.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/claim/results" %}
@@ -12,7 +12,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.claimTypeInputError %}
           {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
                 text: errorSummaries.claimTypeInputError.text,
@@ -38,16 +38,16 @@
           items: [
             {
               value: "PAYMENT_ON_ACCOUNT",
-              text: "Payment on account (POA)"
+              text: t("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT")
             },
             {
               value: "FINAL_BILL",
-              text: "Final bill"
+              text: t("pages.claim.claimType.options.FINAL_BILL")
             }
           ]
         }) }}
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           type: "submit"
         }) }}
       </form>

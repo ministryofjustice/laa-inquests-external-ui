@@ -1,6 +1,11 @@
 import { strict as assert } from "assert";
 import { FinancialRecoveryCostsValidator } from "#src/adaptors/presenters/claim/FinancialRecoveryCosts/FinancialRecoveryCosts.validator.js";
-import { FINANCIAL_RECOVERY_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
+
+const FINANCIAL_RECOVERY_COSTS_ERROR = copyGroup(
+  "forms.financialRecoveryCosts.errors",
+);
 
 describe("FinancialRecoveryCosts validator", () => {
   describe("validateFinancialRecoveryCosts", () => {
@@ -33,7 +38,10 @@ describe("FinancialRecoveryCosts validator", () => {
 
       assert.deepEqual(errors, {
         previousPreCertificateCostsInputError: {
-          text: "Previous pre-certificate costs must be 35 characters or fewer",
+          text: copy(
+            "forms.financialRecoveryCosts.errors.PREVIOUS_PRE_CERTIFICATE_COSTS_TOO_LONG",
+            { max: MAX_MONETARY_INPUT_LENGTH },
+          ),
         },
       });
     });
@@ -47,7 +55,9 @@ describe("FinancialRecoveryCosts validator", () => {
 
       assert.deepEqual(errors, {
         interestInputError: {
-          text: "Interest must be 35 characters or fewer",
+          text: copy("forms.financialRecoveryCosts.errors.INTEREST_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });
@@ -61,7 +71,9 @@ describe("FinancialRecoveryCosts validator", () => {
 
       assert.deepEqual(errors, {
         damagesInputError: {
-          text: "Damages must be 35 characters or fewer",
+          text: copy("forms.financialRecoveryCosts.errors.DAMAGES_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });
@@ -75,7 +87,9 @@ describe("FinancialRecoveryCosts validator", () => {
 
       assert.deepEqual(errors, {
         costsInputError: {
-          text: "Costs must be 35 characters or fewer",
+          text: copy("forms.financialRecoveryCosts.errors.COSTS_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });

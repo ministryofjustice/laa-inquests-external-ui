@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Has the matter progressed to alternate funding post-inquest?" %}
+{% set pageHeading = t("pages.claim.fundingPostInquest.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/claim/inquest-outcome" %}
@@ -12,7 +12,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.fundingPostInquestInputError %}
           {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
                 text: errorSummaries.fundingPostInquestInputError.text,
@@ -36,12 +36,12 @@
             }
           },
           hint: {
-            text: "Only select 'Don't know' if you are waiting for confirmation on how this matter will progress, but still want to make a claim"
+            text: t("pages.claim.fundingPostInquest.hint")
           },
           items: fundingOptions
         }) }}
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           type: "submit"
         }) }}
       </form>

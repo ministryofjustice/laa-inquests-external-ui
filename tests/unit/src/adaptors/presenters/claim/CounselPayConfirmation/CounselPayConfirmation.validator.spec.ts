@@ -1,6 +1,10 @@
 import { strict as assert } from "assert";
 import { CounselPayConfirmationValidator } from "#src/adaptors/presenters/claim/CounselPayConfirmation/CounselPayConfirmation.validator.js";
-import { COUNSEL_PAY_CONFIRMATION_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const COUNSEL_PAY_CONFIRMATION_ERROR = copyGroup(
+  "forms.counselPayConfirmation.errors",
+);
 
 describe("CounselPayConfirmationValidator", () => {
   describe("validateConfirmation", () => {

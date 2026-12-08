@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "What is the outcome of the inquest?" %}
+{% set pageHeading = t("pages.claim.inquestOutcome.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref %}
@@ -12,7 +12,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries.inquestOutcomeInputError %}
           {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
                 text: errorSummaries.inquestOutcomeInputError.text,
@@ -35,13 +35,13 @@
             }
           },
           hint: {
-            text: "Select all that apply"
+            text: t("pages.claim.inquestOutcome.hint")
           },
           errorMessage: errorSummaries.inquestOutcomeInputError,
           items: outcomeOptions
         }) }}
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           type: "submit"
         }) }}
       </form>

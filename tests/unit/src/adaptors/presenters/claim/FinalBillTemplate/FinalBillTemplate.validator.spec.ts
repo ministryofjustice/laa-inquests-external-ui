@@ -1,6 +1,13 @@
 import { strict as assert } from "assert";
 import { FinalBillTemplateValidator } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.validator.js";
-import { CLAIM_FINAL_BILL_TEMPLATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
+
+const CLAIM_FINAL_BILL_TEMPLATE_ERROR = copyGroup(
+  "forms.finalBillTemplate.errors",
+);
+const templateError = (code: string, filename: string): string =>
+  copy(`forms.finalBillTemplate.errors.${code}`, { filename });
 
 describe("FinalBillTemplateValidator", () => {
   describe("validateTemplateSelection", () => {
@@ -50,7 +57,7 @@ describe("FinalBillTemplateValidator", () => {
 
       assert.deepEqual(result, {
         templateError: {
-          text: "file1.pdf must be a valid .xlsx file",
+          text: templateError("INVALID_FILE_TYPE", "file1.pdf"),
         },
       });
     });
@@ -67,7 +74,10 @@ describe("FinalBillTemplateValidator", () => {
 
       assert.deepEqual(result, {
         templateError: {
-          text: "cost-template.xlsx must be smaller than 10MB",
+          text: copy("forms.finalBillTemplate.errors.FILE_TOO_LARGE", {
+            filename: "cost-template.xlsx",
+            maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
+          }),
         },
       });
     });
@@ -83,7 +93,9 @@ describe("FinalBillTemplateValidator", () => {
       } as Express.Multer.File);
 
       assert.deepEqual(result, {
-        templateError: { text: "cost-template.xlsx is empty" },
+        templateError: {
+          text: templateError("FILE_IS_EMPTY", "cost-template.xlsx"),
+        },
       });
     });
 
@@ -110,7 +122,7 @@ describe("FinalBillTemplateValidator", () => {
 
       assert.deepEqual(result, {
         templateError: {
-          text: "cost-template.xls must be a valid .xlsx file",
+          text: templateError("INVALID_FILE_TYPE", "cost-template.xls"),
         },
       });
     });
@@ -150,7 +162,9 @@ describe("FinalBillTemplateValidator", () => {
 
       assert.deepEqual(result, {
         templateError: {
-          text: `${originalname} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-`,
+          text: copy("common.fileUpload.invalidFileName", {
+            filename: originalname,
+          }),
         },
       });
     });

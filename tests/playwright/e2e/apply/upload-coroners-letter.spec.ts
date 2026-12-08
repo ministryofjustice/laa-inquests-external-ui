@@ -37,7 +37,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   testFilenameUploadErrors(
     "coroners-letter.pdf",
     "application/pdf",
-    "a JPG, PNG, BMP or PDF",
+    "forms.coronersLetter.errors",
     "#documents-error",
   );
 
@@ -741,7 +741,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     });
 
     await expect(page.locator("#documents-error")).toContainText(
-      "invalid'name.pdf has an invalid filename",
+      copy("common.fileUpload.invalidFileName", {
+        filename: "invalid'name.pdf",
+      }),
     );
     expect(uploadRequests).toHaveLength(0);
     await expect(input).toBeEnabled();

@@ -5,10 +5,8 @@ import type {
   CaseSearchFormData,
   CaseSearchValidator,
 } from "./CaseSearch.validator.js";
-import {
-  CASE_SEARCH_ERROR,
-  EMPTY_ARR_LENGTH,
-} from "#src/infrastructure/locales/constants.js";
+import { EMPTY_ARR_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import type { SearchCasesPort } from "#src/ports/source/inquests-api/SearchCases.port.js";
 import type { ListClaimsPort } from "#src/ports/source/inquests-api/ListClaims.port.js";
 import { CaseSearchFormatter } from "./CaseSearch.formatter.js";
@@ -119,7 +117,11 @@ export class CaseSearchAdaptor {
       cases: this.formatter.formatCases(cases),
       errorSummaries:
         req.query.selectionError === "true"
-          ? { selectionError: { text: CASE_SEARCH_ERROR.SELECTION_FAILED } }
+          ? {
+              selectionError: {
+                text: t("forms.caseSearch.errors.SELECTION_FAILED"),
+              },
+            }
           : undefined,
     });
   }

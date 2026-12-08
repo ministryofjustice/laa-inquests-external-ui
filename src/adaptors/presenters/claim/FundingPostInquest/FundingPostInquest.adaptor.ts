@@ -7,9 +7,9 @@ import type {
 } from "./FundingPostInquest.validator.js";
 import {
   EMPTY_ARR_LENGTH,
-  FUNDING_POST_INQUEST_OPTIONS,
   FUNDING_POST_INQUEST_VALUE,
 } from "#src/infrastructure/locales/constants.js";
+import { Formatter } from "#src/utils/Formatter.js";
 import { CLAIM_PATHS } from "#src/infrastructure/express/routes/paths.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
@@ -18,13 +18,16 @@ import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 export class FundingPostInquestAdaptor {
   formValidator: FundingPostInquestValidator;
   navigationHelper: ClaimNavigationHelper;
+  formatter: Formatter;
 
   constructor(
     formValidator: FundingPostInquestValidator,
     navigationHelper: ClaimNavigationHelper = new ClaimNavigationHelper(),
+    formatter: Formatter = new Formatter(),
   ) {
     this.formValidator = formValidator;
     this.navigationHelper = navigationHelper;
+    this.formatter = formatter;
   }
 
   renderForm(req: Request, res: Response): void {
@@ -37,7 +40,7 @@ export class FundingPostInquestAdaptor {
     res.render("claim/funding-post-inquest", {
       csrfToken,
       fundingPostInquest: req.session.claim?.fundingPostInquest,
-      fundingOptions: FUNDING_POST_INQUEST_OPTIONS,
+      fundingOptions: this.formatter.formatFundingPostInquestOptions(),
       backHref: this.navigationHelper.resolveBackHref(
         req,
         "/claim/inquest-outcome",
@@ -63,7 +66,7 @@ export class FundingPostInquestAdaptor {
       res.render("claim/funding-post-inquest", {
         csrfToken,
         fundingPostInquest,
-        fundingOptions: FUNDING_POST_INQUEST_OPTIONS,
+        fundingOptions: this.formatter.formatFundingPostInquestOptions(),
         errorSummaries,
       });
       return;
