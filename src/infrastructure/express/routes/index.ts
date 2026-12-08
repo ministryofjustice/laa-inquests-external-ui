@@ -115,7 +115,10 @@ import { RedisSubmissionLockAdaptor } from "#src/adaptors/source/redis/Submissio
 import { InMemorySubmissionLockAdaptor } from "#src/adaptors/source/memory/SubmissionLock.adaptor.js";
 import { getSharedRedisClient } from "#src/infrastructure/express/session/redisClient.js";
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
-import { SUBMISSION_LOCK_TTL_MS } from "#src/infrastructure/locales/constants.js";
+import {
+  INQUESTS_API_DELETE_TIMEOUT_MS,
+  SUBMISSION_LOCK_TTL_MS,
+} from "#src/infrastructure/locales/constants.js";
 
 const DEV_AUTH_BYPASS_MODULE_PATH =
   "#public/src/infrastructure/express/middleware/auth/devAuthBypass.js";
@@ -162,11 +165,11 @@ function createAuthSource(): EntraAuthAdaptor {
 
 const sessionHelper = new SessionHelper();
 const deleteCoronersLetterSource = new DeleteCoronersLetterAdaptor(
-  axios.create(),
+  axios.create({ timeout: INQUESTS_API_DELETE_TIMEOUT_MS }),
   config.INQUESTS_API_URL,
 );
 const deleteEvidenceSource = new DeleteEvidenceAdaptor(
-  axios.create(),
+  axios.create({ timeout: INQUESTS_API_DELETE_TIMEOUT_MS }),
   config.INQUESTS_API_URL,
 );
 const sessionFileCleaner = new SessionFileCleaner(
