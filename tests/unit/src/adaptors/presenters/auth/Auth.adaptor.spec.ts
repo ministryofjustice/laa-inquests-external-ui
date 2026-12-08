@@ -13,7 +13,7 @@ import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
 } from "#src/use-cases/common/ApplicationError.js";
-import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
+import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
 import {
   AUTH_FAILURE_REASONS,
   SESSION_ABSOLUTE_TIMEOUT_MS,
@@ -47,7 +47,7 @@ describe("AuthAdaptor", () => {
   let authPort: StubbedInstance<AuthPort>;
   let req: StubbedInstance<Request>;
   let res: StubbedInstance<Response>;
-  let sessionCleaner: StubbedInstance<SessionCleaner>;
+  let sessionFileCleaner: StubbedInstance<SessionFileCleaner>;
   let adaptor: AuthAdaptor;
 
   beforeEach(() => {
@@ -57,7 +57,7 @@ describe("AuthAdaptor", () => {
     res = stubInterface<Response>();
     res.status.returns(res);
     req.session = {} as any;
-    sessionCleaner = stubInterface<SessionCleaner>();
+    sessionFileCleaner = stubInterface<SessionFileCleaner>();
     adaptor = new AuthAdaptor(
       authPort,
       {
@@ -65,7 +65,7 @@ describe("AuthAdaptor", () => {
         postLogoutUri: POST_LOGOUT_URI,
         authScopes: AUTH_SCOPES,
       },
-      sessionCleaner,
+      sessionFileCleaner,
     );
   });
 
@@ -548,7 +548,7 @@ describe("AuthAdaptor", () => {
         logAuditStub = sinon.stub(logger, "logAudit");
         Object.defineProperty(req, "path", { value: "/auth/logout" });
         req.session = { userId: "private-user-id" } as any;
-        sessionCleaner.destroyAndDeleteEvidenceFiles.callsFake(async () => {
+        sessionFileCleaner.destroyAndDeleteEvidenceFiles.callsFake(async () => {
           assert.equal(logAuditStub.callCount, 0);
           Reflect.deleteProperty(req, "session");
           req.sessionID = "replacement-session-id";
@@ -571,7 +571,7 @@ describe("AuthAdaptor", () => {
 
       it("rejects with the error, still clears the cookie and does not log a termination when destroying the session fails", async () => {
         const destroyError = new Error("store failure");
-        sessionCleaner.destroyAndDeleteEvidenceFiles.rejects(destroyError);
+        sessionFileCleaner.destroyAndDeleteEvidenceFiles.rejects(destroyError);
 
         await assert.rejects(adaptor.logout(req, res), destroyError);
 
@@ -591,12 +591,12 @@ describe("AuthAdaptor", () => {
     });
 
     it("destroys the session, deletes unsubmitted evidence files and redirects to the post logout URI", async () => {
-      sessionCleaner.destroyAndDeleteEvidenceFiles.resolves();
+      sessionFileCleaner.destroyAndDeleteEvidenceFiles.resolves();
 
       await adaptor.logout(req, res);
 
       assert.ok(
-        sessionCleaner.destroyAndDeleteEvidenceFiles.calledOnceWith(req),
+        sessionFileCleaner.destroyAndDeleteEvidenceFiles.calledOnceWith(req),
       );
       assert.deepEqual(res.clearCookie.firstCall.args, [config.session.name]);
       assert.deepEqual(res.redirect.firstCall.args, [POST_LOGOUT_REDIRECT]);

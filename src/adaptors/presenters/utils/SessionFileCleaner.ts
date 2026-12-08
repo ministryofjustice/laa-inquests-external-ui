@@ -8,37 +8,7 @@ import type {
   EvidenceFilePendingDelete,
 } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
 
-const toEvidenceFilesPendingDelete = (
-  kind: EvidenceFileKind,
-  fileIds: Array<string | undefined>,
-): EvidenceFilePendingDelete[] =>
-  fileIds
-    .filter(
-      (fileId): fileId is string => typeof fileId === "string" && fileId !== "",
-    )
-    .map((fileId) => ({ kind, fileId }));
-
-const getApplyEvidenceFiles = (
-  session: Partial<SessionData>,
-): EvidenceFilePendingDelete[] =>
-  toEvidenceFilesPendingDelete("CORONERS_LETTER", [session.coronersLetterId]);
-
-const getClaimEvidenceFiles = ({
-  claim,
-}: Partial<SessionData>): EvidenceFilePendingDelete[] =>
-  toEvidenceFilesPendingDelete("CLAIM_EVIDENCE", [
-    ...(claim?.evidenceFiles ?? []).map((file) => file.id),
-    claim?.finalBillCostTemplate?.costTemplateId,
-  ]);
-
-const getAllEvidenceFiles = (
-  session: Partial<SessionData>,
-): EvidenceFilePendingDelete[] => [
-  ...getApplyEvidenceFiles(session),
-  ...getClaimEvidenceFiles(session),
-];
-
-export class SessionCleaner {
+export class SessionFileCleaner {
   readonly #sessionHelper: SessionHelper;
   readonly #deleteUnsubmittedEvidenceFiles: DeleteUnsubmittedEvidenceFilesUseCase;
 
@@ -53,7 +23,7 @@ export class SessionCleaner {
   async clearFormDataAndDeleteEvidenceFiles(req: Request): Promise<void> {
     await this.#clearSessionAndDeleteEvidenceFiles(
       req,
-      getAllEvidenceFiles(req.session),
+      this.#getAllEvidenceFiles(req.session),
       () => {
         this.#sessionHelper.clearFormData(req);
       },
@@ -63,7 +33,7 @@ export class SessionCleaner {
   async clearClaimAndDeleteEvidenceFiles(req: Request): Promise<void> {
     await this.#clearSessionAndDeleteEvidenceFiles(
       req,
-      getClaimEvidenceFiles(req.session),
+      this.#getClaimEvidenceFiles(req.session),
       () => {
         this.#sessionHelper.clearClaimData(req);
       },
@@ -73,7 +43,7 @@ export class SessionCleaner {
   async destroyAndDeleteEvidenceFiles(req: Request): Promise<void> {
     await this.#clearSessionAndDeleteEvidenceFiles(
       req,
-      getAllEvidenceFiles(req.session),
+      this.#getAllEvidenceFiles(req.session),
       async () => {
         await this.#sessionHelper.destroySession(req);
       },
@@ -91,13 +61,49 @@ export class SessionCleaner {
 
     await clearSession();
 
-    if (evidenceFiles.length === EMPTY_ARR_LENGTH) {
-      return;
+    if (evidenceFiles.length > EMPTY_ARR_LENGTH) {
+      await this.#deleteUnsubmittedEvidenceFiles.execute({
+        evidenceFiles,
+        accessToken,
+      });
     }
+  }
 
-    await this.#deleteUnsubmittedEvidenceFiles.execute({
-      evidenceFiles,
-      accessToken,
-    });
+  #getAllEvidenceFiles(
+    session: Partial<SessionData>,
+  ): EvidenceFilePendingDelete[] {
+    return [
+      ...this.#getApplicationEvidenceFiles(session),
+      ...this.#getClaimEvidenceFiles(session),
+    ];
+  }
+
+  #getApplicationEvidenceFiles(
+    session: Partial<SessionData>,
+  ): EvidenceFilePendingDelete[] {
+    return this.#toEvidenceFilesPendingDelete("CORONERS_LETTER", [
+      session.coronersLetterId,
+    ]);
+  }
+
+  #getClaimEvidenceFiles({
+    claim,
+  }: Partial<SessionData>): EvidenceFilePendingDelete[] {
+    return this.#toEvidenceFilesPendingDelete("CLAIM_EVIDENCE", [
+      ...(claim?.evidenceFiles ?? []).map((file) => file.id),
+      claim?.finalBillCostTemplate?.costTemplateId,
+    ]);
+  }
+
+  #toEvidenceFilesPendingDelete(
+    kind: EvidenceFileKind,
+    fileIds: Array<string | undefined>,
+  ): EvidenceFilePendingDelete[] {
+    return fileIds
+      .filter(
+        (fileId): fileId is string =>
+          typeof fileId === "string" && fileId !== "",
+      )
+      .map((fileId) => ({ kind, fileId }));
   }
 }

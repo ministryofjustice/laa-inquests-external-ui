@@ -1,4 +1,3 @@
-import type { Page } from "@playwright/test";
 import { test, expect } from "#tests/playwright/fixtures/index.js";
 import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import { getAndUpdateFormFields } from "#tests/playwright/fixtures/pages/Apply.js";
@@ -9,7 +8,10 @@ import {
   validateFormAttributes,
   validateHeader,
 } from "../../../utils/govuk-validators.js";
-import { coronersLetterUpload } from "../../../utils/uploads/index.js";
+import {
+  completeApplicationUpToClientDeclaration,
+  submitClientDeclaration,
+} from "../../../utils/apply-journey.js";
 
 const CLIENT_DECLARATION_ERROR = copyGroup("forms.clientDeclaration.errors");
 
@@ -26,149 +28,6 @@ const proceedingLabel = (proceedingId: string): string =>
     id: proceedingId,
     name: copy(`pages.apply.proceedings.options.${proceedingId}.name`),
   });
-
-async function completeApplicationUpToClientDeclaration(
-  page: Page,
-): Promise<void> {
-  const continueNextPage = async (formTestId: string): Promise<void> => {
-    const form = await page.getByTestId(formTestId);
-    await continueToNextPage(form, page);
-  };
-
-  await page.goto("/apply/office-accounts");
-  await page.getByRole("radio").first().check();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL("**/apply/client-details/name-and-dob");
-
-  await getAndUpdateFormFields(
-    page,
-    {
-      "First name": "test",
-      "Last name": "surname",
-      Day: "01",
-      Month: "01",
-      Year: "1990",
-      Yes: "",
-      "What was your client's last name at birth?": "Last name at birth",
-    },
-    ["Last name"],
-  );
-  await continueNextPage("client-details-form");
-  await expect(page.url()).toContain("/apply/client-details/nino");
-
-  await getAndUpdateFormFields(page, {
-    Yes: "",
-    "Enter your client's National Insurance number": "PC123456C",
-  });
-  await continueNextPage("nino-form");
-  await expect(page.url()).toContain(
-    "/apply/client-details/has-prev-application",
-  );
-
-  const previousApplicationForm = page.getByTestId("has-prev-application-form");
-  await previousApplicationForm
-    .getByRole("radio", { name: "No", exact: true })
-    .check();
-  await continueNextPage("has-prev-application-form");
-
-  await expect(page.url()).toContain("/apply/client-details/home-address");
-  await getAndUpdateFormFields(page, {
-    "Address line 1": "1 Street",
-    "Town or city": "My town",
-    Postcode: "SW122AA",
-  });
-  await continueNextPage("home-address-form");
-
-  await expect(page.url()).toContain(
-    "/apply/client-details/correspondence-address-source",
-  );
-  await getAndUpdateFormFields(page, { "My client's UK home address": "" });
-  await continueNextPage("correspondence-address-source-form");
-
-  await expect(page.url()).toContain(
-    "/apply/client-details/correspondence-recipient",
-  );
-  await getAndUpdateFormFields(page, { No: "" });
-  await continueNextPage("correspondence-recipient-form");
-
-  await expect(page.url()).toContain("/apply/proceeding");
-  await page
-    .getByLabel(
-      "IQ017 - An individual has died in detention under the Mental Health Act 1983",
-      { exact: true },
-    )
-    .click();
-  await continueNextPage("add-proceeding-form");
-
-  await expect(page.url()).toContain("/apply/deceased-details/name");
-
-  await getAndUpdateFormFields(
-    page,
-    {
-      "First name": "bob",
-      "Last name": "boberton",
-    },
-    ["Last name"],
-  );
-  await continueNextPage("deceased-details-form");
-  await expect(page.url()).toContain("/apply/deceased-details/dod");
-
-  await getAndUpdateFormFields(page, {
-    Day: "01",
-    Month: "01",
-    Year: "2025",
-  });
-  await continueNextPage("deceased-date-of-death-form");
-  await expect(page.url()).toContain("/apply/deceased-details/dob");
-
-  await getAndUpdateFormFields(page, {
-    Day: "01",
-    Month: "01",
-    Year: "2000",
-  });
-  await continueNextPage("deceased-date-of-birth-form");
-  await expect(page.url()).toContain(
-    "/apply/deceased-details/client-relationship",
-  );
-
-  await getAndUpdateFormFields(page, {
-    "Yes, my client is a family member": "",
-    "My client is the deceased's:": "guardian",
-  });
-  await continueNextPage("deceased-client-relationship-form");
-  await expect(page.url()).toContain(
-    "/apply/deceased-details/coroner-reference",
-  );
-
-  await getAndUpdateFormFields(page, {
-    "Do you have a reference number from the coroner? (optional)": "123356789",
-  });
-  await continueNextPage("deceased-coroner-reference-form");
-  await expect(page.url()).toContain(
-    "/apply/deceased-details/further-information",
-  );
-
-  await getAndUpdateFormFields(page, {
-    Yes: "",
-    "Enter details of any linked or bridged inquests you are aware of (optional)":
-      "further details here",
-  });
-  await continueNextPage("deceased-further-information-form");
-  await expect(page.url()).toContain("/apply/public-authority");
-
-  await page.getByLabel("Department for Transport", { exact: true }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForLoadState("domcontentloaded");
-  await expect(page.url()).toContain("/apply/upload-coroners-letter");
-
-  await coronersLetterUpload(page).upload();
-  await continueNextPage("upload-coroners-letter-form");
-  await expect(page.url()).toContain("/apply/check-your-answers");
-
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForLoadState("domcontentloaded");
-  await expect(page.url()).toContain(currentPage);
-}
 
 test.describe("Provider can", () => {
   test("view the client declaration page", async ({
@@ -280,11 +139,7 @@ test.describe("Provider can", () => {
   }) => {
     await completeApplicationUpToClientDeclaration(page);
 
-    const form = await page.getByTestId("client-declaration-form");
-    await form.getByRole("checkbox", { name: copy(CONFIRM_LABEL) }).check();
-    await form
-      .getByRole("button", { name: copy(`${CLIENT_DECLARATION}.submitButton`) })
-      .click();
+    await submitClientDeclaration(page);
     await page.waitForLoadState("domcontentloaded");
     await expect(page.url()).toContain(nextPage);
   });

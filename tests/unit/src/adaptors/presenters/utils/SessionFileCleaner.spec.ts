@@ -2,7 +2,7 @@ import { strict as assert } from "assert";
 import sinon from "sinon";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { Request } from "express";
-import { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
+import { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import type { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
 
@@ -36,15 +36,15 @@ const CLAIM_EVIDENCE_FILES = ALL_EVIDENCE_FILES.filter(
   ({ kind }) => kind === "CLAIM_EVIDENCE",
 );
 
-describe("SessionCleaner", () => {
+describe("SessionFileCleaner", () => {
   let deleteUnsubmittedEvidenceFiles: StubbedInstance<DeleteUnsubmittedEvidenceFilesUseCase>;
-  let sessionCleaner: SessionCleaner;
+  let sessionFileCleaner: SessionFileCleaner;
 
   beforeEach(() => {
     deleteUnsubmittedEvidenceFiles =
       stubInterface<DeleteUnsubmittedEvidenceFilesUseCase>();
     deleteUnsubmittedEvidenceFiles.execute.resolves();
-    sessionCleaner = new SessionCleaner(
+    sessionFileCleaner = new SessionFileCleaner(
       new SessionHelper(),
       deleteUnsubmittedEvidenceFiles,
     );
@@ -89,7 +89,7 @@ describe("SessionCleaner", () => {
       it(`${method} deletes the evidence files and token that were in the session before it was cleared`, async () => {
         const req = buildRequest(buildSession());
 
-        await sessionCleaner[method](req);
+        await sessionFileCleaner[method](req);
 
         assertSessionCleared(req);
         assert.equal(deleteUnsubmittedEvidenceFiles.execute.callCount, 1);
@@ -109,7 +109,7 @@ describe("SessionCleaner", () => {
     });
 
     await assert.rejects(
-      sessionCleaner.destroyAndDeleteEvidenceFiles(req),
+      sessionFileCleaner.destroyAndDeleteEvidenceFiles(req),
       storeError,
     );
 
@@ -123,7 +123,7 @@ describe("SessionCleaner", () => {
       claim: { evidenceFiles: [] },
     });
 
-    await sessionCleaner.clearFormDataAndDeleteEvidenceFiles(req);
+    await sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles(req);
 
     assert.equal(deleteUnsubmittedEvidenceFiles.execute.callCount, 0);
   });

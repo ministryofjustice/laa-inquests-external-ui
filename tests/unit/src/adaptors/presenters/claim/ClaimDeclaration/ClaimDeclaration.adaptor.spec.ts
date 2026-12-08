@@ -3,17 +3,17 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
-import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
+import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
-  sessionCleaner: SessionCleaner = stubInterface<SessionCleaner>(),
+  sessionFileCleaner: SessionFileCleaner = stubInterface<SessionFileCleaner>(),
 ) {
   const validateClaimDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ClaimDeclarationAdaptor(
     validateClaimDeclarationUseCase,
-    sessionCleaner,
+    sessionFileCleaner,
   );
 }
 
@@ -38,8 +38,8 @@ describe("ClaimDeclaration adaptor", () => {
     });
 
     it("clears the claim and deletes its unsubmitted evidence files before rendering", async () => {
-      const sessionCleaner = stubInterface<SessionCleaner>();
-      const adaptor = buildAdaptor(sessionCleaner);
+      const sessionFileCleaner = stubInterface<SessionFileCleaner>();
+      const adaptor = buildAdaptor(sessionFileCleaner);
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
       const requestStub = stubInterface<Request>();
@@ -47,12 +47,12 @@ describe("ClaimDeclaration adaptor", () => {
       await adaptor.renderForm(requestStub, responseStub);
 
       assert.ok(
-        sessionCleaner.clearClaimAndDeleteEvidenceFiles.calledOnceWith(
+        sessionFileCleaner.clearClaimAndDeleteEvidenceFiles.calledOnceWith(
           requestStub,
         ),
       );
       assert.ok(
-        sessionCleaner.clearClaimAndDeleteEvidenceFiles.calledBefore(
+        sessionFileCleaner.clearClaimAndDeleteEvidenceFiles.calledBefore(
           responseStub.render,
         ),
       );

@@ -5,18 +5,18 @@ import type { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/co
 import type { ClaimDeclarationFormData } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/models/ClaimDeclaration.types.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
+import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
 
 export class ClaimDeclarationAdaptor {
   validateBeforeYouStartDeclarationUseCase: ValidateBeforeYouStartDeclarationUseCase;
-  readonly #sessionCleaner: SessionCleaner;
+  readonly #sessionFileCleaner: SessionFileCleaner;
 
   constructor(
     useCase: ValidateBeforeYouStartDeclarationUseCase,
-    sessionCleaner: SessionCleaner,
+    sessionFileCleaner: SessionFileCleaner,
   ) {
     this.validateBeforeYouStartDeclarationUseCase = useCase;
-    this.#sessionCleaner = sessionCleaner;
+    this.#sessionFileCleaner = sessionFileCleaner;
   }
 
   async renderForm(req: Request, res: Response): Promise<void> {
@@ -25,7 +25,7 @@ export class ClaimDeclarationAdaptor {
     } = res;
 
     const alreadyDeclared = req.session.claimDeclaration === true;
-    await this.#sessionCleaner.clearClaimAndDeleteEvidenceFiles(req);
+    await this.#sessionFileCleaner.clearClaimAndDeleteEvidenceFiles(req);
 
     res.render("claim/claim-declaration", {
       csrfToken,

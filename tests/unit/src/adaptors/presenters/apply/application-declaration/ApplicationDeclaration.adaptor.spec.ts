@@ -3,38 +3,37 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/ApplicationDeclaration/ApplicationDeclaration.adaptor.js";
-import * as journeyStepHelper from "#src/adaptors/presenters/utils/journeyStepHelper.js";
-import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
+import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
-  sessionCleaner: SessionCleaner = stubInterface<SessionCleaner>(),
+  sessionFileCleaner: SessionFileCleaner = stubInterface<SessionFileCleaner>(),
 ) {
   const validateApplicationDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ApplicationDeclarationAdaptor(
     validateApplicationDeclarationUseCase,
-    sessionCleaner,
+    sessionFileCleaner,
   );
 }
 
 describe("ApplicationDeclaration adaptor", () => {
   describe("startNewApplication", () => {
     it("clears the application data, deletes unsubmitted evidence files and redirects to /apply", async () => {
-      const sessionCleaner = stubInterface<SessionCleaner>();
-      const adaptor = buildAdaptor(sessionCleaner);
+      const sessionFileCleaner = stubInterface<SessionFileCleaner>();
+      const adaptor = buildAdaptor(sessionFileCleaner);
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
       await adaptor.startNewApplication(requestStub, responseStub);
 
       assert.ok(
-        sessionCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
+        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
           requestStub,
         ),
       );
       assert.ok(
-        sessionCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
+        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
           responseStub.redirect,
         ),
       );

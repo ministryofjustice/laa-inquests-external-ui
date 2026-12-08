@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect } from "../../fixtures/index.js";
 import { copy } from "../copy.js";
 
-interface CoronersLetterFile {
+export interface CoronersLetterFile {
   name: string;
   mimeType: string;
   buffer: Buffer;

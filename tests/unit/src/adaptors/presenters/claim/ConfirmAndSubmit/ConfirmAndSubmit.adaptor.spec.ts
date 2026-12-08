@@ -6,7 +6,6 @@ import { copy } from "#tests/unit/helpers/copy.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
-import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
@@ -873,7 +872,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(requestStub.session.lastCompletedStepIndex, 19);
     });
 
-    it("leaves no evidence files to delete once the claim is submitted, but keeps the claim type for the confirmation heading", async () => {
+    it("removes the evidence files from the session once the claim is submitted, but keeps the claim type for the confirmation heading", async () => {
       submitClaimUseCase.execute.resolves({
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0042" },
@@ -895,10 +894,8 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       await adaptor.processForm(requestStub, stubInterface<Response>());
 
-      assert.deepEqual(
-        new SessionHelper().getClaimEvidenceFilesToDelete(requestStub),
-        [],
-      );
+      assert.equal(requestStub.session.claim.evidenceFiles, undefined);
+      assert.equal(requestStub.session.claim.finalBillCostTemplate, undefined);
       assert.equal(requestStub.session.claim.type, "FINAL_BILL");
     });
 
@@ -920,10 +917,9 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       await adaptor.processForm(requestStub, responseStub);
 
-      assert.deepEqual(
-        new SessionHelper().getClaimEvidenceFilesToDelete(requestStub),
-        [{ kind: "CLAIM_EVIDENCE", fileId: "ev-1" }],
-      );
+      assert.deepEqual(requestStub.session.claim.evidenceFiles, [
+        { id: "ev-1", fileName: "one.pdf" },
+      ]);
     });
 
     it("re-renders the check-your-answers page with error summaries when the use case returns VALIDATION_FAILED", async () => {
