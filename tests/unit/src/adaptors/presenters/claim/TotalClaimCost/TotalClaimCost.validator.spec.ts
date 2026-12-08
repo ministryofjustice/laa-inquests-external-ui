@@ -1,6 +1,9 @@
 import { strict as assert } from "assert";
 import { TotalClaimCostValidator } from "#src/adaptors/presenters/claim/TotalClaimCost/TotalClaimCost.validator.js";
-import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
+
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 describe("TotalClaimValidator", () => {
   describe("validateTotalClaim", () => {
@@ -50,7 +53,9 @@ describe("TotalClaimValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         zeroVatTotalInputError: {
-          text: "Total for costs charged at 0% VAT must be 35 characters or fewer",
+          text: copy("forms.totalClaim.errors.ZERO_VAT_TOTAL_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });
@@ -79,7 +84,9 @@ describe("TotalClaimValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         netTotalInputError: {
-          text: "Net total excluding VAT must be 35 characters or fewer",
+          text: copy("forms.totalClaim.errors.NET_TOTAL_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });
@@ -107,7 +114,9 @@ describe("TotalClaimValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         grossTotalInputError: {
-          text: "Gross total of claim including VAT must be 35 characters or fewer",
+          text: copy("forms.totalClaim.errors.GROSS_TOTAL_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });
@@ -122,7 +131,9 @@ describe("TotalClaimValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         grossTotalInputError: {
-          text: "Gross total of claim including VAT must be 35 characters or fewer",
+          text: copy("forms.totalClaim.errors.GROSS_TOTAL_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });
@@ -241,7 +252,10 @@ describe("TotalClaimValidator", () => {
 
       assert.deepEqual(errorSummaries, {
         grossTotalInputError: {
-          text: "Total gross amount must be 35 characters or fewer",
+          text: copy(
+            "forms.totalClaim.errors.FINAL_BILL_GROSS_TOTAL_TOO_LONG",
+            { max: MAX_MONETARY_INPUT_LENGTH },
+          ),
         },
       });
     });

@@ -1,9 +1,10 @@
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import {
-  CLAIM_SUBMIT_ERROR,
-  SUBMIT_CLAIM_FALLBACK_ERROR,
-  TOTAL_CLAIM_ERROR,
+  CLAIM_SUBMIT_ERROR_CODES,
+  MAX_MONETARY_INPUT_LENGTH,
+  TOTAL_CLAIM_ERROR_CODES,
 } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface SubmitClaimInput {
   laaReference: string;
@@ -102,12 +103,14 @@ export class SubmitClaimUseCase {
   }
 
   #resolveErrorText(errorCode: string): string {
-    if (errorCode in TOTAL_CLAIM_ERROR) {
-      return TOTAL_CLAIM_ERROR[errorCode as keyof typeof TOTAL_CLAIM_ERROR];
+    if (TOTAL_CLAIM_ERROR_CODES.some((code) => code === errorCode)) {
+      return t(`forms.totalClaim.errors.${errorCode}`, {
+        max: MAX_MONETARY_INPUT_LENGTH,
+      });
     }
-    if (errorCode in CLAIM_SUBMIT_ERROR) {
-      return CLAIM_SUBMIT_ERROR[errorCode as keyof typeof CLAIM_SUBMIT_ERROR];
+    if (CLAIM_SUBMIT_ERROR_CODES.some((code) => code === errorCode)) {
+      return t(`forms.claimSubmit.errors.${errorCode}`);
     }
-    return SUBMIT_CLAIM_FALLBACK_ERROR;
+    return t("forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK");
   }
 }

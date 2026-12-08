@@ -6,6 +6,7 @@
     "remove": "Remove",
     "save": "Save",
     "cancel": "Cancel",
+    "delete": "Delete",
     "yes": "Yes",
     "no": "No",
     "dontKnow": "Don't know",
@@ -24,7 +25,20 @@
     },
     "fileUpload": {
       "invalidFileName": "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-",
-      "uploaded": "{filename} uploaded"
+      "uploaded": "{filename} uploaded",
+      "deleted": "{filename} has been deleted successfully",
+      "uploadingStatus": "Uploading files, please wait",
+      "dropzoneHint": "Drag and drop files here or",
+      "dropzoneButton": "Choose files",
+      "chooseFile": "Choose file",
+      "dropInstruction": "or drop file",
+      "noFileChosen": "No file chosen",
+      "filesChosen": {
+        "one": "{number} file chosen",
+        "other": "{number} files chosen"
+      },
+      "enteredDropZone": "Entered drop zone",
+      "leftDropZone": "Left drop zone"
     }
   },
   "navigation": {
@@ -161,7 +175,6 @@
         "uploadedFiles": "Uploaded files",
         "uploadNewFile": "Upload new file",
         "uploadFileButton": "Upload file",
-        "deleteFileButton": "Delete",
         "deleteFileAriaLabel": "Delete {filename}"
       },
       "declaration": {
@@ -585,6 +598,8 @@
         "heading": "{claimType} claim has been submitted",
         "referenceLabel": "Claim reference number",
         "copyReferenceButton": "Copy reference number",
+        "copiedButton": "Copied",
+        "copiedAlert": "Reference copied",
         "whatHappensNextHeading": "What happens next",
         "body": "Your claim has been successfully submitted, we will get back to you shortly with our decision and next steps.",
         "newClaimButton": "Make a new claim"
@@ -780,10 +795,65 @@
           "no": "No"
         }
       },
+      "saved": "You’ve set your cookie preferences. {link}.",
+      "savedLinkText": "Go back to the page you were looking at",
       "saveButton": "Save cookie settings"
     }
   },
   "forms": {
+    "beforeYouStartDeclaration": {
+      "errors": {
+        "NO_CONFIRMATION": "Confirm you have read and agree to the declaration"
+      }
+    },
+    "clientDeclaration": {
+      "errors": {
+        "NO_CONFIRMATION": "You need to confirm the declaration to submit this application"
+      }
+    },
+    "validateApplication": {
+      "errors": {
+        "NO_CORONERS_LETTER": "A coroner's letter is required to submit this application"
+      }
+    },
+    "officeAccounts": {
+      "errors": {
+        "NO_OFFICE_SELECTED": "Select an office"
+      }
+    },
+    "totalClaim": {
+      "errors": {
+        "MISSING_TOTAL_CLAIM_COST": "Please complete the total value of your claim to continue",
+        "INVALID_ZERO_VAT_TOTAL": "Total for costs charged at 0% VAT must be a valid amount with up to 2 decimal places",
+        "INVALID_NET_TOTAL": "Net total excluding VAT must be a valid amount with up to 2 decimal places",
+        "INVALID_GROSS_TOTAL": "Gross total of claim including VAT must be a valid amount with up to 2 decimal places",
+        "MISSING_GROSS_TOTAL_WHEN_NET_ENTERED": "Please complete the gross total value of your claim",
+        "PROFIT_COST_MIXED_VAT": "You cannot submit a profit cost claim with both 0% and 20% VAT",
+        "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL": "Net total cannot be higher than the gross total value",
+        "MISSING_FINAL_BILL_GROSS_TOTAL": "Enter the total gross amount",
+        "INVALID_FINAL_BILL_GROSS_TOTAL": "Total gross amount must be a number",
+        "ZERO_VAT_TOTAL_TOO_LONG": "Total for costs charged at 0% VAT must be {max} characters or fewer",
+        "NET_TOTAL_TOO_LONG": "Net total excluding VAT must be {max} characters or fewer",
+        "GROSS_TOTAL_TOO_LONG": "Gross total of claim including VAT must be {max} characters or fewer",
+        "FINAL_BILL_GROSS_TOTAL_TOO_LONG": "Total gross amount must be {max} characters or fewer"
+      }
+    },
+    "claimSubmit": {
+      "errors": {
+        "MISSING_CLAIM_EVIDENCE": "Claim evidence is required",
+        "APPLICATION_NOT_GRANTED": "Claims may only be submitted for applications that have been granted.",
+        "MISSING_INQUEST_OUTCOMES": "Select at least one inquest outcome to continue submitting your claim.",
+        "INQUEST_OUTCOMES_NOT_ALLOWED": "Inquest outcomes can only be provided for final bill and nil bill claims.",
+        "MISSING_COST_TEMPLATE_FILE": "Upload the LAA cost claim evidence template to continue submitting your claim.",
+        "COST_TEMPLATE_FILE_NOT_ALLOWED": "A cost claim evidence template can only be provided for final bill and nil bill claims.",
+        "MISSING_FINAL_BILL_DETAILS": "Complete all final bill details before submitting your claim.",
+        "FINAL_BILL_DETAILS_NOT_ALLOWED": "Final bill details can only be provided for final bill and nil bill claims.",
+        "MISSING_COUNSEL_DETAILS": "Complete all counsel details before submitting your claim.",
+        "COUNSEL_DETAILS_NOT_ALLOWED": "Counsel details can only be provided for final bill claims.",
+        "LAST_WORKING_DATE_IN_FUTURE": "Last working date must be today or in the past.",
+        "SUBMIT_CLAIM_FALLBACK": "Your claim could not be submitted. Please check your answers and try again."
+      }
+    },
     "name": {
       "label": "Full name",
       "title": "Change your name",

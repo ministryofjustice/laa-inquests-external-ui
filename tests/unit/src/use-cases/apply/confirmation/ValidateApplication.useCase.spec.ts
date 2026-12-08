@@ -1,7 +1,11 @@
 import { strict as assert } from "assert";
 import { ValidateApplicationUseCase } from "#src/use-cases/apply/confirmation/ValidateApplication.useCase.js";
-import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
 import { uuid } from "#node_modules/zod/v4/classic/external.cjs";
+
+const VALIDATE_APPLICATION_ERROR = copyGroup(
+  "forms.validateApplication.errors",
+);
 
 describe("ValidateApplicationUseCase", () => {
   it("returns validation failure when the coroner's letter has not been uploaded", () => {

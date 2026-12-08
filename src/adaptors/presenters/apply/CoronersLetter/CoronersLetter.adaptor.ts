@@ -281,7 +281,7 @@ export class CoronersLetterAdaptor {
         message: { text: coronersLetterFileName },
         fileName: coronersLetterId,
         originalFileName: coronersLetterFileName,
-        deleteButton: { text: "Delete" },
+        deleteButton: { text: t("common.delete") },
       };
     }
   }

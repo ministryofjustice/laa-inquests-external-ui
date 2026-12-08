@@ -1,25 +1,21 @@
 import {
-  CORONERS_LETTER_ERROR,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
-  INVALID_FILE_NAME,
   INVALID_FILE_NAME_REGEX,
 } from "#src/infrastructure/locales/constants.js";
 
 const FIRST_FILE_INDEX = 0;
 
-function validateFileSize(file: File): string | undefined {
+// The messages are rendered from en.json into data attributes, with {filename} left in place
+function validateFileSize(file: File, template: string): string | undefined {
   if (file.size > CORONERS_LETTER_MAX_FILE_SIZE_BYTES) {
-    return CORONERS_LETTER_ERROR.FILE_TOO_LARGE.replace(
-      "{filename}",
-      () => file.name,
-    );
+    return template.replace("{filename}", () => file.name);
   }
   return undefined;
 }
 
-function validateFileName(file: File): string | undefined {
+function validateFileName(file: File, template: string): string | undefined {
   if (!INVALID_FILE_NAME_REGEX.test(file.name)) {
-    return INVALID_FILE_NAME.replace("{filename}", () => file.name);
+    return template.replace("{filename}", () => file.name);
   }
   return undefined;
 }
@@ -119,7 +115,9 @@ export function initialiseCoronersLetterUpload(): void {
       return;
     }
 
-    const validationError = validateFileSize(file) ?? validateFileName(file);
+    const validationError =
+      validateFileSize(file, form!.dataset.fileTooLargeMessage ?? "") ??
+      validateFileName(file, form!.dataset.invalidFileNameMessage ?? "");
     if (validationError !== undefined) {
       showError(validationError);
       return;

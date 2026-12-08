@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures/index.js";
+import { copy } from "./copy.js";
 
 interface MultiFileUploadConfig {
   routeBase: string;
@@ -18,7 +19,9 @@ export function multiFileUpload(
   { routeBase, mimeType }: MultiFileUploadConfig,
 ): MultiFileUploadHelper {
   const deleteButton = (name: string): Locator =>
-    page.getByRole("button", { name: `Delete ${name}` });
+    page.getByRole("button", {
+      name: `${copy("common.delete")} ${name}`,
+    });
   const status = (): Locator =>
     page.locator(".moj-multi-file-upload").getByRole("status");
 
@@ -56,7 +59,7 @@ export function multiFileUpload(
 
     expectDeleteAnnounced: async (name, focused) => {
       await expect(status()).toHaveText(
-        `${name} has been deleted successfully`,
+        copy("common.fileUpload.deleted", { filename: name }),
       );
       await expect(focused).toBeFocused();
     },
@@ -89,7 +92,9 @@ export function testContinueDuringUpload({
     });
 
     const form = page.getByTestId(formTestId);
-    const continueButton = form.getByRole("button", { name: "Continue" });
+    const continueButton = form.getByRole("button", {
+      name: copy("common.continue"),
+    });
     const status = form.getByRole("status");
     let continueRequests = 0;
     page.on("request", (request) => {
@@ -111,9 +116,7 @@ export function testContinueDuringUpload({
       await continueButton.click();
 
       await expect(page).toHaveURL(routeBase);
-      await expect(status).toHaveText(
-        "Your files are still uploading. Wait for them to finish, then select Continue again.",
-      );
+      await expect(status).toHaveText(copy("common.uploadInProgress"));
       await expect(page.locator(".govuk-error-summary")).toHaveCount(0);
       expect(continueRequests).toBe(0);
       await checkAccessibility({ waitForNetworkIdle: false });

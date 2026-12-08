@@ -2,7 +2,9 @@ import { strict as assert } from "assert";
 import type { Request, Response } from "express";
 import { stubInterface } from "ts-sinon";
 import { TotalClaimCostAdaptor } from "#src/adaptors/presenters/claim/TotalClaimCost/TotalClaimCost.adaptor.js";
-import { TOTAL_CLAIM_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 describe("TotalClaim adaptor", () => {
   describe("renderForm", () => {

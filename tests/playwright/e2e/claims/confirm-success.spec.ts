@@ -132,5 +132,12 @@ test.describe("Claim - confirm success", () => {
         ),
       )
       .toBe("INQC-TEST-0042");
+
+    await expect(page.locator("#copy-claim-reference-number")).toHaveText(
+      copy(`${CONFIRM_SUCCESS}.copiedButton`),
+    );
+    await expect(page.locator("#copy-alert")).toHaveText(
+      copy(`${CONFIRM_SUCCESS}.copiedAlert`),
+    );
   });
 });

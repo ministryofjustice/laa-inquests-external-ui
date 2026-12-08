@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { copy } from "./copy.js";
 
 interface CoronersLetterFile {
   name: string;
@@ -36,7 +37,7 @@ export function coronersLetterUpload(page: Page): CoronersLetterUploadHelper {
     clickContinue: async () => {
       await page
         .getByTestId("upload-coroners-letter-form")
-        .getByRole("button", { name: "Continue" })
+        .getByRole("button", { name: copy("common.continue") })
         .click();
     },
   };

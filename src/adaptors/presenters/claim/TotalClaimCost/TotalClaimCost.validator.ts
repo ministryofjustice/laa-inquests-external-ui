@@ -1,8 +1,6 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import {
-  MAX_MONETARY_INPUT_LENGTH,
-  TOTAL_CLAIM_ERROR,
-} from "#src/infrastructure/locales/constants.js";
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 const VALID_MONETARY_INPUT_REGEX = /^(?:[0-9]+(?:\.[0-9]{1,2})?)$/v;
 const PENCE_DIVISOR = 100;
@@ -35,7 +33,7 @@ export class TotalClaimCostValidator extends FormValidator {
     if (this.#isAllFieldsBlank(normalisedForm)) {
       return {
         zeroVatTotalInputError: {
-          text: TOTAL_CLAIM_ERROR.MISSING_TOTAL_CLAIM_COST,
+          text: t("forms.totalClaim.errors.MISSING_TOTAL_CLAIM_COST"),
         },
       };
     }
@@ -100,7 +98,7 @@ export class TotalClaimCostValidator extends FormValidator {
     if (grossTotal === undefined) {
       return {
         grossTotalInputError: {
-          text: TOTAL_CLAIM_ERROR.MISSING_FINAL_BILL_GROSS_TOTAL,
+          text: t("forms.totalClaim.errors.MISSING_FINAL_BILL_GROSS_TOTAL"),
         },
       };
     }
@@ -108,7 +106,9 @@ export class TotalClaimCostValidator extends FormValidator {
     if (grossTotal.length > MAX_MONETARY_INPUT_LENGTH) {
       return {
         grossTotalInputError: {
-          text: TOTAL_CLAIM_ERROR.FINAL_BILL_GROSS_TOTAL_TOO_LONG,
+          text: t("forms.totalClaim.errors.FINAL_BILL_GROSS_TOTAL_TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       };
     }
@@ -116,7 +116,7 @@ export class TotalClaimCostValidator extends FormValidator {
     if (!this.#hasValidMonetaryValue(grossTotal)) {
       return {
         grossTotalInputError: {
-          text: TOTAL_CLAIM_ERROR.INVALID_FINAL_BILL_GROSS_TOTAL,
+          text: t("forms.totalClaim.errors.INVALID_FINAL_BILL_GROSS_TOTAL"),
         },
       };
     }
@@ -143,40 +143,46 @@ export class TotalClaimCostValidator extends FormValidator {
       this.exceedsMaxLength(formData.zeroVatTotal, MAX_MONETARY_INPUT_LENGTH)
     ) {
       errorSummaries.zeroVatTotalInputError = {
-        text: TOTAL_CLAIM_ERROR.ZERO_VAT_TOTAL_TOO_LONG,
+        text: t("forms.totalClaim.errors.ZERO_VAT_TOTAL_TOO_LONG", {
+          max: MAX_MONETARY_INPUT_LENGTH,
+        }),
       };
     } else if (
       formData.zeroVatTotal !== undefined &&
       !this.#hasValidMonetaryValue(formData.zeroVatTotal)
     ) {
       errorSummaries.zeroVatTotalInputError = {
-        text: TOTAL_CLAIM_ERROR.INVALID_ZERO_VAT_TOTAL,
+        text: t("forms.totalClaim.errors.INVALID_ZERO_VAT_TOTAL"),
       };
     }
 
     if (this.exceedsMaxLength(formData.netTotal, MAX_MONETARY_INPUT_LENGTH)) {
       errorSummaries.netTotalInputError = {
-        text: TOTAL_CLAIM_ERROR.NET_TOTAL_TOO_LONG,
+        text: t("forms.totalClaim.errors.NET_TOTAL_TOO_LONG", {
+          max: MAX_MONETARY_INPUT_LENGTH,
+        }),
       };
     } else if (
       formData.netTotal !== undefined &&
       !this.#hasValidMonetaryValue(formData.netTotal)
     ) {
       errorSummaries.netTotalInputError = {
-        text: TOTAL_CLAIM_ERROR.INVALID_NET_TOTAL,
+        text: t("forms.totalClaim.errors.INVALID_NET_TOTAL"),
       };
     }
 
     if (this.exceedsMaxLength(formData.grossTotal, MAX_MONETARY_INPUT_LENGTH)) {
       errorSummaries.grossTotalInputError = {
-        text: TOTAL_CLAIM_ERROR.GROSS_TOTAL_TOO_LONG,
+        text: t("forms.totalClaim.errors.GROSS_TOTAL_TOO_LONG", {
+          max: MAX_MONETARY_INPUT_LENGTH,
+        }),
       };
     } else if (
       formData.grossTotal !== undefined &&
       !this.#hasValidMonetaryValue(formData.grossTotal)
     ) {
       errorSummaries.grossTotalInputError = {
-        text: TOTAL_CLAIM_ERROR.INVALID_GROSS_TOTAL,
+        text: t("forms.totalClaim.errors.INVALID_GROSS_TOTAL"),
       };
     }
 
@@ -192,7 +198,7 @@ export class TotalClaimCostValidator extends FormValidator {
       formData.grossTotal === undefined &&
       errorSummaries.netTotalInputError === undefined
     ) {
-      return TOTAL_CLAIM_ERROR.MISSING_GROSS_TOTAL_WHEN_NET_ENTERED;
+      return t("forms.totalClaim.errors.MISSING_GROSS_TOTAL_WHEN_NET_ENTERED");
     }
 
     return undefined;
@@ -207,7 +213,7 @@ export class TotalClaimCostValidator extends FormValidator {
       this.#hasValidMonetaryValue(formData.zeroVatTotal) &&
       this.#hasValidMonetaryValue(formData.netTotal)
     ) {
-      return TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT;
+      return t("forms.totalClaim.errors.PROFIT_COST_MIXED_VAT");
     }
     return undefined;
   }
@@ -223,7 +229,7 @@ export class TotalClaimCostValidator extends FormValidator {
       this.#hasValidMonetaryValue(formData.grossTotal) &&
       netTotalValue! > grossTotalValue!
     ) {
-      return TOTAL_CLAIM_ERROR.NET_TOTAL_HIGHER_THAN_GROSS_TOTAL;
+      return t("forms.totalClaim.errors.NET_TOTAL_HIGHER_THAN_GROSS_TOTAL");
     }
     return undefined;
   }
