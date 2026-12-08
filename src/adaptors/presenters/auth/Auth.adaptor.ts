@@ -17,7 +17,7 @@ import {
   SESSION_TERMINATION_REASONS,
 } from "#src/infrastructure/locales/constants.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
-import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
 
 const CALLBACK_FUNCTION_NAME = "auth_adaptor_callback";
 const LOGOUT_FUNCTION_NAME = "auth_adaptor_logout";
@@ -32,7 +32,7 @@ export class AuthAdaptor {
   constructor(
     private readonly authPort: AuthPort,
     private readonly redirectSettings: AuthRedirectSettings,
-    private readonly journeySession: JourneySession,
+    private readonly sessionCleaner: SessionCleaner,
   ) {}
 
   async login(_req: Request, res: Response): Promise<void> {
@@ -110,7 +110,7 @@ export class AuthAdaptor {
     const wasAuthenticated = req.session.userId !== undefined;
     const sessionHash = hashSessionId(req.sessionID);
     try {
-      await this.journeySession.destroyAndDeleteEvidenceFiles(req);
+      await this.sessionCleaner.destroyAndDeleteEvidenceFiles(req);
     } finally {
       res.clearCookie(config.session.name);
     }

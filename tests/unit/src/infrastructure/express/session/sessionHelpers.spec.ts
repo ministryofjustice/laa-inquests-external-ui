@@ -146,39 +146,8 @@ describe("Session Helpers", () => {
     });
   });
 
-  describe("getEvidenceFilesToDelete()", () => {
-    it("ignores empty file ids", () => {
-      const req = createMockRequest({ coronersLetterId: "" });
-
-      expect(sessionHelper.getEvidenceFilesToDelete(req)).to.deep.equal([]);
-    });
-  });
-
-  describe("getClaimEvidenceFilesToDelete()", () => {
-    it("gets every evidence file and the final bill template", () => {
-      const req = createMockRequest({
-        claim: {
-          evidenceFiles: [
-            { id: "ev-1", fileName: "one.pdf" },
-            { id: "ev-2", fileName: "two.pdf" },
-          ],
-          finalBillCostTemplate: {
-            costTemplateId: "tpl-1",
-            costTemplateFilename: "template.xlsx",
-          },
-        },
-      });
-
-      expect(sessionHelper.getClaimEvidenceFilesToDelete(req)).to.deep.equal([
-        { kind: "CLAIM_EVIDENCE", fileId: "ev-1" },
-        { kind: "CLAIM_EVIDENCE", fileId: "ev-2" },
-        { kind: "CLAIM_EVIDENCE", fileId: "tpl-1" },
-      ]);
-    });
-  });
-
   describe("deleteClaimEvidenceFilesFromSession()", () => {
-    it("leaves no claim evidence files to delete but keeps the other claim details", () => {
+    it("removes the claim evidence files but keeps the other claim details", () => {
       const req = createMockRequest({
         claim: {
           type: "FINAL_BILL",
@@ -193,10 +162,9 @@ describe("Session Helpers", () => {
 
       sessionHelper.deleteClaimEvidenceFilesFromSession(req);
 
-      expect(sessionHelper.getClaimEvidenceFilesToDelete(req)).to.deep.equal(
-        [],
-      );
       expect(req.session.claim).to.include({
+        evidenceFiles: undefined,
+        finalBillCostTemplate: undefined,
         type: "FINAL_BILL",
         caseReference: "INQ-YYY-001",
       });

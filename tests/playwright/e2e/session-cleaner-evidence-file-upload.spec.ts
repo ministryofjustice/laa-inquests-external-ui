@@ -7,7 +7,11 @@ import {
   expectTrackedUploadDeleted,
   expectTrackedUploadKept,
 } from "../utils/uploads/index.js";
-import { goToUploadCoronersLetter } from "../utils/apply-journey.js";
+import {
+  completeApplicationUpToClientDeclaration,
+  goToUploadCoronersLetter,
+  submitClientDeclaration,
+} from "../utils/apply-journey.js";
 import {
   goToClaimEvidence,
   goToFinalBillTemplate,
@@ -141,6 +145,26 @@ test.describe("Submitted claim evidence uploads", () => {
       fileName,
     });
     await page.waitForURL("**/claim/confirmation/success");
+
+    await page.goto("/");
+
+    await expectTrackedUploadKept(page.request, fileId);
+  });
+});
+
+test.describe("Submitted coroners letter uploads", () => {
+  test("are kept when the provider goes to the home page after submitting", async ({
+    page,
+  }) => {
+    const { fileId, fileName } = createTrackedUpload("pdf");
+
+    await completeApplicationUpToClientDeclaration(page, {
+      name: fileName,
+      mimeType: PDF_MIME_TYPE,
+      buffer: Buffer.from("coroners letter content"),
+    });
+    await submitClientDeclaration(page);
+    await page.waitForURL("**/apply/confirmation/success");
 
     await page.goto("/");
 

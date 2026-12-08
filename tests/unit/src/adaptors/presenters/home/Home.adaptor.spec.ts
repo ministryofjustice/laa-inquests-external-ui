@@ -2,26 +2,26 @@ import { assert } from "chai";
 import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { HomeAdaptor } from "#src/adaptors/presenters/home/Home.adaptor.js";
-import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
 import en from "#src/infrastructure/locales/en.json" with { type: "json" };
 
 describe("Home adaptor", () => {
   describe("renderHome", () => {
     it("clears form data, deletes unsubmitted evidence files and renders the home page", async () => {
-      const journeySession = stubInterface<JourneySession>();
-      const adaptor = new HomeAdaptor(journeySession);
+      const sessionCleaner = stubInterface<SessionCleaner>();
+      const adaptor = new HomeAdaptor(sessionCleaner);
       const requestStub = stubInterface<Request>();
       const responseStub = stubInterface<Response>();
 
       await adaptor.renderHome(requestStub, responseStub);
 
       assert.isTrue(
-        journeySession.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
+        sessionCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
           requestStub,
         ),
       );
       assert.isTrue(
-        journeySession.clearFormDataAndDeleteEvidenceFiles.calledBefore(
+        sessionCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
           responseStub.render,
         ),
       );
@@ -33,7 +33,7 @@ describe("Home adaptor", () => {
     it("redirects to /apply if Apply selected", () => {
       const requestStub = stubInterface<Request>();
       const responseStub = stubInterface<Response>();
-      const adaptor = new HomeAdaptor(stubInterface<JourneySession>());
+      const adaptor = new HomeAdaptor(stubInterface<SessionCleaner>());
 
       requestStub.body = { "what-do-you-want-to-do-option": "Apply" };
       adaptor.processForm(requestStub, responseStub);
@@ -46,7 +46,7 @@ describe("Home adaptor", () => {
     it("redirects to /claim if Claim selected", () => {
       const requestStub = stubInterface<Request>();
       const responseStub = stubInterface<Response>();
-      const adaptor = new HomeAdaptor(stubInterface<JourneySession>());
+      const adaptor = new HomeAdaptor(stubInterface<SessionCleaner>());
 
       requestStub.body = { "what-do-you-want-to-do-option": "Claim" };
       adaptor.processForm(requestStub, responseStub);
@@ -59,7 +59,7 @@ describe("Home adaptor", () => {
     it("renders error message if nothing selected", () => {
       const requestStub = stubInterface<Request>();
       const responseStub = stubInterface<Response>();
-      const adaptor = new HomeAdaptor(stubInterface<JourneySession>());
+      const adaptor = new HomeAdaptor(stubInterface<SessionCleaner>());
 
       requestStub.body = { "what-do-you-want-to-do-option": undefined };
       adaptor.processForm(requestStub, responseStub);

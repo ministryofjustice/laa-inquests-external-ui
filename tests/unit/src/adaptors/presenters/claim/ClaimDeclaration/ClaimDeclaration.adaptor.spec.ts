@@ -3,17 +3,17 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
-import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
-  journeySession: JourneySession = stubInterface<JourneySession>(),
+  sessionCleaner: SessionCleaner = stubInterface<SessionCleaner>(),
 ) {
   const validateClaimDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ClaimDeclarationAdaptor(
     validateClaimDeclarationUseCase,
-    journeySession,
+    sessionCleaner,
   );
 }
 
@@ -38,8 +38,8 @@ describe("ClaimDeclaration adaptor", () => {
     });
 
     it("clears the claim and deletes its unsubmitted evidence files before rendering", async () => {
-      const journeySession = stubInterface<JourneySession>();
-      const adaptor = buildAdaptor(journeySession);
+      const sessionCleaner = stubInterface<SessionCleaner>();
+      const adaptor = buildAdaptor(sessionCleaner);
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
       const requestStub = stubInterface<Request>();
@@ -47,12 +47,12 @@ describe("ClaimDeclaration adaptor", () => {
       await adaptor.renderForm(requestStub, responseStub);
 
       assert.ok(
-        journeySession.clearClaimAndDeleteEvidenceFiles.calledOnceWith(
+        sessionCleaner.clearClaimAndDeleteEvidenceFiles.calledOnceWith(
           requestStub,
         ),
       );
       assert.ok(
-        journeySession.clearClaimAndDeleteEvidenceFiles.calledBefore(
+        sessionCleaner.clearClaimAndDeleteEvidenceFiles.calledBefore(
           responseStub.render,
         ),
       );

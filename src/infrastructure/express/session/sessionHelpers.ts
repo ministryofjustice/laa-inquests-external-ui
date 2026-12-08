@@ -1,46 +1,7 @@
 import type { Request } from "express";
 import { promisify } from "node:util";
-import type { SessionData } from "express-session";
-import type {
-  EvidenceFileKind,
-  EvidenceFilePendingDelete,
-} from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
-
-const toEvidenceFilesPendingDelete = (
-  kind: EvidenceFileKind,
-  fileIds: Array<string | undefined>,
-): EvidenceFilePendingDelete[] =>
-  fileIds
-    .filter(
-      (fileId): fileId is string => typeof fileId === "string" && fileId !== "",
-    )
-    .map((fileId) => ({ kind, fileId }));
-
-const getApplyEvidenceFiles = (
-  session: Partial<SessionData>,
-): EvidenceFilePendingDelete[] =>
-  toEvidenceFilesPendingDelete("CORONERS_LETTER", [session.coronersLetterId]);
-
-const getClaimEvidenceFiles = ({
-  claim,
-}: Partial<SessionData>): EvidenceFilePendingDelete[] =>
-  toEvidenceFilesPendingDelete("CLAIM_EVIDENCE", [
-    ...(claim?.evidenceFiles ?? []).map((file) => file.id),
-    claim?.finalBillCostTemplate?.costTemplateId,
-  ]);
 
 export class SessionHelper {
-  getEvidenceFilesToDelete(req: Request): EvidenceFilePendingDelete[] {
-    return [
-      ...getApplyEvidenceFiles(req.session),
-      ...getClaimEvidenceFiles(req.session),
-    ];
-  }
-
-  getClaimEvidenceFilesToDelete(req: Request): EvidenceFilePendingDelete[] {
-    return getClaimEvidenceFiles(req.session);
-  }
-
   deleteClaimEvidenceFilesFromSession(req: Request): void {
     if (req.session.claim === undefined) {
       return;

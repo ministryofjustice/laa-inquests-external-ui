@@ -6,22 +6,22 @@ import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyS
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import type { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import type { ApplicationDeclarationFormData } from "#src/adaptors/presenters/apply/ApplicationDeclaration/models/ApplicationDeclaration.types.js";
-import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
 
 export class ApplicationDeclarationAdaptor {
   validateBeforeYouStartDeclarationUseCase: ValidateBeforeYouStartDeclarationUseCase;
-  readonly #journeySession: JourneySession;
+  readonly #sessionCleaner: SessionCleaner;
 
   constructor(
     useCase: ValidateBeforeYouStartDeclarationUseCase,
-    journeySession: JourneySession,
+    sessionCleaner: SessionCleaner,
   ) {
     this.validateBeforeYouStartDeclarationUseCase = useCase;
-    this.#journeySession = journeySession;
+    this.#sessionCleaner = sessionCleaner;
   }
 
   async startNewApplication(req: Request, res: Response): Promise<void> {
-    await this.#journeySession.clearFormDataAndDeleteEvidenceFiles(req);
+    await this.#sessionCleaner.clearFormDataAndDeleteEvidenceFiles(req);
     res.redirect("/apply");
   }
 

@@ -4,37 +4,37 @@ import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/ApplicationDeclaration/ApplicationDeclaration.adaptor.js";
 import * as journeyStepHelper from "#src/adaptors/presenters/utils/journeyStepHelper.js";
-import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import type { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
-  journeySession: JourneySession = stubInterface<JourneySession>(),
+  sessionCleaner: SessionCleaner = stubInterface<SessionCleaner>(),
 ) {
   const validateApplicationDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ApplicationDeclarationAdaptor(
     validateApplicationDeclarationUseCase,
-    journeySession,
+    sessionCleaner,
   );
 }
 
 describe("ApplicationDeclaration adaptor", () => {
   describe("startNewApplication", () => {
     it("clears the application data, deletes unsubmitted evidence files and redirects to /apply", async () => {
-      const journeySession = stubInterface<JourneySession>();
-      const adaptor = buildAdaptor(journeySession);
+      const sessionCleaner = stubInterface<SessionCleaner>();
+      const adaptor = buildAdaptor(sessionCleaner);
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
       await adaptor.startNewApplication(requestStub, responseStub);
 
       assert.ok(
-        journeySession.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
+        sessionCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
           requestStub,
         ),
       );
       assert.ok(
-        journeySession.clearFormDataAndDeleteEvidenceFiles.calledBefore(
+        sessionCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
           responseStub.redirect,
         ),
       );

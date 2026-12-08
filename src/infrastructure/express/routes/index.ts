@@ -100,7 +100,7 @@ import { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter
 import { DeleteCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/DeleteCoronersLetter/DeleteCoronersLetter.adaptor.js";
 import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/DeleteEvidence/DeleteEvidence.adaptor.js";
 import { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
-import { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import { SessionCleaner } from "#src/adaptors/presenters/utils/SessionCleaner.js";
 import { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import { UploadEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
@@ -169,7 +169,7 @@ const deleteEvidenceSource = new DeleteEvidenceAdaptor(
   axios.create(),
   config.INQUESTS_API_URL,
 );
-const journeySession = new JourneySession(
+const sessionCleaner = new SessionCleaner(
   sessionHelper,
   new DeleteUnsubmittedEvidenceFilesUseCase(
     deleteCoronersLetterSource,
@@ -184,7 +184,7 @@ const authAdaptor = new AuthAdaptor(
     postLogoutUri: config.AUTH_POST_LOGOUT_URI,
     authScopes: config.AUTH_SCOPES,
   },
-  journeySession,
+  sessionCleaner,
 );
 
 indexRouter.use("/auth", createAuthRouter(express.Router(), authAdaptor));
@@ -236,7 +236,7 @@ indexRouter.use(
 
 indexRouter.use(requireAuth);
 
-const homeAdaptor = new HomeAdaptor(journeySession);
+const homeAdaptor = new HomeAdaptor(sessionCleaner);
 
 /* GET home page. */
 indexRouter.get("/", async (req: Request, res: Response): Promise<void> => {
@@ -248,7 +248,7 @@ indexRouter.post("/", (req: Request, res: Response): void => {
 
 const applicationDeclarationAdaptor = new ApplicationDeclarationAdaptor(
   new ValidateBeforeYouStartDeclarationUseCase(),
-  journeySession,
+  sessionCleaner,
 );
 
 const clientDetailsFormValidator = new ClientDetailsValidator();
@@ -323,7 +323,7 @@ const coronersLetterAdaptor = new CoronersLetterAdaptor(
 );
 const claimDeclarationAdaptor = new ClaimDeclarationAdaptor(
   new ValidateBeforeYouStartDeclarationUseCase(),
-  journeySession,
+  sessionCleaner,
 );
 const caseSearchValidator = new CaseSearchValidator();
 const searchCasesSource = new SearchCasesAdaptor(
