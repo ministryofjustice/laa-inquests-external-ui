@@ -361,6 +361,7 @@ const confirmAndSubmitFormatter = new Formatter();
 const confirmAndSubmitAdaptor = new ConfirmAndSubmitAdaptor(
   confirmAndSubmitFormatter,
   submitClaimSource,
+  sessionFileCleaner,
 );
 
 const totalClaimCostAdaptor = new TotalClaimCostAdaptor();

@@ -22,10 +22,8 @@ const PDF_MIME_TYPE = "application/pdf";
 const XLSX_MIME_TYPE =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-type JourneyName = "coroners letter" | "claim evidence" | "final bill template";
-
 interface UploadJourney {
-  name: JourneyName;
+  name: string;
   goToUploadPage: (page: Page, authorizeStep: AuthorizeStep) => Promise<void>;
   uploadFile: (page: Page, fileName: string) => Promise<void>;
   extension: string;
@@ -34,15 +32,7 @@ interface UploadJourney {
 interface JourneyExit {
   description: string;
   leaveJourney: (page: Page) => Promise<void>;
-  appliesTo: JourneyName[];
 }
-
-const ALL_JOURNEYS: JourneyName[] = [
-  "coroners letter",
-  "claim evidence",
-  "final bill template",
-];
-const CLAIM_JOURNEYS: JourneyName[] = ["claim evidence", "final bill template"];
 
 const UPLOAD_JOURNEYS: UploadJourney[] = [
   {
@@ -87,36 +77,30 @@ const JOURNEY_EXITS: JourneyExit[] = [
     leaveJourney: async (page) => {
       await page.goto("/");
     },
-    appliesTo: ALL_JOURNEYS,
   },
   {
     description: "starts a new application",
     leaveJourney: async (page) => {
       await page.goto("/apply/new-application");
     },
-    appliesTo: ALL_JOURNEYS,
   },
   {
     description: "restarts the claim",
     leaveJourney: async (page) => {
       await page.goto("/claim");
     },
-    appliesTo: CLAIM_JOURNEYS,
   },
   {
     description: "signs out",
     leaveJourney: async (page) => {
       await page.request.get("/auth/logout", { maxRedirects: 0 });
     },
-    appliesTo: ALL_JOURNEYS,
   },
 ];
 
 for (const journey of UPLOAD_JOURNEYS) {
   test.describe(`Unsubmitted ${journey.name} uploads`, () => {
-    for (const journeyExit of JOURNEY_EXITS.filter(({ appliesTo }) =>
-      appliesTo.includes(journey.name),
-    )) {
+    for (const journeyExit of JOURNEY_EXITS) {
       test(`are deleted when the provider ${journeyExit.description}`, async ({
         page,
         authorizeStep,

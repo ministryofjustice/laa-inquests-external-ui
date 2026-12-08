@@ -25,7 +25,7 @@ export class ClaimDeclarationAdaptor {
     } = res;
 
     const alreadyDeclared = req.session.claimDeclaration === true;
-    await this.#sessionFileCleaner.clearClaimAndDeleteEvidenceFiles(req);
+    await this.#sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles(req);
 
     res.render("claim/claim-declaration", {
       csrfToken,

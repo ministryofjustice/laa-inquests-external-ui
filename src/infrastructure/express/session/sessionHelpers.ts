@@ -2,21 +2,6 @@ import type { Request } from "express";
 import { promisify } from "node:util";
 
 export class SessionHelper {
-  deleteClaimEvidenceFilesFromSession(req: Request): void {
-    if (req.session.claim === undefined) {
-      return;
-    }
-    req.session.claim = {
-      ...req.session.claim,
-      evidenceFiles: undefined,
-      finalBillCostTemplate: undefined,
-    };
-  }
-
-  clearClaimData(req: Request): void {
-    req.session.claim = undefined;
-  }
-
   async destroySession(req: Request): Promise<void> {
     await promisify((callback: (err: unknown) => void): void => {
       req.session.destroy(callback);

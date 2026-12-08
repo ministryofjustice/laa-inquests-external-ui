@@ -30,16 +30,6 @@ export class SessionFileCleaner {
     );
   }
 
-  async clearClaimAndDeleteEvidenceFiles(req: Request): Promise<void> {
-    await this.#clearSessionAndDeleteEvidenceFiles(
-      req,
-      this.#getClaimEvidenceFiles(req.session),
-      () => {
-        this.#sessionHelper.clearClaimData(req);
-      },
-    );
-  }
-
   async destroyAndDeleteEvidenceFiles(req: Request): Promise<void> {
     await this.#clearSessionAndDeleteEvidenceFiles(
       req,
@@ -48,6 +38,20 @@ export class SessionFileCleaner {
         await this.#sessionHelper.destroySession(req);
       },
     );
+  }
+
+  keepSubmittedClaimFiles(req: Request): void {
+    const {
+      session: { claim },
+    } = req;
+    if (claim === undefined) {
+      return;
+    }
+    req.session.claim = {
+      ...claim,
+      evidenceFiles: undefined,
+      finalBillCostTemplate: undefined,
+    };
   }
 
   async #clearSessionAndDeleteEvidenceFiles(

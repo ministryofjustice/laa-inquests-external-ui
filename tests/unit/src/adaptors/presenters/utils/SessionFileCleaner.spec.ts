@@ -32,9 +32,6 @@ const ALL_EVIDENCE_FILES = [
   { kind: "CLAIM_EVIDENCE", fileId: "ev-1" },
   { kind: "CLAIM_EVIDENCE", fileId: "tpl-1" },
 ];
-const CLAIM_EVIDENCE_FILES = ALL_EVIDENCE_FILES.filter(
-  ({ kind }) => kind === "CLAIM_EVIDENCE",
-);
 
 describe("SessionFileCleaner", () => {
   let deleteUnsubmittedEvidenceFiles: StubbedInstance<DeleteUnsubmittedEvidenceFilesUseCase>;
@@ -62,15 +59,6 @@ describe("SessionFileCleaner", () => {
       assertSessionCleared: (req: Request) => {
         assert.equal(req.session.clientFirstName, undefined);
         assert.equal(req.session.claim, undefined);
-      },
-    },
-    {
-      method: "clearClaimAndDeleteEvidenceFiles" as const,
-      buildSession: buildSessionWithEvidenceFilesInEveryJourney,
-      expectedEvidenceFiles: CLAIM_EVIDENCE_FILES,
-      assertSessionCleared: (req: Request) => {
-        assert.equal(req.session.claim, undefined);
-        assert.equal(req.session.coronersLetterId, "cl-1");
       },
     },
     {
@@ -126,5 +114,19 @@ describe("SessionFileCleaner", () => {
     await sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles(req);
 
     assert.equal(deleteUnsubmittedEvidenceFiles.execute.callCount, 0);
+  });
+
+  it("keepSubmittedClaimFiles stops the submitted claim files being deleted but keeps the claim type", async () => {
+    const req = buildRequest(buildSessionWithEvidenceFilesInEveryJourney());
+    req.session.claim = { ...req.session.claim, type: "FINAL_BILL" };
+
+    sessionFileCleaner.keepSubmittedClaimFiles(req);
+
+    assert.equal(req.session.claim?.type, "FINAL_BILL");
+    await sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles(req);
+    assert.deepEqual(
+      deleteUnsubmittedEvidenceFiles.execute.firstCall.args[0].evidenceFiles,
+      [{ kind: "CORONERS_LETTER", fileId: "cl-1" }],
+    );
   });
 });

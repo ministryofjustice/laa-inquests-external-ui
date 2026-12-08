@@ -146,31 +146,6 @@ describe("Session Helpers", () => {
     });
   });
 
-  describe("deleteClaimEvidenceFilesFromSession()", () => {
-    it("removes the claim evidence files but keeps the other claim details", () => {
-      const req = createMockRequest({
-        claim: {
-          type: "FINAL_BILL",
-          caseReference: "INQ-YYY-001",
-          evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
-          finalBillCostTemplate: {
-            costTemplateId: "tpl-1",
-            costTemplateFilename: "template.xlsx",
-          },
-        },
-      });
-
-      sessionHelper.deleteClaimEvidenceFilesFromSession(req);
-
-      expect(req.session.claim).to.include({
-        evidenceFiles: undefined,
-        finalBillCostTemplate: undefined,
-        type: "FINAL_BILL",
-        caseReference: "INQ-YYY-001",
-      });
-    });
-  });
-
   describe("storeOriginalFormData()", () => {
     it("converts and stores form data as strings", () => {
       const req = createMockRequest({});

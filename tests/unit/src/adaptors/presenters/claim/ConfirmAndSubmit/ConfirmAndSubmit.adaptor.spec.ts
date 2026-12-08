@@ -6,20 +6,27 @@ import { copy } from "#tests/unit/helpers/copy.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
+import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
   let submitClaimUseCase: StubbedInstance<SubmitClaimUseCase>;
   let formatter: Formatter;
+  let sessionFileCleaner: StubbedInstance<SessionFileCleaner>;
 
   beforeEach(() => {
+    sessionFileCleaner = stubInterface<SessionFileCleaner>();
     claimSubmitPort = stubInterface<ClaimSubmitPort>();
     submitClaimUseCase = stubInterface<SubmitClaimUseCase>();
     formatter = new Formatter();
   });
   describe("renderForm", () => {
     it("renders the confirm and submit view", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -36,7 +43,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("maps the case reference and claim answers from the session", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -75,7 +86,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("falls back to empty strings when the claim answers are not in the session", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -96,7 +111,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("maps session cost values into formatted cost details", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -119,7 +138,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("returns None for cost details when session cost values are missing", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -147,7 +170,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("does not show the counsel section when the claim is not a final bill", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -169,7 +196,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("does not show the counsel section and flags isNilBill when the final bill gross total is £0", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -193,7 +224,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("shows the counsel section with paid details when the claim is a final bill with counsel", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -218,7 +253,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("shows the counsel section without a paid row when a final bill has zero counsel", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -240,7 +279,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("maps the 6 or more counsel value to a friendly label", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -261,7 +304,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("maps uploaded evidence files from the session to view model rows", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -296,7 +343,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("returns undefined costTemplateFile when no final bill template is in session", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -312,7 +363,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("omits the final bill cost template from the POA summary", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -337,7 +392,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("maps the uploaded final bill template from session to a view model row", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -368,7 +427,11 @@ describe("ConfirmAndSubmit adaptor", () => {
 
   describe("inquest details", () => {
     it("maps the inquest outcomes and funding label into the view model", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -393,7 +456,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("shows the recovery details with labels and formatted amounts when funding is Yes", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -433,7 +500,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("shows the pre-certificate costs and hides the financial recovery costs when recovery cost has not been made", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -462,7 +533,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("shows the recovery details when funding is Don't know", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -482,7 +557,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("falls back to empty strings when the inquest answers are not in the session", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -509,9 +588,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.status.returns(responseStub);
@@ -564,9 +648,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.status.returns(responseStub);
@@ -629,9 +718,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -658,9 +752,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -691,9 +790,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -728,9 +832,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -763,9 +872,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.status.returns(responseStub);
@@ -788,9 +902,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0099" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.status.returns(responseStub);
@@ -812,9 +931,14 @@ describe("ConfirmAndSubmit adaptor", () => {
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0042" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.status.returns(responseStub);
@@ -848,9 +972,14 @@ describe("ConfirmAndSubmit adaptor", () => {
           rejectionReasons: ["MAX_POA_CLAIMS_EXCEEDED"],
         },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -872,54 +1001,50 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(requestStub.session.lastCompletedStepIndex, 19);
     });
 
-    it("removes the evidence files from the session once the claim is submitted, but keeps the claim type for the confirmation heading", async () => {
+    it("keeps the submitted claim files so leaving the journey does not delete them", async () => {
       submitClaimUseCase.execute.resolves({
         status: "SUCCESS",
         data: { claimReference: "INQC-TEST-0042" },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
-      const requestStub = stubInterface<Request>();
-      requestStub.session.claim = {
-        caseReference: "1",
-        type: "FINAL_BILL",
-        grossTotal: "1200",
-        evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
-        finalBillCostTemplate: {
-          costTemplateId: "tpl-1",
-          costTemplateFilename: "template.xlsx",
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
         },
-      };
+      );
+      const requestStub = stubInterface<Request>();
+      requestStub.session.claim = { caseReference: "1" };
 
       await adaptor.processForm(requestStub, stubInterface<Response>());
 
-      assert.equal(requestStub.session.claim.evidenceFiles, undefined);
-      assert.equal(requestStub.session.claim.finalBillCostTemplate, undefined);
-      assert.equal(requestStub.session.claim.type, "FINAL_BILL");
+      assert.ok(
+        sessionFileCleaner.keepSubmittedClaimFiles.calledOnceWith(requestStub),
+      );
     });
 
-    it("keeps the evidence files when the submission fails validation, because the provider is still in the journey", async () => {
+    it("does not keep the claim files when the submission fails validation, because the provider is still in the journey", async () => {
       submitClaimUseCase.execute.resolves({
         status: "VALIDATION_FAILED",
         errorSummaries: { submitError: { text: "Something went wrong" } },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
       const requestStub = stubInterface<Request>();
-      requestStub.session.claim = {
-        caseReference: "1",
-        evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
-      };
+      requestStub.session.claim = { caseReference: "1" };
 
       await adaptor.processForm(requestStub, responseStub);
 
-      assert.deepEqual(requestStub.session.claim.evidenceFiles, [
-        { id: "ev-1", fileName: "one.pdf" },
-      ]);
+      assert.equal(sessionFileCleaner.keepSubmittedClaimFiles.callCount, 0);
     });
 
     it("re-renders the check-your-answers page with error summaries when the use case returns VALIDATION_FAILED", async () => {
@@ -931,9 +1056,14 @@ describe("ConfirmAndSubmit adaptor", () => {
           },
         },
       });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
@@ -957,9 +1087,14 @@ describe("ConfirmAndSubmit adaptor", () => {
     it("propagates errors thrown by the use case", async () => {
       const error = new Error("submit failed");
       submitClaimUseCase.execute.rejects(error);
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       responseStub.status.returns(responseStub);
@@ -980,9 +1115,14 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("redirects to the claim start page without submitting when no case reference is in the session", async () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+        {
+          submitClaim: submitClaimUseCase,
+        },
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1004,7 +1144,11 @@ describe("ConfirmAndSubmit adaptor", () => {
 
   describe("renderConfirmSuccess", () => {
     it("renders the claim confirmation success view with the claim reference number from the session", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1026,7 +1170,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("renders the final bill claim type heading", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1045,7 +1193,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("renders the final bill claim type heading for a nil bill claim", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1064,7 +1216,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("clears the claim declaration from the session when rendering confirm success", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1080,7 +1236,11 @@ describe("ConfirmAndSubmit adaptor", () => {
 
   describe("renderConfirmReject", () => {
     it("renders the claim rejection view with mapped rejection reason descriptions", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1115,7 +1275,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("falls back to showing the raw rejection reason code when it is unknown", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -1140,7 +1304,11 @@ describe("ConfirmAndSubmit adaptor", () => {
     });
 
     it("clears the claim declaration from the session when rendering confirm reject", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort);
+      const adaptor = new ConfirmAndSubmitAdaptor(
+        formatter,
+        claimSubmitPort,
+        sessionFileCleaner,
+      );
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();

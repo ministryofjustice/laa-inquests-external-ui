@@ -37,7 +37,7 @@ describe("ClaimDeclaration adaptor", () => {
       );
     });
 
-    it("clears the claim and deletes its unsubmitted evidence files before rendering", async () => {
+    it("clears the form data and deletes unsubmitted evidence files before rendering", async () => {
       const sessionFileCleaner = stubInterface<SessionFileCleaner>();
       const adaptor = buildAdaptor(sessionFileCleaner);
       const responseStub = stubInterface<Response>();
@@ -47,12 +47,12 @@ describe("ClaimDeclaration adaptor", () => {
       await adaptor.renderForm(requestStub, responseStub);
 
       assert.ok(
-        sessionFileCleaner.clearClaimAndDeleteEvidenceFiles.calledOnceWith(
+        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
           requestStub,
         ),
       );
       assert.ok(
-        sessionFileCleaner.clearClaimAndDeleteEvidenceFiles.calledBefore(
+        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
           responseStub.render,
         ),
       );
