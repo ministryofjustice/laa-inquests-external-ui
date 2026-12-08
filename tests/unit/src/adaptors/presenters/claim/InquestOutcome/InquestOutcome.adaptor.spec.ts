@@ -4,7 +4,9 @@ import type { Request, Response } from "express";
 import { InquestOutcomeAdaptor } from "#src/adaptors/presenters/claim/InquestOutcome/InquestOutcome.adaptor.js";
 import { InquestOutcomeValidator } from "#src/adaptors/presenters/claim/InquestOutcome/InquestOutcome.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { INQUEST_OUTCOME_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const INQUEST_OUTCOME_ERROR = copyGroup("forms.inquestOutcome.errors");
 
 describe("InquestOutcome adaptor", () => {
   describe("renderForm", () => {

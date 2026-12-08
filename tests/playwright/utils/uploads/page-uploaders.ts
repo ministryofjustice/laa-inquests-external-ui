@@ -61,7 +61,9 @@ export function multiFileUpload(
   { routeBase, mimeType }: MultiFileUploadConfig,
 ): MultiFileUploadHelper {
   const deleteButton = (name: string): Locator =>
-    page.getByRole("button", { name: `Delete ${name}` });
+    page.getByRole("button", {
+      name: `${copy("common.delete")} ${name}`,
+    });
   const status = (): Locator =>
     page.locator(".moj-multi-file-upload").getByRole("status");
 
@@ -99,7 +101,7 @@ export function multiFileUpload(
 
     expectDeleteAnnounced: async (name, focused) => {
       await expect(status()).toHaveText(
-        `${name} has been deleted successfully`,
+        copy("common.fileUpload.deleted", { filename: name }),
       );
       await expect(focused).toBeFocused();
     },

@@ -1,8 +1,5 @@
 import { test, expect } from "../../../fixtures/index.js";
 import { copy, pageTitle } from "../../../utils/copy.js";
-// Copy owned by a use case; moving it to en.json is deferred to the use-case codes ticket
-import { BEFORE_YOU_START_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
-
 const DECLARATION = "pages.apply.applicationDeclaration";
 const CONFIRM_LABEL = "pages.apply.declaration.confirmLabel";
 
@@ -118,7 +115,7 @@ test.describe("Application - declaration", () => {
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toContainText(copy("common.errorSummaryTitle"));
     await expect(errorSummary).toContainText(
-      BEFORE_YOU_START_DECLARATION_ERROR,
+      copy("forms.beforeYouStartDeclaration.errors.NO_CONFIRMATION"),
     );
 
     const errorMessageElement = form.locator(
@@ -126,7 +123,7 @@ test.describe("Application - declaration", () => {
     );
     await expect(errorMessageElement).toBeVisible();
     await expect(errorMessageElement).toContainText(
-      BEFORE_YOU_START_DECLARATION_ERROR,
+      copy("forms.beforeYouStartDeclaration.errors.NO_CONFIRMATION"),
     );
   });
 

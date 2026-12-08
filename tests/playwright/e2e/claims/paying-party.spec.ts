@@ -1,5 +1,7 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const PAYING_PARTY = "pages.claim.payingParty";
 import { validateCSRFToken } from "../../utils/govuk-validators.js";
 
 test.describe("Claim - paying party", () => {
@@ -14,14 +16,17 @@ test.describe("Claim - paying party", () => {
   }) => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
-    await recoveryForm.getByLabel("Yes", { exact: true }).check();
+    await recoveryForm.getByLabel(copy("common.yes"), { exact: true }).check();
     await recoveryForm
       .getByRole("button", { name: copy("common.continue") })
       .click();
     await authorizeStep("/claim/paying-party");
     await page.goto("/claim/paying-party");
 
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/recovery-costs");
@@ -35,14 +40,17 @@ test.describe("Claim - paying party", () => {
   }) => {
     await page.goto("/claim/inquest-outcome-recovery");
     const recoveryForm = page.getByTestId("inquest-outcome-recovery-form");
-    await recoveryForm.getByLabel("No", { exact: true }).check();
+    await recoveryForm.getByLabel(copy("common.no"), { exact: true }).check();
     await recoveryForm
       .getByRole("button", { name: copy("common.continue") })
       .click();
     await authorizeStep("/claim/paying-party");
     await page.goto("/claim/paying-party");
 
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/pre-cert-costs");
@@ -52,20 +60,20 @@ test.describe("Claim - paying party", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Who is the paying party?",
+        name: copy(`${PAYING_PARTY}.heading`),
       }),
     ).toBeVisible();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${PAYING_PARTY}.heading`)));
   });
 
   test("renders the paying party input", async ({ page }) => {
     const form = page.getByTestId("paying-party-form");
 
     await expect(form.locator("#paying-party")).toBeVisible();
-    await expect(
-      form.getByText(
-        "Add the name of the organisation where the costs are being claimed back from",
-      ),
-    ).toBeVisible();
+    await expect(form.getByText(copy(`${PAYING_PARTY}.hint`))).toBeVisible();
   });
 
   test("includes a csrf token in the form", async ({ page }) => {
@@ -80,7 +88,7 @@ test.describe("Claim - paying party", () => {
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page.locator(".govuk-error-summary")).toContainText(
-      "Enter the name of the paying party",
+      copy("forms.payingParty.errors.MISSING_PAYING_PARTY"),
     );
   });
 

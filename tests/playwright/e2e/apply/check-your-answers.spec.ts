@@ -1,7 +1,10 @@
 import { test, expect } from "../../fixtures/index.js";
 import { coronersLetterUpload } from "../../utils/uploads/index.js";
-import { VALIDATE_APPLICATION_ERROR } from "#src/infrastructure/locales/constants.js";
-import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const VALIDATE_APPLICATION_ERROR = copyGroup(
+  "forms.validateApplication.errors",
+);
 
 const CYA = "pages.apply.checkYourAnswers";
 const FURTHER_INFORMATION = "pages.apply.deceasedDetails.furtherInformation";

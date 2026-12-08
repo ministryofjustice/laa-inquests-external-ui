@@ -3,9 +3,9 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/ApplicationDeclaration/ApplicationDeclaration.adaptor.js";
-import { BEFORE_YOU_START_DECLARATION_ERROR } from "#src/infrastructure/locales/constants.js";
 import * as journeyStepHelper from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import type { JourneySession } from "#src/adaptors/presenters/utils/JourneySession.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
   journeySession: JourneySession = stubInterface<JourneySession>(),
@@ -81,7 +81,9 @@ describe("ApplicationDeclaration adaptor", () => {
         (renderArgs[1] as unknown as Record<string, unknown>).errorSummaries,
         {
           noDeclarationConfirmation: {
-            text: BEFORE_YOU_START_DECLARATION_ERROR,
+            text: copy(
+              "forms.beforeYouStartDeclaration.errors.NO_CONFIRMATION",
+            ),
           },
         },
       );

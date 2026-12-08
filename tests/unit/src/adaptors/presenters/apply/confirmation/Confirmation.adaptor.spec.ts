@@ -9,11 +9,10 @@ import type { SubmissionLockPort } from "#src/ports/source/SubmissionLock.port.j
 import { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
 import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
-import { copy } from "#tests/unit/helpers/copy.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import { v4 as uuidv4 } from "uuid";
 import { APPLY_JOURNEY_SEQUENCE } from "#src/infrastructure/config/journeySequences.js";
 import {
-  VALIDATE_APPLICATION_ERROR,
   SUBMISSION_WAIT_POLL_INTERVAL_MS,
   SUBMISSION_WAIT_TIMEOUT_MS,
 } from "#src/infrastructure/locales/constants.js";
@@ -77,7 +76,8 @@ describe("Confirmation adaptor", () => {
       assert.equal(viewModel.csrfToken, "abcdefg");
       assert.deepEqual(viewModel.errorSummaries, {
         coronersLetterError: {
-          text: VALIDATE_APPLICATION_ERROR.NO_CORONERS_LETTER,
+          text: copyGroup("forms.validateApplication.errors")
+            .NO_CORONERS_LETTER,
         },
       });
     });

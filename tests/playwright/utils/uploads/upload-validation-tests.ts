@@ -4,7 +4,7 @@ import { copy } from "../copy.js";
 export function testFilenameUploadErrors(
   validFileName: string,
   validMimeType: string,
-  allowedTypeMessage: string,
+  errorsPrefix: string,
   errorSelector: string,
 ): void {
   const cases = [
@@ -13,28 +13,40 @@ export function testFilenameUploadErrors(
       name: `invalid'name.${validFileName.split(".").at(-1)}`,
       mimeType: validMimeType,
       buffer: Buffer.from("file content"),
-      message: `invalid'name.${validFileName.split(".").at(-1)} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-`,
+      message: () =>
+        copy("common.fileUpload.invalidFileName", {
+          filename: `invalid'name.${validFileName.split(".").at(-1)}`,
+        }),
     },
     {
       condition: "invalid file type",
       name: "file1.exe",
       mimeType: "application/octet-stream",
       buffer: Buffer.from("invalid file content"),
-      message: `file1.exe must be ${allowedTypeMessage}`,
+      message: () =>
+        copy(`${errorsPrefix}.INVALID_FILE_TYPE`, {
+          filename: "file1.exe",
+        }),
     },
     {
       condition: "empty file",
       name: validFileName,
       mimeType: validMimeType,
       buffer: Buffer.alloc(0),
-      message: `${validFileName} is empty`,
+      message: () =>
+        copy(`${errorsPrefix}.FILE_IS_EMPTY`, {
+          filename: validFileName,
+        }),
     },
     {
       condition: "virus",
       name: `virus.${validFileName.split(".").at(-1)}`,
       mimeType: validMimeType,
       buffer: Buffer.from("mock virus content"),
-      message: `virus.${validFileName.split(".").at(-1)} contains a virus`,
+      message: () =>
+        copy(`${errorsPrefix}.FILE_SCAN_FOUND_VIRUS`, {
+          filename: `virus.${validFileName.split(".").at(-1)}`,
+        }),
     },
   ];
 
@@ -49,7 +61,7 @@ export function testFilenameUploadErrors(
         buffer: upload.buffer,
       });
 
-      await expect(page.locator(errorSelector)).toContainText(upload.message);
+      await expect(page.locator(errorSelector)).toContainText(upload.message());
       await checkAccessibility();
     });
   }
@@ -134,7 +146,9 @@ export function testContinueDuringUpload({
       releaseUpload.resolve();
       expect((await uploadResponse).status()).toBe(201);
       await expect(
-        page.getByRole("button", { name: `Delete ${fileName}` }),
+        page.getByRole("button", {
+          name: `${copy("common.delete")} ${fileName}`,
+        }),
       ).toBeVisible();
       await expect(status).toBeEmpty();
       await expect(page).toHaveURL(routeBase);

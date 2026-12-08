@@ -7,14 +7,16 @@ import { EvidenceAdaptor } from "#src/adaptors/presenters/claim/Evidence/Evidenc
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import type { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/Evidence/Evidence.validator.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import {
-  CLAIM_EVIDENCE_ERROR,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
 } from "#src/infrastructure/locales/constants.js";
+
+const CLAIM_EVIDENCE_ERROR = copyGroup("forms.claimEvidence.errors");
 
 describe("Evidence adaptor", () => {
   let uploadEvidenceUseCase: StubbedInstance<UploadEvidenceUseCase>;
@@ -379,8 +381,12 @@ describe("Evidence adaptor", () => {
       assert.equal(responseStub.json.callCount, 1);
       assert.deepEqual(responseStub.json.getCall(0).args[0], {
         success: {
-          messageText: `${evidenceFileName} uploaded`,
-          messageHtml: `${evidenceFileName} uploaded`,
+          messageText: copy("common.fileUpload.uploaded", {
+            filename: evidenceFileName,
+          }),
+          messageHtml: copy("common.fileUpload.uploaded", {
+            filename: evidenceFileName,
+          }),
         },
         file: {
           filename: evidenceFileId,
@@ -548,10 +554,40 @@ describe("Evidence adaptor", () => {
       assert.deepEqual(viewModel, {
         csrfToken: "csrf-token",
         errorSummaries: {
-          evidenceError: { text: "test-evidence.pdf contains a virus" },
+          evidenceError: {
+            text: copy("forms.claimEvidence.errors.FILE_SCAN_FOUND_VIRUS", {
+              filename: "test-evidence.pdf",
+            }),
+          },
         },
         uploadedFiles: [],
       });
+    });
+
+    it("returns the service unavailable message when the upload does not complete", async () => {
+      const adaptor = new EvidenceAdaptor(
+        uploadEvidenceValidator,
+        uploadEvidenceUseCase,
+        deleteEvidenceUseCase,
+      );
+      const requestStub = setupFileRequest();
+      requestStub.session.claim = { officeId: "0U651L" };
+      const responseStub = stubInterface<Response>();
+      responseStub.status.returns(responseStub);
+
+      uploadEvidenceUseCase.execute.resolves({ status: "UPLOAD_REJECTED" });
+
+      await adaptor.processEvidenceUpload(requestStub, responseStub);
+
+      assert.equal(
+        responseStub.status.calledWith(HTTP_SERVICE_UNAVAILABLE),
+        true,
+      );
+      assert.equal(
+        (responseStub.json.getCall(0).args[0] as { error: { message: string } })
+          .error.message,
+        copy("pages.error.serviceUnavailable"),
+      );
     });
 
     it("returns an invalid file type error with 422 when the API rejects the file content", async () => {

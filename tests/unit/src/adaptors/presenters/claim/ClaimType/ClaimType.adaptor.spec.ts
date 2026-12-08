@@ -3,7 +3,9 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ClaimTypeAdaptor } from "#src/adaptors/presenters/claim/ClaimType/ClaimType.adaptor.js";
 import { ClaimTypeValidator } from "#src/adaptors/presenters/claim/ClaimType/ClaimType.validator.js";
-import { CLAIM_TYPE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const CLAIM_TYPE_ERROR = copyGroup("forms.claimType.errors");
 
 describe("ClaimType adaptor", () => {
   describe("renderForm", () => {

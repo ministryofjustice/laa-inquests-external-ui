@@ -6,8 +6,10 @@
     "remove": "Remove",
     "save": "Save",
     "cancel": "Cancel",
+    "delete": "Delete",
     "yes": "Yes",
     "no": "No",
+    "dontKnow": "Don't know",
     "continue": "Continue",
     "uploadInProgress": "Your files are still uploading. Wait for them to finish, then select Continue again.",
     "error": "Error",
@@ -20,6 +22,23 @@
       "refused": "Refused",
       "granted": "Granted",
       "pending": "Pending"
+    },
+    "fileUpload": {
+      "invalidFileName": "{filename} has an invalid filename. Filenames should only include the letters a-z and A-Z, numbers 0-9, spaces, and the characters .!()_-",
+      "uploaded": "{filename} uploaded",
+      "deleted": "{filename} has been deleted successfully",
+      "uploadingStatus": "Uploading files, please wait",
+      "dropzoneHint": "Drag and drop files here or",
+      "dropzoneButton": "Choose files",
+      "chooseFile": "Choose file",
+      "dropInstruction": "or drop file",
+      "noFileChosen": "No file chosen",
+      "filesChosen": {
+        "one": "{number} file chosen",
+        "other": "{number} files chosen"
+      },
+      "enteredDropZone": "Entered drop zone",
+      "leftDropZone": "Left drop zone"
     }
   },
   "navigation": {
@@ -156,7 +175,6 @@
         "uploadedFiles": "Uploaded files",
         "uploadNewFile": "Upload new file",
         "uploadFileButton": "Upload file",
-        "deleteFileButton": "Delete",
         "deleteFileAriaLabel": "Delete {filename}"
       },
       "declaration": {
@@ -431,12 +449,174 @@
     "claim": {
       "caseSearch": {
         "title": "Which certificate do you want to make a claim against?",
-        "caseReferenceLabel": "Enter the legal aid reference",
+        "caseReferenceLabel": "Enter the case reference number",
         "caseReferenceHint": "For example: INQ-R9Y-L4R",
         "results": {
           "title": "Check the certificate details",
-          "hint": "Confirm that this is the certificate you want to make a claim against"
+          "hint": "Confirm that this is the certificate you want to make a claim against",
+          "columns": {
+            "reference": "Reference",
+            "clientName": "Client's name",
+            "dateOfBirth": "Date of birth",
+            "dateSubmitted": "Date submitted",
+            "firmNameAndNumber": "Firm name and number",
+            "status": "Status"
+          },
+          "noResults": "There are no results that match the search criteria",
+          "refineSearch": "Refine your search"
         }
+      },
+      "claimType": {
+        "heading": "What type of claim are you making?",
+        "options": {
+          "PAYMENT_ON_ACCOUNT": "Payment on account (POA)",
+          "NIL_BILL": "Nil bill",
+          "FINAL_BILL": "Final bill"
+        },
+        "headingLabels": {
+          "PAYMENT_ON_ACCOUNT": "Payment on account",
+          "FINAL_BILL": "Final bill"
+        }
+      },
+      "claimSubtype": {
+        "heading": "What type of POA are you claiming?",
+        "options": {
+          "PROFIT_COST": "Profit cost",
+          "EXPERT_COST": "Expert cost",
+          "NON_EXPERT_DISBURSEMENT": "Non-expert disbursement"
+        }
+      },
+      "upload": {
+        "canUpload": "You can upload:",
+        "maxSize": "{maxSize}mb max",
+        "uploadNewFiles": "Upload new files",
+        "uploadFileButton": "Upload file",
+        "uploadedFiles": "Uploaded files",
+        "guidanceLinkText": "How to complete the LAA cost claim template and submit evidence"
+      },
+      "evidence": {
+        "heading": "Upload evidence",
+        "fileTypes": ".jpg, .png, .pdf, .bmp",
+        "examples": "Examples of evidence include: a court order, court attendance notes, an evidence bundle.",
+        "fileNameMatch": "When uploading evidence, make sure file names match the names used in the uploaded LAA cost claim evidence template",
+        "help": "For help and guidance, read {link}",
+        "uploadAll": "You can upload all your files at once, or one at a time."
+      },
+      "finalBillTemplate": {
+        "heading": "Upload claim cost template",
+        "breakdown": "Provide us with a breakdown of all the line items associated with this case.",
+        "mustUseTemplate": "You must use the LAA cost claim evidence template for Inquest final bills. Final bills submitted which don't use this template will be rejected.",
+        "moreInfo": "For more information on how to complete the template, please read {link} page.",
+        "fileTypes": ".xlsx"
+      },
+      "payingParty": {
+        "heading": "Who is the paying party?",
+        "hint": "Add the name of the organisation where the costs are being claimed back from"
+      },
+      "checkYourAnswers": {
+        "heading": "Check your answers",
+        "submitButton": "Finish and submit claim",
+        "none": "None",
+        "view": "View",
+        "download": "Download ({type} {fileSize})",
+        "sections": {
+          "caseDetails": "Case details",
+          "claimDetails": "Claim details",
+          "cost": "Cost",
+          "evidence": "Evidence",
+          "counsel": "Counsel",
+          "otherClaimDetails": "Other claim details"
+        },
+        "cards": {
+          "caseDetails": "Case details",
+          "overview": "Overview",
+          "totalClaimCost": "Total claim cost",
+          "supportingFiles": "Supporting files",
+          "claimCostFile": "Claim cost file",
+          "counsel": "Counsel",
+          "inquestDetails": "Inquest details",
+          "alternativeFundingDetails": "Alternative funding details",
+          "financialRecoveryCosts": "Financial recovery costs"
+        },
+        "rows": {
+          "caseReferenceNumber": "Case reference number",
+          "clientFirstName": "Client first name",
+          "clientLastName": "Client last name",
+          "clientDateOfBirth": "Client date of birth",
+          "typeOfClaim": "Type of claim",
+          "typeOfPoa": "Type of POA",
+          "totalClaimCosts": "Total claim costs",
+          "totalAt0": "Total at 0%",
+          "netTotalAt20": "Net total at 20%",
+          "grossTotalAt20": "Gross total at 20%",
+          "counselInstructed": "Number of counsel instructed",
+          "counselPaid": "Counsel has been paid",
+          "inquestOutcome": "Inquest outcome",
+          "alternativeFunding": "Alternative funding post-inquest",
+          "recoveryCostMade": "Recovery cost made",
+          "payingParty": "The paying party"
+        },
+        "changeHidden": {
+          "typeOfClaim": "type of claim",
+          "typeOfPoa": "type of POA",
+          "totalClaimCosts": "total claim costs",
+          "totalAt0": "total at 0%",
+          "netTotalAt20": "net total at 20%",
+          "grossTotalAt20": "gross total at 20%",
+          "supportingFiles": "supporting files",
+          "claimCostFile": "claim cost file",
+          "counselInstructed": "number of counsel instructed",
+          "counselPaid": "counsel has been paid",
+          "lastWorkingDate": "last working date",
+          "inquestOutcome": "inquest outcome",
+          "alternativeFunding": "alternative funding post-inquest",
+          "recoveryCostMade": "recovery cost made",
+          "previousPreCertificateCosts": "previous pre-certificate costs",
+          "payingParty": "the paying party",
+          "financialRecoveryCosts": "financial recovery costs"
+        }
+      },
+      "declaration": {
+        "heading": "Before you make a claim",
+        "saveWarning": "You can't save your claim as you go, so please ensure you have all the information you need before you start.",
+        "intro": "To complete your inquest legal aid claim, you'll need the following:",
+        "needs": {
+          "legalAidReference": "the legal aid reference for the certificate you're claiming against",
+          "workDetails": "details of the work you're claiming for",
+          "evidence": "supporting evidence for the costs you're claiming, such as receipts"
+        },
+        "warning": {
+          "intro": "By submitting this claim, you are confirming that:",
+          "accounted": "all work has been accurately accounted for as per the terms of your contract",
+          "evidenced": "all work can be evidenced, if required",
+          "authorised": "you are authorised to submit a claim for costs"
+        },
+        "confirmLabel": "I confirm that I have read and agree to the declaration",
+        "startButton": "Start"
+      },
+      "confirmSuccess": {
+        "heading": "{claimType} claim has been submitted",
+        "referenceLabel": "Claim reference number",
+        "copyReferenceButton": "Copy reference number",
+        "copiedButton": "Copied",
+        "copiedAlert": "Reference copied",
+        "whatHappensNextHeading": "What happens next",
+        "body": "Your claim has been successfully submitted, we will get back to you shortly with our decision and next steps.",
+        "newClaimButton": "Make a new claim"
+      },
+      "confirmReject": {
+        "heading": "{claimType} claim has been rejected",
+        "reasonsHeading": "Your claim has been rejected because:",
+        "reasons": {
+          "MAX_POA_CLAIMS_EXCEEDED": "Maximum number of POAs exceeded",
+          "CLAIM_EXCEEDS_SUBSTANTIVE_COST_LIMIT": "Claim exceeds cost limit",
+          "APPLICATION_CLAIMS_EXCEED_COST_LIMIT": "Aggregate cost limit exceeded",
+          "PROFIT_COST_POA_CLAIM_SUBMITTED_TOO_EARLY": "Submitted too early, claim is less than 3 calendar months after certificate was issued"
+        },
+        "whatHappensNextHeading": "What happens next",
+        "cannotEdit": "You cannot go back and edit your claim.",
+        "makeNew": "You need to make a new claim.",
+        "newClaimButton": "Make a new claim"
       },
       "cannotClaim": {
         "title": "You cannot make a claim against this certificate",
@@ -446,8 +626,8 @@
         "backToSearch": "Back to search"
       },
       "totalCost": {
+        "heading": "What is your total claim cost?",
         "finalBill": {
-          "heading": "What is your total claim cost?",
           "paragraph": "A complete breakdown of your costs will be validated during your claim assessment. This includes disbursement, VAT, and other costs.",
           "grossAmountLabel": "Enter the total gross amount",
           "grossAmountHint": "Enter '0' if there is no claim cost (nil bill)."
@@ -459,13 +639,92 @@
         }
       },
       "preCertCosts": {
+        "heading": "What is the amount for previous pre-certificate costs?",
+        "intro": "These costs are for any legal help claimed before a legal aid certificate was issued.",
         "amountLabel": "Enter the total amount"
       },
       "recoveryCosts": {
+        "heading": "What are the financial recovery costs?",
         "costsLabel": "Costs",
         "damagesLabel": "Damages",
         "interestLabel": "Interest",
         "previousPreCertificateCostsLabel": "Previous pre-certificate costs"
+      },
+      "counselNumber": {
+        "heading": "How many counsel were instructed on this case?",
+        "options": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "6_OR_MORE": "6 or more"
+        }
+      },
+      "counselPayConfirmation": {
+        "heading": "Confirm all instructed counsel has billed and been paid on all outstanding claims",
+        "warning": "Before submitting your bill you must check all counsel fees are paid. If they have not been paid, your bill could be rejected.",
+        "confirmLabel": "Yes, all counsel bills have been paid."
+      },
+      "lastWorkingDate": {
+        "heading": "What was the last working date?",
+        "legend": "Last working date",
+        "hint": "For example, 21 3 2026"
+      },
+      "inquestOutcome": {
+        "heading": "What is the outcome of the inquest?",
+        "hint": "Select all that apply",
+        "options": {
+          "ACCIDENT_OR_MISADVENTURE": {
+            "text": "Accident or misadventure",
+            "hint": "An unintended or unexpected outcome, with misadventure occasionally involving a deliberate risk that unfortunately turned fatal."
+          },
+          "ALCOHOL_OR_DRUGS_RELATED": {
+            "text": "Alcohol or drugs related",
+            "hint": "Alcohol, drugs or both has been the ultimate cause of death."
+          },
+          "INDUSTRIAL_DISEASE": {
+            "text": "Industrial disease",
+            "hint": "Death resulting from an illness contracted at work."
+          },
+          "NARRATIVE_CONCLUSION": {
+            "text": "Narrative conclusion",
+            "hint": "A number of words that make up a brief factual statement of how the deceased came by their death."
+          },
+          "NATURAL_CAUSES": {
+            "text": "Natural causes",
+            "hint": "Death without outside triggers or suspicious circumstances."
+          },
+          "OPEN_CONCLUSION": {
+            "text": "Open conclusion",
+            "hint": "Used when there is insufficient evidence to safely conclude any other specific outcome."
+          },
+          "ROAD_TRAFFIC_COLLISION": {
+            "text": "Road traffic collision",
+            "hint": "Deaths that arise from collisions involving vehicles on a public road from other accidental events involving vehicles."
+          },
+          "STILLBIRTH": {
+            "text": "Stillbirth",
+            "hint": "The death of a baby before or during birth after a defined number of weeks of pregnancy."
+          },
+          "SUICIDE": {
+            "text": "Suicide",
+            "hint": "A conclusion confirming an individual or their actions deliberately ended their own life."
+          },
+          "UNLAWFUL_OR_LAWFUL_KILLING": {
+            "text": "Unlawful or lawful killing",
+            "hint": "Findings of homicide (such as murder or manslaughter) or justifiable deaths (such as lawful self-defense)."
+          }
+        }
+      },
+      "fundingPostInquest": {
+        "heading": "Has the matter progressed to alternate funding post-inquest?",
+        "hint": "Only select 'Don't know' if you are waiting for confirmation on how this matter will progress, but still want to make a claim"
+      },
+      "inquestOutcomeRecovery": {
+        "heading": "Has the recovery cost been made?",
+        "hint": "Only select 'yes' if your have recovered inquest costs from a paying party and won't be making a legal aid claim"
       }
     },
     "error": {
@@ -536,10 +795,65 @@
           "no": "No"
         }
       },
+      "saved": "You’ve set your cookie preferences. {link}.",
+      "savedLinkText": "Go back to the page you were looking at",
       "saveButton": "Save cookie settings"
     }
   },
   "forms": {
+    "beforeYouStartDeclaration": {
+      "errors": {
+        "NO_CONFIRMATION": "Confirm you have read and agree to the declaration"
+      }
+    },
+    "clientDeclaration": {
+      "errors": {
+        "NO_CONFIRMATION": "You need to confirm the declaration to submit this application"
+      }
+    },
+    "validateApplication": {
+      "errors": {
+        "NO_CORONERS_LETTER": "A coroner's letter is required to submit this application"
+      }
+    },
+    "officeAccounts": {
+      "errors": {
+        "NO_OFFICE_SELECTED": "Select an office"
+      }
+    },
+    "totalClaim": {
+      "errors": {
+        "MISSING_TOTAL_CLAIM_COST": "Please complete the total value of your claim to continue",
+        "INVALID_ZERO_VAT_TOTAL": "Total for costs charged at 0% VAT must be a valid amount with up to 2 decimal places",
+        "INVALID_NET_TOTAL": "Net total excluding VAT must be a valid amount with up to 2 decimal places",
+        "INVALID_GROSS_TOTAL": "Gross total of claim including VAT must be a valid amount with up to 2 decimal places",
+        "MISSING_GROSS_TOTAL_WHEN_NET_ENTERED": "Please complete the gross total value of your claim",
+        "PROFIT_COST_MIXED_VAT": "You cannot submit a profit cost claim with both 0% and 20% VAT",
+        "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL": "Net total cannot be higher than the gross total value",
+        "MISSING_FINAL_BILL_GROSS_TOTAL": "Enter the total gross amount",
+        "INVALID_FINAL_BILL_GROSS_TOTAL": "Total gross amount must be a number",
+        "ZERO_VAT_TOTAL_TOO_LONG": "Total for costs charged at 0% VAT must be {max} characters or fewer",
+        "NET_TOTAL_TOO_LONG": "Net total excluding VAT must be {max} characters or fewer",
+        "GROSS_TOTAL_TOO_LONG": "Gross total of claim including VAT must be {max} characters or fewer",
+        "FINAL_BILL_GROSS_TOTAL_TOO_LONG": "Total gross amount must be {max} characters or fewer"
+      }
+    },
+    "claimSubmit": {
+      "errors": {
+        "MISSING_CLAIM_EVIDENCE": "Claim evidence is required",
+        "APPLICATION_NOT_GRANTED": "Claims may only be submitted for applications that have been granted.",
+        "MISSING_INQUEST_OUTCOMES": "Select at least one inquest outcome to continue submitting your claim.",
+        "INQUEST_OUTCOMES_NOT_ALLOWED": "Inquest outcomes can only be provided for final bill and nil bill claims.",
+        "MISSING_COST_TEMPLATE_FILE": "Upload the LAA cost claim evidence template to continue submitting your claim.",
+        "COST_TEMPLATE_FILE_NOT_ALLOWED": "A cost claim evidence template can only be provided for final bill and nil bill claims.",
+        "MISSING_FINAL_BILL_DETAILS": "Complete all final bill details before submitting your claim.",
+        "FINAL_BILL_DETAILS_NOT_ALLOWED": "Final bill details can only be provided for final bill and nil bill claims.",
+        "MISSING_COUNSEL_DETAILS": "Complete all counsel details before submitting your claim.",
+        "COUNSEL_DETAILS_NOT_ALLOWED": "Counsel details can only be provided for final bill claims.",
+        "LAST_WORKING_DATE_IN_FUTURE": "Last working date must be today or in the past.",
+        "SUBMIT_CLAIM_FALLBACK": "Your claim could not be submitted. Please check your answers and try again."
+      }
+    },
     "name": {
       "label": "Full name",
       "title": "Change your name",
@@ -710,6 +1024,102 @@
         "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
         "FURTHER_INFORMATION_MIN_MAX": "Linked case details must be between {min} and {max} characters",
         "FURTHER_INFORMATION_INVALID_CHARACTERS": "Linked case details must not include < or > or control characters"
+      }
+    },
+    "caseSearch": {
+      "errors": {
+        "MISSING_CASE_REFERENCE": "Case reference is required",
+        "CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Case reference must be {max} characters or less",
+        "CASE_REFERENCE_INVALID_CHARACTERS": "Case reference must not contain line breaks or control characters",
+        "SELECTION_FAILED": "There was a problem selecting the case. Select the case again."
+      }
+    },
+    "claimType": {
+      "errors": {
+        "MISSING_CLAIM_TYPE": "Please select a claim type",
+        "MISSING_CLAIM_SUBTYPE": "Please select a Payment on Account claim type"
+      }
+    },
+    "counselNumber": {
+      "errors": {
+        "MISSING_COUNSEL_NUMBER": "Select how many counsel were instructed on this case"
+      }
+    },
+    "counselPayConfirmation": {
+      "errors": {
+        "MISSING_CONFIRMATION": "Confirm that all counsel bills have been paid"
+      }
+    },
+    "lastWorkingDate": {
+      "errors": {
+        "MISSING_LAST_WORKING_DATE": "Enter the last working date",
+        "NON_NUMERIC_LAST_WORKING_DATE": "Enter the last working date in the format expected",
+        "NOT_WHOLE_NUMBER_LAST_WORKING_DATE": "Last working date must be made up of whole numbers",
+        "INVALID_YEAR_LAST_WORKING_DATE": "Year of last working date must include 4 numbers",
+        "INVALID_LAST_WORKING_DATE": "Enter a valid last working date",
+        "FUTURE_LAST_WORKING_DATE": "Last working date must be today or in the past"
+      }
+    },
+    "inquestOutcome": {
+      "errors": {
+        "MISSING_SELECTION": "You must select at least one inquest outcome"
+      }
+    },
+    "fundingPostInquest": {
+      "errors": {
+        "MISSING_SELECTION": "Select whether the matter has progressed to alternate funding post-inquest"
+      }
+    },
+    "recoveryCostMade": {
+      "errors": {
+        "MISSING_SELECTION": "Select whether the recovery cost has been made"
+      }
+    },
+    "financialRecoveryCosts": {
+      "errors": {
+        "INVALID_COSTS": "Costs must be a valid amount with up to 2 decimal places",
+        "INVALID_DAMAGES": "Damages must be a valid amount with up to 2 decimal places",
+        "INVALID_INTEREST": "Interest must be a valid amount with up to 2 decimal places",
+        "INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
+        "COSTS_TOO_LONG": "Costs must be {max} characters or fewer",
+        "DAMAGES_TOO_LONG": "Damages must be {max} characters or fewer",
+        "INTEREST_TOO_LONG": "Interest must be {max} characters or fewer",
+        "PREVIOUS_PRE_CERTIFICATE_COSTS_TOO_LONG": "Previous pre-certificate costs must be {max} characters or fewer"
+      }
+    },
+    "claimEvidence": {
+      "errors": {
+        "NO_FILE_CHOSEN": "Select a file",
+        "MINIMUM_ONE_FILE_REQUIRED": "Minimum of one evidence file required",
+        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "FILE_IS_EMPTY": "{filename} is empty",
+        "INVALID_FILE_TYPE": "{filename} must be a JPG, PNG, BMP or PDF",
+        "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus"
+      }
+    },
+    "finalBillTemplate": {
+      "errors": {
+        "NO_FILE_CHOSEN": "Select a file",
+        "FILE_REQUIRED": "Upload the LAA cost claim evidence template",
+        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "FILE_IS_EMPTY": "{filename} is empty",
+        "INVALID_FILE_TYPE": "{filename} must be a valid .xlsx file",
+        "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus",
+        "MACROS_NOT_ALLOWED": "{filename} must not contain macros",
+        "ONLY_ONE_FILE_ALLOWED": "You can only upload one file. Delete the existing file before uploading a new one"
+      }
+    },
+    "preCertificateCosts": {
+      "errors": {
+        "INVALID": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
+        "TOO_LONG": "Pre-certificate costs must be {max} characters or fewer"
+      }
+    },
+    "payingParty": {
+      "errors": {
+        "MISSING_PAYING_PARTY": "Enter the name of the paying party",
+        "PAYING_PARTY_EXCEEDS_MAX_CHARACTER_LENGTH": "Paying party must be {max} characters or less",
+        "INVALID_PAYING_PARTY_CHARACTERS": "Paying party must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands"
       }
     },
     "home": {

@@ -1,7 +1,9 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 import type { Page } from "playwright-core";
-import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+
+const LAST_WORKING_DATE = "pages.claim.lastWorkingDate";
+const LAST_WORKING_DATE_ERROR = copyGroup("forms.lastWorkingDate.errors");
 
 test.describe("Claim - last working date", () => {
   test.beforeEach(async ({ page }) => {
@@ -12,11 +14,33 @@ test.describe("Claim - last working date", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "What was the last working date?",
+        name: copy(`${LAST_WORKING_DATE}.heading`),
       }),
     ).toBeVisible();
 
     await checkAccessibility();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(
+      pageTitle(copy(`${LAST_WORKING_DATE}.heading`)),
+    );
+  });
+
+  test("renders the date legend, hint and continue button", async ({
+    page,
+  }) => {
+    const form = page.getByTestId("last-working-date-form");
+
+    await expect(
+      form.getByRole("group", { name: copy(`${LAST_WORKING_DATE}.legend`) }),
+    ).toBeVisible();
+    await expect(
+      form.getByText(copy(`${LAST_WORKING_DATE}.hint`)),
+    ).toBeVisible();
+    await expect(
+      form.getByRole("button", { name: copy("common.continue") }),
+    ).toBeVisible();
   });
 
   test.describe("shows validation errors when", () => {

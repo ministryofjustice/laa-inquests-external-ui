@@ -1,15 +1,13 @@
-import {
-  INVALID_FILE_NAME,
-  INVALID_FILE_NAME_REGEX,
-} from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
+import { INVALID_FILE_NAME_REGEX } from "#src/infrastructure/locales/constants.js";
 
 export interface FileValidationOptions {
   allowedFileTypes: string[];
   maxFileSizeBytes: number;
   emptyFileSizeBytes: number;
-  invalidFileTypeMessage: string;
-  fileTooLargeMessage: string;
-  fileIsEmptyMessage: string;
+  invalidFileTypeMessage: (filename: string) => string;
+  fileTooLargeMessage: (filename: string) => string;
+  fileIsEmptyMessage: (filename: string) => string;
 }
 
 export interface UploadedFileLike {
@@ -23,7 +21,7 @@ export function validateUploadedFileName(
   originalname: string,
 ): string | undefined {
   if (!INVALID_FILE_NAME_REGEX.test(originalname)) {
-    return INVALID_FILE_NAME.replace("{filename}", () => originalname);
+    return t("common.fileUpload.invalidFileName", { filename: originalname });
   }
 }
 
@@ -37,23 +35,14 @@ export function validateUploadedFile(
   }
 
   if (!options.allowedFileTypes.includes(fileInput.mimetype)) {
-    return options.invalidFileTypeMessage.replace(
-      "{filename}",
-      () => fileInput.originalname,
-    );
+    return options.invalidFileTypeMessage(fileInput.originalname);
   }
 
   if (fileInput.size > options.maxFileSizeBytes) {
-    return options.fileTooLargeMessage.replace(
-      "{filename}",
-      () => fileInput.originalname,
-    );
+    return options.fileTooLargeMessage(fileInput.originalname);
   }
 
   if (fileInput.size === options.emptyFileSizeBytes) {
-    return options.fileIsEmptyMessage.replace(
-      "{filename}",
-      () => fileInput.originalname,
-    );
+    return options.fileIsEmptyMessage(fileInput.originalname);
   }
 }

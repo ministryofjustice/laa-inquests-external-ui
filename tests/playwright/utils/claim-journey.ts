@@ -10,7 +10,7 @@ export async function searchAndSelectCase(
   await page.goto("/claim/search");
   await page
     .getByTestId("case-search-form")
-    .getByLabel("Enter the case reference number")
+    .getByLabel(copy("pages.claim.caseSearch.caseReferenceLabel"))
     .fill(caseReference);
   await page
     .getByTestId("case-search-form")
@@ -28,10 +28,14 @@ export async function searchAndSelectCase(
 
 export async function goToFinalBillTemplate(page: Page): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
-  await page.getByLabel("Final bill").check();
+  await page
+    .getByLabel(copy("pages.claim.claimType.options.FINAL_BILL"))
+    .check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
-  await page.getByLabel("Enter the total gross amount").fill("1250.50");
+  await page
+    .getByLabel(copy("pages.claim.totalCost.finalBill.grossAmountLabel"))
+    .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");
 }
@@ -51,10 +55,14 @@ export async function submitPoaClaimWithEvidence(
   { caseReference, fileName }: { caseReference: string; fileName: string },
 ): Promise<void> {
   await searchAndSelectCase(page, caseReference);
-  await page.getByLabel("Payment on account (POA)").check();
+  await page
+    .getByLabel(copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT"))
+    .check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/subtype");
-  await page.getByLabel("Profit cost").check();
+  await page
+    .getByLabel(copy("pages.claim.claimSubtype.options.PROFIT_COST"))
+    .check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await authorizeStep("/claim/evidence");
@@ -67,6 +75,8 @@ export async function submitPoaClaimWithEvidence(
   await page.goto("/claim/check-your-answers");
   await page
     .getByTestId("confirm-and-submit-form")
-    .getByRole("button", { name: "Finish and submit claim" })
+    .getByRole("button", {
+      name: copy("pages.claim.checkYourAnswers.submitButton"),
+    })
     .click();
 }

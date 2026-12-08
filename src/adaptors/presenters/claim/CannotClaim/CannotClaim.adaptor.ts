@@ -12,7 +12,6 @@ export class CannotClaimAdaptor {
       res.render("claim/cannot-claim", {
         csrfToken: res.locals.csrfToken,
         caseReference: claim.caseReference ?? "",
-        variant: "entry",
       });
     } else {
       completeStepAndRedirect(req, res, "/claim", JOURNEY_TYPES.CLAIM);

@@ -1,5 +1,14 @@
 import { test, expect } from "../../fixtures/index.js";
-import { copy } from "#tests/playwright/utils/copy.js";
+import {
+  copy,
+  errorTitlePrefix,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
+
+const CLAIM_SUBTYPE = "pages.claim.claimSubtype";
+const MISSING_CLAIM_SUBTYPE = "forms.claimType.errors.MISSING_CLAIM_SUBTYPE";
+const option = (code: string): string =>
+  copy(`${CLAIM_SUBTYPE}.options.${code}`);
 
 test.describe("Claim - claim subtype", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +19,10 @@ test.describe("Claim - claim subtype", () => {
     page,
     checkAccessibility,
   }) => {
-    const backLink = page.getByRole("link", { name: "Back", exact: true });
+    const backLink = page.getByRole("link", {
+      name: copy("common.back"),
+      exact: true,
+    });
 
     await expect(backLink).toBeVisible();
     await expect(backLink).toHaveAttribute("href", "/claim/type");
@@ -21,18 +33,24 @@ test.describe("Claim - claim subtype", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "What type of POA are you claiming?",
+        name: copy(`${CLAIM_SUBTYPE}.heading`),
       }),
     ).toBeVisible();
+  });
+
+  test("sets the browser tab title from the page heading", async ({ page }) => {
+    await expect(page).toHaveTitle(pageTitle(copy(`${CLAIM_SUBTYPE}.heading`)));
   });
 
   test("renders the three claim subtype options", async ({ page }) => {
     const form = page.getByTestId("claim-subtype-form");
 
     await expect(form).toBeVisible();
-    await expect(form.getByLabel("Profit cost")).toBeVisible();
-    await expect(form.getByLabel("Expert cost")).toBeVisible();
-    await expect(form.getByLabel("Non-expert disbursement")).toBeVisible();
+    await expect(form.getByLabel(option("PROFIT_COST"))).toBeVisible();
+    await expect(form.getByLabel(option("EXPERT_COST"))).toBeVisible();
+    await expect(
+      form.getByLabel(option("NON_EXPERT_DISBURSEMENT")),
+    ).toBeVisible();
   });
 
   test("renders continue button", async ({ page }) => {
@@ -55,11 +73,12 @@ test.describe("Claim - claim subtype", () => {
     await expect(page).toHaveURL("/claim/subtype");
     await expect(
       page.getByRole("link", {
-        name: "Please select a Payment on Account claim type",
+        name: copy(MISSING_CLAIM_SUBTYPE),
       }),
     ).toBeVisible();
+    await expect(page).toHaveTitle(errorTitlePrefix());
     await expect(
-      page.getByText("Error: Please select a Payment on Account claim type"),
+      page.getByText(`${copy("common.error")}: ${copy(MISSING_CLAIM_SUBTYPE)}`),
     ).toBeVisible();
   });
 
@@ -68,7 +87,7 @@ test.describe("Claim - claim subtype", () => {
   }) => {
     const form = page.getByTestId("claim-subtype-form");
 
-    await form.getByLabel("Profit cost").check();
+    await form.getByLabel(option("PROFIT_COST")).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
@@ -79,14 +98,14 @@ test.describe("Claim - claim subtype", () => {
   }) => {
     const form = page.getByTestId("claim-subtype-form");
 
-    await form.getByLabel("Expert cost").check();
+    await form.getByLabel(option("EXPERT_COST")).check();
     await form.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
 
     await page.goto("/claim/subtype");
 
     await expect(
-      page.getByTestId("claim-subtype-form").getByLabel("Expert cost"),
+      page.getByTestId("claim-subtype-form").getByLabel(option("EXPERT_COST")),
     ).toBeChecked();
   });
 });

@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { InquestOutcomeValidator } from "#src/adaptors/presenters/claim/InquestOutcome/InquestOutcome.validator.js";
-import { INQUEST_OUTCOME_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const INQUEST_OUTCOME_ERROR = copyGroup("forms.inquestOutcome.errors");
 
 describe("InquestOutcome validator", () => {
   describe("validateOutcome", () => {

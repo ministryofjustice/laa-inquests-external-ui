@@ -1,6 +1,11 @@
 import { strict as assert } from "assert";
 import { PreCertificateCostsValidator } from "#src/adaptors/presenters/claim/PreCertificateCosts/PreCertificateCosts.validator.js";
-import { PRE_CERTIFICATE_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
+
+const PRE_CERTIFICATE_COSTS_ERROR = copyGroup(
+  "forms.preCertificateCosts.errors",
+);
 
 describe("PreCertificateCosts validator", () => {
   describe("validatePreCertificateCosts", () => {
@@ -31,7 +36,9 @@ describe("PreCertificateCosts validator", () => {
 
       assert.deepEqual(errors, {
         preCertificateCostsInputError: {
-          text: "Pre-certificate costs must be 35 characters or fewer",
+          text: copy("forms.preCertificateCosts.errors.TOO_LONG", {
+            max: MAX_MONETARY_INPUT_LENGTH,
+          }),
         },
       });
     });

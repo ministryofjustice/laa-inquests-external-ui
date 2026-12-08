@@ -1,7 +1,7 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
-{% set pageHeading = "What are the financial recovery costs?" %}
+{% set pageHeading = t("pages.claim.recoveryCosts.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/claim/inquest-outcome-recovery" %}
@@ -12,7 +12,7 @@
       {% if errorSummaries.costsInputError or errorSummaries.damagesInputError or errorSummaries.interestInputError or errorSummaries.previousPreCertificateCostsInputError %}
       <div class="govuk-error-summary" data-module="govuk-error-summary">
         <div role="alert">
-          <h2 class="govuk-error-summary__title">There is a problem</h2>
+          <h2 class="govuk-error-summary__title">{{ t("common.errorSummaryTitle") }}</h2>
           <div class="govuk-error-summary__body">
             <ul class="govuk-list govuk-error-summary__list">
               {% if errorSummaries.costsInputError %}
@@ -96,7 +96,7 @@
           errorMessage: errorSummaries.previousPreCertificateCostsInputError
         }) }}
         {{ govukButton({
-          text: "Continue",
+          text: t("common.continue"),
           type: "submit"
         }) }}
       </form>

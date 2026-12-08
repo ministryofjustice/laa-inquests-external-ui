@@ -1,12 +1,14 @@
 import { strict as assert } from "assert";
 import { test, expect } from "../fixtures/index.js";
-import { pageTitle } from "../utils/copy.js";
+import { copy, pageTitle } from "../utils/copy.js";
 
 const MILLISECONDS_IN_A_SECOND = 1000;
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const cookiesUrl = "/cookies";
+const savedMessage = (): string =>
+  copy("pages.cookies.saved", { link: copy("pages.cookies.savedLinkText") });
 
 test.describe("View cookies page", () => {
   test.beforeEach(async ({ page }) => {
@@ -73,7 +75,7 @@ test.describe("View cookies page", () => {
 
     await expect(
       page.locator("div.govuk-notification-banner", {
-        hasText: "You’ve set your cookie preferences.",
+        hasText: savedMessage(),
       }),
     ).toBeVisible();
   });
@@ -96,7 +98,7 @@ test.describe("View cookies page", () => {
 
       await expect(
         page.locator("div.govuk-notification-banner", {
-          hasText: "You’ve set your cookie preferences.",
+          hasText: savedMessage(),
         }),
       ).toBeVisible();
       await expect(banner).toBeHidden();
@@ -120,11 +122,11 @@ test.describe("View cookies page", () => {
 
     await expect(
       page.locator("div.govuk-notification-banner", {
-        hasText: "You’ve set your cookie preferences.",
+        hasText: savedMessage(),
       }),
     ).toBeVisible();
     await page
-      .getByRole("link", { name: "Go back to the page you were looking at" })
+      .getByRole("link", { name: copy("pages.cookies.savedLinkText") })
       .click();
     await expect(page).toHaveURL("/apply");
   });
@@ -187,7 +189,7 @@ test.describe("View cookies page", () => {
 
     await expect(
       page.locator("div.govuk-notification-banner", {
-        hasText: "You’ve set your cookie preferences.",
+        hasText: savedMessage(),
       }),
     ).not.toBeVisible();
   });

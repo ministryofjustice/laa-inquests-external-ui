@@ -4,7 +4,9 @@ import type { Request, Response } from "express";
 import { RecoveryCostMadeAdaptor } from "#src/adaptors/presenters/claim/RecoveryCostMade/RecoveryCostMade.adaptor.js";
 import { RecoveryCostMadeValidator } from "#src/adaptors/presenters/claim/RecoveryCostMade/RecoveryCostMade.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { RECOVERY_COST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const RECOVERY_COST_ERROR = copyGroup("forms.recoveryCostMade.errors");
 
 describe("RecoveryCostMade adaptor", () => {
   describe("renderForm", () => {

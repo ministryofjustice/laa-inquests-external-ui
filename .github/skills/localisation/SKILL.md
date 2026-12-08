@@ -27,8 +27,12 @@ All user-facing copy lives in `src/infrastructure/locales/en.json`: page text, h
 
 - Templates: `{{ t("pages.claim.claimType.heading") }}`, including `pageHeading`/`pageTitle`. Templates stay logic-free.
 - Presenters, validators and formatters (inbound adapter layer): import `t` from the project's `i18nLoader` and call it when rendering or validating, never at module load (`const MSG = t(...)` at top level), so a request-scoped translator can be swapped in later.
-- Use cases and the domain return stable codes (e.g. `NO_OFFICE_SELECTED`), not copy, and do not import `locales/constants` or `en.json`. The presenter or validator maps the code to `t("forms.<form>.errors.<CODE>")` and builds `errorSummaries`.
+- Anything that arrives from outside the UI (an API error code or other upstream result) reaches the presenter as a stable code (e.g. `MISSING_CLAIM_EVIDENCE`), never as copy, and an unknown code maps to a generic fallback key. Use cases and the domain do not import `locales/constants` or `en.json`. The presenter maps the code to `t("forms.<form>.errors.<CODE>")` and builds `errorSummaries`.
+- Checks the UI makes itself on form input or session state (validators, and the thin form-validation use cases below) may produce their `en.json` text where the check happens, via `t()`. They do not need codes.
 - Client-side JS holds no copy. Render strings into `data-*` attributes from `t()` in the template.
+- For messages the script fills in (e.g. a filename), render the sentence with the placeholder kept: `t("...", { filename: "{filename}" })`. The script only does the substitution. Text supplied by third-party widgets (MoJ multi-file upload, GOV.UK file upload) is passed through their config or macro parameters.
+- Known exception, to be fixed in a future ticket: `SubmitClaim` receives the API `errorCode` but calls `t()` itself and returns copy (`forms.totalClaim.errors`, `forms.claimSubmit.errors`, `forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK`). The fix is to return the API code (or an unknown-code marker) and move the `t()` call into `ConfirmAndSubmit.adaptor`. Do not copy this pattern into new use cases.
+- The thin form-validation use cases `ValidateBeforeYouStartDeclaration`, `ValidateClientDeclaration` and `ValidateOfficeAccountSelection` are UI checks. They call `t()` and import `i18nLoader`, which is an accepted exception to the use-case rule against importing infrastructure. Moving these checks into presenter validators is optional and not planned.
 - i18next renders the raw key when a key is missing, so check each new key exists in `en.json` and view the page.
 
 ## Testing

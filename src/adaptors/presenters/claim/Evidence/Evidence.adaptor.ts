@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- This adaptor handles upload, delete and view for both JS and no-JS flows. */
 import type { Request, Response } from "express";
 import {
-  CLAIM_EVIDENCE_ERROR,
   CLAIM_TYPE_VALUE,
   EMPTY_ARR_LENGTH,
   HTTP_BAD_REQUEST,
@@ -208,7 +207,7 @@ export class EvidenceAdaptor {
         tags: { no_js_upload: false },
       });
       res.status(HTTP_BAD_REQUEST).json({
-        error: { message: CLAIM_EVIDENCE_ERROR.NO_FILE_CHOSEN },
+        error: { message: t("forms.claimEvidence.errors.NO_FILE_CHOSEN") },
       });
       return;
     }
@@ -260,7 +259,7 @@ export class EvidenceAdaptor {
       this.#renderNoJsError(
         req,
         res,
-        CLAIM_EVIDENCE_ERROR.NO_FILE_CHOSEN,
+        t("forms.claimEvidence.errors.NO_FILE_CHOSEN"),
         HTTP_BAD_REQUEST,
       );
       return;
@@ -323,7 +322,7 @@ export class EvidenceAdaptor {
         message: { text: file.fileName },
         fileName: file.id,
         originalFileName: file.fileName,
-        deleteButton: { text: "Delete" },
+        deleteButton: { text: t("common.delete") },
       }));
     } else {
       return [];
@@ -363,7 +362,8 @@ export class EvidenceAdaptor {
     isNoJsUpload: boolean,
   ): void {
     const message =
-      errors.evidenceError?.text ?? CLAIM_EVIDENCE_ERROR.NO_FILE_CHOSEN;
+      errors.evidenceError?.text ??
+      t("forms.claimEvidence.errors.NO_FILE_CHOSEN");
 
     reportClientError({
       message: "Evidence upload validation failed",
@@ -413,10 +413,9 @@ export class EvidenceAdaptor {
   ): { message: string; jsStatusCode: number; noJsStatusCode: number } {
     if (result.status === "FILE_REJECTED") {
       return {
-        message: CLAIM_EVIDENCE_ERROR.INVALID_FILE_TYPE.replace(
-          "{filename}",
-          () => req.file!.originalname,
-        ),
+        message: t("forms.claimEvidence.errors.INVALID_FILE_TYPE", {
+          filename: req.file!.originalname,
+        }),
         jsStatusCode: HTTP_UNPROCESSABLE_CONTENT,
         noJsStatusCode: HTTP_BAD_REQUEST,
       };
@@ -424,10 +423,9 @@ export class EvidenceAdaptor {
       return {
         message: resolveUploadFailureMessage(
           result,
-          CLAIM_EVIDENCE_ERROR.FILE_SCAN_FOUND_VIRUS.replace(
-            "{filename}",
-            () => req.file!.originalname,
-          ),
+          t("forms.claimEvidence.errors.FILE_SCAN_FOUND_VIRUS", {
+            filename: req.file!.originalname,
+          }),
           t("pages.error.serviceUnavailable"),
         ),
         jsStatusCode: HTTP_SERVICE_UNAVAILABLE,
@@ -459,8 +457,12 @@ export class EvidenceAdaptor {
 
     res.status(HTTP_CREATED).json({
       success: {
-        messageText: `${file.originalname} uploaded`,
-        messageHtml: `${escapeHtml(file.originalname)} uploaded`,
+        messageText: t("common.fileUpload.uploaded", {
+          filename: file.originalname,
+        }),
+        messageHtml: t("common.fileUpload.uploaded", {
+          filename: escapeHtml(file.originalname),
+        }),
       },
       file: {
         filename: data.evidenceFileId,

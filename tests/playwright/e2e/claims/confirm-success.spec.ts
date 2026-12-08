@@ -1,5 +1,12 @@
 import { test, expect } from "../../fixtures/index.js";
 import { submitPoaClaimWithEvidence } from "../../utils/claim-journey.js";
+import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
+
+const CONFIRM_SUCCESS = "pages.claim.confirmSuccess";
+const POA_HEADING = (): string =>
+  copy(`${CONFIRM_SUCCESS}.heading`, {
+    claimType: copy("pages.claim.claimType.headingLabels.PAYMENT_ON_ACCOUNT"),
+  });
 
 test.describe("Claim - confirm success", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
@@ -14,7 +21,7 @@ test.describe("Claim - confirm success", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Payment on account claim has been submitted",
+        name: POA_HEADING(),
       }),
     ).toBeVisible();
 
@@ -22,15 +29,15 @@ test.describe("Claim - confirm success", () => {
   });
 
   test("sets the browser tab title from the page heading", async ({ page }) => {
-    await expect(page).toHaveTitle(
-      /Payment on account claim has been submitted – Legal aid at inquests – GOV\.UK/,
-    );
+    await expect(page).toHaveTitle(pageTitle(POA_HEADING()));
   });
 
   test("renders the claim reference number returned from the API", async ({
     page,
   }) => {
-    await expect(page.getByText("Claim reference number")).toBeVisible();
+    await expect(
+      page.getByText(copy(`${CONFIRM_SUCCESS}.referenceLabel`)),
+    ).toBeVisible();
     await expect(page.locator(".govuk-panel__body")).toContainText(
       "INQC-TEST-0042",
     );
@@ -38,22 +45,23 @@ test.describe("Claim - confirm success", () => {
 
   test("renders the What happens next heading", async ({ page }) => {
     await expect(
-      page.getByRole("heading", { level: 2, name: "What happens next" }),
+      page.getByRole("heading", {
+        level: 2,
+        name: copy(`${CONFIRM_SUCCESS}.whatHappensNextHeading`),
+      }),
     ).toBeVisible();
   });
 
   test("renders the what happens next body text", async ({ page }) => {
-    await expect(
-      page.getByText(
-        "Your claim has been successfully submitted, we will get back to you shortly with our decision and next steps.",
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(copy(`${CONFIRM_SUCCESS}.body`))).toBeVisible();
   });
 
   test("renders a Make a new claim button linking to /claim", async ({
     page,
   }) => {
-    const button = page.getByRole("button", { name: "Make a new claim" });
+    const button = page.getByRole("button", {
+      name: copy(`${CONFIRM_SUCCESS}.newClaimButton`),
+    });
 
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute("href", "/claim");
@@ -78,7 +86,9 @@ test.describe("Claim - confirm success", () => {
       });
     });
 
-    const button = page.getByRole("button", { name: "Copy reference number" });
+    const button = page.getByRole("button", {
+      name: copy(`${CONFIRM_SUCCESS}.copyReferenceButton`),
+    });
 
     await expect(button).toBeVisible();
     await button.click();
@@ -92,5 +102,12 @@ test.describe("Claim - confirm success", () => {
         ),
       )
       .toBe("INQC-TEST-0042");
+
+    await expect(page.locator("#copy-claim-reference-number")).toHaveText(
+      copy(`${CONFIRM_SUCCESS}.copiedButton`),
+    );
+    await expect(page.locator("#copy-alert")).toHaveText(
+      copy(`${CONFIRM_SUCCESS}.copiedAlert`),
+    );
   });
 });

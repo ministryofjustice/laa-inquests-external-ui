@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { ValidateOfficeAccountSelectionUseCase } from "#src/use-cases/apply/providerOffices/ValidateOfficeAccountSelection.useCase.js";
-import { OFFICE_ACCOUNTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const OFFICE_ACCOUNTS_ERROR = copyGroup("forms.officeAccounts.errors");
 
 const AUTHORISED_OFFICES = ["0A123A", "0A456A"];
 

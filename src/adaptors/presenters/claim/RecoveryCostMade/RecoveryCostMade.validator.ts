@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { RECOVERY_COST_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface RecoveryCostMadeError {
   recoveryCostMadeInputError?: { text: string };
@@ -18,7 +18,7 @@ export class RecoveryCostMadeValidator extends FormValidator {
 
     if (typeof recoveryCostMade !== "string") {
       errorSummaries.recoveryCostMadeInputError = {
-        text: RECOVERY_COST_ERROR.MISSING_SELECTION,
+        text: t("forms.recoveryCostMade.errors.MISSING_SELECTION"),
       };
     }
 

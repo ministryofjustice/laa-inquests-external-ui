@@ -1,7 +1,7 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Before you make a claim" %}
+{% set pageHeading = t("pages.claim.declaration.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = "/" %}
@@ -9,7 +9,7 @@
 {% block content %}
     {% if errorSummaries.noDeclarationConfirmation %}
         {{ govukErrorSummary({
-            titleText: "There is a problem",
+            titleText: t("common.errorSummaryTitle"),
             errorList: [
                 {
                     text: errorSummaries.noDeclarationConfirmation.text,
@@ -23,30 +23,28 @@
             <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
             <form data-testid="claim-declaration-form" action="/claim" method="post">
                 <input type="hidden" name="_csrf" value="{{csrfToken}}" />
-                <p class="govuk-body">You can't save your claim as you go, so please ensure you have all the information you need before you start.</p>
-                <p class="govuk-body">To complete your inquest legal aid claim, you'll need the following:</p>
+                <p class="govuk-body">{{ t("pages.claim.declaration.saveWarning") }}</p>
+                <p class="govuk-body">{{ t("pages.claim.declaration.intro") }}</p>
                 <ul class="govuk-list govuk-list--bullet">
                     <li>
-                        the legal aid reference for the certificate you're claiming against
+                        {{ t("pages.claim.declaration.needs.legalAidReference") }}
                     </li>
                     <li>
-                        details of the work you're claiming for
+                        {{ t("pages.claim.declaration.needs.workDetails") }}
                     </li>
                     <li>
-                        supporting evidence for the costs you're claiming, such as receipts
+                        {{ t("pages.claim.declaration.needs.evidence") }}
                     </li>
                 </ul>
                 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
                 {{ govukWarningText({
-                    html: 
-                        "By submitting this claim, you are confirming that:
-                        <ul>
-                            <li>all work has been accurately accounted for as per the terms of your contract</li>
-                            <li>all work can be evidenced, if required</li>
-                            <li>you are authorised to submit a claim for costs</li>
-                        </ul>",
-                    iconFallbackText: "Warning"
+                    html:
+                        (t("pages.claim.declaration.warning.intro") | escape) ~
+                        "<ul><li>" ~ (t("pages.claim.declaration.warning.accounted") | escape) ~ "</li>" ~
+                        "<li>" ~ (t("pages.claim.declaration.warning.evidenced") | escape) ~ "</li>" ~
+                        "<li>" ~ (t("pages.claim.declaration.warning.authorised") | escape) ~ "</li></ul>",
+                    iconFallbackText: t("common.warning")
                 }) }}
                 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 
@@ -56,13 +54,13 @@
                 items: [
                     {
                         value: "true",
-                        text: "I confirm that I have read and agree to the declaration",
+                        text: t("pages.claim.declaration.confirmLabel"),
                         checked: alreadyDeclared
                     }
                 ]
                 }) }}
                 {{ govukButton({
-                    text: "Start",
+                    text: t("pages.claim.declaration.startButton"),
                     isStartButton: true
                 }) }}
             </form>

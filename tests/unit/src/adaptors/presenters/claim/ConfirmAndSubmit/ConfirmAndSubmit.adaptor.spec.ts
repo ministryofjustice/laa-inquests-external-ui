@@ -2,7 +2,7 @@ import { strict as assert } from "assert";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ConfirmAndSubmitAdaptor } from "#src/adaptors/presenters/claim/ConfirmAndSubmit/ConfirmAndSubmit.adaptor.js";
-import { CLAIM_REJECTION_REASON_LABEL } from "#src/infrastructure/locales/constants.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
@@ -67,9 +67,12 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(viewModel.caseDetails.clientDateOfBirth, "01/01/2000");
       assert.equal(
         viewModel.claimDetails.claimType,
-        "Payment on account (POA)",
+        copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT"),
       );
-      assert.equal(viewModel.claimDetails.claimSubtype, "Expert cost");
+      assert.equal(
+        viewModel.claimDetails.claimSubtype,
+        copy("pages.claim.claimSubtype.options.EXPERT_COST"),
+      );
     });
 
     it("falls back to empty strings when the claim answers are not in the session", () => {
@@ -129,9 +132,18 @@ describe("ConfirmAndSubmit adaptor", () => {
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, Record<string, unknown>>;
 
-      assert.equal(viewModel.cost.zeroVatTotal, "None");
-      assert.equal(viewModel.cost.netTotal, "None");
-      assert.equal(viewModel.cost.grossTotal, "None");
+      assert.equal(
+        viewModel.cost.zeroVatTotal,
+        copy("pages.claim.checkYourAnswers.none"),
+      );
+      assert.equal(
+        viewModel.cost.netTotal,
+        copy("pages.claim.checkYourAnswers.none"),
+      );
+      assert.equal(
+        viewModel.cost.grossTotal,
+        copy("pages.claim.checkYourAnswers.none"),
+      );
       assert.deepEqual(viewModel.evidence.uploadedFiles, []);
     });
 
@@ -202,7 +214,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(viewModel.counsel.show, true);
       assert.equal(viewModel.counsel.hasCounsel, true);
       assert.equal(viewModel.counsel.counselNumber, "2");
-      assert.equal(viewModel.counsel.counselPaid, "Yes");
+      assert.equal(viewModel.counsel.counselPaid, copy("common.yes"));
       assert.equal(viewModel.isFinalBill, true);
     });
 
@@ -377,7 +389,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         viewModel.inquestDetails.inquestOutcomes,
         "Accident or misadventure",
       );
-      assert.equal(viewModel.inquestDetails.funding, "No");
+      assert.equal(viewModel.inquestDetails.funding, copy("common.no"));
       assert.equal(viewModel.inquestDetails.showRecovery, false);
     });
 
@@ -404,8 +416,11 @@ describe("ConfirmAndSubmit adaptor", () => {
         .args[1] as unknown as Record<string, Record<string, unknown>>;
 
       assert.equal(viewModel.inquestDetails.showRecovery, true);
-      assert.equal(viewModel.inquestDetails.funding, "Yes");
-      assert.equal(viewModel.inquestDetails.recoveryCostMade, "Yes");
+      assert.equal(viewModel.inquestDetails.funding, copy("common.yes"));
+      assert.equal(
+        viewModel.inquestDetails.recoveryCostMade,
+        copy("common.yes"),
+      );
       assert.equal(viewModel.inquestDetails.recoveryCosts, "£100.00");
       assert.equal(viewModel.inquestDetails.recoveryDamages, "£200.00");
       assert.equal(viewModel.inquestDetails.recoveryInterest, "£300.00");
@@ -438,7 +453,10 @@ describe("ConfirmAndSubmit adaptor", () => {
         .args[1] as unknown as Record<string, Record<string, unknown>>;
 
       assert.equal(viewModel.inquestDetails.showRecovery, true);
-      assert.equal(viewModel.inquestDetails.recoveryCostMade, "No");
+      assert.equal(
+        viewModel.inquestDetails.recoveryCostMade,
+        copy("common.no"),
+      );
       assert.equal(viewModel.inquestDetails.preCertificateCosts, "£400.00");
       assert.equal(viewModel.inquestDetails.showPreCertificateCosts, true);
       assert.equal(viewModel.inquestDetails.showFinancialRecoveryCosts, false);
@@ -1005,7 +1023,10 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(renderArgs[0], "claim/confirm-success");
       const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
       assert.equal(viewModel.claimReferenceNumber, "99");
-      assert.equal(viewModel.claimTypeHeading, "Payment on account");
+      assert.equal(
+        viewModel.claimTypeHeading,
+        copy("pages.claim.claimType.headingLabels.PAYMENT_ON_ACCOUNT"),
+      );
     });
 
     it("renders the final bill claim type heading", () => {
@@ -1021,7 +1042,10 @@ describe("ConfirmAndSubmit adaptor", () => {
       const viewModel = responseStub.render.getCall(0).args[1] as unknown as {
         claimTypeHeading: string;
       };
-      assert.equal(viewModel.claimTypeHeading, "Final bill");
+      assert.equal(
+        viewModel.claimTypeHeading,
+        copy("pages.claim.claimType.headingLabels.FINAL_BILL"),
+      );
     });
 
     it("renders the final bill claim type heading for a nil bill claim", () => {
@@ -1037,7 +1061,10 @@ describe("ConfirmAndSubmit adaptor", () => {
       const viewModel = responseStub.render.getCall(0).args[1] as unknown as {
         claimTypeHeading: string;
       };
-      assert.equal(viewModel.claimTypeHeading, "Final bill");
+      assert.equal(
+        viewModel.claimTypeHeading,
+        copy("pages.claim.claimType.headingLabels.FINAL_BILL"),
+      );
     });
 
     it("clears the claim declaration from the session when rendering confirm success", () => {
@@ -1080,10 +1107,15 @@ describe("ConfirmAndSubmit adaptor", () => {
       };
       assert.equal(viewModel.csrfToken, "test-token");
       assert.deepEqual(viewModel.rejectionReasonDescriptions, [
-        CLAIM_REJECTION_REASON_LABEL.MAX_POA_CLAIMS_EXCEEDED,
-        CLAIM_REJECTION_REASON_LABEL.CLAIM_EXCEEDS_SUBSTANTIVE_COST_LIMIT,
+        copy("pages.claim.confirmReject.reasons.MAX_POA_CLAIMS_EXCEEDED"),
+        copy(
+          "pages.claim.confirmReject.reasons.CLAIM_EXCEEDS_SUBSTANTIVE_COST_LIMIT",
+        ),
       ]);
-      assert.equal(viewModel.claimTypeHeading, "Payment on account");
+      assert.equal(
+        viewModel.claimTypeHeading,
+        copy("pages.claim.claimType.headingLabels.PAYMENT_ON_ACCOUNT"),
+      );
     });
 
     it("falls back to showing the raw rejection reason code when it is unknown", () => {
@@ -1105,7 +1137,10 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.deepEqual(viewModel.rejectionReasonDescriptions, [
         "UNKNOWN_REASON_CODE",
       ]);
-      assert.equal(viewModel.claimTypeHeading, "Final bill");
+      assert.equal(
+        viewModel.claimTypeHeading,
+        copy("pages.claim.claimType.headingLabels.FINAL_BILL"),
+      );
     });
 
     it("clears the claim declaration from the session when rendering confirm reject", () => {

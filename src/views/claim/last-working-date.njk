@@ -2,7 +2,7 @@
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "What was the last working date?" %}
+{% set pageHeading = t("pages.claim.lastWorkingDate.heading") %}
 {% set pageTitle = pageHeading %}
 {% set backLink = backHref %}
 
@@ -11,7 +11,7 @@
         <div class="govuk-grid-column-one-half">
             {% if errorSummaries.lastWorkingDateInputError %}
                 {{ govukErrorSummary({
-                    titleText: "There is a problem",
+                    titleText: t("common.errorSummaryTitle"),
                     errorList: [
                         {
                             text: errorSummaries.lastWorkingDateInputError.text,
@@ -28,12 +28,12 @@
                     namePrefix: "last-working-date",
                     fieldset: {
                         legend: {
-                            text: "Last working date",
+                            text: t("pages.claim.lastWorkingDate.legend"),
                             classes: "govuk-fieldset__legend--s"
                         }
                     },
                     hint: {
-                        text: "For example, 21 3 2026"
+                        text: t("pages.claim.lastWorkingDate.hint")
                     },
                     errorMessage: errorSummaries.lastWorkingDateInputError,
                     items: [
@@ -58,7 +58,7 @@
                     ]
                 }) }}
                 {{ govukButton({
-                    text: "Continue"
+                    text: t("common.continue")
                 }) }}
             </form>
         </div>

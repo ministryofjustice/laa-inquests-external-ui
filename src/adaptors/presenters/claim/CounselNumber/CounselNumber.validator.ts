@@ -1,5 +1,5 @@
 import { FormValidator } from "#src/utils/FormValidator.js";
-import { COUNSEL_NUMBER_ERROR } from "#src/infrastructure/locales/constants.js";
+import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface CounselNumberError {
   counselNumberInputError?: { text: string };
@@ -18,7 +18,7 @@ export class CounselNumberValidator extends FormValidator {
 
     if (typeof counselNumber !== "string") {
       errorSummaries.counselNumberInputError = {
-        text: COUNSEL_NUMBER_ERROR.MISSING_COUNSEL_NUMBER,
+        text: t("forms.counselNumber.errors.MISSING_COUNSEL_NUMBER"),
       };
     }
 

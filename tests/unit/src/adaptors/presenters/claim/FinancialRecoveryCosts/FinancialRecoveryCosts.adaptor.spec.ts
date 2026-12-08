@@ -4,7 +4,11 @@ import type { Request, Response } from "express";
 import { FinancialRecoveryCostsAdaptor } from "#src/adaptors/presenters/claim/FinancialRecoveryCosts/FinancialRecoveryCosts.adaptor.js";
 import { FinancialRecoveryCostsValidator } from "#src/adaptors/presenters/claim/FinancialRecoveryCosts/FinancialRecoveryCosts.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { FINANCIAL_RECOVERY_COSTS_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const FINANCIAL_RECOVERY_COSTS_ERROR = copyGroup(
+  "forms.financialRecoveryCosts.errors",
+);
 
 describe("FinancialRecoveryCosts adaptor", () => {
   describe("renderForm", () => {

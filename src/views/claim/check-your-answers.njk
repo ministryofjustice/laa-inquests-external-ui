@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = "Check your answers" %}
+{% set pageHeading = t("pages.claim.checkYourAnswers.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = "/claim/evidence" %}
@@ -12,56 +12,56 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorSummaries and errorSummaries.submitError %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
-          errorList: [{ 
+          titleText: t("common.errorSummaryTitle"),
+          errorList: [{
             text: errorSummaries.submitError.text,
-            href: "#evidence-change-link" 
+            href: "#evidence-change-link"
           }]
         }) }}
       {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
-      <h2 class="govuk-heading-m">Case details</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.claim.checkYourAnswers.sections.caseDetails") }}</h2>
       <div data-testid="case-details-summary-list">
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Case details"
+              text: t("pages.claim.checkYourAnswers.cards.caseDetails")
             }
           },
           rows: [
             {
-              key: { text: "Case reference number" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.caseReferenceNumber") },
               value: { text: caseDetails.caseReference }
             },
             {
-              key: { text: "Client first name" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.clientFirstName") },
               value: { text: caseDetails.clientFirstName }
             },
             {
-              key: { text: "Client last name" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.clientLastName") },
               value: { text: caseDetails.clientLastName }
             },
             {
-              key: { text: "Client date of birth" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.clientDateOfBirth") },
               value: { text: caseDetails.clientDateOfBirth }
             }
           ]
         }) }}
       </div>
 
-      <h2 class="govuk-heading-m">Claim details</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.claim.checkYourAnswers.sections.claimDetails") }}</h2>
       <div data-testid="claim-details-summary-list">
         {% set claimRows = [
           {
-            key: { text: "Type of claim" },
+            key: { text: t("pages.claim.checkYourAnswers.rows.typeOfClaim") },
             value: { text: claimDetails.claimType },
             actions: {
               items: [
                 {
                   href: "/claim/type?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "type of claim"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.typeOfClaim")
                 }
               ]
             }
@@ -69,14 +69,14 @@
         ] %}
         {% if claimDetails.claimSubtype %}
           {% set claimRows = (claimRows.push({
-            key: { text: "Type of POA" },
+            key: { text: t("pages.claim.checkYourAnswers.rows.typeOfPoa") },
             value: { text: claimDetails.claimSubtype },
             actions: {
               items: [
                 {
                   href: "/claim/subtype?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "type of POA"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.typeOfPoa")
                 }
               ]
             }
@@ -84,14 +84,14 @@
         {% endif %}
         {% if isFinalBill %}
           {% set claimRows = (claimRows.push({
-            key: { text: "Total claim costs" },
+            key: { text: t("pages.claim.checkYourAnswers.rows.totalClaimCosts") },
             value: { text: cost.grossTotal },
             actions: {
               items: [
                 {
                   href: cost.changeHref,
-                  text: "Change",
-                  visuallyHiddenText: "total claim costs"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.totalClaimCosts")
                 }
               ]
             }
@@ -100,7 +100,7 @@
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Overview"
+              text: t("pages.claim.checkYourAnswers.cards.overview")
             }
           },
           rows: claimRows
@@ -108,50 +108,50 @@
       </div>
 
       {% if not isFinalBill %}
-      <h2 class="govuk-heading-m">Cost</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.claim.checkYourAnswers.sections.cost") }}</h2>
       <div data-testid="cost-summary-list">
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Total claim cost"
+              text: t("pages.claim.checkYourAnswers.cards.totalClaimCost")
             }
           },
           rows: [
             {
-              key: { text: "Total at 0%" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.totalAt0") },
               value: { text: cost.zeroVatTotal },
               actions: {
                 items: [
                   {
                     href: cost.changeHref,
-                    text: "Change",
-                    visuallyHiddenText: "total at 0%"
+                    text: t("common.change"),
+                    visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.totalAt0")
                   }
                 ]
               }
             },
             {
-              key: { text: "Net total at 20%" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.netTotalAt20") },
               value: { text: cost.netTotal },
               actions: {
                 items: [
                   {
                     href: cost.changeHref,
-                    text: "Change",
-                    visuallyHiddenText: "net total at 20%"
+                    text: t("common.change"),
+                    visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.netTotalAt20")
                   }
                 ]
               }
             },
             {
-              key: { text: "Gross total at 20%" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.grossTotalAt20") },
               value: { text: cost.grossTotal },
               actions: {
                 items: [
                   {
                     href: cost.changeHref,
-                    text: "Change",
-                    visuallyHiddenText: "gross total at 20%"
+                    text: t("common.change"),
+                    visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.grossTotalAt20")
                   }
                 ]
               }
@@ -162,16 +162,16 @@
       {% endif %}
 
       {% if not isNilBill %}
-      <h2 class="govuk-heading-m">Evidence</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.claim.checkYourAnswers.sections.evidence") }}</h2>
       {% if costTemplateFile %}
         {% include "claim/partials/check-your-answers/evidence/final-bill-cost-template.njk" %}
       {% endif %}
       <div class="govuk-summary-card" data-testid="evidence-summary-list">
         <div class="govuk-summary-card__title-wrapper">
-          <h2 class="govuk-summary-card__title">Supporting files</h2>
+          <h2 class="govuk-summary-card__title">{{ t("pages.claim.checkYourAnswers.cards.supportingFiles") }}</h2>
           <ul class="govuk-summary-card__actions">
             <li class="govuk-summary-card__action">
-              <a id="evidence-change-link" class="govuk-link govuk-!-font-weight-regular" href="/claim/evidence?from=check-your-answers">Change<span class="govuk-visually-hidden"> supporting files</span></a>
+              <a id="evidence-change-link" class="govuk-link govuk-!-font-weight-regular" href="/claim/evidence?from=check-your-answers">{{ t("common.change") }}<span class="govuk-visually-hidden"> {{ t("pages.claim.checkYourAnswers.changeHidden.supportingFiles") }}</span></a>
             </li>
           </ul>
         </div>
@@ -181,9 +181,9 @@
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">{{ file.name }}</dt>
               <dd class="govuk-summary-list__value">
-                <a class="govuk-link govuk-!-font-weight-bold" href="/claim/evidence/{{ file.id }}/view">View</a>
+                <a class="govuk-link govuk-!-font-weight-bold" href="/claim/evidence/{{ file.id }}/view">{{ t("pages.claim.checkYourAnswers.view") }}</a>
                 |
-                <a class="govuk-link" href="/claim/evidence/{{ file.id }}/download">Download ({{ file.type }} {{ file.fileSize }})</a>
+                <a class="govuk-link" href="/claim/evidence/{{ file.id }}/download">{{ t("pages.claim.checkYourAnswers.download", { type: file.type, fileSize: file.fileSize }) }}</a>
               </dd>
             </div>
             {% endfor %}
@@ -193,18 +193,18 @@
       {% endif %}
 
       {% if counsel.show %}
-      <h2 class="govuk-heading-m">Counsel</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.claim.checkYourAnswers.sections.counsel") }}</h2>
       <div data-testid="counsel-summary-list">
         {% set counselRows = [
           {
-            key: { text: "Number of counsel instructed" },
+            key: { text: t("pages.claim.checkYourAnswers.rows.counselInstructed") },
             value: { text: counsel.counselNumber },
             actions: {
               items: [
                 {
                   href: "/claim/counsel-number?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "number of counsel instructed"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.counselInstructed")
                 }
               ]
             }
@@ -212,27 +212,27 @@
         ] %}
         {% if counsel.hasCounsel %}
           {% set counselRows = (counselRows.push({
-            key: { text: "Counsel has been paid" },
+            key: { text: t("pages.claim.checkYourAnswers.rows.counselPaid") },
             value: { text: counsel.counselPaid },
             actions: {
               items: [
                 {
                   href: "/claim/counsel-pay-confirmation?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "counsel has been paid"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.counselPaid")
                 }
               ]
             }
           }), counselRows) %}
           {% set counselRows = (counselRows.push({
-            key: { text: "Last working date" },
+            key: { text: t("pages.claim.lastWorkingDate.legend") },
             value: { text: counsel.lastWorkingDate },
             actions: {
               items: [
                 {
                   href: "/claim/last-working-date?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "last working date"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.lastWorkingDate")
                 }
               ]
             }
@@ -241,7 +241,7 @@
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Counsel"
+              text: t("pages.claim.checkYourAnswers.cards.counsel")
             }
           },
           rows: counselRows
@@ -250,37 +250,37 @@
       {% endif %}
 
       {% if isFinalBill %}
-      <h2 class="govuk-heading-m">Other claim details</h2>
+      <h2 class="govuk-heading-m">{{ t("pages.claim.checkYourAnswers.sections.otherClaimDetails") }}</h2>
       <div data-testid="inquest-details-summary-list">
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Inquest details"
+              text: t("pages.claim.checkYourAnswers.cards.inquestDetails")
             }
           },
           rows: [
             {
-              key: { text: "Inquest outcome" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.inquestOutcome") },
               value: { text: inquestDetails.inquestOutcomes },
               actions: {
                 items: [
                   {
                     href: "/claim/inquest-outcome?from=check-your-answers",
-                    text: "Change",
-                    visuallyHiddenText: "inquest outcome"
+                    text: t("common.change"),
+                    visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.inquestOutcome")
                   }
                 ]
               }
             },
             {
-              key: { text: "Alternative funding post-inquest" },
+              key: { text: t("pages.claim.checkYourAnswers.rows.alternativeFunding") },
               value: { text: inquestDetails.funding },
               actions: {
                 items: [
                   {
                     href: "/claim/funding-post-inquest?from=check-your-answers",
-                    text: "Change",
-                    visuallyHiddenText: "alternative funding post-inquest"
+                    text: t("common.change"),
+                    visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.alternativeFunding")
                   }
                 ]
               }
@@ -293,14 +293,14 @@
       <div data-testid="alternative-funding-details-summary-list">
         {% set alternativeFundingRows = [
           {
-            key: { text: "Recovery cost made" },
+            key: { text: t("pages.claim.checkYourAnswers.rows.recoveryCostMade") },
             value: { text: inquestDetails.recoveryCostMade },
             actions: {
               items: [
                 {
                   href: "/claim/inquest-outcome-recovery?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "recovery cost made"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.recoveryCostMade")
                 }
               ]
             }
@@ -308,28 +308,28 @@
         ] %}
         {% if inquestDetails.showPreCertificateCosts %}
           {% set alternativeFundingRows = (alternativeFundingRows.push({
-            key: { text: "Previous pre-certificate costs" },
+            key: { text: t("pages.claim.recoveryCosts.previousPreCertificateCostsLabel") },
             value: { text: inquestDetails.preCertificateCosts },
             actions: {
               items: [
                 {
                   href: "/claim/pre-cert-costs?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "previous pre-certificate costs"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.previousPreCertificateCosts")
                 }
               ]
             }
           }), alternativeFundingRows) %}
         {% endif %}
         {% set alternativeFundingRows = (alternativeFundingRows.push({
-          key: { text: "The paying party" },
+          key: { text: t("pages.claim.checkYourAnswers.rows.payingParty") },
           value: { text: inquestDetails.payingParty },
           actions: {
             items: [
               {
                 href: "/claim/paying-party?from=check-your-answers",
-                text: "Change",
-                visuallyHiddenText: "the paying party"
+                text: t("common.change"),
+                visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.payingParty")
               }
             ]
           }
@@ -337,7 +337,7 @@
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Alternative funding details"
+              text: t("pages.claim.checkYourAnswers.cards.alternativeFundingDetails")
             }
           },
           rows: alternativeFundingRows
@@ -349,33 +349,33 @@
         {{ govukSummaryList({
           card: {
             title: {
-              text: "Financial recovery costs"
+              text: t("pages.claim.checkYourAnswers.cards.financialRecoveryCosts")
             },
             actions: {
               items: [
                 {
                   href: "/claim/recovery-costs?from=check-your-answers",
-                  text: "Change",
-                  visuallyHiddenText: "financial recovery costs"
+                  text: t("common.change"),
+                  visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.financialRecoveryCosts")
                 }
               ]
             }
           },
           rows: [
             {
-              key: { text: "Costs" },
+              key: { text: t("pages.claim.recoveryCosts.costsLabel") },
               value: { text: inquestDetails.recoveryCosts }
             },
             {
-              key: { text: "Damages" },
+              key: { text: t("pages.claim.recoveryCosts.damagesLabel") },
               value: { text: inquestDetails.recoveryDamages }
             },
             {
-              key: { text: "Interest" },
+              key: { text: t("pages.claim.recoveryCosts.interestLabel") },
               value: { text: inquestDetails.recoveryInterest }
             },
             {
-              key: { text: "Previous pre-certificate costs" },
+              key: { text: t("pages.claim.recoveryCosts.previousPreCertificateCostsLabel") },
               value: { text: inquestDetails.recoveryPreCertificateCosts }
             }
           ]
@@ -388,7 +388,7 @@
       <form data-testid="confirm-and-submit-form" action="/claim/check-your-answers" method="post">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
         {{ govukButton({
-          text: "Finish and submit claim",
+          text: t("pages.claim.checkYourAnswers.submitButton"),
           type: "submit",
           attributes: {
             "data-prevent-double-click": "true"

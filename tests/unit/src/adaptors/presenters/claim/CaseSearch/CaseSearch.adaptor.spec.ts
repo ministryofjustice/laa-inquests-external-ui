@@ -4,7 +4,9 @@ import type { Request, Response } from "express";
 import { CaseSearchAdaptor } from "#src/adaptors/presenters/claim/CaseSearch/CaseSearch.adaptor.js";
 import { CaseSearchValidator } from "#src/adaptors/presenters/claim/CaseSearch/CaseSearch.validator.js";
 import { CaseSearchFormatter } from "#src/adaptors/presenters/claim/CaseSearch/CaseSearch.formatter.js";
-import { CASE_SEARCH_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const CASE_SEARCH_ERROR = copyGroup("forms.caseSearch.errors");
 import type { SearchCasesPort } from "#src/ports/source/inquests-api/SearchCases.port.js";
 import { SearchCasesUseCase } from "#src/use-cases/claim/SearchCases.useCase.js";
 import { ListClaimsPort } from "#src/ports/source/inquests-api/ListClaims.port.js";

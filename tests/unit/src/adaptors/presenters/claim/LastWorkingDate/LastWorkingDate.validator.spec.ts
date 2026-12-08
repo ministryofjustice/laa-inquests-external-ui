@@ -1,6 +1,8 @@
 import { strict as assert } from "assert";
 import { LastWorkingDateValidator } from "#src/adaptors/presenters/claim/LastWorkingDate/LastWorkingDate.validator.js";
-import { LAST_WORKING_DATE_ERROR } from "#src/infrastructure/locales/constants.js";
+import { copyGroup } from "#tests/unit/helpers/copy.js";
+
+const LAST_WORKING_DATE_ERROR = copyGroup("forms.lastWorkingDate.errors");
 
 describe("LastWorkingDate validator", () => {
   describe("validateLastWorkingDate", () => {

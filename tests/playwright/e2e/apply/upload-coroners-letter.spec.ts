@@ -35,7 +35,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
   testFilenameUploadErrors(
     "coroners-letter.pdf",
     "application/pdf",
-    "a JPG, PNG, BMP or PDF",
+    "forms.coronersLetter.errors",
     "#documents-error",
   );
 
@@ -123,7 +123,7 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await expect(
       page.getByRole("button", {
         name: new RegExp(
-          `${copy(`${CORONERS_LETTER}.uploadNewFile`)}.*Choose file`,
+          `${copy(`${CORONERS_LETTER}.uploadNewFile`)}.*${copy("common.fileUpload.chooseFile")}`,
         ),
       }),
     ).toBeVisible();
@@ -664,7 +664,10 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     await coronersLetterUpload(page).upload();
 
     const deleteButton = page.getByRole("button", {
-      name: new RegExp(`Delete ${MOCK_UPLOADED_FILE_NAME}`, "i"),
+      name: new RegExp(
+        `${copy("common.delete")} ${MOCK_UPLOADED_FILE_NAME}`,
+        "i",
+      ),
     });
 
     const [deleteResponse] = await Promise.all([
@@ -739,7 +742,9 @@ test.describe("Apply - upload correspondence from the coroner", () => {
     });
 
     await expect(page.locator("#documents-error")).toContainText(
-      "invalid'name.pdf has an invalid filename",
+      copy("common.fileUpload.invalidFileName", {
+        filename: "invalid'name.pdf",
+      }),
     );
     expect(uploadRequests).toHaveLength(0);
     await expect(input).toBeEnabled();
