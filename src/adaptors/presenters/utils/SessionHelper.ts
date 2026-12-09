@@ -106,14 +106,6 @@ export class SessionHelper {
     );
   }
 
-  keepSubmittedClaimFiles(req: Request): void {
-    SESSION_FILE_SOURCES.filter((source) => source.journey === "CLAIM").forEach(
-      (source) => {
-        source.remove(req.session);
-      },
-    );
-  }
-
   // Reads the files and token before the session changes, then deletes the files only once the change succeeds.
   async #updateSessionAndDeleteFiles(
     req: Request,

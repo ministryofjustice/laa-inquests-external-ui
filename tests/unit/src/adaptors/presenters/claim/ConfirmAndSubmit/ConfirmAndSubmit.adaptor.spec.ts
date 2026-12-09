@@ -1001,10 +1001,77 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(requestStub.session.lastCompletedStepIndex, 19);
     });
 
-    it("keeps the submitted claim files so leaving the journey does not delete them", async () => {
+    [
+      {
+        description:
+          "a payment on account keeps its evidence and deletes a final bill template left over from changing the claim type",
+        claim: {
+          type: "PAYMENT_ON_ACCOUNT",
+          subtype: "PROFIT_COST",
+          grossTotal: "1200",
+        },
+        expectedKeepFileIds: ["evidence-id-1"],
+      },
+      {
+        description: "a final bill keeps its evidence and cost template",
+        claim: { type: "FINAL_BILL", grossTotal: "1200" },
+        expectedKeepFileIds: ["evidence-id-1", "template-id-1"],
+      },
+      {
+        description:
+          "a nil bill deletes every upload because none are submitted",
+        claim: { type: "FINAL_BILL", grossTotal: "0" },
+        expectedKeepFileIds: [],
+      },
+    ].forEach(({ description, claim, expectedKeepFileIds }) => {
+      it(`clears the claim after submitting, and ${description}`, async () => {
+        submitClaimUseCase.execute.resolves({
+          status: "SUCCESS",
+          data: { claimReference: "INQC-TEST-0042" },
+        });
+        const adaptor = new ConfirmAndSubmitAdaptor(
+          formatter,
+          claimSubmitPort,
+          sessionHelper,
+          {
+            submitClaim: submitClaimUseCase,
+          },
+        );
+        const requestStub = stubInterface<Request>();
+        requestStub.session.claim = {
+          caseReference: "1",
+          ...claim,
+          evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
+          finalBillCostTemplate: {
+            costTemplateId: "template-id-1",
+            costTemplateFilename: "cost-template.xlsx",
+          },
+        };
+
+        await adaptor.processForm(requestStub, stubInterface<Response>());
+
+        assert.ok(
+          sessionHelper.clearFormData.calledOnceWithExactly(requestStub, {
+            keepFileIds: expectedKeepFileIds,
+          }),
+        );
+      });
+    });
+
+    it("keeps the claim reference, rejection reasons and submitted claim type for the confirmation pages after clearing the claim", async () => {
       submitClaimUseCase.execute.resolves({
         status: "SUCCESS",
-        data: { claimReference: "INQC-TEST-0042" },
+        data: {
+          claimReference: "INQC-TEST-0042",
+          rejectionReasons: ["MAX_POA_CLAIMS_EXCEEDED"],
+        },
+      });
+      sessionHelper.clearFormData.callsFake(async (req: Request) => {
+        req.session.claim = undefined;
+        req.session.claimReferenceNumber = undefined;
+        req.session.claimRejectionReasons = undefined;
+        req.session.submittedClaimType = undefined;
+        await Promise.resolve();
       });
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
@@ -1015,16 +1082,23 @@ describe("ConfirmAndSubmit adaptor", () => {
         },
       );
       const requestStub = stubInterface<Request>();
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = {
+        caseReference: "1",
+        type: "FINAL_BILL",
+        grossTotal: "0",
+      };
 
       await adaptor.processForm(requestStub, stubInterface<Response>());
 
-      assert.ok(
-        sessionHelper.keepSubmittedClaimFiles.calledOnceWith(requestStub),
-      );
+      assert.equal(requestStub.session.claim, undefined);
+      assert.equal(requestStub.session.claimReferenceNumber, "INQC-TEST-0042");
+      assert.deepEqual(requestStub.session.claimRejectionReasons, [
+        "MAX_POA_CLAIMS_EXCEEDED",
+      ]);
+      assert.equal(requestStub.session.submittedClaimType, "NIL_BILL");
     });
 
-    it("does not keep the claim files when the submission fails validation, because the provider is still in the journey", async () => {
+    it("does not clear the claim or delete any uploads when the submission fails validation, because the provider is still in the journey", async () => {
       submitClaimUseCase.execute.resolves({
         status: "VALIDATION_FAILED",
         errorSummaries: { submitError: { text: "Something went wrong" } },
@@ -1044,7 +1118,7 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       await adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(sessionHelper.keepSubmittedClaimFiles.callCount, 0);
+      assert.equal(sessionHelper.clearFormData.callCount, 0);
     });
 
     it("re-renders the check-your-answers page with error summaries when the use case returns VALIDATION_FAILED", async () => {
@@ -1154,7 +1228,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const requestStub = stubInterface<Request>();
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claimReferenceNumber = "99";
-      requestStub.session.claim = { type: "PAYMENT_ON_ACCOUNT" };
+      requestStub.session.submittedClaimType = "PAYMENT_ON_ACCOUNT";
 
       adaptor.renderConfirmSuccess(requestStub, responseStub);
 
@@ -1179,7 +1253,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       responseStub.locals = { csrfToken: "test-token" };
-      requestStub.session.claim = { type: "FINAL_BILL" };
+      requestStub.session.submittedClaimType = "FINAL_BILL";
 
       adaptor.renderConfirmSuccess(requestStub, responseStub);
 
@@ -1202,7 +1276,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       responseStub.locals = { csrfToken: "test-token" };
-      requestStub.session.claim = { type: "FINAL_BILL", subtype: "NIL_BILL" };
+      requestStub.session.submittedClaimType = "NIL_BILL";
 
       adaptor.renderConfirmSuccess(requestStub, responseStub);
 
@@ -1249,7 +1323,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         "MAX_POA_CLAIMS_EXCEEDED",
         "CLAIM_EXCEEDS_SUBSTANTIVE_COST_LIMIT",
       ];
-      requestStub.session.claim = { type: "PAYMENT_ON_ACCOUNT" };
+      requestStub.session.submittedClaimType = "PAYMENT_ON_ACCOUNT";
 
       adaptor.renderConfirmReject(requestStub, responseStub);
 
@@ -1285,7 +1359,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const requestStub = stubInterface<Request>();
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claimRejectionReasons = ["UNKNOWN_REASON_CODE"];
-      requestStub.session.claim = { type: "FINAL_BILL" };
+      requestStub.session.submittedClaimType = "FINAL_BILL";
 
       adaptor.renderConfirmReject(requestStub, responseStub);
 

@@ -13,8 +13,10 @@ import {
   submitClientDeclaration,
 } from "../utils/apply-journey.js";
 import {
+  changeFinalBillToNilBill,
   goToClaimEvidence,
   goToFinalBillTemplate,
+  submitClaimFromCheckYourAnswers,
   submitPoaClaimWithEvidence,
 } from "../utils/claim-journey.js";
 
@@ -133,6 +135,51 @@ test.describe("Submitted claim evidence uploads", () => {
     await page.goto("/");
 
     await expectTrackedUploadKept(page.request, fileId);
+  });
+});
+
+test.describe("Claim uploads that are not part of the submitted claim", () => {
+  const uploadFinalBillTemplate = async (
+    page: Page,
+    fileName: string,
+  ): Promise<void> => {
+    await goToFinalBillTemplate(page);
+    await multiFileUpload(page, {
+      routeBase: "/claim/final-bill-template",
+      mimeType: XLSX_MIME_TYPE,
+    }).upload(fileName);
+  };
+
+  test("a final bill template is deleted when the claim is submitted as a payment on account, and the evidence is kept", async ({
+    page,
+    authorizeStep,
+  }) => {
+    const template = createTrackedUpload("xlsx");
+    const evidence = createTrackedUpload("pdf");
+
+    await uploadFinalBillTemplate(page, template.fileName);
+    await submitPoaClaimWithEvidence(page, authorizeStep, {
+      caseReference: "INQ-YYY-001",
+      fileName: evidence.fileName,
+    });
+    await page.waitForURL("**/claim/confirmation/success");
+
+    await expectTrackedUploadDeleted(page.request, template.fileId);
+    await expectTrackedUploadKept(page.request, evidence.fileId);
+  });
+
+  test("a final bill template is deleted when the claim is submitted as a nil bill", async ({
+    page,
+    authorizeStep,
+  }) => {
+    const template = createTrackedUpload("xlsx");
+
+    await uploadFinalBillTemplate(page, template.fileName);
+    await changeFinalBillToNilBill(page, authorizeStep);
+    await submitClaimFromCheckYourAnswers(page, authorizeStep);
+    await page.waitForURL("**/claim/confirmation/success");
+
+    await expectTrackedUploadDeleted(page.request, template.fileId);
   });
 });
 

@@ -229,14 +229,4 @@ describe("SessionHelper", () => {
       assert.deepEqual(deletedEvidenceFiles(), [CORONERS_LETTER_FILE]);
     });
   });
-
-  it("keepSubmittedClaimFiles stops the submitted claim files being deleted but keeps the claim type", async () => {
-    const req = buildRequest(buildSessionWithEvidenceFilesInEveryJourney());
-
-    sessionHelper.keepSubmittedClaimFiles(req);
-
-    assert.equal(req.session.claim?.type, "FINAL_BILL");
-    await sessionHelper.clearFormData(req);
-    assert.deepEqual(deletedEvidenceFiles(), [CORONERS_LETTER_FILE]);
-  });
 });

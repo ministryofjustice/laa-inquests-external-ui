@@ -377,9 +377,11 @@ export const apiHandlers = [
       lastWorkingDate?: unknown;
     };
 
+    // Matches the API: a nil bill has no evidence, every other claim type needs some.
     if (
-      !Array.isArray(body.claimEvidenceIds) ||
-      body.claimEvidenceIds.length === 0
+      body.claimType !== "NIL_BILL" &&
+      (!Array.isArray(body.claimEvidenceIds) ||
+        body.claimEvidenceIds.length === 0)
     ) {
       return HttpResponse.json(
         { errorCode: "MISSING_CLAIM_EVIDENCE" },

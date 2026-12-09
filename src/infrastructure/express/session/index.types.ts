@@ -45,6 +45,7 @@ declare module "express-session" {
     applicationId?: string;
     claimReferenceNumber?: string;
     claimRejectionReasons?: ClaimRejectionReasonCode[] | string[];
+    submittedClaimType?: string;
     claim?: ClaimSession;
     returnToApplyCheckYourAnswers?: boolean;
     claimDeclaration?: boolean;

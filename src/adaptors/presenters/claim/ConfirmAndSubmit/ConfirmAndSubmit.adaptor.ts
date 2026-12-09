@@ -67,14 +67,18 @@ export class ConfirmAndSubmitAdaptor {
       });
       completeStepAndRedirect(req, res, "/claim", JOURNEY_TYPES.CLAIM);
     } else {
-      const result = await this.submitClaimUseCase.execute(
-        this.#buildSubmitClaimInput(req, caseReference),
-      );
+      const submitClaimInput = this.#buildSubmitClaimInput(req, caseReference);
+      const result = await this.submitClaimUseCase.execute(submitClaimInput);
 
       if (result.status === "VALIDATION_FAILED") {
         this.#renderValidationErrors(req, res, result.errorSummaries);
       } else {
-        this.#handleSuccessfulSubmission(req, res, result.data);
+        await this.#handleSuccessfulSubmission(
+          req,
+          res,
+          submitClaimInput,
+          result.data,
+        );
       }
     }
   }
@@ -91,11 +95,12 @@ export class ConfirmAndSubmitAdaptor {
     });
   }
 
-  #handleSuccessfulSubmission(
+  async #handleSuccessfulSubmission(
     req: Request,
     res: Response,
+    submitClaimInput: SubmitClaimInput,
     data: { claimReference: string; rejectionReasons?: string[] } | undefined,
-  ): void {
+  ): Promise<void> {
     const { session } = req;
     appLogger.logInfo({
       functionName: "confirm_and_submit_presenter",
@@ -106,9 +111,13 @@ export class ConfirmAndSubmitAdaptor {
         claim_reference: data?.claimReference,
       },
     });
+    const { claimType } = submitClaimInput;
+    await this.#sessionHelper.clearFormData(req, {
+      keepFileIds: this.#submittedFileIds(submitClaimInput),
+    });
     session.claimReferenceNumber = data?.claimReference ?? "";
     session.claimRejectionReasons = data?.rejectionReasons;
-    this.#sessionHelper.keepSubmittedClaimFiles(req);
+    session.submittedClaimType = claimType;
     const hasRejectionReasons =
       (data?.rejectionReasons?.length ?? EMPTY_ARR_LENGTH) > EMPTY_ARR_LENGTH;
 
@@ -127,6 +136,18 @@ export class ConfirmAndSubmitAdaptor {
         JOURNEY_TYPES.CLAIM,
       );
     }
+  }
+
+  #submittedFileIds({
+    claimEvidenceIds,
+    claimCostTemplateFile,
+  }: SubmitClaimInput): string[] {
+    return [
+      ...(claimEvidenceIds ?? []),
+      ...(claimCostTemplateFile === null || claimCostTemplateFile === undefined
+        ? []
+        : [claimCostTemplateFile.claimCostTemplateFileId]),
+    ];
   }
 
   #buildSubmitClaimInput(
@@ -508,14 +529,14 @@ export class ConfirmAndSubmitAdaptor {
       locals: { csrfToken },
     } = res;
     const {
-      session: { claimReferenceNumber, claim },
+      session: { claimReferenceNumber, submittedClaimType },
     } = req;
 
     req.session.claimDeclaration = undefined;
     res.render("claim/confirm-success", {
       csrfToken,
       claimReferenceNumber,
-      claimTypeHeading: this.#claimTypeHeading(claim),
+      claimTypeHeading: this.#claimTypeHeading(submittedClaimType),
     });
   }
 
@@ -536,13 +557,13 @@ export class ConfirmAndSubmitAdaptor {
     res.render("claim/confirm-reject", {
       csrfToken,
       rejectionReasonDescriptions,
-      claimTypeHeading: this.#claimTypeHeading(req.session.claim),
+      claimTypeHeading: this.#claimTypeHeading(req.session.submittedClaimType),
     });
   }
 
-  #claimTypeHeading(claim?: ClaimSession): string {
+  #claimTypeHeading(submittedClaimType?: string): string {
     const type =
-      claim?.type === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
+      submittedClaimType === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
         ? CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
         : CLAIM_TYPE_VALUE.FINAL_BILL;
     return t(`pages.claim.claimType.headingLabels.${type}`);
