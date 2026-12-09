@@ -51,4 +51,20 @@ describe("DeleteUnsubmittedEvidenceFilesUseCase", () => {
       assert.deepEqual(stub.firstCall.args, [body, ACCESS_TOKEN]);
     });
   });
+
+  it("still deletes the other files and resolves when the API rejects a delete, so the provider's journey continues", async () => {
+    deleteCoronersLetterPort.deleteCoronersLetter.resolves({
+      status: "DELETE_REJECTED",
+    });
+
+    await useCase.execute({
+      evidenceFiles: [
+        { kind: "CORONERS_LETTER", fileId: "file-1" },
+        { kind: "CLAIM_EVIDENCE", fileId: "file-2" },
+      ],
+      accessToken: ACCESS_TOKEN,
+    });
+
+    assert.equal(deleteEvidencePort.deleteEvidence.callCount, 1);
+  });
 });

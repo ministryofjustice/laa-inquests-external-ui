@@ -16,11 +16,14 @@ import {
   changeFinalBillToNilBill,
   goToClaimEvidence,
   goToFinalBillTemplate,
+  searchAndSelectCase,
   submitClaimFromCheckYourAnswers,
   submitPoaClaimWithEvidence,
 } from "../utils/claim-journey.js";
 
 const PDF_MIME_TYPE = "application/pdf";
+const CLAIM_CASE_REFERENCE = "INQ-YYY-001";
+const DIFFERENT_CASE_SEARCH_TERM = "force-rejected";
 const XLSX_MIME_TYPE =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -180,6 +183,44 @@ test.describe("Claim uploads that are not part of the submitted claim", () => {
     await page.waitForURL("**/claim/confirmation/success");
 
     await expectTrackedUploadDeleted(page.request, template.fileId);
+  });
+});
+
+test.describe("Claim evidence uploads when the provider selects a case again", () => {
+  const uploadClaimEvidence = async (
+    page: Page,
+    authorizeStep: AuthorizeStep,
+    fileName: string,
+  ): Promise<void> => {
+    await goToClaimEvidence(page, authorizeStep);
+    await multiFileUpload(page, {
+      routeBase: "/claim/evidence",
+      mimeType: PDF_MIME_TYPE,
+    }).upload(fileName);
+  };
+
+  test("are deleted when a different case is selected", async ({
+    page,
+    authorizeStep,
+  }) => {
+    const { fileId, fileName } = createTrackedUpload("pdf");
+
+    await uploadClaimEvidence(page, authorizeStep, fileName);
+    await searchAndSelectCase(page, DIFFERENT_CASE_SEARCH_TERM);
+
+    await expectTrackedUploadDeleted(page.request, fileId);
+  });
+
+  test("are kept when the same case is selected again", async ({
+    page,
+    authorizeStep,
+  }) => {
+    const { fileId, fileName } = createTrackedUpload("pdf");
+
+    await uploadClaimEvidence(page, authorizeStep, fileName);
+    await searchAndSelectCase(page, CLAIM_CASE_REFERENCE);
+
+    await expectTrackedUploadKept(page.request, fileId);
   });
 });
 

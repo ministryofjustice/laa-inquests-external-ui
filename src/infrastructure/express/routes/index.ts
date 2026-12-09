@@ -338,6 +338,7 @@ const caseSearchAdaptor = new CaseSearchAdaptor(
   caseSearchValidator,
   searchCasesSource,
   listClaimsSource,
+  sessionHelper,
 );
 
 const cannotClaimAdaptor = new CannotClaimAdaptor();
