@@ -74,7 +74,7 @@ export async function submitPoaClaimWithEvidence(
   await submitClaimFromCheckYourAnswers(page, authorizeStep);
 }
 
-export async function submitClaimFromCheckYourAnswers(
+async function submitClaimFromCheckYourAnswers(
   page: Page,
   authorizeStep: AuthorizeStep,
 ): Promise<void> {
@@ -86,17 +86,4 @@ export async function submitClaimFromCheckYourAnswers(
       name: copy("pages.claim.checkYourAnswers.submitButton"),
     })
     .click();
-}
-
-export async function changeFinalBillToNilBill(
-  page: Page,
-  authorizeStep: AuthorizeStep,
-): Promise<void> {
-  await authorizeStep("/claim/total-cost");
-  await page.goto("/claim/total-cost");
-  await page
-    .getByLabel(copy("pages.claim.totalCost.finalBill.grossAmountLabel"))
-    .fill("0");
-  await page.getByRole("button", { name: copy("common.continue") }).click();
-  await page.waitForURL("**/claim/inquest-outcome");
 }

@@ -532,7 +532,6 @@ export class ConfirmAndSubmitAdaptor {
       session: { claimReferenceNumber, submittedClaimType },
     } = req;
 
-    req.session.claimDeclaration = undefined;
     res.render("claim/confirm-success", {
       csrfToken,
       claimReferenceNumber,
@@ -553,7 +552,6 @@ export class ConfirmAndSubmitAdaptor {
         : reason,
     );
 
-    req.session.claimDeclaration = undefined;
     res.render("claim/confirm-reject", {
       csrfToken,
       rejectionReasonDescriptions,

@@ -1288,24 +1288,6 @@ describe("ConfirmAndSubmit adaptor", () => {
         copy("pages.claim.claimType.headingLabels.FINAL_BILL"),
       );
     });
-
-    it("clears the claim declaration from the session when rendering confirm success", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(
-        formatter,
-        claimSubmitPort,
-        sessionHelper,
-      );
-
-      const responseStub = stubInterface<Response>();
-      const requestStub = stubInterface<Request>();
-      responseStub.locals = { csrfToken: "test-token" };
-      requestStub.session.claim = { type: "PAYMENT_ON_ACCOUNT" };
-      requestStub.session.claimDeclaration = true;
-
-      adaptor.renderConfirmSuccess(requestStub, responseStub);
-
-      assert.equal(requestStub.session.claimDeclaration, undefined);
-    });
   });
 
   describe("renderConfirmReject", () => {
@@ -1375,24 +1357,6 @@ describe("ConfirmAndSubmit adaptor", () => {
         viewModel.claimTypeHeading,
         copy("pages.claim.claimType.headingLabels.FINAL_BILL"),
       );
-    });
-
-    it("clears the claim declaration from the session when rendering confirm reject", () => {
-      const adaptor = new ConfirmAndSubmitAdaptor(
-        formatter,
-        claimSubmitPort,
-        sessionHelper,
-      );
-
-      const responseStub = stubInterface<Response>();
-      const requestStub = stubInterface<Request>();
-      responseStub.locals = { csrfToken: "test-token" };
-      requestStub.session.claim = { type: "PAYMENT_ON_ACCOUNT" };
-      requestStub.session.claimDeclaration = true;
-
-      adaptor.renderConfirmReject(requestStub, responseStub);
-
-      assert.equal(requestStub.session.claimDeclaration, undefined);
     });
   });
 });

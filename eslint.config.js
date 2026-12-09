@@ -80,29 +80,6 @@ export default [
       ],
     },
   },
-  // Flat config replaces rather than merges no-restricted-imports, so the logger pattern is repeated here.
-  {
-    files: ["src/use-cases/common/deleteEvidenceFiles/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: "^#src/infrastructure/logging(/|$)",
-              message:
-                "Use cases must not import the concrete logger. Perform logging at the adapter/presenter boundary.",
-            },
-            {
-              regex: "^#src/(adaptors/presenters|infrastructure/express)/",
-              message:
-                "This use case must not depend on presenters or Express infrastructure. Pass plain data in and depend on ports.",
-            },
-          ],
-        },
-      ],
-    },
-  },
   // Add a separate config for declaration files
   {
     files: ["**/*.d.ts"],

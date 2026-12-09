@@ -3,11 +3,11 @@ import { expect, type APIRequestContext } from "@playwright/test";
 
 export const DELETED_FILES_INSPECTION_PORT = 3001;
 
-// For testing SessionHelper e2e
+// Used by the SessionHelper e2e spec (tests/playwright/e2e/session-helper.spec.ts)
 const TRACKED_UPLOAD_FILE_NAME_PATTERN =
   /^tracked-(?<fileId>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\./v;
 
-export interface TrackedUpload {
+interface TrackedUpload {
   fileId: string;
   fileName: string;
 }

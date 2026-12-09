@@ -8,7 +8,7 @@ export interface EvidenceFilePendingDelete {
   fileId: string;
 }
 
-export interface DeleteUnsubmittedEvidenceFilesInput {
+interface DeleteUnsubmittedEvidenceFilesInput {
   evidenceFiles: EvidenceFilePendingDelete[];
   accessToken: string | undefined;
 }

@@ -13,7 +13,7 @@ import type {
 
 export type FileJourney = "APPLY" | "CLAIM";
 
-export interface ClearFormDataOptions {
+interface ClearFormDataOptions {
   keepFileIds?: string[];
 }
 
