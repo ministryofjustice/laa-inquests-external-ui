@@ -5,7 +5,11 @@ import { ConfirmAndSubmitAdaptor } from "#src/adaptors/presenters/claim/ConfirmA
 import { copy } from "#tests/unit/helpers/copy.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
-import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
+import {
+  SubmitClaimUseCase,
+  UNKNOWN_SUBMIT_CLAIM_ERROR_CODE,
+} from "#src/use-cases/claim/SubmitClaim.useCase.js";
+import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
@@ -872,36 +876,113 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(requestStub.session.lastCompletedStepIndex, 19);
     });
 
-    it("re-renders the check-your-answers page with error summaries when the use case returns VALIDATION_FAILED", async () => {
-      submitClaimUseCase.execute.resolves({
-        status: "VALIDATION_FAILED",
-        errorSummaries: {
-          submitError: {
-            text: "Net total cannot be higher than the gross total value",
-          },
-        },
-      });
-      const adaptor = new ConfirmAndSubmitAdaptor(formatter, claimSubmitPort, {
-        submitClaim: submitClaimUseCase,
-      });
+    describe("when the use case returns VALIDATION_FAILED", () => {
+      const renderWithErrorCode = async (
+        errorCode: string,
+      ): Promise<{ submitError: { text: string } } | undefined> => {
+        submitClaimUseCase.execute.resolves({
+          status: "VALIDATION_FAILED",
+          errorCode,
+        });
+        const adaptor = new ConfirmAndSubmitAdaptor(
+          formatter,
+          claimSubmitPort,
+          { submitClaim: submitClaimUseCase },
+        );
 
-      const responseStub = stubInterface<Response>();
-      responseStub.locals = { csrfToken: "test-token" };
-      const requestStub = stubInterface<Request>();
-      requestStub.session.claim = { caseReference: "1" };
+        const responseStub = stubInterface<Response>();
+        responseStub.locals = { csrfToken: "test-token" };
+        const requestStub = stubInterface<Request>();
+        requestStub.session.claim = { caseReference: "1" };
 
-      await adaptor.processForm(requestStub, responseStub);
+        await adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(responseStub.render.callCount, 1);
-      const renderArgs = responseStub.render.getCall(0).args;
-      assert.equal(renderArgs[0], "claim/check-your-answers");
-      const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
-      assert.deepEqual(viewModel.errorSummaries, {
-        submitError: {
-          text: "Net total cannot be higher than the gross total value",
-        },
-      });
-      assert.equal(responseStub.redirect.callCount, 0);
+        assert.equal(responseStub.render.callCount, 1);
+        const renderArgs = responseStub.render.getCall(0).args;
+        assert.equal(renderArgs[0], "claim/check-your-answers");
+        assert.equal(responseStub.redirect.callCount, 0);
+        return (
+          renderArgs[1] as unknown as {
+            errorSummaries?: { submitError: { text: string } };
+          }
+        ).errorSummaries;
+      };
+
+      for (const errorCode of [
+        "MISSING_TOTAL_CLAIM_COST",
+        "INVALID_ZERO_VAT_TOTAL",
+        "INVALID_NET_TOTAL",
+        "INVALID_GROSS_TOTAL",
+        "MISSING_GROSS_TOTAL_WHEN_NET_ENTERED",
+        "PROFIT_COST_MIXED_VAT",
+        "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL",
+        "MISSING_FINAL_BILL_GROSS_TOTAL",
+        "INVALID_FINAL_BILL_GROSS_TOTAL",
+      ]) {
+        it(`renders the totalClaim copy for ${errorCode}`, async () => {
+          assert.deepEqual(await renderWithErrorCode(errorCode), {
+            submitError: {
+              text: copy(`forms.totalClaim.errors.${errorCode}`),
+            },
+          });
+        });
+      }
+
+      for (const errorCode of [
+        "ZERO_VAT_TOTAL_TOO_LONG",
+        "NET_TOTAL_TOO_LONG",
+        "GROSS_TOTAL_TOO_LONG",
+        "FINAL_BILL_GROSS_TOTAL_TOO_LONG",
+      ]) {
+        it(`renders the totalClaim copy for ${errorCode} with the maximum length`, async () => {
+          assert.deepEqual(await renderWithErrorCode(errorCode), {
+            submitError: {
+              text: copy(`forms.totalClaim.errors.${errorCode}`, {
+                max: MAX_MONETARY_INPUT_LENGTH,
+              }),
+            },
+          });
+        });
+      }
+
+      for (const errorCode of [
+        "MISSING_CLAIM_EVIDENCE",
+        "APPLICATION_NOT_GRANTED",
+        "MISSING_INQUEST_OUTCOMES",
+        "INQUEST_OUTCOMES_NOT_ALLOWED",
+        "MISSING_COST_TEMPLATE_FILE",
+        "COST_TEMPLATE_FILE_NOT_ALLOWED",
+        "MISSING_FINAL_BILL_DETAILS",
+        "FINAL_BILL_DETAILS_NOT_ALLOWED",
+        "MISSING_COUNSEL_DETAILS",
+        "COUNSEL_DETAILS_NOT_ALLOWED",
+        "LAST_WORKING_DATE_IN_FUTURE",
+      ]) {
+        it(`renders the claimSubmit copy for ${errorCode}`, async () => {
+          assert.deepEqual(await renderWithErrorCode(errorCode), {
+            submitError: {
+              text: copy(`forms.claimSubmit.errors.${errorCode}`),
+            },
+          });
+        });
+      }
+
+      for (const errorCode of [
+        "NEGATIVE_NET_COST",
+        "ACTIVE_FINAL_BILL_EXISTS",
+        "PROVIDER_OFFICE_ID_MISMATCH",
+        "SOME_FUTURE_API_CODE",
+        "",
+        UNKNOWN_SUBMIT_CLAIM_ERROR_CODE,
+      ]) {
+        it(`renders the fallback copy for the unmapped code "${errorCode}"`, async () => {
+          assert.deepEqual(await renderWithErrorCode(errorCode), {
+            submitError: {
+              text: copy("forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK"),
+            },
+          });
+        });
+      }
     });
 
     it("propagates errors thrown by the use case", async () => {

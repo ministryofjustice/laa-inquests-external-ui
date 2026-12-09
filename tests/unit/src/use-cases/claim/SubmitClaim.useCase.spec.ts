@@ -1,11 +1,10 @@
 import { strict as assert } from "assert";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
-import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
-import { copyGroup, copy } from "#tests/unit/helpers/copy.js";
-
-const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
-const CLAIM_SUBMIT_ERROR = copyGroup("forms.claimSubmit.errors");
+import {
+  SubmitClaimUseCase,
+  UNKNOWN_SUBMIT_CLAIM_ERROR_CODE,
+} from "#src/use-cases/claim/SubmitClaim.useCase.js";
 
 describe("SubmitClaimUseCase", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
@@ -108,180 +107,46 @@ describe("SubmitClaimUseCase", () => {
     );
   });
 
-  it("returns VALIDATION_FAILED with mapped error text when the port returns UNPROCESSABLE with a known error code", async () => {
-    claimSubmitPort.submitClaim.resolves({
-      status: "UNPROCESSABLE",
-      errorCode: "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL",
-    });
-
-    const result = await useCase.execute({
-      laaReference: "1",
-      claimType: "PAYMENT_ON_ACCOUNT",
-      poaTypeId: "PROFIT_COST",
-      claimantId: "test@provider.co.uk",
-      accessToken: "access-token-123",
-      zeroVatTotal: 0,
-      netTotal: 1000,
-      grossTotal: 1200,
-      claimEvidenceIds: ["evidence-id-1"],
-    });
-
-    assert.equal(result.status, "VALIDATION_FAILED");
-    assert.deepEqual(
-      (
-        result as {
-          status: string;
-          errorSummaries: { submitError: { text: string } };
-        }
-      ).errorSummaries,
-      {
-        submitError: {
-          text: TOTAL_CLAIM_ERROR.NET_TOTAL_HIGHER_THAN_GROSS_TOTAL,
-        },
-      },
-    );
-  });
-
-  it("returns VALIDATION_FAILED with fallback text when the port returns UNPROCESSABLE with an unknown error code", async () => {
-    claimSubmitPort.submitClaim.resolves({
-      status: "UNPROCESSABLE",
-      errorCode: "UNKNOWN_CODE",
-    });
-
-    const result = await useCase.execute({
-      laaReference: "1",
-      claimType: "PAYMENT_ON_ACCOUNT",
-      poaTypeId: "PROFIT_COST",
-      claimantId: "test@provider.co.uk",
-      accessToken: "access-token-123",
-      zeroVatTotal: 0,
-      netTotal: 1000,
-      grossTotal: 1200,
-      claimEvidenceIds: ["evidence-id-1"],
-    });
-
-    assert.equal(result.status, "VALIDATION_FAILED");
-    assert.deepEqual(
-      (
-        result as {
-          status: string;
-          errorSummaries: { submitError: { text: string } };
-        }
-      ).errorSummaries,
-      {
-        submitError: {
-          text: copy("forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK"),
-        },
-      },
-    );
-  });
-
-  it("returns VALIDATION_FAILED with 'Claim evidence is required' when the port returns UNPROCESSABLE with MISSING_CLAIM_EVIDENCE", async () => {
-    claimSubmitPort.submitClaim.resolves({
-      status: "UNPROCESSABLE",
-      errorCode: "MISSING_CLAIM_EVIDENCE",
-    });
-
-    const result = await useCase.execute({
-      laaReference: "1",
-      claimType: "PAYMENT_ON_ACCOUNT",
-      poaTypeId: "PROFIT_COST",
-      claimantId: "test@provider.co.uk",
-      accessToken: "access-token-123",
-      zeroVatTotal: 0,
-      netTotal: 1000,
-      grossTotal: 1200,
-      claimEvidenceIds: [],
-    });
-
-    assert.equal(result.status, "VALIDATION_FAILED");
-    assert.deepEqual(
-      (
-        result as {
-          status: string;
-          errorSummaries: { submitError: { text: string } };
-        }
-      ).errorSummaries,
-      {
-        submitError: {
-          text: CLAIM_SUBMIT_ERROR.MISSING_CLAIM_EVIDENCE,
-        },
-      },
-    );
-  });
-
-  for (const errorCode of [
-    "MISSING_COUNSEL_DETAILS",
-    "COUNSEL_DETAILS_NOT_ALLOWED",
-    "LAST_WORKING_DATE_IN_FUTURE",
-  ] as const) {
-    it(`returns VALIDATION_FAILED with mapped error text when the port returns UNPROCESSABLE with ${errorCode}`, async () => {
+  describe("when the port returns UNPROCESSABLE", () => {
+    const executeWithErrorCode = async (errorCode: string) => {
       claimSubmitPort.submitClaim.resolves({
         status: "UNPROCESSABLE",
         errorCode,
       });
 
-      const result = await useCase.execute({
+      return useCase.execute({
         laaReference: "1",
-        claimType: "FINAL_BILL",
-        poaTypeId: null,
+        claimType: "PAYMENT_ON_ACCOUNT",
+        poaTypeId: "PROFIT_COST",
         claimantId: "test@provider.co.uk",
         accessToken: "access-token-123",
-        zeroVatTotal: null,
-        netTotal: null,
+        zeroVatTotal: 0,
+        netTotal: 1000,
         grossTotal: 1200,
-        lastWorkingDate: "2026-03-05",
+        claimEvidenceIds: ["evidence-id-1"],
       });
+    };
 
-      assert.equal(result.status, "VALIDATION_FAILED");
-      assert.deepEqual(
-        (
-          result as {
-            status: string;
-            errorSummaries: { submitError: { text: string } };
-          }
-        ).errorSummaries,
-        { submitError: { text: CLAIM_SUBMIT_ERROR[errorCode] } },
-      );
-      assert.notEqual(
-        CLAIM_SUBMIT_ERROR[errorCode],
-        CLAIM_SUBMIT_ERROR.SUBMIT_CLAIM_FALLBACK,
-      );
+    for (const errorCode of [
+      "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL",
+      "MISSING_CLAIM_EVIDENCE",
+      "NEGATIVE_NET_COST",
+    ]) {
+      it(`returns VALIDATION_FAILED with the ${errorCode} error code`, async () => {
+        const result = await executeWithErrorCode(errorCode);
+
+        assert.deepEqual(result, { status: "VALIDATION_FAILED", errorCode });
+      });
+    }
+
+    it("returns VALIDATION_FAILED with the unknown marker when the error code is empty", async () => {
+      const result = await executeWithErrorCode("");
+
+      assert.deepEqual(result, {
+        status: "VALIDATION_FAILED",
+        errorCode: UNKNOWN_SUBMIT_CLAIM_ERROR_CODE,
+      });
     });
-  }
-
-  it("returns VALIDATION_FAILED with mapped error text when the port returns UNPROCESSABLE with APPLICATION_NOT_GRANTED", async () => {
-    claimSubmitPort.submitClaim.resolves({
-      status: "UNPROCESSABLE",
-      errorCode: "APPLICATION_NOT_GRANTED",
-    });
-
-    const result = await useCase.execute({
-      laaReference: "1",
-      claimType: "PAYMENT_ON_ACCOUNT",
-      poaTypeId: "PROFIT_COST",
-      claimantId: "test@provider.co.uk",
-      accessToken: "access-token-123",
-      zeroVatTotal: 0,
-      netTotal: 1000,
-      grossTotal: 1200,
-      claimEvidenceIds: ["evidence-id-1"],
-    });
-
-    assert.equal(result.status, "VALIDATION_FAILED");
-    assert.deepEqual(
-      (
-        result as {
-          status: string;
-          errorSummaries: { submitError: { text: string } };
-        }
-      ).errorSummaries,
-      {
-        submitError: {
-          text: CLAIM_SUBMIT_ERROR.APPLICATION_NOT_GRANTED,
-        },
-      },
-    );
   });
 
   it("calls submitClaim with the claimEvidenceIds from input", async () => {
