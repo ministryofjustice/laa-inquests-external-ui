@@ -64,6 +64,8 @@ describe("SubmitApplicationUseCase", () => {
         ),
         hasNoFixedAbode: state.clientHasNoFixedAbode,
         nationalInsuranceNumber: state.clientNino,
+        previousApplicationAnswer: "YES",
+        prevApplicationReference: "INQ-ABC-DEF",
         correspondenceAddressSource: state.clientCorrespondenceAddressSource,
         correspondenceAddress: {
           addressLine1: state.clientCorrespondenceAddress?.addressLine1,
@@ -114,6 +116,44 @@ describe("SubmitApplicationUseCase", () => {
       coronersLetterId: state.coronersLetterId,
     });
     assert.equal(submittedAccessToken, state.accessToken);
+  });
+
+  for (const answer of ["NO", "DONT_KNOW"] as const) {
+    it(`sends ${answer} without a reference even when a stale reference is still in state`, async () => {
+      const state = createValidState({
+        clientPreviousApplicationAnswer: answer,
+        prevLaaReferenceInput: "INQ-OLD-001",
+      });
+      applySubmitPort.submitApplication.resolves({ laaReference: "123456" });
+
+      await useCase.execute(state, lockKey);
+
+      const { client } = applySubmitPort.submitApplication.getCall(0).args[0];
+      assert.equal(client.previousApplicationAnswer, answer);
+      assert.equal(client.prevApplicationReference, null);
+    });
+  }
+
+  for (const reference of [null, undefined, "", "   "]) {
+    it(`sends YES without a reference when the reference is ${JSON.stringify(reference)}`, async () => {
+      const state = createValidState({ prevLaaReferenceInput: reference });
+      applySubmitPort.submitApplication.resolves({ laaReference: "123456" });
+
+      await useCase.execute(state, lockKey);
+
+      const { client } = applySubmitPort.submitApplication.getCall(0).args[0];
+      assert.equal(client.previousApplicationAnswer, "YES");
+      assert.equal(client.prevApplicationReference, null);
+    });
+  }
+
+  it("throws and does not call the adapter when the previous application answer is missing", async () => {
+    const state = createValidState({
+      clientPreviousApplicationAnswer: undefined,
+    });
+
+    await assert.rejects(useCase.execute(state, lockKey));
+    assert.equal(applySubmitPort.submitApplication.called, false);
   });
 
   it("throws and does not call the adapter when required state is missing", async () => {
@@ -175,6 +215,8 @@ function createValidState(
     clientDobMonth: "02",
     clientDobYear: "1990",
     clientNino: "AB123456C",
+    clientPreviousApplicationAnswer: "YES",
+    prevLaaReferenceInput: "INQ-ABC-DEF",
     clientHasNoFixedAbode: false,
     clientHomeAddress: {
       addressLine1: "1 Test Street",

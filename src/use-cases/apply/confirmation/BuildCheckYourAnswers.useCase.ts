@@ -6,6 +6,7 @@ import type {
   Proceeding,
 } from "#src/infrastructure/express/session/index.types.js";
 import type { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
+import type { PreviousApplicationAnswer } from "#src/utils/previousApplicationAnswer.js";
 
 export interface BuildCheckYourAnswersOutput {
   providerDetails: {
@@ -20,6 +21,7 @@ export interface BuildCheckYourAnswersOutput {
     clientDobMonth?: string;
     clientDobYear?: string;
     clientNino?: string | null;
+    previousApplicationAnswer?: PreviousApplicationAnswer;
     prevLaaReferenceInput?: string | null;
     clientHasNoFixedAbode?: boolean;
     clientHomeAddress?: Address | null;
@@ -60,6 +62,7 @@ export class BuildCheckYourAnswersUseCase {
         clientDobMonth: state.clientDobMonth,
         clientDobYear: state.clientDobYear,
         clientNino: state.clientNino,
+        previousApplicationAnswer: state.clientPreviousApplicationAnswer,
         prevLaaReferenceInput: state.prevLaaReferenceInput,
         clientHasNoFixedAbode: state.clientHasNoFixedAbode,
         clientHomeAddress: state.clientHomeAddress,

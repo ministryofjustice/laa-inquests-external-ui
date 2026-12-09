@@ -154,6 +154,23 @@
                   ]
                 }
               } if client.clientNino),
+              {
+                key: {
+                  text: t("pages.apply.checkYourAnswers.rows.previousApplication")
+                },
+                value: {
+                  text: client.previousApplicationAnswer
+                },
+                actions: {
+                  items: [
+                    {
+                      href: "/apply/client-details/has-prev-application?from=check-your-answers",
+                      text: t("common.change"),
+                      visuallyHiddenText: t("pages.apply.checkYourAnswers.changeHidden.previousApplication")
+                    }
+                  ]
+                }
+              },
               ({
                 key: {
                   text: t("pages.apply.checkYourAnswers.rows.previousLaaReference")

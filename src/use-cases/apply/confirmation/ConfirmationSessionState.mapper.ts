@@ -5,6 +5,7 @@ import {
   getStringValue,
 } from "#src/utils/sessionValue.js";
 import type { SessionData } from "express-session";
+import { getPreviousApplicationAnswer } from "#src/utils/previousApplicationAnswer.js";
 
 export class ConfirmationSessionStateMapper {
   map(session: Partial<SessionData>): ConfirmationSessionState {
@@ -47,6 +48,9 @@ export class ConfirmationSessionStateMapper {
         session.clientCorrespondenceRecipient,
       ),
       clientHasNoFixedAbode: session.clientHasNoFixedAbode === true,
+      clientPreviousApplicationAnswer: getPreviousApplicationAnswer(
+        session.clientPreviousApplicationAnswer,
+      ),
       prevLaaReferenceInput: getNullableStringValue(
         session.prevLaaReferenceInput,
       ),
