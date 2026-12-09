@@ -555,7 +555,7 @@ describe("AuthAdaptor", () => {
         });
       });
 
-      it("logs a user_logout termination with the hash of the destroyed session", async () => {
+      it("logs a user_logout termination identified by the hash of the session id from before sign out", async () => {
         await adaptor.logout(req, res);
 
         assert.deepEqual(auditEvents(logAuditStub), [
@@ -569,7 +569,7 @@ describe("AuthAdaptor", () => {
         assert.equal(res.redirect.callCount, 1);
       });
 
-      it("rejects with the error, still clears the cookie and does not log a termination when destroying the session fails", async () => {
+      it("when the session cannot be destroyed, clears the cookie but passes the error on instead of logging a termination or redirecting", async () => {
         const destroyError = new Error("store failure");
         sessionHelper.destroySession.rejects(destroyError);
 
@@ -580,7 +580,7 @@ describe("AuthAdaptor", () => {
         assert.equal(res.redirect.callCount, 0);
       });
 
-      it("does not log a termination when no user was signed in", async () => {
+      it("still signs out, without logging a termination, when no user was signed in", async () => {
         req.session.userId = undefined;
 
         await adaptor.logout(req, res);
@@ -590,7 +590,7 @@ describe("AuthAdaptor", () => {
       });
     });
 
-    it("destroys the session, deletes unsubmitted evidence files and redirects to the post logout URI", async () => {
+    it("destroys the session through the session helper, clears the session cookie and redirects to the Microsoft sign out page", async () => {
       sessionHelper.destroySession.resolves();
 
       await adaptor.logout(req, res);
