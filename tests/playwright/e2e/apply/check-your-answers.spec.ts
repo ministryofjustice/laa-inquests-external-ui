@@ -1,6 +1,13 @@
+import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/index.js";
 import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
-import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
+import { validateBackButton } from "../../utils/govuk-validators.js";
+import {
+  copy,
+  copyGroup,
+  escapeRegExp,
+  pageTitle,
+} from "#tests/playwright/utils/copy.js";
 
 const VALIDATE_APPLICATION_ERROR = copyGroup(
   "forms.validateApplication.errors",
@@ -531,5 +538,207 @@ test.describe("Apply - check your answers", () => {
     ).toHaveAttribute("href", "#coroners-letter-change-link");
 
     await checkAccessibility();
+  });
+
+  test.describe("previous application", () => {
+    const PREV_APPLICATION_URL = "/apply/client-details/has-prev-application";
+    const PREV_APPLICATION_CHANGE_HREF = `${PREV_APPLICATION_URL}?from=check-your-answers`;
+    const PAGE_COPY = "pages.apply.clientDetails.previousApplication";
+    const ANSWER_KEY = row("previousApplication");
+    const REFERENCE_KEY = row("previousLaaReference");
+    const REFERENCE_LABEL = copy(`${PAGE_COPY}.referenceLabel`);
+    const CHECK_YOUR_ANSWERS_URL = /\/apply\/check-your-answers$/;
+
+    type Answer = "YES" | "NO" | "DONT_KNOW";
+    const CYA_VALUE: Record<Answer, string> = {
+      YES: copy("common.yes"),
+      NO: copy("common.no"),
+      DONT_KNOW: copy("common.dontKnow"),
+    };
+
+    const answerRadio = (page: Page, answer: Answer): Locator => {
+      if (answer === "YES") {
+        // The accessible name of Yes also includes the reveal hint
+        return page.getByRole("radio", {
+          name: new RegExp(`^${escapeRegExp(copy("common.yes"))}`),
+        });
+      }
+      return page.getByRole("radio", {
+        name:
+          answer === "NO" ? copy("common.no") : copy(`${PAGE_COPY}.dontKnow`),
+        exact: true,
+      });
+    };
+
+    const selectAnswer = async (
+      page: Page,
+      answer: Answer,
+      reference?: string,
+    ): Promise<void> => {
+      await answerRadio(page, answer).check();
+      if (answer === "YES" && reference !== undefined) {
+        await page.getByLabel(REFERENCE_LABEL).fill(reference);
+      }
+      await page.getByRole("button", { name: copy("common.continue") }).click();
+    };
+
+    const answerPreviousApplication = async (
+      page: Page,
+      answer: Answer,
+      reference?: string,
+    ): Promise<void> => {
+      await page.goto(PREV_APPLICATION_URL);
+      await selectAnswer(page, answer, reference);
+    };
+
+    const goToCheckYourAnswers = async (
+      page: Page,
+      authorizeStep: (pageUrl: string) => Promise<void>,
+    ): Promise<Locator> => {
+      await authorizeStep("/apply/check-your-answers");
+      await page.goto("/apply/check-your-answers");
+      return page.getByTestId("client-details-summary-list");
+    };
+
+    const summaryRow = (summaryList: Locator, key: string): Locator =>
+      summaryList.locator(".govuk-summary-list__row").filter({
+        has: summaryList.page().getByText(key, { exact: true }),
+      });
+
+    const rowValue = (summaryList: Locator, key: string): Locator =>
+      summaryRow(summaryList, key).locator(".govuk-summary-list__value");
+
+    const changeAnswerLink = (summaryList: Locator): Locator =>
+      summaryList.getByRole("link", {
+        name: changeLink("previousApplication"),
+      });
+
+    test("shows the answer, reference and Change links when yes is selected with a reference", async ({
+      page,
+      authorizeStep,
+    }) => {
+      await answerPreviousApplication(page, "YES", "INQ-ABC-DEF");
+
+      const clientDetails = await goToCheckYourAnswers(page, authorizeStep);
+
+      await expect(rowValue(clientDetails, ANSWER_KEY)).toHaveText(
+        CYA_VALUE.YES,
+      );
+      await expect(rowValue(clientDetails, REFERENCE_KEY)).toHaveText(
+        "INQ-ABC-DEF",
+      );
+      await expect(changeAnswerLink(clientDetails)).toHaveAttribute(
+        "href",
+        PREV_APPLICATION_CHANGE_HREF,
+      );
+      await expect(
+        clientDetails.getByRole("link", {
+          name: changeLink("previousLaaReference"),
+        }),
+      ).toHaveAttribute("href", PREV_APPLICATION_CHANGE_HREF);
+    });
+
+    test("shows the answer and Change link but no reference row when yes is selected without a reference", async ({
+      page,
+      authorizeStep,
+    }) => {
+      await answerPreviousApplication(page, "YES", "  ");
+
+      const clientDetails = await goToCheckYourAnswers(page, authorizeStep);
+
+      await expect(rowValue(clientDetails, ANSWER_KEY)).toHaveText(
+        CYA_VALUE.YES,
+      );
+      await expect(summaryRow(clientDetails, REFERENCE_KEY)).toHaveCount(0);
+      await expect(changeAnswerLink(clientDetails)).toHaveAttribute(
+        "href",
+        PREV_APPLICATION_CHANGE_HREF,
+      );
+    });
+
+    for (const answer of ["NO", "DONT_KNOW"] as const) {
+      test(`shows the answer and Change link but no reference row when ${answer} is selected`, async ({
+        page,
+        authorizeStep,
+      }) => {
+        await answerPreviousApplication(page, answer);
+
+        const clientDetails = await goToCheckYourAnswers(page, authorizeStep);
+
+        await expect(rowValue(clientDetails, ANSWER_KEY)).toHaveText(
+          CYA_VALUE[answer],
+        );
+        await expect(summaryRow(clientDetails, REFERENCE_KEY)).toHaveCount(0);
+        await expect(changeAnswerLink(clientDetails)).toHaveAttribute(
+          "href",
+          PREV_APPLICATION_CHANGE_HREF,
+        );
+      });
+
+      test(`pre-selects only the ${answer} radio when changing the answer`, async ({
+        page,
+        authorizeStep,
+      }) => {
+        await answerPreviousApplication(page, answer);
+        const clientDetails = await goToCheckYourAnswers(page, authorizeStep);
+
+        await changeAnswerLink(clientDetails).click();
+
+        const others = (["YES", "NO", "DONT_KNOW"] as const).filter(
+          (value) => value !== answer,
+        );
+        await expect(answerRadio(page, answer)).toBeChecked();
+        for (const other of others) {
+          await expect(answerRadio(page, other)).not.toBeChecked();
+        }
+      });
+    }
+
+    test("returns to check your answers with the new answer and reference after changing no to yes", async ({
+      page,
+      authorizeStep,
+    }) => {
+      await answerPreviousApplication(page, "NO");
+      const clientDetails = await goToCheckYourAnswers(page, authorizeStep);
+
+      await changeAnswerLink(clientDetails).click();
+      await expect(page).toHaveURL(new RegExp(`${PREV_APPLICATION_URL}\\?`));
+      await validateBackButton(page, "/apply/check-your-answers");
+
+      await selectAnswer(page, "YES", "INQ-NEW-001");
+
+      await expect(page).toHaveURL(CHECK_YOUR_ANSWERS_URL);
+      const updatedDetails = page.getByTestId("client-details-summary-list");
+      await expect(rowValue(updatedDetails, ANSWER_KEY)).toHaveText(
+        CYA_VALUE.YES,
+      );
+      await expect(rowValue(updatedDetails, REFERENCE_KEY)).toHaveText(
+        "INQ-NEW-001",
+      );
+    });
+
+    for (const answer of ["NO", "DONT_KNOW"] as const) {
+      test(`returns to check your answers and clears the reference after changing yes to ${answer}`, async ({
+        page,
+        authorizeStep,
+      }) => {
+        await answerPreviousApplication(page, "YES", "INQ-OLD-001");
+        const clientDetails = await goToCheckYourAnswers(page, authorizeStep);
+
+        await changeAnswerLink(clientDetails).click();
+        await selectAnswer(page, answer);
+
+        await expect(page).toHaveURL(CHECK_YOUR_ANSWERS_URL);
+        const updatedDetails = page.getByTestId("client-details-summary-list");
+        await expect(rowValue(updatedDetails, ANSWER_KEY)).toHaveText(
+          CYA_VALUE[answer],
+        );
+        await expect(summaryRow(updatedDetails, REFERENCE_KEY)).toHaveCount(0);
+
+        await changeAnswerLink(updatedDetails).click();
+        await answerRadio(page, "YES").check();
+        await expect(page.getByLabel(REFERENCE_LABEL)).toHaveValue("");
+      });
+    }
   });
 });

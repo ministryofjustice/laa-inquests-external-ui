@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   CORRESPONDENCE_ADDRESS_SOURCE,
   CORRESPONDENCE_RECIPIENT_TYPE,
+  PREVIOUS_APPLICATION_VALUE,
 } from "#src/infrastructure/locales/constants.js";
 
 export const SubmitApplicationRequestSchema = z.object({
@@ -12,6 +13,12 @@ export const SubmitApplicationRequestSchema = z.object({
     dateOfBirth: z.string(),
     hasNoFixedAbode: z.boolean(),
     nationalInsuranceNumber: z.string().optional().nullable(),
+    previousApplicationAnswer: z.enum([
+      PREVIOUS_APPLICATION_VALUE.YES,
+      PREVIOUS_APPLICATION_VALUE.NO,
+      PREVIOUS_APPLICATION_VALUE.DONT_KNOW,
+    ]),
+    prevApplicationReference: z.string().optional().nullable(),
     correspondenceAddressSource: z.enum([
       CORRESPONDENCE_ADDRESS_SOURCE.USE_CLIENT_HOME_ADDRESS,
       CORRESPONDENCE_ADDRESS_SOURCE.USE_SPECIFIED_ADDRESS,

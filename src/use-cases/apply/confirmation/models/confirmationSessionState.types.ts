@@ -5,6 +5,7 @@ import type {
   PublicAuthority,
 } from "#src/infrastructure/express/session/index.types.js";
 import type { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
+import type { PreviousApplicationAnswer } from "#src/utils/previousApplicationAnswer.js";
 
 export interface ConfirmationSessionState {
   officeId?: string;
@@ -32,6 +33,7 @@ export interface ConfirmationSessionState {
   deceasedClientRelationship?: string;
   deceasedCoronerReference?: string;
   deceasedFurtherInformation?: string;
+  clientPreviousApplicationAnswer?: PreviousApplicationAnswer;
   prevLaaReferenceInput?: string | null;
   selectedProceeding?: Proceeding;
   selectedPublicAuthorities?: PublicAuthority[];

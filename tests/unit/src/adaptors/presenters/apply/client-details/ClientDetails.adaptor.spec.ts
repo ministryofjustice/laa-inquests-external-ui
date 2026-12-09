@@ -540,7 +540,7 @@ describe("Client details adaptor", () => {
 
     const responseStub = stubInterface<Response>();
     const requestStub = stubInterface<Request>();
-    requestStub.session.clientHasPrevApplication = "true";
+    requestStub.session.clientPreviousApplicationAnswer = "YES";
     requestStub.session.prevLaaReferenceInput = "L-123-456";
 
     clientDetailsAdaptor.renderHasPrevApplicationForm(
@@ -557,7 +557,7 @@ describe("Client details adaptor", () => {
       };
     };
     assert.deepEqual(renderModel.client, {
-      hasPrevApplication: "true",
+      hasPrevApplication: "YES",
       prevLaaReference: "L-123-456",
     });
   });
@@ -611,15 +611,17 @@ describe("Client details adaptor", () => {
     assert.equal(redirectArgs[0], "/apply/proceeding");
   });
 
-  it("process has prev application form sets boolean value to false in session when previous application does not exist", () => {
+  it("process has prev application form stores NO and clears a previously saved reference", () => {
     const formValidator = new ClientDetailsValidator();
     const clientDetailsAdaptor = new ClientDetailsAdaptor(formValidator);
     const responseStub = stubInterface<Response>();
     const requestStub = stubInterface<Request>();
+    requestStub.session.clientPreviousApplicationAnswer = "YES";
+    requestStub.session.prevLaaReferenceInput = "INQ-OLD-001";
 
     requestStub.body = {
-      "has-prev-application": "false",
-      "prev-laa-reference-input": "",
+      "has-prev-application": "NO",
+      "prev-laa-reference-input": "INQ-OLD-001",
     };
 
     clientDetailsAdaptor.processHasPrevApplicationForm(
@@ -627,8 +629,34 @@ describe("Client details adaptor", () => {
       responseStub,
     );
 
-    assert.equal(requestStub.session.clientHasPrevApplication, "false");
+    assert.equal(requestStub.session.clientPreviousApplicationAnswer, "NO");
     assert.equal(requestStub.session.prevLaaReferenceInput, null);
+  });
+
+  it("process has prev application form stores DONT_KNOW and clears a previously saved reference", () => {
+    const formValidator = new ClientDetailsValidator();
+    const clientDetailsAdaptor = new ClientDetailsAdaptor(formValidator);
+    const responseStub = stubInterface<Response>();
+    const requestStub = stubInterface<Request>();
+    requestStub.session.clientPreviousApplicationAnswer = "YES";
+    requestStub.session.prevLaaReferenceInput = "INQ-OLD-001";
+
+    requestStub.body = {
+      "has-prev-application": "DONT_KNOW",
+      "prev-laa-reference-input": "INQ-OLD-001",
+    };
+
+    clientDetailsAdaptor.processHasPrevApplicationForm(
+      requestStub,
+      responseStub,
+    );
+
+    assert.equal(
+      requestStub.session.clientPreviousApplicationAnswer,
+      "DONT_KNOW",
+    );
+    assert.equal(requestStub.session.prevLaaReferenceInput, null);
+    assert.equal(responseStub.redirect.callCount, 1);
   });
 
   it("process has prev application form redirects to home address when yes is selected and the optional reference is empty", () => {
@@ -638,7 +666,7 @@ describe("Client details adaptor", () => {
     const requestStub = stubInterface<Request>();
 
     requestStub.body = {
-      "has-prev-application": "true",
+      "has-prev-application": "YES",
       "prev-laa-reference-input": "",
     };
 
@@ -653,17 +681,19 @@ describe("Client details adaptor", () => {
       responseStub.redirect.getCall(0).args[0],
       "/apply/client-details/home-address",
     );
+    assert.equal(requestStub.session.clientPreviousApplicationAnswer, "YES");
+    assert.equal(requestStub.session.prevLaaReferenceInput, null);
   });
 
-  it("process has prev application form sets boolean value and reference in session when previous application does exist", () => {
+  it("process has prev application form stores the trimmed reference in session when yes is selected", () => {
     const formValidator = new ClientDetailsValidator();
     const clientDetailsAdaptor = new ClientDetailsAdaptor(formValidator);
     const responseStub = stubInterface<Response>();
     const requestStub = stubInterface<Request>();
 
     requestStub.body = {
-      "has-prev-application": "true",
-      "prev-laa-reference-input": "123456789",
+      "has-prev-application": "YES",
+      "prev-laa-reference-input": "  123456789 ",
     };
 
     clientDetailsAdaptor.processHasPrevApplicationForm(
@@ -671,7 +701,66 @@ describe("Client details adaptor", () => {
       responseStub,
     );
 
-    assert.equal(requestStub.session.clientHasPrevApplication, "true");
+    assert.equal(requestStub.session.clientPreviousApplicationAnswer, "YES");
     assert.equal(requestStub.session.prevLaaReferenceInput, "123456789");
+  });
+
+  it("process has prev application form leaves the session untouched and re-renders the submitted values when the reference is invalid", () => {
+    const formValidator = new ClientDetailsValidator();
+    const clientDetailsAdaptor = new ClientDetailsAdaptor(formValidator);
+    const responseStub = stubInterface<Response>();
+    const requestStub = stubInterface<Request>();
+    requestStub.session.clientPreviousApplicationAnswer = "NO";
+    requestStub.session.prevLaaReferenceInput = null;
+
+    requestStub.body = {
+      "has-prev-application": "YES",
+      "prev-laa-reference-input": "=cmd",
+    };
+
+    clientDetailsAdaptor.processHasPrevApplicationForm(
+      requestStub,
+      responseStub,
+    );
+
+    assert.equal(responseStub.redirect.callCount, 0);
+    assert.equal(requestStub.session.clientPreviousApplicationAnswer, "NO");
+    assert.equal(requestStub.session.prevLaaReferenceInput, null);
+    const renderArgs = responseStub.render.getCall(0).args;
+    assert.equal(renderArgs[0], "apply/client-details/has-prev-application");
+    const renderModel = renderArgs[1] as unknown as {
+      client: { hasPrevApplication: string; prevLaaReference: string };
+    };
+    assert.deepEqual(renderModel.client, {
+      hasPrevApplication: "YES",
+      prevLaaReference: "=cmd",
+    });
+  });
+
+  it("process has prev application form rejects an unrecognised answer without touching the session", () => {
+    const formValidator = new ClientDetailsValidator();
+    const clientDetailsAdaptor = new ClientDetailsAdaptor(formValidator);
+    const responseStub = stubInterface<Response>();
+    const requestStub = stubInterface<Request>();
+    requestStub.session.clientPreviousApplicationAnswer = "NO";
+
+    requestStub.body = {
+      "has-prev-application": "MAYBE",
+      "prev-laa-reference-input": "",
+    };
+
+    clientDetailsAdaptor.processHasPrevApplicationForm(
+      requestStub,
+      responseStub,
+    );
+
+    assert.equal(responseStub.redirect.callCount, 0);
+    assert.equal(requestStub.session.clientPreviousApplicationAnswer, "NO");
+    const renderModel = responseStub.render.getCall(0).args[1] as unknown as {
+      errorSummaries: Record<string, unknown>;
+      client: { hasPrevApplication: string };
+    };
+    assert.ok(renderModel.errorSummaries.noRadioSelected);
+    assert.equal(renderModel.client.hasPrevApplication, "");
   });
 });

@@ -47,7 +47,7 @@
           errorMessage: errorSummaries.noRadioSelected,
           items: [
             {
-              value: "true",
+              value: "YES",
               html: (t("common.yes") | escape) ~ '<span class="govuk-visually-hidden">. ' ~ (t("pages.apply.clientDetails.previousApplication.yesRevealHint") | escape) ~ '</span>',
               conditional: {
                 html:  govukInput({
@@ -66,11 +66,11 @@
               }
             },
             {
-              value: "false",
+              value: "NO",
               text: t("common.no")
             },
             {
-              value: "false",
+              value: "DONT_KNOW",
               text: t("pages.apply.clientDetails.previousApplication.dontKnow")
             }
           ]

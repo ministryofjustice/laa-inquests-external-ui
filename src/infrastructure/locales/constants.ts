@@ -178,6 +178,12 @@ export const RECOVERY_COST_VALUE = {
   DONT_KNOW: "DONT_KNOW",
 } as const;
 
+export const PREVIOUS_APPLICATION_VALUE = {
+  YES: "YES",
+  NO: "NO",
+  DONT_KNOW: "DONT_KNOW",
+} as const;
+
 export const FUNDING_POST_INQUEST_VALUE = {
   YES: "YES",
   NO: "NO",
