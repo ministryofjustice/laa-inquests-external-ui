@@ -16,6 +16,7 @@ import {
 import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import {
   AUTH_FAILURE_REASONS,
+  MICROSOFT_POST_LOGOUT_REDIRECT_URI,
   SESSION_ABSOLUTE_TIMEOUT_MS,
   SESSION_EXPIRY_BUFFER_MS,
   SESSION_IDLE_TIMEOUT_MS,
@@ -539,7 +540,7 @@ describe("AuthAdaptor", () => {
   });
 
   describe("logout", () => {
-    const POST_LOGOUT_REDIRECT = `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${POST_LOGOUT_URI}`;
+    const POST_LOGOUT_REDIRECT = `${MICROSOFT_POST_LOGOUT_REDIRECT_URI}${POST_LOGOUT_URI}`;
 
     describe("audit logging", () => {
       let logAuditStub: AuditLogStub;

@@ -14,6 +14,7 @@ import { hashSessionId } from "#src/infrastructure/express/session/sessionHash.j
 import {
   AUTH_FAILURE_REASONS,
   HTTP_BAD_REQUEST,
+  MICROSOFT_POST_LOGOUT_REDIRECT_URI,
   SESSION_TERMINATION_REASONS,
 } from "#src/infrastructure/locales/constants.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
@@ -125,7 +126,7 @@ export class AuthAdaptor {
     }
 
     res.redirect(
-      `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${this.redirectSettings.postLogoutUri}`,
+      `${MICROSOFT_POST_LOGOUT_REDIRECT_URI}${this.redirectSettings.postLogoutUri}`,
     );
   }
 
