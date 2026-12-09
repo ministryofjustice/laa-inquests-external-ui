@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
-import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import type { WhatDoYouWantToDoFormData } from "../apply/models/form.types.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export class HomeAdaptor {
-  readonly #sessionFileCleaner: SessionFileCleaner;
+  readonly #sessionHelper: SessionHelper;
 
-  constructor(sessionFileCleaner: SessionFileCleaner) {
-    this.#sessionFileCleaner = sessionFileCleaner;
+  constructor(sessionHelper: SessionHelper) {
+    this.#sessionHelper = sessionHelper;
   }
 
   async renderHome(req: Request, res: Response): Promise<void> {
@@ -16,7 +16,7 @@ export class HomeAdaptor {
       locals: { csrfToken },
     } = res;
 
-    await this.#sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles(req);
+    await this.#sessionHelper.clearFormData(req);
     res.render("main/index", { csrfToken });
   }
 

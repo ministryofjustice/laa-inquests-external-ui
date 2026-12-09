@@ -3,17 +3,17 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
-import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
-  sessionFileCleaner: SessionFileCleaner = stubInterface<SessionFileCleaner>(),
+  sessionHelper: SessionHelper = stubInterface<SessionHelper>(),
 ) {
   const validateClaimDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ClaimDeclarationAdaptor(
     validateClaimDeclarationUseCase,
-    sessionFileCleaner,
+    sessionHelper,
   );
 }
 
@@ -38,24 +38,16 @@ describe("ClaimDeclaration adaptor", () => {
     });
 
     it("clears the form data and deletes unsubmitted evidence files before rendering", async () => {
-      const sessionFileCleaner = stubInterface<SessionFileCleaner>();
-      const adaptor = buildAdaptor(sessionFileCleaner);
+      const sessionHelper = stubInterface<SessionHelper>();
+      const adaptor = buildAdaptor(sessionHelper);
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
       const requestStub = stubInterface<Request>();
 
       await adaptor.renderForm(requestStub, responseStub);
 
-      assert.ok(
-        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
-          requestStub,
-        ),
-      );
-      assert.ok(
-        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
-          responseStub.render,
-        ),
-      );
+      assert.ok(sessionHelper.clearFormData.calledOnceWith(requestStub));
+      assert.ok(sessionHelper.clearFormData.calledBefore(responseStub.render));
     });
   });
 

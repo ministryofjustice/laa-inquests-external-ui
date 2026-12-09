@@ -3,7 +3,7 @@ import { expect, type APIRequestContext } from "@playwright/test";
 
 export const DELETED_FILES_INSPECTION_PORT = 3001;
 
-// For testing SessionFileCleaner e2e
+// For testing SessionHelper e2e
 const TRACKED_UPLOAD_FILE_NAME_PATTERN =
   /^tracked-(?<fileId>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\./v;
 

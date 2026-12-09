@@ -6,16 +6,16 @@ import { copy } from "#tests/unit/helpers/copy.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { SubmitClaimUseCase } from "#src/use-cases/claim/SubmitClaim.useCase.js";
-import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 describe("ConfirmAndSubmit adaptor", () => {
   let claimSubmitPort: StubbedInstance<ClaimSubmitPort>;
   let submitClaimUseCase: StubbedInstance<SubmitClaimUseCase>;
   let formatter: Formatter;
-  let sessionFileCleaner: StubbedInstance<SessionFileCleaner>;
+  let sessionHelper: StubbedInstance<SessionHelper>;
 
   beforeEach(() => {
-    sessionFileCleaner = stubInterface<SessionFileCleaner>();
+    sessionHelper = stubInterface<SessionHelper>();
     claimSubmitPort = stubInterface<ClaimSubmitPort>();
     submitClaimUseCase = stubInterface<SubmitClaimUseCase>();
     formatter = new Formatter();
@@ -25,7 +25,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -46,7 +46,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -89,7 +89,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -114,7 +114,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -141,7 +141,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -173,7 +173,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -199,7 +199,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -227,7 +227,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -256,7 +256,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -282,7 +282,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -307,7 +307,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -346,7 +346,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -366,7 +366,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -395,7 +395,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -430,7 +430,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -459,7 +459,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -503,7 +503,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -536,7 +536,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -560,7 +560,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -591,7 +591,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -651,7 +651,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -721,7 +721,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -755,7 +755,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -793,7 +793,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -835,7 +835,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -875,7 +875,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -905,7 +905,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -934,7 +934,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -975,7 +975,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -1009,7 +1009,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -1020,7 +1020,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       await adaptor.processForm(requestStub, stubInterface<Response>());
 
       assert.ok(
-        sessionFileCleaner.keepSubmittedClaimFiles.calledOnceWith(requestStub),
+        sessionHelper.keepSubmittedClaimFiles.calledOnceWith(requestStub),
       );
     });
 
@@ -1032,7 +1032,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -1044,7 +1044,7 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       await adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(sessionFileCleaner.keepSubmittedClaimFiles.callCount, 0);
+      assert.equal(sessionHelper.keepSubmittedClaimFiles.callCount, 0);
     });
 
     it("re-renders the check-your-answers page with error summaries when the use case returns VALIDATION_FAILED", async () => {
@@ -1059,7 +1059,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -1090,7 +1090,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -1118,7 +1118,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
         {
           submitClaim: submitClaimUseCase,
         },
@@ -1147,7 +1147,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -1173,7 +1173,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -1196,7 +1196,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -1219,7 +1219,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -1239,7 +1239,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -1278,7 +1278,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();
@@ -1307,7 +1307,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
-        sessionFileCleaner,
+        sessionHelper,
       );
 
       const responseStub = stubInterface<Response>();

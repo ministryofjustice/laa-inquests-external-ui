@@ -297,6 +297,21 @@ export const SESSION_IDLE_TIMEOUT_MS = 1_200_000;
 // 12 hours from login.
 export const SESSION_ABSOLUTE_TIMEOUT_MS = 43_200_000;
 
+// Session keys that survive clearing form data: the cookie, the signed in user, CSRF and lifetime.
+export const SESSION_KEYS_KEPT_WHEN_CLEARING_FORM_DATA: readonly string[] = [
+  "cookie",
+  "user",
+  "userId",
+  "firmId",
+  "firmName",
+  "userOfficeAccounts",
+  "providerEmail",
+  "accessToken",
+  "roles",
+  "csrfToken",
+  "lifetime",
+];
+
 export const SESSION_TERMINATION_REASONS = {
   USER_LOGOUT: "user_logout",
   IDLE_TIMEOUT: "idle_timeout",

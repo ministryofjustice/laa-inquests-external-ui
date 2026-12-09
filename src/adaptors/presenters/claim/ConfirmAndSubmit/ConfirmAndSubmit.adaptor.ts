@@ -20,7 +20,7 @@ import {
 } from "#src/use-cases/claim/SubmitClaim.useCase.js";
 import { logger as appLogger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
-import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import { formatDateISOYYYYMMDD } from "#src/utils/dateFormatter.js";
 
@@ -31,16 +31,16 @@ interface ConfirmAndSubmitUseCases {
 export class ConfirmAndSubmitAdaptor {
   formatter: Formatter;
   submitClaimUseCase: SubmitClaimUseCase;
-  readonly #sessionFileCleaner: SessionFileCleaner;
+  readonly #sessionHelper: SessionHelper;
 
   constructor(
     formatter: Formatter,
     claimSubmitPort: ClaimSubmitPort,
-    sessionFileCleaner: SessionFileCleaner,
+    sessionHelper: SessionHelper,
     useCases?: Partial<ConfirmAndSubmitUseCases>,
   ) {
     this.formatter = formatter;
-    this.#sessionFileCleaner = sessionFileCleaner;
+    this.#sessionHelper = sessionHelper;
     this.submitClaimUseCase =
       useCases?.submitClaim ?? new SubmitClaimUseCase(claimSubmitPort);
   }
@@ -108,7 +108,7 @@ export class ConfirmAndSubmitAdaptor {
     });
     session.claimReferenceNumber = data?.claimReference ?? "";
     session.claimRejectionReasons = data?.rejectionReasons;
-    this.#sessionFileCleaner.keepSubmittedClaimFiles(req);
+    this.#sessionHelper.keepSubmittedClaimFiles(req);
     const hasRejectionReasons =
       (data?.rejectionReasons?.length ?? EMPTY_ARR_LENGTH) > EMPTY_ARR_LENGTH;
 

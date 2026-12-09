@@ -7,7 +7,8 @@ import {
   SUBMISSION_WAIT_TIMEOUT_MS,
 } from "#src/infrastructure/locales/constants.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
+import { reloadSession } from "#src/infrastructure/express/session/sessionConcurrency.js";
 import type {
   ClientDeclarationFormData,
   UploadCoronersLetterError,
@@ -184,7 +185,10 @@ export class ConfirmationAdaptor {
         laa_reference: laaReference,
       },
     });
-    this.sessionHelper.clearFormData(req);
+    const { coronersLetterId } = sessionState;
+    await this.sessionHelper.clearFormData(req, {
+      keepFileIds: coronersLetterId === undefined ? [] : [coronersLetterId],
+    });
     session.applicationReferenceNumber = laaReference;
     completeStepAndRedirect(
       req,
@@ -214,23 +218,24 @@ export class ConfirmationAdaptor {
     );
   }
 
-  renderConfirmSuccess(req: Request, res: Response): void {
+  async renderConfirmSuccess(req: Request, res: Response): Promise<void> {
     const {
       locals: { csrfToken },
     } = res;
+    const { session } = req;
 
     const applicationReferenceNumber =
-      typeof req.session.applicationReferenceNumber === "string"
-        ? req.session.applicationReferenceNumber
+      typeof session.applicationReferenceNumber === "string"
+        ? session.applicationReferenceNumber
         : "";
 
     res.render("apply/confirm-success", {
       csrfToken,
       applicationReferenceNumber,
     });
-    this.sessionHelper.clearFormData(req);
+    await this.sessionHelper.clearFormData(req);
     if (applicationReferenceNumber !== "") {
-      req.session.applicationReferenceNumber = applicationReferenceNumber;
+      session.applicationReferenceNumber = applicationReferenceNumber;
     }
   }
 
@@ -244,7 +249,7 @@ export class ConfirmationAdaptor {
       // eslint-disable-next-line no-await-in-loop -- Each check must see the previous session save.
       await timersPromises.setTimeout(SUBMISSION_WAIT_POLL_INTERVAL_MS);
       // eslint-disable-next-line no-await-in-loop -- Each check must see the previous session save.
-      await this.sessionHelper.reloadSession(req);
+      await reloadSession(req);
       if (typeof req.session.applicationReferenceNumber === "string") {
         return true;
       }

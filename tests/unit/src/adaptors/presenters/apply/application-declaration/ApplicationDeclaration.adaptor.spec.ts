@@ -3,39 +3,33 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/ApplicationDeclaration/ApplicationDeclaration.adaptor.js";
-import type { SessionFileCleaner } from "#src/adaptors/presenters/utils/SessionFileCleaner.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
-  sessionFileCleaner: SessionFileCleaner = stubInterface<SessionFileCleaner>(),
+  sessionHelper: SessionHelper = stubInterface<SessionHelper>(),
 ) {
   const validateApplicationDeclarationUseCase =
     new ValidateBeforeYouStartDeclarationUseCase();
   return new ApplicationDeclarationAdaptor(
     validateApplicationDeclarationUseCase,
-    sessionFileCleaner,
+    sessionHelper,
   );
 }
 
 describe("ApplicationDeclaration adaptor", () => {
   describe("startNewApplication", () => {
     it("clears the application data, deletes unsubmitted evidence files and redirects to /apply", async () => {
-      const sessionFileCleaner = stubInterface<SessionFileCleaner>();
-      const adaptor = buildAdaptor(sessionFileCleaner);
+      const sessionHelper = stubInterface<SessionHelper>();
+      const adaptor = buildAdaptor(sessionHelper);
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
       await adaptor.startNewApplication(requestStub, responseStub);
 
+      assert.ok(sessionHelper.clearFormData.calledOnceWith(requestStub));
       assert.ok(
-        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledOnceWith(
-          requestStub,
-        ),
-      );
-      assert.ok(
-        sessionFileCleaner.clearFormDataAndDeleteEvidenceFiles.calledBefore(
-          responseStub.redirect,
-        ),
+        sessionHelper.clearFormData.calledBefore(responseStub.redirect),
       );
       assert.deepEqual(responseStub.redirect.getCall(0).args, ["/apply"]);
     });

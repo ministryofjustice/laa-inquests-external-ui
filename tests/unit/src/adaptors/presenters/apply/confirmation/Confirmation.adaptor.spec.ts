@@ -7,7 +7,7 @@ import { Formatter } from "#src/utils/Formatter.js";
 import type { ApplySubmitPort } from "#src/ports/source/inquests-api/SubmitApplication.port.js";
 import type { SubmissionLockPort } from "#src/ports/source/SubmissionLock.port.js";
 import { SubmitApplicationRequest } from "#src/adaptors/source/inquests-api/apply/SubmitApplication/models/SubmitApplication.types.js";
-import { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
 import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import { v4 as uuidv4 } from "uuid";
@@ -36,6 +36,7 @@ describe("Confirmation adaptor", () => {
     applySubmitPortStub = stubInterface<ApplySubmitPort>();
     confirmationFormatter = new Formatter();
     sessionHelper = stubInterface<SessionHelper>();
+    sessionHelper.clearFormData.resolves();
     submissionLockStub = stubInterface<SubmissionLockPort>();
     submissionLockStub.tryAcquire.resolves(true);
     submissionLockStub.release.resolves();
@@ -361,8 +362,8 @@ describe("Confirmation adaptor", () => {
     assert.deepEqual(renderModel.proceeding, expectedFormattedProceeding);
   });
 
-  it("render confirm success page", () => {
-    confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
+  it("render confirm success page", async () => {
+    await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
     assert.equal(responseStub.render.callCount, 1);
     const renderArgs = responseStub.render.getCall(0).args;
     const renderModel = renderArgs[1] as unknown as Record<string, unknown>;
@@ -374,10 +375,10 @@ describe("Confirmation adaptor", () => {
     assert.equal(renderModel.backButtonUrl, undefined);
   });
 
-  it("render confirm success page with application reference number", () => {
+  it("render confirm success page with application reference number", async () => {
     requestStub.session.applicationReferenceNumber = "L-ABC-123";
 
-    confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
+    await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
     assert.equal(responseStub.render.callCount, 1);
     const renderArgs = responseStub.render.getCall(0).args;
     assert.equal(renderArgs[0], "apply/confirm-success");
@@ -387,19 +388,21 @@ describe("Confirmation adaptor", () => {
     });
   });
 
-  it("clears session data after rendering confirm success page", () => {
+  it("clears session data and deletes any leftover uploads after rendering confirm success page", async () => {
     requestStub.session.applicationReferenceNumber = "L-ABC-123";
-    confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
-    assert.equal(sessionHelper.clearFormData.callCount, 1);
+    await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
+    assert.ok(sessionHelper.clearFormData.calledOnceWithExactly(requestStub));
+    assert.ok(responseStub.render.calledBefore(sessionHelper.clearFormData));
   });
 
-  it("keeps the application reference number after rendering confirm success page", () => {
+  it("keeps the application reference number after rendering confirm success page", async () => {
     requestStub.session.applicationReferenceNumber = "L-ABC-123";
-    sessionHelper.clearFormData.callsFake((req: Request) => {
+    sessionHelper.clearFormData.callsFake(async (req: Request) => {
       req.session.applicationReferenceNumber = undefined;
+      await Promise.resolve();
     });
 
-    confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
+    await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
 
     assert.equal(requestStub.session.applicationReferenceNumber, "L-ABC-123");
   });
@@ -470,9 +473,13 @@ describe("Confirmation adaptor", () => {
 
     describe("when the application is already being submitted", () => {
       let clock: sinon.SinonFakeTimers;
+      let reloadStub: sinon.SinonStub;
 
       beforeEach(() => {
         clock = sinon.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+        reloadStub = sinon.stub();
+        requestStub.session.reload =
+          reloadStub as unknown as typeof requestStub.session.reload;
         requestStub.body["client-declaration-confirmation"] = "true";
         submissionLockStub.tryAcquire.resolves(false);
       });
@@ -491,24 +498,24 @@ describe("Confirmation adaptor", () => {
       };
 
       it("redirects to the success page once the first submission has saved its reference", async () => {
-        sessionHelper.reloadSession.onFirstCall().resolves();
-        sessionHelper.reloadSession.onSecondCall().callsFake(async (req) => {
-          req.session.applicationReferenceNumber = "L-ABC-123";
-          await Promise.resolve();
+        reloadStub.onFirstCall().callsArg(0);
+        reloadStub.onSecondCall().callsFake((callback: () => void) => {
+          requestStub.session.applicationReferenceNumber = "L-ABC-123";
+          callback();
         });
 
         await processForm(SUBMISSION_WAIT_POLL_INTERVAL_MS * 2);
 
         assert.equal(applySubmitPortStub.submitApplication.callCount, 0);
         assert.equal(sessionHelper.clearFormData.callCount, 0);
-        assert.equal(sessionHelper.reloadSession.callCount, 2);
+        assert.equal(reloadStub.callCount, 2);
         assert.deepEqual(responseStub.redirect.getCall(0).args, [
           "/apply/confirmation/success",
         ]);
       });
 
       it("redirects back to the declaration form if the first submission does not finish in time", async () => {
-        sessionHelper.reloadSession.resolves();
+        reloadStub.callsArg(0);
 
         await processForm(
           SUBMISSION_WAIT_TIMEOUT_MS + SUBMISSION_WAIT_POLL_INTERVAL_MS,
@@ -522,7 +529,7 @@ describe("Confirmation adaptor", () => {
 
       it("throws when the session cannot be reloaded", async () => {
         const reloadError = new Error("session not found");
-        sessionHelper.reloadSession.rejects(reloadError);
+        reloadStub.callsArgWith(0, reloadError);
 
         await assert.rejects(
           processForm(SUBMISSION_WAIT_POLL_INTERVAL_MS),
@@ -534,9 +541,9 @@ describe("Confirmation adaptor", () => {
       it("uses the session and application ids as the lock key", async () => {
         (requestStub as { sessionID: string }).sessionID = "session-id";
         requestStub.session.applicationId = "application-id";
-        sessionHelper.reloadSession.callsFake(async (req) => {
-          req.session.applicationReferenceNumber = "L-ABC-123";
-          await Promise.resolve();
+        reloadStub.callsFake((callback: () => void) => {
+          requestStub.session.applicationReferenceNumber = "L-ABC-123";
+          callback();
         });
 
         await processForm(SUBMISSION_WAIT_POLL_INTERVAL_MS);
@@ -1040,7 +1047,11 @@ describe("Confirmation adaptor", () => {
         responseStub,
       );
 
-      assert.equal(sessionHelper.clearFormData.callCount, 1);
+      assert.ok(
+        sessionHelper.clearFormData.calledOnceWithExactly(requestStub, {
+          keepFileIds: [testCoronersLetterId],
+        }),
+      );
       assert.equal(requestStub.session.applicationReferenceNumber, "123");
     });
   });
