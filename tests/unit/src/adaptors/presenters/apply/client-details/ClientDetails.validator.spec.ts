@@ -735,7 +735,7 @@ describe("ClientDetailsValidator", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {
           _csrf: "abcdefg",
-          "has-prev-application": "true",
+          "has-prev-application": "YES",
           "prev-laa-reference-input": "",
         };
         const errorSummaries =
@@ -746,7 +746,7 @@ describe("ClientDetailsValidator", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {
           _csrf: "abcdefg",
-          "has-prev-application": "true",
+          "has-prev-application": "YES",
           "prev-laa-reference-input": "a".repeat(11),
         };
         const errorSummaries =
@@ -757,7 +757,7 @@ describe("ClientDetailsValidator", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {
           _csrf: "abcdefg",
-          "has-prev-application": "true",
+          "has-prev-application": "YES",
           "prev-laa-reference-input": "a".repeat(12),
         };
         const errorSummaries =
@@ -784,7 +784,7 @@ describe("ClientDetailsValidator", () => {
           const errorSummaries = formValidator.validatePrevApplicationReference(
             {
               _csrf: "abcdefg",
-              "has-prev-application": "true",
+              "has-prev-application": "YES",
               "prev-laa-reference-input": value,
             },
           );
@@ -802,21 +802,54 @@ describe("ClientDetailsValidator", () => {
             const errorSummaries =
               formValidator.validatePrevApplicationReference({
                 _csrf: "abcdefg",
-                "has-prev-application": "true",
+                "has-prev-application": "YES",
                 "prev-laa-reference-input": value,
               });
             assert.deepEqual(errorSummaries, {});
           });
         },
       );
-      it("ignores the reference when no is selected", () => {
-        const formValidator = new ClientDetailsValidator();
-        const errorSummaries = formValidator.validatePrevApplicationReference({
-          _csrf: "abcdefg",
-          "has-prev-application": "false",
-          "prev-laa-reference-input": "=cmd",
+      ["NO", "DONT_KNOW"].forEach((answer) => {
+        it(`returns no errors when ${answer} is selected`, () => {
+          const formValidator = new ClientDetailsValidator();
+          const errorSummaries = formValidator.validatePrevApplicationReference(
+            {
+              _csrf: "abcdefg",
+              "has-prev-application": answer,
+              "prev-laa-reference-input": "",
+            },
+          );
+          assert.deepEqual(errorSummaries, {});
         });
-        assert.deepEqual(errorSummaries, {});
+
+        it(`ignores the reference when ${answer} is selected`, () => {
+          const formValidator = new ClientDetailsValidator();
+          const errorSummaries = formValidator.validatePrevApplicationReference(
+            {
+              _csrf: "abcdefg",
+              "has-prev-application": answer,
+              "prev-laa-reference-input": "=cmd",
+            },
+          );
+          assert.deepEqual(errorSummaries, {});
+        });
+      });
+      ["true", "false", "MAYBE", "yes", ""].forEach((answer) => {
+        it(`adds error message if the answer is the unrecognised value ${JSON.stringify(answer)}`, () => {
+          const formValidator = new ClientDetailsValidator();
+          const errorSummaries = formValidator.validatePrevApplicationReference(
+            {
+              _csrf: "abcdefg",
+              "has-prev-application": answer,
+              "prev-laa-reference-input": "",
+            },
+          );
+          assert.deepEqual(errorSummaries, {
+            noRadioSelected: {
+              text: CLIENT_DETAILS_ERROR.HAS_PREV_APPLICATION_NOT_SELECTED,
+            },
+          });
+        });
       });
     });
 

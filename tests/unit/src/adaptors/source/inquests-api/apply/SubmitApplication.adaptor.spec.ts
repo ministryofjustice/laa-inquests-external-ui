@@ -52,6 +52,8 @@ describe("SubmitApplicationAdaptor", () => {
           clientLastNameAtBirth: "last name at birth",
           dateOfBirth: formatDateDDMMYYYY(1990, "01", "01"),
           hasNoFixedAbode: false,
+          previousApplicationAnswer: "YES" as const,
+          prevApplicationReference: "INQ-ABC-DEF",
           correspondenceAddressSource: "USE_PROVIDER_ADDRESS" as const,
           nationalInsuranceNumber: "AB123456C",
         },
@@ -112,6 +114,7 @@ describe("SubmitApplicationAdaptor", () => {
           clientLastName: "B",
           dateOfBirth: "01/01/1990",
           hasNoFixedAbode: false,
+          previousApplicationAnswer: "NO" as const,
           correspondenceAddressSource: "USE_PROVIDER_ADDRESS" as const,
         },
         deceased: {
@@ -164,6 +167,7 @@ describe("SubmitApplicationAdaptor", () => {
             clientLastName: "B",
             dateOfBirth: "01/01/1990",
             hasNoFixedAbode: false,
+            previousApplicationAnswer: "NO" as const,
             correspondenceAddressSource: "USE_PROVIDER_ADDRESS" as const,
           },
           deceased: {
@@ -254,6 +258,7 @@ const minimalSubmitBody = {
     clientLastName: "B",
     dateOfBirth: "01/01/1990",
     hasNoFixedAbode: false,
+    previousApplicationAnswer: "NO" as const,
     correspondenceAddressSource: "USE_PROVIDER_ADDRESS" as const,
   },
   deceased: {

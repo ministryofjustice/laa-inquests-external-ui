@@ -268,6 +268,7 @@ export class ConfirmationAdaptor {
       clientLastNameAtBirth?: string | null;
       clientDob: string;
       clientNino?: string | null;
+      previousApplicationAnswer: string;
       prevLaaReferenceInput?: string | null;
       clientAddress: string;
       clientCorrespondenceAddress: string;
@@ -310,6 +311,7 @@ export class ConfirmationAdaptor {
     clientLastNameAtBirth?: string | null;
     clientDob: string;
     clientNino?: string | null;
+    previousApplicationAnswer: string;
     prevLaaReferenceInput?: string | null;
     clientAddress: string;
     clientCorrespondenceAddress: string;
@@ -328,6 +330,9 @@ export class ConfirmationAdaptor {
         data.client.clientDobYear,
       ),
       clientNino: data.client.clientNino,
+      previousApplicationAnswer: this.formatter.formatYesNoDontKnow(
+        data.client.previousApplicationAnswer,
+      ),
       prevLaaReferenceInput: data.client.prevLaaReferenceInput,
       clientAddress: `${clientAddress} ${clientPostcode}`,
       clientCorrespondenceAddress:

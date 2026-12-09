@@ -9,7 +9,9 @@ import type { CorrespondenceRecipient } from "#src/domain/Client/CorrespondenceR
 import {
   CORRESPONDENCE_ADDRESS_SOURCE,
   CORRESPONDENCE_RECIPIENT_TYPE,
+  PREVIOUS_APPLICATION_VALUE,
 } from "#src/infrastructure/locales/constants.js";
+import { normaliseFreeText } from "#src/utils/textRules.js";
 
 export type SubmitApplicationResult =
   | { status: "SUBMITTED"; laaReference: string }
@@ -156,11 +158,26 @@ export class SubmitApplicationUseCase {
         state.clientDobDay,
       ),
       hasNoFixedAbode: false,
+      previousApplicationAnswer: state.clientPreviousApplicationAnswer!,
+      prevApplicationReference: this.#getPreviousApplicationReference(state),
       correspondenceAddressSource:
         CORRESPONDENCE_ADDRESS_SOURCE.USE_PROVIDER_ADDRESS,
       homeAddress: null,
       correspondenceAddress: null,
     };
+  }
+
+  // A reference only belongs to a Yes answer, so a stale one is never sent for No or Don't know
+  #getPreviousApplicationReference(
+    state: ConfirmationSessionState,
+  ): string | null {
+    if (
+      state.clientPreviousApplicationAnswer !== PREVIOUS_APPLICATION_VALUE.YES
+    ) {
+      return null;
+    }
+    const reference = normaliseFreeText(state.prevLaaReferenceInput ?? "");
+    return reference === "" ? null : reference;
   }
 
   #buildDeceasedForSubmit(

@@ -107,6 +107,7 @@ describe("Confirmation adaptor", () => {
     requestStub.session.clientLastName = "last name";
     requestStub.session.clientLastNameAtBirth = "birth name";
     requestStub.session.clientNino = "AB123456C";
+    requestStub.session.clientPreviousApplicationAnswer = "YES";
     requestStub.session.prevLaaReferenceInput = "L-123-456";
     requestStub.session.clientDobDay = "1";
     requestStub.session.clientDobMonth = "12";
@@ -171,6 +172,7 @@ describe("Confirmation adaptor", () => {
         clientLastName: "last name",
         clientLastNameAtBirth: "birth name",
         clientNino: "AB123456C",
+        previousApplicationAnswer: copy("common.yes"),
         prevLaaReferenceInput: "L-123-456",
         clientDob: "1/12/1990",
         clientAddress:
@@ -198,6 +200,22 @@ describe("Confirmation adaptor", () => {
       coronersLetterFileName: testCoronersLetterFileName,
     });
   });
+
+  for (const [sessionValue, labelKey] of [
+    ["NO", "common.no"],
+    ["DONT_KNOW", "common.dontKnow"],
+  ]) {
+    it(`shows ${sessionValue} as the previous application answer on check your answers`, () => {
+      requestStub.session.clientPreviousApplicationAnswer = sessionValue;
+
+      confirmationAdaptor.renderCheckYourAnswers(requestStub, responseStub);
+
+      const viewModel = responseStub.render.getCall(0).args[1] as unknown as {
+        client: { previousApplicationAnswer: string };
+      };
+      assert.equal(viewModel.client.previousApplicationAnswer, copy(labelKey));
+    });
+  }
 
   it("includes linked case details when deceased further information is yes", () => {
     requestStub.session.clientFirstName = "test name";
@@ -453,6 +471,7 @@ describe("Confirmation adaptor", () => {
     beforeEach(() => {
       requestStub.session.coronersLetterId = testCoronersLetterId;
       requestStub.session.coronersLetterFileName = testCoronersLetterFileName;
+      requestStub.session.clientPreviousApplicationAnswer = "NO";
     });
 
     it("redirects to the success page without resubmitting when the application has already been submitted", async () => {
@@ -595,6 +614,8 @@ describe("Confirmation adaptor", () => {
       requestStub.session.clientDobMonth = "10";
       requestStub.session.clientDobYear = "1989";
       requestStub.session.clientNino = "AB123456C";
+      requestStub.session.clientPreviousApplicationAnswer = "YES";
+      requestStub.session.prevLaaReferenceInput = "INQ-ABC-DEF";
       requestStub.session.selectedOfficeId = "001";
       requestStub.session.providerEmail = "test@example.com";
       requestStub.session.deceasedClientRelationship = "Spouse";
@@ -642,6 +663,8 @@ describe("Confirmation adaptor", () => {
       assert.equal(submitBody.client.clientLastNameAtBirth, "Birthname");
       assert.equal(submitBody.client.dateOfBirth, "1989-10-05");
       assert.equal(submitBody.client.nationalInsuranceNumber, "AB123456C");
+      assert.equal(submitBody.client.previousApplicationAnswer, "YES");
+      assert.equal(submitBody.client.prevApplicationReference, "INQ-ABC-DEF");
       assert.equal(submitBody.client.hasNoFixedAbode, false);
       assert.equal(
         submitBody.client.correspondenceAddressSource,

@@ -15,9 +15,11 @@ import {
   NINO_REGEX,
   REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX,
   MAX_APP_REF_LENGTH,
+  PREVIOUS_APPLICATION_VALUE,
 } from "#src/infrastructure/locales/constants.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import { FormValidator } from "#src/utils/FormValidator.js";
+import { isPreviousApplicationAnswer } from "#src/utils/previousApplicationAnswer.js";
 import { normaliseFreeText } from "#src/utils/textRules.js";
 import {
   validateAddressFields,
@@ -165,14 +167,14 @@ export class ClientDetailsValidator extends FormValidator {
       "prev-laa-reference-input": prevApplicationRef,
     } = formBody;
 
-    if (typeof hasPrevApplication !== "string") {
+    if (!isPreviousApplicationAnswer(hasPrevApplication)) {
       errorSummaries.noRadioSelected = {
         text: t("forms.clientDetails.errors.HAS_PREV_APPLICATION_NOT_SELECTED"),
       };
     }
 
     if (
-      hasPrevApplication === "true" &&
+      hasPrevApplication === PREVIOUS_APPLICATION_VALUE.YES &&
       typeof prevApplicationRef === "string"
     ) {
       const reference = normaliseFreeText(prevApplicationRef);

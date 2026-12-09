@@ -54,7 +54,7 @@ test.describe("Previous application", () => {
 
     const form = page.getByTestId("has-prev-application-form");
     const yesRadio = form.locator(
-      'input[name="has-prev-application"][value="true"]',
+      'input[name="has-prev-application"][value="YES"]',
     );
 
     await expect(yesRadio).toHaveAccessibleName(

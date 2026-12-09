@@ -8,6 +8,7 @@ import type {
 import {
   CORRESPONDENCE_RECIPIENT_TYPE,
   EMPTY_ARR_LENGTH,
+  PREVIOUS_APPLICATION_VALUE,
 } from "#src/infrastructure/locales/constants.js";
 import type { ClientDetailsValidator } from "./ClientDetails.validator.js";
 import { ClientDetailsFormatter } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.formatter.js";
@@ -20,6 +21,12 @@ import {
   type ProcessClientDetailsJourneyOutput,
 } from "#src/use-cases/apply/clientDetails/ProcessClientDetailsJourney.useCase.js";
 import { getStringValue } from "#src/utils/sessionValue.js";
+import { normaliseFreeText } from "#src/utils/textRules.js";
+import {
+  getPreviousApplicationAnswer,
+  isPreviousApplicationAnswer,
+  type PreviousApplicationAnswer,
+} from "#src/utils/previousApplicationAnswer.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
@@ -665,7 +672,9 @@ export class ClientDetailsAdaptor {
     res.render("apply/client-details/has-prev-application", {
       csrfToken,
       client: {
-        hasPrevApplication: req.session.clientHasPrevApplication,
+        hasPrevApplication: getPreviousApplicationAnswer(
+          req.session.clientPreviousApplicationAnswer,
+        ),
         prevLaaReference: req.session.prevLaaReferenceInput,
       },
       backHref: this.#resolveBackHref(req, "/apply/client-details/nino"),
@@ -686,24 +695,20 @@ export class ClientDetailsAdaptor {
       },
     } = req;
 
-    req.session.clientHasPrevApplication = hasPrevApplication;
-    req.session.prevLaaReferenceInput =
-      hasPrevApplication === "true" ? prevLaaReferenceInput : null;
-
     const { errorSummaries: prevApplicationRefErrors } =
       this.#processClientDetailsStep({
         step: "PREV_APPLICATION_REFERENCE",
         formBody: req.body,
       });
 
-    if (Object.keys(prevApplicationRefErrors).length > EMPTY_ARR_LENGTH) {
+    if (
+      Object.keys(prevApplicationRefErrors).length > EMPTY_ARR_LENGTH ||
+      !isPreviousApplicationAnswer(hasPrevApplication)
+    ) {
       const previousApplicationView = this.#buildPreviousApplicationView({
-        clientHasPrevApplication: getStringValue(
-          req.session.clientHasPrevApplication,
-        ),
-        prevLaaReferenceInput: getStringValue(
-          req.session.prevLaaReferenceInput,
-        ),
+        previousApplicationAnswer:
+          getPreviousApplicationAnswer(hasPrevApplication),
+        prevLaaReferenceInput: getStringValue(prevLaaReferenceInput),
       });
 
       res.render("apply/client-details/has-prev-application", {
@@ -713,12 +718,28 @@ export class ClientDetailsAdaptor {
         backHref: this.#resolveBackHref(req, "/apply/client-details/nino"),
       });
     } else {
+      req.session.clientPreviousApplicationAnswer = hasPrevApplication;
+      req.session.prevLaaReferenceInput = this.#getPreviousApplicationReference(
+        hasPrevApplication,
+        prevLaaReferenceInput,
+      );
       this.#redirectAfterSuccess(
         req,
         res,
         "/apply/client-details/home-address",
       );
     }
+  }
+
+  #getPreviousApplicationReference(
+    answer: PreviousApplicationAnswer,
+    reference: string | undefined,
+  ): string | null {
+    if (answer !== PREVIOUS_APPLICATION_VALUE.YES) {
+      return null;
+    }
+    const normalisedReference = normaliseFreeText(reference ?? "");
+    return normalisedReference === "" ? null : normalisedReference;
   }
 
   #captureCheckYourAnswersEntry(req: {
@@ -954,7 +975,7 @@ export class ClientDetailsAdaptor {
   }
 
   #buildPreviousApplicationView(state: {
-    clientHasPrevApplication?: string;
+    previousApplicationAnswer?: PreviousApplicationAnswer;
     prevLaaReferenceInput?: string;
   }): {
     client: {
@@ -964,7 +985,7 @@ export class ClientDetailsAdaptor {
   } {
     return {
       client: {
-        hasPrevApplication: state.clientHasPrevApplication ?? "",
+        hasPrevApplication: state.previousApplicationAnswer ?? "",
         prevLaaReference: state.prevLaaReferenceInput ?? "",
       },
     };
