@@ -366,4 +366,5 @@ export const HTTP_BAD_GATEWAY = 502;
 export const HTTP_SERVICE_UNAVAILABLE = 503;
 export const HTTP_GATEWAY_TIMEOUT = 504;
 
-export const MICROSOFT_POST_LOGOUT_REDIRECT_URI = "https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri="
+export const MICROSOFT_POST_LOGOUT_REDIRECT_URI =
+  "https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=";
