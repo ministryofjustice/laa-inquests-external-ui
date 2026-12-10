@@ -1,10 +1,4 @@
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
-import {
-  CLAIM_SUBMIT_ERROR_CODES,
-  MAX_MONETARY_INPUT_LENGTH,
-  TOTAL_CLAIM_ERROR_CODES,
-} from "#src/infrastructure/locales/constants.js";
-import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 
 export interface SubmitClaimInput {
   laaReference: string;
@@ -38,16 +32,11 @@ interface SubmitClaimSuccess {
   rejectionReasons?: string[];
 }
 
-export interface SubmitClaimErrorSummaries {
-  submitError: { text: string };
-}
+export const UNKNOWN_SUBMIT_CLAIM_ERROR_CODE = "UNKNOWN";
 
 export type SubmitClaimResult =
   | { status: "SUCCESS"; data: SubmitClaimSuccess }
-  | {
-      status: "VALIDATION_FAILED";
-      errorSummaries: SubmitClaimErrorSummaries;
-    };
+  | { status: "VALIDATION_FAILED"; errorCode: string };
 
 export class SubmitClaimUseCase {
   constructor(private readonly claimSubmitPort: ClaimSubmitPort) {}
@@ -81,10 +70,12 @@ export class SubmitClaimUseCase {
     );
 
     if (result.status === "UNPROCESSABLE") {
-      const text = this.#resolveErrorText(result.errorCode);
       return {
         status: "VALIDATION_FAILED",
-        errorSummaries: { submitError: { text } },
+        errorCode:
+          result.errorCode === ""
+            ? UNKNOWN_SUBMIT_CLAIM_ERROR_CODE
+            : result.errorCode,
       };
     } else if (result.status === "REJECTED") {
       return {
@@ -100,17 +91,5 @@ export class SubmitClaimUseCase {
         data: { claimReference: result.data.claimReference },
       };
     }
-  }
-
-  #resolveErrorText(errorCode: string): string {
-    if (TOTAL_CLAIM_ERROR_CODES.some((code) => code === errorCode)) {
-      return t(`forms.totalClaim.errors.${errorCode}`, {
-        max: MAX_MONETARY_INPUT_LENGTH,
-      });
-    }
-    if (CLAIM_SUBMIT_ERROR_CODES.some((code) => code === errorCode)) {
-      return t(`forms.claimSubmit.errors.${errorCode}`);
-    }
-    return t("forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK");
   }
 }

@@ -4,18 +4,20 @@ import type { ClaimSession } from "#src/infrastructure/express/session/index.typ
 import {
   EMPTY_ARR_LENGTH,
   CLAIM_REJECTION_REASON_CODES,
+  CLAIM_SUBMIT_ERROR_CODES,
   CLAIM_TYPE_VALUE,
   COUNSEL_NUMBER_ZERO,
   FUNDING_POST_INQUEST_VALUE,
+  MAX_MONETARY_INPUT_LENGTH,
   NIL_BILL_GROSS_TOTAL,
   RECOVERY_COST_VALUE,
+  TOTAL_CLAIM_ERROR_CODES,
 } from "#src/infrastructure/locales/constants.js";
 import type { ClaimSubmitPort } from "#src/ports/source/inquests-api/SubmitClaim.port.js";
 import type { Formatter } from "#src/utils/Formatter.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
 import {
   SubmitClaimUseCase,
-  type SubmitClaimErrorSummaries,
   type SubmitClaimInput,
 } from "#src/use-cases/claim/SubmitClaim.useCase.js";
 import { logger as appLogger } from "#src/infrastructure/logging/logger.js";
@@ -68,7 +70,7 @@ export class ConfirmAndSubmitAdaptor {
       );
 
       if (result.status === "VALIDATION_FAILED") {
-        this.#renderValidationErrors(req, res, result.errorSummaries);
+        this.#renderValidationErrors(req, res, result.errorCode);
       } else {
         this.#handleSuccessfulSubmission(req, res, result.data);
       }
@@ -78,13 +80,27 @@ export class ConfirmAndSubmitAdaptor {
   #renderValidationErrors(
     req: Request,
     res: Response,
-    errorSummaries: SubmitClaimErrorSummaries,
+    errorCode: string,
   ): void {
     res.render("claim/check-your-answers", {
       csrfToken: res.locals.csrfToken,
       ...this.#buildRenderData(req),
-      errorSummaries,
+      errorSummaries: {
+        submitError: { text: this.#resolveSubmitErrorText(errorCode) },
+      },
     });
+  }
+
+  #resolveSubmitErrorText(errorCode: string): string {
+    if (TOTAL_CLAIM_ERROR_CODES.some((code) => code === errorCode)) {
+      return t(`forms.totalClaim.errors.${errorCode}`, {
+        max: MAX_MONETARY_INPUT_LENGTH,
+      });
+    } else if (CLAIM_SUBMIT_ERROR_CODES.some((code) => code === errorCode)) {
+      return t(`forms.claimSubmit.errors.${errorCode}`);
+    } else {
+      return t("forms.claimSubmit.errors.SUBMIT_CLAIM_FALLBACK");
+    }
   }
 
   #handleSuccessfulSubmission(
