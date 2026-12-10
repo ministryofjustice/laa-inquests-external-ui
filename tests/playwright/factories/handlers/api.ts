@@ -6,6 +6,7 @@
  */
 
 import { delay, http, HttpResponse, passthrough } from "msw";
+import { extractTrackedUploadFileId } from "#tests/playwright/utils/uploads/tracked-uploads.js";
 
 // This is a UUID that exists in the coroners_letter table in the dev database
 // It can be recreated by using the /applications/upload-coroners-letter endpoint in the dev environment
@@ -51,6 +52,15 @@ const FILE_CHECK_REJECTIONS: Record<string, { code: string; message: string }> =
       message: "File content does not match its file extension",
     },
   };
+
+const fileIdsDeletedByTheApp = new Set<string>();
+
+const recordDeletedFile = (fileId: string): void => {
+  fileIdsDeletedByTheApp.add(fileId);
+};
+
+export const wasFileDeleted = (fileId: string): boolean =>
+  fileIdsDeletedByTheApp.has(fileId);
 
 export const apiHandlers = [
   http.get("*/applications/public-bodies", ({ request }) => {
@@ -224,10 +234,23 @@ export const apiHandlers = [
         );
       }
 
+      const trackedFileId =
+        uploaded instanceof File
+          ? extractTrackedUploadFileId(uploaded.name)
+          : undefined;
+
       if (uploaded instanceof File && uploaded.name === VIRUS_FILE_NAME) {
         return HttpResponse.json(
           { errorCode: "FILE_SCAN_FOUND_VIRUS" },
           { status: 422 },
+        );
+      } else if (trackedFileId !== undefined && uploaded instanceof File) {
+        return HttpResponse.json(
+          {
+            coronersLetterId: trackedFileId,
+            coronersLetterFileName: uploaded.name,
+          },
+          { status: 201 },
         );
       } else {
         return HttpResponse.json(
@@ -245,7 +268,10 @@ export const apiHandlers = [
   ),
   http.delete(
     `${process.env.INQUESTS_API_URL}/applications/coroners-letter/:coronersLetterId`,
-    () => new HttpResponse(null, { status: 204 }),
+    ({ params }) => {
+      recordDeletedFile(String(params.coronersLetterId));
+      return new HttpResponse(null, { status: 204 });
+    },
   ),
 
   http.post(
@@ -285,7 +311,8 @@ export const apiHandlers = [
       const claimEvidenceId =
         claimEvidenceFileName === evidenceFileName
           ? evidenceFileId
-          : crypto.randomUUID();
+          : (extractTrackedUploadFileId(claimEvidenceFileName) ??
+            crypto.randomUUID());
 
       return HttpResponse.json(
         {
@@ -298,7 +325,10 @@ export const apiHandlers = [
   ),
   http.delete(
     `${process.env.INQUESTS_API_URL}/claims/:claimEvidenceId`,
-    () => new HttpResponse(null, { status: 204 }),
+    ({ params }) => {
+      recordDeletedFile(String(params.claimEvidenceId));
+      return new HttpResponse(null, { status: 204 });
+    },
   ),
   http.get(
     `${process.env.INQUESTS_API_URL}/claims/:evidenceId`,
@@ -347,9 +377,11 @@ export const apiHandlers = [
       lastWorkingDate?: unknown;
     };
 
+    // Matches the API: a nil bill has no evidence, every other claim type needs some.
     if (
-      !Array.isArray(body.claimEvidenceIds) ||
-      body.claimEvidenceIds.length === 0
+      body.claimType !== "NIL_BILL" &&
+      (!Array.isArray(body.claimEvidenceIds) ||
+        body.claimEvidenceIds.length === 0)
     ) {
       return HttpResponse.json(
         { errorCode: "MISSING_CLAIM_EVIDENCE" },

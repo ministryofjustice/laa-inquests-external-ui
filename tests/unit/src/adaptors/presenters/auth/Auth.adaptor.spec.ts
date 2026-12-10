@@ -1,7 +1,7 @@
 import { strict as assert } from "assert";
 import sinon from "sinon";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import { AuthAdaptor } from "#src/adaptors/presenters/auth/Auth.adaptor.js";
 import type { AuthPort } from "#src/ports/auth/Auth.port.js";
 import { APP_ROLES } from "#src/infrastructure/config/accessControl.js";
@@ -13,8 +13,10 @@ import {
   ApplicationError,
   APPLICATION_ERROR_TYPES,
 } from "#src/use-cases/common/ApplicationError.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import {
   AUTH_FAILURE_REASONS,
+  MICROSOFT_POST_LOGOUT_REDIRECT_URI,
   SESSION_ABSOLUTE_TIMEOUT_MS,
   SESSION_EXPIRY_BUFFER_MS,
   SESSION_IDLE_TIMEOUT_MS,
@@ -46,7 +48,7 @@ describe("AuthAdaptor", () => {
   let authPort: StubbedInstance<AuthPort>;
   let req: StubbedInstance<Request>;
   let res: StubbedInstance<Response>;
-  let next: sinon.SinonStub;
+  let sessionHelper: StubbedInstance<SessionHelper>;
   let adaptor: AuthAdaptor;
 
   beforeEach(() => {
@@ -55,13 +57,16 @@ describe("AuthAdaptor", () => {
     req.sessionID = PRE_LOGIN_SESSION_ID;
     res = stubInterface<Response>();
     res.status.returns(res);
-    next = sinon.stub();
     req.session = {} as any;
+    sessionHelper = stubInterface<SessionHelper>();
     adaptor = new AuthAdaptor(
       authPort,
-      REDIRECT_URI,
-      POST_LOGOUT_URI,
-      AUTH_SCOPES,
+      {
+        redirectUri: REDIRECT_URI,
+        postLogoutUri: POST_LOGOUT_URI,
+        authScopes: AUTH_SCOPES,
+      },
+      sessionHelper,
     );
   });
 
@@ -535,38 +540,24 @@ describe("AuthAdaptor", () => {
   });
 
   describe("logout", () => {
+    const POST_LOGOUT_REDIRECT = `${MICROSOFT_POST_LOGOUT_REDIRECT_URI}${POST_LOGOUT_URI}`;
+
     describe("audit logging", () => {
       let logAuditStub: AuditLogStub;
-      let session: StubbedInstance<Request["session"]>;
-      let complete: ((err?: unknown) => void) | undefined;
 
       beforeEach(() => {
         logAuditStub = sinon.stub(logger, "logAudit");
         Object.defineProperty(req, "path", { value: "/auth/logout" });
-        session = stubInterface<Request["session"]>();
-        session.userId = "private-user-id";
-        complete = undefined;
-        session.destroy.callsFake((callback) => {
-          complete = callback;
-          return session;
+        req.session = { userId: "private-user-id" } as any;
+        sessionHelper.destroySession.callsFake(async () => {
+          assert.equal(logAuditStub.callCount, 0);
+          Reflect.deleteProperty(req, "session");
+          req.sessionID = "replacement-session-id";
         });
-        req.session = session;
       });
 
-      const startLogout = (): void => {
-        adaptor.logout(req, res, next as NextFunction);
-
-        assert.equal(session.destroy.callCount, 1);
-        assert.equal(logAuditStub.callCount, 0);
-        Reflect.deleteProperty(req, "session");
-        req.sessionID = "replacement-session-id";
-      };
-
-      it("logs a user_logout termination with the hash of the destroyed session", () => {
-        startLogout();
-
-        assert.ok(complete);
-        complete();
+      it("logs a user_logout termination identified by the hash of the session id from before sign out", async () => {
+        await adaptor.logout(req, res);
 
         assert.deepEqual(auditEvents(logAuditStub), [
           {
@@ -576,60 +567,38 @@ describe("AuthAdaptor", () => {
             route: "/auth/logout",
           },
         ]);
-        assert.equal(next.callCount, 0);
         assert.equal(res.redirect.callCount, 1);
       });
 
-      it("does not log a termination when destroying the session fails", () => {
-        const error = new Error("store failure");
-        startLogout();
+      it("when the session cannot be destroyed, clears the cookie but passes the error on instead of logging a termination or redirecting", async () => {
+        const destroyError = new Error("store failure");
+        sessionHelper.destroySession.rejects(destroyError);
 
-        assert.ok(complete);
-        complete(error);
+        await assert.rejects(adaptor.logout(req, res), destroyError);
 
+        assert.equal(res.clearCookie.callCount, 1);
         assert.equal(logAuditStub.callCount, 0);
-        assert.equal(next.callCount, 1);
-        assert.equal(next.firstCall.args[0], error);
         assert.equal(res.redirect.callCount, 0);
       });
 
-      it("does not log a termination when no user was signed in", () => {
-        session.userId = undefined;
-        startLogout();
+      it("still signs out, without logging a termination, when no user was signed in", async () => {
+        req.session.userId = undefined;
 
-        assert.ok(complete);
-        complete();
+        await adaptor.logout(req, res);
 
         assert.equal(logAuditStub.callCount, 0);
-        assert.equal(next.callCount, 0);
         assert.equal(res.redirect.callCount, 1);
       });
     });
 
-    it("destroys session and redirects to post logout URI", () => {
-      req.session.destroy = sinon.stub().callsArg(0) as any;
+    it("destroys the session through the session helper, clears the session cookie and redirects to the Microsoft sign out page", async () => {
+      sessionHelper.destroySession.resolves();
 
-      adaptor.logout(req, res, next as NextFunction);
+      await adaptor.logout(req, res);
 
-      assert.equal((req.session.destroy as sinon.SinonStub).callCount, 1);
+      assert.ok(sessionHelper.destroySession.calledOnceWith(req));
       assert.deepEqual(res.clearCookie.firstCall.args, [config.session.name]);
-      assert.equal(res.redirect.callCount, 1);
-      assert.equal(
-        res.redirect.firstCall.args[0],
-        `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${POST_LOGOUT_URI}`,
-      );
-    });
-
-    it("calls next with error when session destroy fails", () => {
-      const destroyError = new Error("store failure");
-      req.session.destroy = sinon.stub().callsArgWith(0, destroyError) as any;
-
-      adaptor.logout(req, res, next as NextFunction);
-
-      assert.equal(next.callCount, 1);
-      assert.equal(next.firstCall.args[0], destroyError);
-      assert.equal(res.clearCookie.callCount, 1);
-      assert.equal(res.redirect.callCount, 0);
+      assert.deepEqual(res.redirect.firstCall.args, [POST_LOGOUT_REDIRECT]);
     });
   });
 });

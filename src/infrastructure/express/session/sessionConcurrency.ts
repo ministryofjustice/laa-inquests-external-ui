@@ -37,3 +37,9 @@ export async function reloadSession(req: Request): Promise<void> {
     req.session.reload(callback);
   })();
 }
+
+export async function destroySession(req: Request): Promise<void> {
+  await promisify((callback: (error: unknown) => void): void => {
+    req.session.destroy(callback);
+  })();
+}

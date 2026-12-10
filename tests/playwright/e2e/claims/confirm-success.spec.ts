@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/index.js";
+import { submitPoaClaimWithEvidence } from "../../utils/claim-journey.js";
 import { copy, pageTitle } from "#tests/playwright/utils/copy.js";
 
 const CONFIRM_SUCCESS = "pages.claim.confirmSuccess";
@@ -6,44 +7,13 @@ const POA_HEADING = (): string =>
   copy(`${CONFIRM_SUCCESS}.heading`, {
     claimType: copy("pages.claim.claimType.headingLabels.PAYMENT_ON_ACCOUNT"),
   });
-import { searchAndSelectCase } from "../../utils/claim-journey.js";
 
 test.describe("Claim - confirm success", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
-    await searchAndSelectCase(page, "INQ-YYY-001");
-    await page
-      .getByLabel(copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT"))
-      .check();
-    await page.getByRole("button", { name: copy("common.continue") }).click();
-    await page.waitForURL("**/claim/subtype");
-    await page
-      .getByLabel(copy("pages.claim.claimSubtype.options.PROFIT_COST"))
-      .check();
-    await page.getByRole("button", { name: copy("common.continue") }).click();
-    await page.waitForURL("**/claim/total-cost");
-    await authorizeStep("/claim/evidence");
-    await page.goto("/claim/evidence");
-    await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          response.url().includes("/claim/evidence/upload") &&
-          response.request().method() === "POST" &&
-          response.status() === 201,
-      ),
-      page.setInputFiles("#documents", {
-        name: "test-evidence.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from("evidence content"),
-      }),
-    ]);
-    await authorizeStep("/claim/check-your-answers");
-    await page.goto("/claim/check-your-answers");
-    await page
-      .getByTestId("confirm-and-submit-form")
-      .getByRole("button", {
-        name: copy("pages.claim.checkYourAnswers.submitButton"),
-      })
-      .click();
+    await submitPoaClaimWithEvidence(page, authorizeStep, {
+      caseReference: "INQ-YYY-001",
+      fileName: "test-evidence.pdf",
+    });
     await page.waitForURL("**/claim/confirmation/success");
   });
 

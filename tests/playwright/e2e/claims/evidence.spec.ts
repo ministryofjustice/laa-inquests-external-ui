@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 import { CLAIM_EVIDENCE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 import { test, expect } from "../../fixtures/index.js";
-import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
-import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import {
+  testFilenameUploadErrors,
   multiFileUpload,
   testContinueDuringUpload,
-} from "../../utils/multi-file-upload.js";
+} from "../../utils/uploads/index.js";
+import { goToClaimEvidence } from "../../utils/claim-journey.js";
 import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
 
 const EVIDENCE = "pages.claim.evidence";
@@ -26,9 +26,7 @@ const evidenceUpload = (page: Page) =>
 
 test.describe("Claim - evidence", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
-    await searchAndSelectCase(page, "INQ-YYY-001");
-    await authorizeStep("/claim/evidence");
-    await page.goto("/claim/evidence");
+    await goToClaimEvidence(page, authorizeStep);
   });
 
   testFilenameUploadErrors(

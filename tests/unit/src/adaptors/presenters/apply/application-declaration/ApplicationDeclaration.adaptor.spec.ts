@@ -3,8 +3,7 @@ import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import { ApplicationDeclarationAdaptor } from "#src/adaptors/presenters/apply/ApplicationDeclaration/ApplicationDeclaration.adaptor.js";
-import * as journeyStepHelper from "#src/adaptors/presenters/utils/journeyStepHelper.js";
-import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
 function buildAdaptor(
@@ -20,17 +19,18 @@ function buildAdaptor(
 
 describe("ApplicationDeclaration adaptor", () => {
   describe("startNewApplication", () => {
-    it("clears the application data and redirects to /apply", () => {
+    it("clears the application data, deletes unsubmitted evidence files and redirects to /apply", async () => {
       const sessionHelper = stubInterface<SessionHelper>();
       const adaptor = buildAdaptor(sessionHelper);
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
-      adaptor.startNewApplication(requestStub, responseStub);
+      await adaptor.startNewApplication(requestStub, responseStub);
 
-      assert.equal(sessionHelper.clearFormData.callCount, 1);
-      assert.equal(sessionHelper.clearFormData.getCall(0).args[0], requestStub);
-      assert.equal(responseStub.redirect.callCount, 1);
+      assert.ok(sessionHelper.clearFormData.calledOnceWith(requestStub));
+      assert.ok(
+        sessionHelper.clearFormData.calledBefore(responseStub.redirect),
+      );
       assert.deepEqual(responseStub.redirect.getCall(0).args, ["/apply"]);
     });
   });

@@ -1,11 +1,11 @@
 import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
-import { testFilenameUploadErrors } from "../../utils/upload-validation.js";
-import { searchAndSelectCase } from "../../utils/claim-journey.js";
 import {
+  testFilenameUploadErrors,
   multiFileUpload,
   testContinueDuringUpload,
-} from "../../utils/multi-file-upload.js";
+} from "../../utils/uploads/index.js";
+import { goToFinalBillTemplate } from "../../utils/claim-journey.js";
 import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 
@@ -28,20 +28,6 @@ const templateUpload = (page: Page) =>
     routeBase: "/claim/final-bill-template",
     mimeType: xlsxMimeType,
   });
-
-async function goToFinalBillTemplate(page: Page): Promise<void> {
-  await searchAndSelectCase(page, "INQ-YYY-001");
-  await page
-    .getByLabel(copy("pages.claim.claimType.options.FINAL_BILL"))
-    .check();
-  await page.getByRole("button", { name: copy("common.continue") }).click();
-  await page.waitForURL("**/claim/total-cost");
-  await page
-    .getByLabel(copy("pages.claim.totalCost.finalBill.grossAmountLabel"))
-    .fill("1250.50");
-  await page.getByRole("button", { name: copy("common.continue") }).click();
-  await page.waitForURL("**/claim/final-bill-template");
-}
 
 test.describe("Claim - final bill template", () => {
   test.beforeEach(async ({ page }) => {

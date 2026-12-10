@@ -6,6 +6,8 @@ export const SUBMISSION_LOCK_TTL_MS = 60000;
 export const SUBMISSION_WAIT_TIMEOUT_MS = 30000;
 export const SUBMISSION_WAIT_POLL_INTERVAL_MS = 250;
 
+export const INQUESTS_API_DELETE_TIMEOUT_MS = 5000;
+
 export const CASE_REFERENCE_MAX_CHARACTER_LENGTH = 50;
 
 export const COUNSEL_NUMBER_ZERO = "0";
@@ -301,6 +303,21 @@ export const SESSION_IDLE_TIMEOUT_MS = 1_200_000;
 // 12 hours from login.
 export const SESSION_ABSOLUTE_TIMEOUT_MS = 43_200_000;
 
+// Session keys that survive clearing form data: the cookie, the signed in user, CSRF and lifetime.
+export const SESSION_KEYS_KEPT_WHEN_CLEARING_FORM_DATA: readonly string[] = [
+  "cookie",
+  "user",
+  "userId",
+  "firmId",
+  "firmName",
+  "userOfficeAccounts",
+  "providerEmail",
+  "accessToken",
+  "roles",
+  "csrfToken",
+  "lifetime",
+];
+
 export const SESSION_TERMINATION_REASONS = {
   USER_LOGOUT: "user_logout",
   IDLE_TIMEOUT: "idle_timeout",
@@ -348,3 +365,6 @@ export const HTTP_INTERNAL_SERVER_ERROR = 500;
 export const HTTP_BAD_GATEWAY = 502;
 export const HTTP_SERVICE_UNAVAILABLE = 503;
 export const HTTP_GATEWAY_TIMEOUT = 504;
+
+export const MICROSOFT_POST_LOGOUT_REDIRECT_URI =
+  "https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=";
