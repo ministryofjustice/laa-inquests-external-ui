@@ -2,7 +2,7 @@ import { strict as assert } from "assert";
 import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
 import { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
-import { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
+import { ClaimDeclarationAdaptor } from "#src/adaptors/presenters/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
 import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { copy } from "#tests/unit/helpers/copy.js";
 
