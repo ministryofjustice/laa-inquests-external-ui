@@ -121,10 +121,10 @@
   },
   "resolutions": {
     "mocha/glob": "^14.0.6",
+    "mocha/minimatch": "^11.0.10",
+    "nodemon/minimatch": "^11.0.10",
     "test-exclude/glob": "^14.0.6",
-    "proxy-addr": "^2.0.8",
-    "follow-redirects": "^1.16.2",
-    "tar": "^8.0.2"
+    "test-exclude/minimatch": "^11.0.10"
   },
   "packageManager": "yarn@4.10.3"
 }
