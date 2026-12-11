@@ -91,6 +91,8 @@ ingress:
     nginx.ingress.kubernetes.io/modsecurity-snippet: |
       SecRuleEngine On
       SecDefaultAction "phase:2,pass,log,tag:github_team=laa-inquests"
+      SecRule REQUEST_FILENAME "@rx (?i)(^|/)(\.(env|git|svn|hg|aws|ssh|htaccess|htpasswd|ds_store)|wp-(admin|login|content|includes)|wordpress|phpmyadmin|cgi-bin|vendor/phpunit)|\.(php|asp|aspx|jsp|cgi)$" \
+        "id:1000001,phase:1,t:none,t:urlDecodeUni,t:normalizePath,deny,status:406,nolog,msg:'Known bot scan path'"
 
 service:
   type: ClusterIP
