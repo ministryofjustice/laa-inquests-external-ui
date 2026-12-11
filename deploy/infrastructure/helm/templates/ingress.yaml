@@ -1,6 +1,12 @@
 {{- if .Values.ingress.enabled -}}
 {{- $fullName := include "laa-inquests-external-ui.fullname" . -}}
 {{- $svcPort := .Values.service.port -}}
+{{- $annotations := deepCopy .Values.ingress.annotations -}}
+{{- $snippetKey := "nginx.ingress.kubernetes.io/modsecurity-snippet" -}}
+{{- $botRule := include "laa-inquests-external-ui.botScanRule" . -}}
+{{- if and $botRule (hasKey $annotations $snippetKey) -}}
+  {{- $_ := set $annotations $snippetKey (printf "%s%s\n" (get $annotations $snippetKey) $botRule) -}}
+{{- end -}}
 {{- if and .Values.ingress.className (not (semverCompare ">=1.18-0" .Capabilities.KubeVersion.GitVersion)) }}
   {{- if not (hasKey .Values.ingress.annotations "kubernetes.io/ingress.class") }}
   {{- $_ := set .Values.ingress.annotations "kubernetes.io/ingress.class" .Values.ingress.className}}
@@ -18,7 +24,7 @@ metadata:
   name: {{ $fullName }}
   labels:
     {{- include "laa-inquests-external-ui.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
+  {{- with $annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
