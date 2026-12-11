@@ -120,6 +120,8 @@
     "uuid": "^14.0.3"
   },
   "resolutions": {
+    "mocha/glob": "^14.0.6",
+    "test-exclude/glob": "^14.0.6",
     "proxy-addr": "^2.0.8",
     "follow-redirects": "^1.16.2",
     "tar": "^8.0.2"
