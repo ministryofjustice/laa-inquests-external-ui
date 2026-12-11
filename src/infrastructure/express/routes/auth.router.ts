@@ -119,7 +119,7 @@ export function createAuthRouter(
 
         if (!Number.isNaN(stepIndex) && !Number.isNaN(journeyType)) {
           const {
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion, @typescript-eslint/no-unsafe-enum-assignment -- it's necessary
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- it's necessary
             [journeyType as keyof typeof JOURNEYS]: journeyArray,
           } = JOURNEYS;
 
