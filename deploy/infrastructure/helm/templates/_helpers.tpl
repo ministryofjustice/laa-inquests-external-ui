@@ -63,7 +63,7 @@ Renders nothing if the list is empty. Must not contain single quotes (breaks the
   {{- end -}}
 {{- end -}}
 {{- if $paths -}}
-SecRule REQUEST_FILENAME "@rx ^/?({{ join "|" $paths }})/?$" "id:1000001,phase:1,t:none,t:urlDecodeUni,t:normalizePath,deny,status:406,nolog,msg:\"Known bot scanning path\""
+SecRule REQUEST_FILENAME "@rx ^/?({{ join "|" $paths }})/?$" "id:1000001,phase:1,t:none,t:urlDecodeUni,t:normalizePath,deny,status:406,logdata:%{SERVER_NAME},msg:\"Known bot scanning path\""
 {{- end -}}
 {{- end }}
 
