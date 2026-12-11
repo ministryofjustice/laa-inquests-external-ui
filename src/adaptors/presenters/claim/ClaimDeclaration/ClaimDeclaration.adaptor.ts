@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 
 import { logger } from "#src/infrastructure/logging/logger.js";
 import type { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
-import type { ClaimDeclarationFormData } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/models/ClaimDeclaration.types.js";
+import type { ClaimDeclarationFormData } from "#src/adaptors/presenters/claim/ClaimDeclaration/models/ClaimDeclaration.types.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";

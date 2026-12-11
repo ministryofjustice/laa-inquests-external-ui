@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
+import type { ClaimDeclarationAdaptor } from "#src/adaptors/presenters/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
 
 export function createClaimDeclarationRouter(
   claimDeclarationRouter: Router,

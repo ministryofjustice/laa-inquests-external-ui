@@ -2,7 +2,7 @@ import { assert } from "chai";
 import { AxiosInstance } from "axios";
 import { StubbedInstance, stubInterface } from "ts-sinon";
 import * as Sentry from "@sentry/node";
-import { UploadCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/UploadCoronersLetterAdaptor.js";
+import { UploadCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/UploadCoronersLetter.adaptor.js";
 import { UploadCoronersLetterResponse } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/models/UploadCoronersLetter.types.js";
 import { v4 as uuidv4 } from "uuid";
 

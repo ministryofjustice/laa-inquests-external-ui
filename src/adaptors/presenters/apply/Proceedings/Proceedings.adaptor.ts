@@ -7,7 +7,7 @@ import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js
 import type { Proceeding } from "#src/infrastructure/express/session/index.types.js";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
 import type { ProceedingsFormData } from "../models/form.types.js";
-import type { ProceedingValidator } from "./Proceeding.validator.js";
+import type { ProceedingsValidator } from "./Proceedings.validator.js";
 import type { Formatter } from "#src/utils/Formatter.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
@@ -23,10 +23,10 @@ function proceedingsWithNames(): Proceeding[] {
 }
 
 export class ProceedingsAdaptor {
-  formValidator: ProceedingValidator;
+  formValidator: ProceedingsValidator;
   formatter: Formatter;
 
-  constructor(formValidator: ProceedingValidator, formatter: Formatter) {
+  constructor(formValidator: ProceedingsValidator, formatter: Formatter) {
     this.formValidator = formValidator;
     this.formatter = formatter;
   }
@@ -37,7 +37,7 @@ export class ProceedingsAdaptor {
 
     this.#captureCheckYourAnswersEntry(req);
 
-    res.render("apply/proceeding/add-proceedings", {
+    res.render("apply/proceedings/add-proceedings", {
       csrfToken,
       proceedingOptions: this.formatter.formatOptionsIntoList(
         proceedingsWithNames(),
@@ -77,7 +77,7 @@ export class ProceedingsAdaptor {
         errorSummaries: proceedingErrors,
       };
 
-      res.render("apply/proceeding/add-proceedings", renderOptions);
+      res.render("apply/proceedings/add-proceedings", renderOptions);
     } else {
       req.session.proceedingOption = { ...selectedProceeding };
       req.session.selectedProceeding = selectedProceeding;

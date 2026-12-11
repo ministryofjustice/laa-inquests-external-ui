@@ -5,7 +5,7 @@ import type {
   ProceedingsFormData,
 } from "../models/form.types.js";
 
-export class ProceedingValidator extends FormValidator {
+export class ProceedingsValidator extends FormValidator {
   validateProceedingInput(
     formBody: Partial<ProceedingsFormData>,
   ): Partial<ProceedingsError> {

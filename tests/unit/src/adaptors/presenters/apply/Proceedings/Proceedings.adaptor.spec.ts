@@ -1,8 +1,8 @@
 import { assert } from "chai";
 import { stubInterface } from "ts-sinon";
 import type { Request, Response } from "express";
-import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceeding/Proceedings.adaptor.js";
-import { ProceedingValidator } from "#src/adaptors/presenters/apply/Proceeding/Proceeding.validator.js";
+import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceedings/Proceedings.adaptor.js";
+import { ProceedingsValidator } from "#src/adaptors/presenters/apply/Proceedings/Proceedings.validator.js";
 import { PROCEEDING_OPTIONS } from "#src/infrastructure/locales/constants.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { copy } from "#tests/unit/helpers/copy.js";
@@ -10,7 +10,7 @@ import { copy } from "#tests/unit/helpers/copy.js";
 describe("Proceedings adaptor", () => {
   describe("renderProceedingSelectForm", () => {
     it("renders proceeding selection form", () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,
@@ -37,12 +37,12 @@ describe("Proceedings adaptor", () => {
       proceedingsAdaptor.renderProceedingSelectForm(requestStub, responseStub);
       assert.equal(responseStub.render.callCount, 1);
       const renderArgs = responseStub.render.getCall(0).args;
-      assert(renderArgs[0], "apply/proceeding/add-proceedings");
+      assert.equal(renderArgs[0], "apply/proceedings/add-proceedings");
       assert.deepInclude(renderArgs[1], expectedRenderOptions);
     });
 
     it("renders proceeding selection form with pre-selected option from session", () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,
@@ -66,14 +66,14 @@ describe("Proceedings adaptor", () => {
 
       assert.equal(responseStub.render.callCount, 1);
       const renderArgs = responseStub.render.getCall(0).args;
-      assert.equal(renderArgs[0], "apply/proceeding/add-proceedings");
+      assert.equal(renderArgs[0], "apply/proceedings/add-proceedings");
 
       assert.propertyVal(renderArgs[1], "proceedingOption", "IQ011");
       assert.propertyVal(renderArgs[1], "csrfToken", "abcdefg");
     });
 
     it("renders proceeding selection form with empty string when no session data", () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,
@@ -96,7 +96,7 @@ describe("Proceedings adaptor", () => {
     });
 
     it("captures check-your-answers origin and sets backHref to check-your-answers", () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,
@@ -124,7 +124,7 @@ describe("Proceedings adaptor", () => {
   });
   describe("processProceedingsForm", () => {
     it("adds selected proceedings to the session object", () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,
@@ -169,7 +169,7 @@ describe("Proceedings adaptor", () => {
       );
     });
     it("renders error message if no proceeding option is selected", async () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,
@@ -189,7 +189,7 @@ describe("Proceedings adaptor", () => {
 
       assert.equal(responseStub.render.callCount, 1);
       const renderArgs = responseStub.render.getCall(0).args;
-      assert.equal(renderArgs[0], "apply/proceeding/add-proceedings");
+      assert.equal(renderArgs[0], "apply/proceedings/add-proceedings");
 
       assert.deepInclude(renderArgs[1], {
         errorSummaries: {
@@ -204,7 +204,7 @@ describe("Proceedings adaptor", () => {
     });
 
     it("redirects back to check-your-answers when return flag is set", () => {
-      const formValidator = new ProceedingValidator();
+      const formValidator = new ProceedingsValidator();
       const formatter = new Formatter();
       const proceedingsAdaptor = new ProceedingsAdaptor(
         formValidator,

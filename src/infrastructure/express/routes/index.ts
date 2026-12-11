@@ -5,7 +5,7 @@ import { createClientDetailsRouter } from "#src/infrastructure/express/routes/ap
 import { ClientDetailsAdaptor } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.adaptor.js";
 import { CookiesAdaptor } from "#src/adaptors/presenters/cookies/Cookies.adaptor.js";
 import { createCookiesRouter } from "#src/infrastructure/express/routes/cookies.router.js";
-import { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
+import { ClaimDeclarationAdaptor } from "#src/adaptors/presenters/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
 import { createClaimDeclarationRouter } from "./claim/claimDeclaration.router.js";
 import { createConfirmationRouter } from "./apply/confirmation.router.js";
 import { createDeceasedDetailsRouter } from "./apply/deceasedDetails.router.js";
@@ -13,9 +13,9 @@ import { ClientDetailsValidator } from "#src/adaptors/presenters/apply/ClientDet
 import { ConfirmationAdaptor } from "#src/adaptors/presenters/apply/Confirmation/Confirmation.adaptor.js";
 import { DeceasedDetailsAdaptor } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.adaptor.js";
 import { DeceasedDetailsValidator } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.validator.js";
-import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceeding/Proceedings.adaptor.js";
+import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceedings/Proceedings.adaptor.js";
 import { createProceedingsRouter } from "./apply/proceedings.router.js";
-import { ProceedingValidator } from "#src/adaptors/presenters/apply/Proceeding/Proceeding.validator.js";
+import { ProceedingsValidator } from "#src/adaptors/presenters/apply/Proceedings/Proceedings.validator.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { ClientDetailsFormatter } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.formatter.js";
 import { PublicAuthorityAdaptor } from "#src/adaptors/presenters/apply/PublicAuthority/PublicAuthority.adaptor.js";
@@ -75,7 +75,7 @@ import { AuthAdaptor } from "#src/adaptors/presenters/auth/Auth.adaptor.js";
 import { EntraAuthAdaptor } from "#src/adaptors/source/auth/EntraAuth.adaptor.js";
 import { createCoronersLetterRouter } from "./apply/coronersLetter.router.js";
 import { CoronersLetterAdaptor } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.adaptor.js";
-import { UploadCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/UploadCoronersLetterAdaptor.js";
+import { UploadCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/UploadCoronersLetter.adaptor.js";
 import { GetPublicAuthoritiesAdaptor } from "#src/adaptors/source/inquests-api/apply/GetPublicAuthorities/GetPublicAuthorities.adaptor.js";
 import { GetProviderOfficesAdaptor } from "#src/adaptors/source/inquests-api/apply/GetProviderOffices/GetProviderOffices.adaptor.js";
 import { OfficeAccountsAdaptor } from "#src/adaptors/presenters/apply/OfficeAccounts/OfficeAccounts.adaptor.js";
@@ -264,7 +264,7 @@ const deceasedDetailsAdaptor = new DeceasedDetailsAdaptor(
 );
 
 const proceedingsFormatter = new Formatter();
-const proceedingValidator = new ProceedingValidator();
+const proceedingValidator = new ProceedingsValidator();
 const proceedingsAdaptor = new ProceedingsAdaptor(
   proceedingValidator,
   proceedingsFormatter,
