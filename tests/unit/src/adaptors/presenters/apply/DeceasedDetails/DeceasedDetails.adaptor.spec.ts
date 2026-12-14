@@ -192,6 +192,25 @@ describe("Deceased details adaptor", () => {
       );
     });
 
+    it("strips whitespace from date of death parts before validating and saving", () => {
+      requestStub.body = {
+        _csrf: "abcdefg",
+        "deceased-date-of-death-day": "12 ",
+        "deceased-date-of-death-month": " 2",
+        "deceased-date-of-death-year": " 1990 ",
+      };
+
+      deceasedDetailsAdaptor.processDateOfDeathForm(requestStub, responseStub);
+
+      assert.equal(requestStub.session.deceasedDateOfDeathDay, "12");
+      assert.equal(requestStub.session.deceasedDateOfDeathMonth, "2");
+      assert.equal(requestStub.session.deceasedDateOfDeathYear, "1990");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/apply/deceased-details/dob",
+      );
+    });
+
     it("re-renders date of death with cross-date error when date of death is before session date of birth", () => {
       requestStub.session.deceasedDateOfBirthDay = "2";
       requestStub.session.deceasedDateOfBirthMonth = "1";
@@ -321,6 +340,25 @@ describe("Deceased details adaptor", () => {
       assert.equal(
         requestStub.session.deceasedDateOfBirthYear,
         dateOfBirthYear,
+      );
+    });
+
+    it("strips whitespace from date of birth parts before validating and saving", () => {
+      requestStub.body = {
+        _csrf: "abcdefg",
+        "deceased-date-of-birth-day": "12 ",
+        "deceased-date-of-birth-month": " 2",
+        "deceased-date-of-birth-year": " 1990 ",
+      };
+
+      deceasedDetailsAdaptor.processDateOfBirthForm(requestStub, responseStub);
+
+      assert.equal(requestStub.session.deceasedDateOfBirthDay, "12");
+      assert.equal(requestStub.session.deceasedDateOfBirthMonth, "2");
+      assert.equal(requestStub.session.deceasedDateOfBirthYear, "1990");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/apply/deceased-details/client-relationship",
       );
     });
 

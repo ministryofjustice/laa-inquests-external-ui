@@ -144,6 +144,20 @@ test.describe("Provider can", () => {
     await expect(page.url()).toContain(nextPage);
   });
 
+  test("submitting an application with spaces around date parts redirects to confirmation success", async ({
+    page,
+  }) => {
+    await completeApplicationUpToClientDeclaration(page, undefined, {
+      clientDateOfBirth: { Day: "1 ", Month: " 1", Year: "1990" },
+      deceasedDateOfDeath: { Day: " 1", Month: "1 ", Year: "2025" },
+      deceasedDateOfBirth: { Day: "1 ", Month: "1 ", Year: "2000" },
+    });
+
+    await submitClientDeclaration(page);
+    await page.waitForURL(`**${nextPage}`);
+    await expect(page.locator(".govuk-panel")).toContainText("INQ-YYY-123");
+  });
+
   test("submitting the declaration twice at the same time shows confirmation success", async ({
     page,
   }) => {

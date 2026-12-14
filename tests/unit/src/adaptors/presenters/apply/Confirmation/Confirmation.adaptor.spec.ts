@@ -57,6 +57,19 @@ describe("Confirmation adaptor", () => {
     assert.equal(renderArgs[0], "apply/check-your-answers");
   });
 
+  it("render check your answers page strips whitespace from client date of birth parts", () => {
+    requestStub.session.clientDobDay = "1 ";
+    requestStub.session.clientDobMonth = " 12";
+    requestStub.session.clientDobYear = " 1990 ";
+
+    confirmationAdaptor.renderCheckYourAnswers(requestStub, responseStub);
+
+    const viewModel = responseStub.render.getCall(0).args[1] as unknown as {
+      client: { clientDob: string };
+    };
+    assert.equal(viewModel.client.clientDob, "1/12/1990");
+  });
+
   describe("processCheckYourAnswersForm", () => {
     it("re-renders check your answers with an error and does not redirect when the coroner's letter is missing", () => {
       confirmationAdaptor.processCheckYourAnswersForm(

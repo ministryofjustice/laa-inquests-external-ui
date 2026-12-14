@@ -96,18 +96,46 @@ describe("Client details adaptor", () => {
 
     requestStub.body = {
       _csrf: "abcdefg",
-      "first-name": "jim",
-      "last-name": "halpert",
+      "first-name": "Test",
+      "last-name": "User",
       "last-name-at-birth": "",
       "name-change": "false",
     };
 
     clientDetailsAdaptor.processNameForm(requestStub, responseStub);
 
-    assert.equal(requestStub.session.clientFirstName, "jim");
-    assert.equal(requestStub.session.clientLastName, "halpert");
+    assert.equal(requestStub.session.clientFirstName, "Test");
+    assert.equal(requestStub.session.clientLastName, "User");
     assert.equal(requestStub.session.clientLastNameAtBirth, null);
     assert.equal(requestStub.session.hasNameChanged, "false");
+  });
+
+  it("process name and dob form strips whitespace from date of birth parts before validating and saving", () => {
+    const formValidator = new ClientDetailsValidator();
+    const clientDetailsAdaptor = new ClientDetailsAdaptor(formValidator);
+    const responseStub = stubInterface<Response>();
+    const requestStub = stubInterface<Request>();
+
+    requestStub.body = {
+      _csrf: "abcdefg",
+      "first-name": "Test",
+      "last-name": "User",
+      "last-name-at-birth": "",
+      "name-change": "false",
+      "dob-day": "12 ",
+      "dob-month": " 1",
+      "dob-year": " 1990 ",
+    };
+
+    clientDetailsAdaptor.processNameForm(requestStub, responseStub);
+
+    assert.equal(requestStub.session.clientDobDay, "12");
+    assert.equal(requestStub.session.clientDobMonth, "1");
+    assert.equal(requestStub.session.clientDobYear, "1990");
+    assert.equal(
+      responseStub.redirect.getCall(0).args[0],
+      "/apply/client-details/nino",
+    );
   });
 
   it("render nino form", () => {

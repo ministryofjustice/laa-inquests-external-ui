@@ -145,6 +145,33 @@ describe("LastWorkingDate adaptor", () => {
       assert.equal(responseStub.render.callCount, 0);
     });
 
+    it("strips whitespace from date parts before validating and saving", () => {
+      const adaptor = new LastWorkingDateAdaptor(
+        new LastWorkingDateValidator(),
+      );
+
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session.claim = {};
+      requestStub.body = {
+        "last-working-date-day": "21 ",
+        "last-working-date-month": " 3",
+        "last-working-date-year": " 2026 ",
+      };
+
+      adaptor.processForm(requestStub, responseStub);
+
+      assert.equal(requestStub.session.claim.lastWorkingDateDay, "21");
+      assert.equal(requestStub.session.claim.lastWorkingDateMonth, "3");
+      assert.equal(requestStub.session.claim.lastWorkingDateYear, "2026");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/claim/inquest-outcome",
+      );
+    });
+
     it("redirects to /claim/check-your-answers when returnToCheckYourAnswers flag is set", () => {
       const adaptor = new LastWorkingDateAdaptor(
         new LastWorkingDateValidator(),
