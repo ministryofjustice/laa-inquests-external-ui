@@ -13,6 +13,7 @@ import { extractTrackedUploadFileId } from "#tests/playwright/utils/uploads/trac
 const coronersLetterId = "1c84c788-23c4-49e7-a07e-6b391f09c116";
 
 const SUBMIT_APPLICATION_DELAY_MS = 500;
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/v;
 const coronersLetterFileName = "test_coroners_letter.pdf";
 const evidenceFileId = "2f76cf9d-a90f-4f9c-8f27-bf22312c7138";
 const evidenceFileName = "test-evidence.pdf";
@@ -354,9 +355,34 @@ export const apiHandlers = [
       });
     },
   ),
-  http.post("*/applications", async () => {
+  http.post("*/applications", async ({ request }) => {
     if (bypassCreateApplicationMocks) {
       return passthrough();
+    }
+
+    const body = (await request.json()) as {
+      client?: { dateOfBirth?: unknown };
+      deceased?: {
+        deceasedDateOfBirth?: unknown;
+        deceasedDateOfDeath?: unknown;
+      };
+    };
+
+    // Matches the API: dates must be YYYY-MM-DD.
+    const dates = [
+      body.client?.dateOfBirth,
+      body.deceased?.deceasedDateOfBirth,
+      body.deceased?.deceasedDateOfDeath,
+    ];
+    if (
+      dates.some(
+        (date) => typeof date !== "string" || !ISO_DATE_PATTERN.test(date),
+      )
+    ) {
+      return HttpResponse.json(
+        { errorCode: "INVALID_DATE_FORMAT" },
+        { status: 422 },
+      );
     }
 
     await delay(SUBMIT_APPLICATION_DELAY_MS);

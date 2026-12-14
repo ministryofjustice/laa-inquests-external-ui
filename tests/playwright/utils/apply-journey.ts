@@ -20,10 +20,34 @@ export async function goToUploadCoronersLetter(
   await page.goto("/apply/upload-coroners-letter");
 }
 
+interface DateParts {
+  Day: string;
+  Month: string;
+  Year: string;
+}
+
+export interface ApplicationDates {
+  clientDateOfBirth: DateParts;
+  deceasedDateOfDeath: DateParts;
+  deceasedDateOfBirth: DateParts;
+}
+
+const DEFAULT_APPLICATION_DATES: ApplicationDates = {
+  clientDateOfBirth: { Day: "01", Month: "01", Year: "1990" },
+  deceasedDateOfDeath: { Day: "01", Month: "01", Year: "2025" },
+  deceasedDateOfBirth: { Day: "01", Month: "01", Year: "2000" },
+};
+
 export async function completeApplicationUpToClientDeclaration(
   page: Page,
   coronersLetter?: CoronersLetterFile,
+  dates: Partial<ApplicationDates> = {},
 ): Promise<void> {
+  const { clientDateOfBirth, deceasedDateOfDeath, deceasedDateOfBirth } = {
+    ...DEFAULT_APPLICATION_DATES,
+    ...dates,
+  };
+
   const continueNextPage = async (formTestId: string): Promise<void> => {
     const form = await page.getByTestId(formTestId);
     await continueToNextPage(form, page);
@@ -39,9 +63,7 @@ export async function completeApplicationUpToClientDeclaration(
     {
       "First name": "test",
       "Last name": "surname",
-      Day: "01",
-      Month: "01",
-      Year: "1990",
+      ...clientDateOfBirth,
       Yes: "",
       "What was your client's last name at birth?": "Last name at birth",
     },
@@ -107,19 +129,11 @@ export async function completeApplicationUpToClientDeclaration(
   await continueNextPage("deceased-details-form");
   await expect(page.url()).toContain("/apply/deceased-details/dod");
 
-  await getAndUpdateFormFields(page, {
-    Day: "01",
-    Month: "01",
-    Year: "2025",
-  });
+  await getAndUpdateFormFields(page, { ...deceasedDateOfDeath });
   await continueNextPage("deceased-date-of-death-form");
   await expect(page.url()).toContain("/apply/deceased-details/dob");
 
-  await getAndUpdateFormFields(page, {
-    Day: "01",
-    Month: "01",
-    Year: "2000",
-  });
+  await getAndUpdateFormFields(page, { ...deceasedDateOfBirth });
   await continueNextPage("deceased-date-of-birth-form");
   await expect(page.url()).toContain(
     "/apply/deceased-details/client-relationship",

@@ -1,14 +1,22 @@
 const DATE_PADDING = 2;
 const MONTH_INDEX_OFFSET = 1;
 
+function toTrimmedString(value: unknown): string {
+  return (typeof value === "string" ? value : String(value)).trim();
+}
+
+export function trimDatePart(value: string | undefined): string | undefined {
+  return typeof value === "string" ? value.trim() : value;
+}
+
 export function formatDateDDMMYYYY(
   year: unknown,
   month: unknown,
   day: unknown,
 ): string {
-  const formattedYear = typeof year === "string" ? year : String(year);
-  const formattedMonth = typeof month === "string" ? month : String(month);
-  const formattedDay = typeof day === "string" ? day : String(day);
+  const formattedYear = toTrimmedString(year);
+  const formattedMonth = toTrimmedString(month);
+  const formattedDay = toTrimmedString(day);
 
   // Pad day and month to 2 digits
   const dayPadded = formattedDay.padStart(DATE_PADDING, "0");
@@ -22,9 +30,9 @@ export function formatDateISOYYYYMMDD(
   month: unknown,
   day: unknown,
 ): string {
-  const formattedYear = typeof year === "string" ? year : String(year);
-  const formattedMonth = typeof month === "string" ? month : String(month);
-  const formattedDay = typeof day === "string" ? day : String(day);
+  const formattedYear = toTrimmedString(year);
+  const formattedMonth = toTrimmedString(month);
+  const formattedDay = toTrimmedString(day);
 
   const monthPadded = formattedMonth.padStart(DATE_PADDING, "0");
   const dayPadded = formattedDay.padStart(DATE_PADDING, "0");

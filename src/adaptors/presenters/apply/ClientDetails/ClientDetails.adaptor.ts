@@ -21,6 +21,7 @@ import {
   type ProcessClientDetailsJourneyOutput,
 } from "#src/use-cases/apply/clientDetails/ProcessClientDetailsJourney.useCase.js";
 import { getStringValue } from "#src/utils/sessionValue.js";
+import { trimDatePart } from "#src/utils/dateFormatter.js";
 import { normaliseFreeText } from "#src/utils/textRules.js";
 import {
   getPreviousApplicationAnswer,
@@ -175,17 +176,21 @@ export class ClientDetailsAdaptor {
     const {
       locals: { csrfToken },
     } = res;
+    const formBody: Partial<ClientDetailsFormData> = {
+      ...req.body,
+      "dob-day": trimDatePart(req.body["dob-day"]),
+      "dob-month": trimDatePart(req.body["dob-month"]),
+      "dob-year": trimDatePart(req.body["dob-year"]),
+    };
     const {
-      body: {
-        "first-name": firstName,
-        "last-name": lastName,
-        "last-name-at-birth": lastNameAtBirth,
-        "name-change": hasNameChanged,
-        "dob-day": dobDay,
-        "dob-month": dobMonth,
-        "dob-year": dobYear,
-      },
-    } = req;
+      "first-name": firstName,
+      "last-name": lastName,
+      "last-name-at-birth": lastNameAtBirth,
+      "name-change": hasNameChanged,
+      "dob-day": dobDay,
+      "dob-month": dobMonth,
+      "dob-year": dobYear,
+    } = formBody;
     req.session.clientFirstName = firstName;
     req.session.clientLastName = lastName;
     req.session.clientDobDay = dobDay;
@@ -198,7 +203,7 @@ export class ClientDetailsAdaptor {
 
     const { errorSummaries } = this.#processClientDetailsStep({
       step: "NAME_DOB",
-      formBody: req.body,
+      formBody,
     });
 
     if (Object.keys(errorSummaries).length > EMPTY_ARR_LENGTH) {

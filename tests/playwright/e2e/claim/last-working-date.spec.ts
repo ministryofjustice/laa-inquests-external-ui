@@ -43,6 +43,19 @@ test.describe("Claim - last working date", () => {
     ).toBeVisible();
   });
 
+  test("strips spaces from date parts", async ({ page }) => {
+    const form = page.getByTestId("last-working-date-form");
+    await form.getByLabel("Day").fill("1 ");
+    await form.getByLabel("Month").fill(" 1");
+    await form.getByLabel("Year").fill("2025");
+    await form.getByRole("button", { name: copy("common.continue") }).click();
+    await expect(page).not.toHaveURL(/\/claim\/last-working-date$/v);
+
+    await page.goto("/claim/last-working-date");
+    await expect(form.getByLabel("Day")).toHaveValue("1");
+    await expect(form.getByLabel("Month")).toHaveValue("1");
+  });
+
   test.describe("shows validation errors when", () => {
     const submitDate = async (
       page: Page,

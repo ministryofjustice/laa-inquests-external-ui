@@ -10,6 +10,7 @@ import type {
 } from "#src/adaptors/presenters/claim/LastWorkingDate/LastWorkingDate.validator.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
+import { trimDatePart } from "#src/utils/dateFormatter.js";
 
 export class LastWorkingDateAdaptor {
   readonly #formValidator: LastWorkingDateValidator;
@@ -51,17 +52,24 @@ export class LastWorkingDateAdaptor {
       locals: { csrfToken },
     } = res;
 
+    const formBody: Partial<LastWorkingDateFormData> = {
+      ...req.body,
+      "last-working-date-day": trimDatePart(req.body["last-working-date-day"]),
+      "last-working-date-month": trimDatePart(
+        req.body["last-working-date-month"],
+      ),
+      "last-working-date-year": trimDatePart(
+        req.body["last-working-date-year"],
+      ),
+    };
     const {
-      body: {
-        "last-working-date-day": day,
-        "last-working-date-month": month,
-        "last-working-date-year": year,
-      },
-    } = req;
+      "last-working-date-day": day,
+      "last-working-date-month": month,
+      "last-working-date-year": year,
+    } = formBody;
 
-    const errorSummaries = this.#formValidator.validateLastWorkingDate(
-      req.body,
-    );
+    const errorSummaries =
+      this.#formValidator.validateLastWorkingDate(formBody);
 
     if (Object.keys(errorSummaries).length > EMPTY_ARR_LENGTH) {
       const backHref = this.#resolveBackHref(req);

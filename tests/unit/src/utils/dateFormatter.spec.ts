@@ -3,6 +3,7 @@ import {
   formatDateDDMMYYYY,
   formatDateISOYYYYMMDD,
   formatISODateDDMMYYYY,
+  trimDatePart,
 } from "#src/utils/dateFormatter.js";
 
 describe("formatDateDDMMYYYY()", () => {
@@ -10,6 +11,10 @@ describe("formatDateDDMMYYYY()", () => {
     expect(formatDateDDMMYYYY("2023", "07", "28")).to.equal("28-07-2023");
     expect(formatDateDDMMYYYY("1990", "01", "01")).to.equal("01-01-1990");
     expect(formatDateDDMMYYYY("2024", "12", "5")).to.equal("05-12-2024");
+  });
+
+  it("strips whitespace from date parts before padding", () => {
+    expect(formatDateDDMMYYYY(" 2000 ", "1 ", " 1")).to.equal("01-01-2000");
   });
 
   it("handles non-string inputs by converting them to strings and padding", () => {
@@ -26,6 +31,20 @@ describe("formatDateISOYYYYMMDD()", () => {
     expect(formatDateISOYYYYMMDD("1989", "10", "05")).to.equal("1989-10-05");
     expect(formatDateISOYYYYMMDD("1975", "02", "01")).to.equal("1975-02-01");
     expect(formatDateISOYYYYMMDD("2024", "3", "9")).to.equal("2024-03-09");
+  });
+
+  it("strips whitespace from date parts before padding", () => {
+    expect(formatDateISOYYYYMMDD(" 2000 ", "1 ", " 1")).to.equal("2000-01-01");
+  });
+});
+
+describe("trimDatePart()", () => {
+  it("strips surrounding whitespace from a date part", () => {
+    expect(trimDatePart(" 1 ")).to.equal("1");
+  });
+
+  it("leaves a missing date part as undefined", () => {
+    expect(trimDatePart(undefined)).to.equal(undefined);
   });
 });
 

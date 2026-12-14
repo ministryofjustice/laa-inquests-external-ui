@@ -6,6 +6,7 @@ import type { DeceasedDetailsFormData } from "../models/form.types.js";
 import type { DeceasedDetailsValidator } from "./DeceasedDetails.validator.js";
 import type { Request, Response } from "express";
 import { getStringValue } from "#src/utils/sessionValue.js";
+import { trimDatePart } from "#src/utils/dateFormatter.js";
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 
@@ -124,20 +125,30 @@ export class DeceasedDetailsAdaptor {
       locals: { csrfToken },
     } = res;
 
+    const formBody: Partial<DeceasedDetailsFormData> = {
+      ...req.body,
+      "deceased-date-of-death-day": trimDatePart(
+        req.body["deceased-date-of-death-day"],
+      ),
+      "deceased-date-of-death-month": trimDatePart(
+        req.body["deceased-date-of-death-month"],
+      ),
+      "deceased-date-of-death-year": trimDatePart(
+        req.body["deceased-date-of-death-year"],
+      ),
+    };
     const {
-      body: {
-        "deceased-date-of-death-day": dateOfDeathDay,
-        "deceased-date-of-death-month": dateOfDeathMonth,
-        "deceased-date-of-death-year": dateOfDeathYear,
-      },
-    } = req;
+      "deceased-date-of-death-day": dateOfDeathDay,
+      "deceased-date-of-death-month": dateOfDeathMonth,
+      "deceased-date-of-death-year": dateOfDeathYear,
+    } = formBody;
 
     req.session.deceasedDateOfDeathDay = dateOfDeathDay;
     req.session.deceasedDateOfDeathMonth = dateOfDeathMonth;
     req.session.deceasedDateOfDeathYear = dateOfDeathYear;
 
     const errorSummaries = this.formValidator.validateDeceasedDateOfDeath(
-      req.body,
+      formBody,
       {
         day: getStringValue(req.session.deceasedDateOfBirthDay),
         month: getStringValue(req.session.deceasedDateOfBirthMonth),
@@ -196,20 +207,30 @@ export class DeceasedDetailsAdaptor {
       locals: { csrfToken },
     } = res;
 
+    const formBody: Partial<DeceasedDetailsFormData> = {
+      ...req.body,
+      "deceased-date-of-birth-day": trimDatePart(
+        req.body["deceased-date-of-birth-day"],
+      ),
+      "deceased-date-of-birth-month": trimDatePart(
+        req.body["deceased-date-of-birth-month"],
+      ),
+      "deceased-date-of-birth-year": trimDatePart(
+        req.body["deceased-date-of-birth-year"],
+      ),
+    };
     const {
-      body: {
-        "deceased-date-of-birth-day": dateOfBirthDay,
-        "deceased-date-of-birth-month": dateOfBirthMonth,
-        "deceased-date-of-birth-year": dateOfBirthYear,
-      },
-    } = req;
+      "deceased-date-of-birth-day": dateOfBirthDay,
+      "deceased-date-of-birth-month": dateOfBirthMonth,
+      "deceased-date-of-birth-year": dateOfBirthYear,
+    } = formBody;
 
     req.session.deceasedDateOfBirthDay = dateOfBirthDay;
     req.session.deceasedDateOfBirthMonth = dateOfBirthMonth;
     req.session.deceasedDateOfBirthYear = dateOfBirthYear;
 
     const errorSummaries = this.formValidator.validateDeceasedDateOfBirth(
-      req.body,
+      formBody,
       {
         day: getStringValue(req.session.deceasedDateOfDeathDay),
         month: getStringValue(req.session.deceasedDateOfDeathMonth),

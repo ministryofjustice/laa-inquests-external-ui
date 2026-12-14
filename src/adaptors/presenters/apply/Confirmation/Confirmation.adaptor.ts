@@ -378,7 +378,7 @@ export class ConfirmationAdaptor {
     return typeof day === "string" &&
       typeof month === "string" &&
       typeof year === "string"
-      ? `${day}/${month}/${year}`
+      ? `${day.trim()}/${month.trim()}/${year.trim()}`
       : "";
   }
 
