@@ -2,6 +2,9 @@ import { test, expect } from "../../../fixtures/index.js";
 import { copy, pageTitle } from "../../../utils/copy.js";
 const DECLARATION = "pages.apply.applicationDeclaration";
 const CONFIRM_LABEL = "pages.apply.declaration.confirmLabel";
+const FAMILY_MEMBER = "pages.apply.deceasedDetails.familyMember";
+const ECF_GUIDANCE_URL =
+  "https://www.gov.uk/guidance/legal-aid-apply-for-exceptional-case-funding";
 
 test.describe("Application - declaration", () => {
   test.beforeEach(async ({ page }) => {
@@ -39,16 +42,37 @@ test.describe("Application - declaration", () => {
     await expect(form).toBeVisible();
   });
 
+  test("renders who the form is for and the ECF route for non-family members", async ({
+    page,
+  }) => {
+    await expect(page.getByText(copy(`${DECLARATION}.intro`))).toBeVisible();
+    await expect(page.getByTestId("ecf-guidance")).toHaveText(
+      copy(`${FAMILY_MEMBER}.notFamilyMember`, {
+        link: copy(`${FAMILY_MEMBER}.ecfLinkText`),
+      }),
+    );
+    await expect(
+      page.getByRole("link", { name: copy(`${FAMILY_MEMBER}.ecfLinkText`) }),
+    ).toHaveAttribute("href", ECF_GUIDANCE_URL);
+    await expect(
+      page.getByText(copy(`${DECLARATION}.civilContract`)),
+    ).toBeVisible();
+  });
+
   test("renders what the provider needs before starting", async ({ page }) => {
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: copy(`${DECLARATION}.whatYouWillNeedHeading`),
+      }),
+    ).toBeVisible();
     for (const key of [
       "cannotSave",
-      "needFollowing",
       "clientDetails",
       "deceasedDetails",
       "coronerInformation",
       "coronerCorrespondence",
       "matterType",
-      "civilContract",
     ]) {
       await expect(page.getByText(copy(`${DECLARATION}.${key}`))).toBeVisible();
     }
@@ -81,6 +105,12 @@ test.describe("Application - declaration", () => {
     });
 
     await expect(declarationHeading).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: copy(`${DECLARATION}.declarationHeading`),
+      }),
+    ).toBeVisible();
     await expect(declarationCopy).toBeVisible();
     await expect(representationDeclaration).toBeVisible();
     await expect(clientDeclaration).toBeVisible();

@@ -184,14 +184,16 @@
       },
       "applicationDeclaration": {
         "heading": "Before you start your application",
-        "cannotSave": "You can't save your application as you go, so please ensure you have all the information you need before you start.",
-        "needFollowing": "To complete your inquest legal aid application, you'll need the following:",
-        "clientDetails": "details of your client, including their national insurance number",
+        "intro": "Use this form to apply for legal aid for an inquest if your client is a family member of the deceased.",
+        "whatYouWillNeedHeading": "What you will need",
+        "cannotSave": "You cannot save your application and return to it later. Make sure you have all the information you need before you start:",
+        "clientDetails": "details of your client, including their National Insurance number",
         "deceasedDetails": "details of the deceased, including their date of birth and death",
         "coronerInformation": "information from the coroner, including:",
         "coronerCorrespondence": "a digital copy of correspondence that references one or more public authorities as interested parties",
         "matterType": "the matter type this inquest relates to",
         "civilContract": "Your firm must hold an appropriate civil contract for the subject matter for your inquest.",
+        "declarationHeading": "Declaration",
         "confirmIntro": "By submitting this application, you confirm that:",
         "confirmAuthorised": "you are authorised to make this application on behalf of your client",
         "confirmGoThroughWithClient": "you'll go through all parts of this application with your client",
@@ -404,7 +406,9 @@
           "definitionIntro": "A family member is defined as:",
           "relative": "a relative by either full or half blood, marriage, or civil partnership",
           "parentalResponsibility": "someone with parental responsibility",
-          "cohabitant": "a cohabitant as defined in the Family Law Act 1996"
+          "cohabitant": "a cohabitant as defined in the Family Law Act 1996",
+          "notFamilyMember": "If your client is not a family member, you must apply using the {link}.",
+          "ecfLinkText": "Exceptional Case Funding (ECF) process"
         },
         "clientRelationship": {
           "heading": "Is your client a family member of the deceased?",
