@@ -23,8 +23,11 @@
             <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
             <form data-testid="application-declaration-form" action="/apply" method="post">
                 <input type="hidden" name="_csrf" value="{{csrfToken}}" />
+                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.intro") }}</p>
+                {% include "partials/ecf-guidance.njk" %}
+                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.civilContract") }}</p>
+                <h2 class="govuk-heading-m">{{ t("pages.apply.applicationDeclaration.whatYouWillNeedHeading") }}</h2>
                 <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.cannotSave") }}</p>
-                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.needFollowing") }}</p>
                 <ul class="govuk-list govuk-list--bullet">
                     <li>
                         {{ t("pages.apply.applicationDeclaration.clientDetails") }}
@@ -40,7 +43,7 @@
                         </ul>
                     </li>
                 </ul>
-                <p class="govuk-body">{{ t("pages.apply.applicationDeclaration.civilContract") }}</p>
+                <h2 class="govuk-heading-m">{{ t("pages.apply.applicationDeclaration.declarationHeading") }}</h2>
                 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
                 {% set confirmationHtml %}

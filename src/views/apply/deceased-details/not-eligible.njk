@@ -17,6 +17,7 @@
         <li>{{ t("pages.apply.deceasedDetails.familyMember.parentalResponsibility") }}</li>
         <li>{{ t("pages.apply.deceasedDetails.familyMember.cohabitant") }}</li>
       </ul>
+      {% include "partials/ecf-guidance.njk" %}
       {{ govukButton({
         text: t("pages.apply.deceasedDetails.notEligible.newApplicationButton"),
         href: "/apply/new-application",

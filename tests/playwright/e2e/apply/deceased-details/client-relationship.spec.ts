@@ -20,6 +20,8 @@ const DECEASED_DETAILS_ERROR = copyGroup("forms.deceasedDetails.errors");
 const RELATIONSHIP = "pages.apply.deceasedDetails.clientRelationship";
 const FAMILY_MEMBER = "pages.apply.deceasedDetails.familyMember";
 const NOT_ELIGIBLE = "pages.apply.deceasedDetails.notEligible";
+const ECF_GUIDANCE_URL =
+  "https://www.gov.uk/guidance/legal-aid-apply-for-exceptional-case-funding";
 
 test.describe("Provider can", () => {
   let form: Locator;
@@ -148,6 +150,14 @@ test.describe("Provider can", () => {
       copy(`${FAMILY_MEMBER}.parentalResponsibility`),
       copy(`${FAMILY_MEMBER}.cohabitant`),
     ]);
+    await expect(page.getByTestId("ecf-guidance")).toHaveText(
+      copy(`${FAMILY_MEMBER}.notFamilyMember`, {
+        link: copy(`${FAMILY_MEMBER}.ecfLinkText`),
+      }),
+    );
+    await expect(
+      page.getByRole("link", { name: copy(`${FAMILY_MEMBER}.ecfLinkText`) }),
+    ).toHaveAttribute("href", ECF_GUIDANCE_URL);
     await expect(
       page.getByRole("button", {
         name: copy(`${NOT_ELIGIBLE}.newApplicationButton`),
