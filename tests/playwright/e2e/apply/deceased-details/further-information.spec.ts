@@ -56,16 +56,15 @@ test.describe("Provider can", () => {
       name: copy("common.no"),
       exact: true,
     });
-    const dontKnowRadio = form.getByRole("radio", {
-      name: copy(`${FURTHER_INFORMATION}.dontKnow`),
-      exact: true,
-    });
     const detailsInput = form.getByLabel(
       copy(`${FURTHER_INFORMATION}.detailsLabel`),
     );
+    await expect(
+      form.getByText(copy(`${FURTHER_INFORMATION}.hint`)),
+    ).toBeVisible();
     await expect(yesRadio).toBeVisible();
     await expect(noRadio).toBeVisible();
-    await expect(dontKnowRadio).toBeVisible();
+    await expect(form.getByRole("radio")).toHaveCount(2);
     await expect(detailsInput).toBeHidden();
     await yesRadio.click();
     await expect(detailsInput).toBeVisible();
@@ -108,24 +107,33 @@ test.describe("Provider can", () => {
     await checkAccessibility();
   });
 
-  test("Don't know continues to the public authority page", async ({
-    page,
-  }) => {
-    await form
-      .getByRole("radio", {
-        name: copy(`${FURTHER_INFORMATION}.dontKnow`),
-        exact: true,
-      })
-      .check();
-
-    await continueToNextPage(form, page);
-    await expect(page).toHaveURL(/apply\/public-authority/);
-  });
-
-  test("continues when Yes is selected without entering details", async ({
+  test("shows an error when yes is selected without entering details", async ({
     page,
   }) => {
     await form.getByRole("radio", { name: /^Yes\b/ }).check();
+
+    await continueToNextPage(form, page);
+
+    await expect(page.url()).toContain(
+      "/apply/deceased-details/further-information",
+    );
+    await expect(
+      form.getByText(DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_REQUIRED),
+    ).toBeVisible();
+    await expect(
+      page.locator(".govuk-error-summary").getByRole("link", {
+        name: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_REQUIRED,
+      }),
+    ).toHaveAttribute("href", "#deceased-further-information");
+  });
+
+  test("continues when yes is selected and N/A is entered", async ({
+    page,
+  }) => {
+    await form.getByRole("radio", { name: /^Yes\b/ }).check();
+    await form
+      .getByLabel(copy(`${FURTHER_INFORMATION}.detailsLabel`))
+      .fill("N/A");
 
     await continueToNextPage(form, page);
     await expect(page).toHaveURL(/apply\/public-authority/);

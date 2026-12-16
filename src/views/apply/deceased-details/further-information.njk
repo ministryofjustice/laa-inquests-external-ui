@@ -38,6 +38,9 @@
                             classes: "govuk-fieldset__legend--l"
                         }
                     },
+                    hint: {
+                        text: t("pages.apply.deceasedDetails.furtherInformation.hint")
+                    },
                     value: deceasedDetails.hasFurtherInformation,
                     errorMessage: errorSummaries.hasFurtherInformationInputError,
                     items: [
@@ -61,10 +64,6 @@
                         {
                             value: "false",
                             text: t("common.no")
-                        },
-                        {
-                            value: "false",
-                            text: t("pages.apply.deceasedDetails.furtherInformation.dontKnow")
                         }
                     ]
                 }) }}
