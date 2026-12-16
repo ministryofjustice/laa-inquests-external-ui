@@ -419,10 +419,10 @@
           "noLabel": "No, my client has a different relationship"
         },
         "furtherInformation": {
-          "heading": "Are there any other inquests relating to this incident?",
-          "detailsLabel": "Enter details of any linked or bridged inquests you are aware of (optional)",
-          "dontKnow": "Don't know",
-          "yesRevealHint": "Selecting this option will reveal a field for details of linked or bridged inquests."
+          "heading": "Are there any inquests being held alongside the one in your application?",
+          "hint": "For example, an inquest for another person who died in the same incident, or a related event.",
+          "detailsLabel": "If your client is related to the deceased in any of these inquests, enter the relative's name. If not, please answer N/A.",
+          "yesRevealHint": "Selecting this option will reveal a field for the relative's name."
         },
         "notEligible": {
           "heading": "Your client does not qualify for inquest legal aid",
@@ -1027,7 +1027,8 @@
         "RELATIONSHIP_INVALID_CHARACTERS": "Relationship must only include letters, spaces, hyphens and apostrophes",
         "CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Coroner reference must be {max} characters or less",
         "CORONER_REFERENCE_INVALID_CHARACTERS": "Coroner reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
-        "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
+        "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any inquests being held alongside the one in your application",
+        "FURTHER_INFORMATION_REQUIRED": "Enter the relative’s name, or N/A",
         "FURTHER_INFORMATION_MIN_MAX": "Linked case details must be between {min} and {max} characters",
         "FURTHER_INFORMATION_INVALID_CHARACTERS": "Linked case details must not include < or > or control characters"
       }

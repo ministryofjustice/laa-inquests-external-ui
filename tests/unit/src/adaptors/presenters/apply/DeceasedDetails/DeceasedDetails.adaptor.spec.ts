@@ -699,6 +699,23 @@ describe("Deceased details adaptor", () => {
       const renderArgs = responseStub.render.getCall(0).args;
       assert.equal(renderArgs[0], "apply/deceased-details/further-information");
     });
+    it("re-renders with required error when yes is selected and information is empty", () => {
+      requestStub.body = {
+        _csrf: "abcdefg",
+        "deceased-has-further-information": "true",
+        "deceased-further-information": "",
+      };
+
+      deceasedDetailsAdaptor.processFurtherInfomationForm(
+        requestStub,
+        responseStub,
+      );
+
+      assert.equal(responseStub.redirect.callCount, 0);
+      assert.equal(responseStub.render.callCount, 1);
+      const renderArgs = responseStub.render.getCall(0).args;
+      assert.equal(renderArgs[0], "apply/deceased-details/further-information");
+    });
     it("re-renders with validation error when yes is selected and information is too short", () => {
       requestStub.body = {
         _csrf: "abcdefg",

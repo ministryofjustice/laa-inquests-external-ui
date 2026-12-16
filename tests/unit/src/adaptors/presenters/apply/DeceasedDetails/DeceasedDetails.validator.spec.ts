@@ -792,14 +792,24 @@ describe("DeceasedDetails.validator", () => {
       });
     });
 
-    it("does not return an error when yes is selected and information is empty", () => {
-      const errorSummaries = formValidator.validateFurtherInformation({
-        _csrf: "abcdefg",
-        "deceased-has-further-information": "true",
-        "deceased-further-information": "",
-      });
+    [
+      ["empty", ""],
+      ["whitespace only", "   \n\t "],
+      ["missing", undefined],
+    ].forEach(([reason, value]) => {
+      it(`returns a required error when yes is selected and information is ${reason}`, () => {
+        const errorSummaries = formValidator.validateFurtherInformation({
+          _csrf: "abcdefg",
+          "deceased-has-further-information": "true",
+          "deceased-further-information": value,
+        });
 
-      assert.deepEqual(errorSummaries, {});
+        assert.deepEqual(errorSummaries, {
+          furtherInformationInputError: {
+            text: DECEASED_DETAILS_ERROR.FURTHER_INFORMATION_REQUIRED,
+          },
+        });
+      });
     });
 
     it("returns an error when yes is selected and information is less than 2 characters", () => {
@@ -855,6 +865,7 @@ describe("DeceasedDetails.validator", () => {
     });
 
     [
+      "N/A",
       "Linked case INQ-123; the family member's inquest (see notes) & more.",
       "line one\nline two",
       "line one\r\nline two",

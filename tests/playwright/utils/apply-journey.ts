@@ -158,7 +158,7 @@ export async function completeApplicationUpToClientDeclaration(
 
   await getAndUpdateFormFields(page, {
     Yes: "",
-    "Enter details of any linked or bridged inquests you are aware of (optional)":
+    [copy("pages.apply.deceasedDetails.furtherInformation.detailsLabel")]:
       "further details here",
   });
   await continueNextPage("deceased-further-information-form");
