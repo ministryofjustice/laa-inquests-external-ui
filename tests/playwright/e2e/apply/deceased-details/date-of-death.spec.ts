@@ -105,6 +105,21 @@ test.describe("Provider can", () => {
       );
     });
 
+    test("date of death is invalid", async ({ page }) => {
+      await form.getByLabel("Day").fill("31");
+      await form.getByLabel("Month").fill("2");
+      await form.getByLabel("Year").fill("2000");
+
+      await continueToNextPage(form, page);
+
+      await expect(page.url()).toContain("/apply/deceased-details/dod");
+      const errorMessage = form.locator("#deceased-date-of-death-error");
+      await expect(errorMessage).toBeVisible();
+      await expect(errorMessage).toContainText(
+        DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
+      );
+    });
+
     test("date of death year is not 4 digits", async ({ page }) => {
       await form.getByLabel("Day").fill("1");
       await form.getByLabel("Month").fill("1");
