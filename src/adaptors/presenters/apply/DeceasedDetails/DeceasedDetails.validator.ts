@@ -3,7 +3,6 @@ import {
   DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
   DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
   DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
-  EMPTY_ARR_LENGTH,
   MAX_CHARACTER_LENGTH,
   REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX,
 } from "#src/infrastructure/locales/constants.js";
@@ -272,31 +271,36 @@ export class DeceasedDetailsValidator extends FormValidator {
       return errorSummaries;
     }
 
+    if (hasFurtherInformation !== "true") {
+      return errorSummaries;
+    }
+
     if (
-      hasFurtherInformation === "true" &&
-      typeof furtherInformation === "string"
+      typeof furtherInformation !== "string" ||
+      normaliseFreeText(furtherInformation) === ""
     ) {
-      if (hasUnsafeProseCharacters(furtherInformation)) {
-        errorSummaries.furtherInformationInputError = {
-          text: t(
-            "forms.deceasedDetails.errors.FURTHER_INFORMATION_INVALID_CHARACTERS",
-          ),
-        };
-      } else if (
-        furtherInformation.length > EMPTY_ARR_LENGTH &&
-        this.validateMinMaxLength(
-          furtherInformation,
-          DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
-          DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
-        )
-      ) {
-        errorSummaries.furtherInformationInputError = {
-          text: t("forms.deceasedDetails.errors.FURTHER_INFORMATION_MIN_MAX", {
-            min: DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
-            max: DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
-          }),
-        };
-      }
+      errorSummaries.furtherInformationInputError = {
+        text: t("forms.deceasedDetails.errors.FURTHER_INFORMATION_REQUIRED"),
+      };
+    } else if (hasUnsafeProseCharacters(furtherInformation)) {
+      errorSummaries.furtherInformationInputError = {
+        text: t(
+          "forms.deceasedDetails.errors.FURTHER_INFORMATION_INVALID_CHARACTERS",
+        ),
+      };
+    } else if (
+      this.validateMinMaxLength(
+        furtherInformation,
+        DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+        DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+      )
+    ) {
+      errorSummaries.furtherInformationInputError = {
+        text: t("forms.deceasedDetails.errors.FURTHER_INFORMATION_MIN_MAX", {
+          min: DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+          max: DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
+        }),
+      };
     }
 
     return errorSummaries;

@@ -7,6 +7,7 @@ import { CaseSearchFormatter } from "#src/adaptors/presenters/claim/CaseSearch/C
 import type { SearchCasesPort } from "#src/ports/source/inquests-api/SearchCases.port.js";
 import type { ListClaimsPort } from "#src/ports/source/inquests-api/ListClaims.port.js";
 import { SelectCaseUseCase } from "#src/use-cases/claim/SelectCase.useCase.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 const storedClient = {
   reference: "12345",
@@ -30,6 +31,7 @@ function buildAdaptor(selectCaseUseCase: SelectCaseUseCase) {
     new CaseSearchValidator(),
     stubInterface<SearchCasesPort>(),
     stubInterface<ListClaimsPort>(),
+    stubInterface<SessionHelper>(),
     new CaseSearchFormatter(),
     undefined,
     selectCaseUseCase,

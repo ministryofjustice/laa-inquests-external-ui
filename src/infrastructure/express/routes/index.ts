@@ -1,10 +1,11 @@
+/* eslint-disable max-lines -- Composition root: wires every router, adaptor and use case. */
 import express from "express";
 import type { Request, Response, RequestHandler } from "express";
 import { createClientDetailsRouter } from "#src/infrastructure/express/routes/apply/clientDetails.router.js";
 import { ClientDetailsAdaptor } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.adaptor.js";
 import { CookiesAdaptor } from "#src/adaptors/presenters/cookies/Cookies.adaptor.js";
 import { createCookiesRouter } from "#src/infrastructure/express/routes/cookies.router.js";
-import { ClaimDeclarationAdaptor } from "#src/adaptors/source/inquests-api/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
+import { ClaimDeclarationAdaptor } from "#src/adaptors/presenters/claim/ClaimDeclaration/ClaimDeclaration.adaptor.js";
 import { createClaimDeclarationRouter } from "./claim/claimDeclaration.router.js";
 import { createConfirmationRouter } from "./apply/confirmation.router.js";
 import { createDeceasedDetailsRouter } from "./apply/deceasedDetails.router.js";
@@ -12,9 +13,9 @@ import { ClientDetailsValidator } from "#src/adaptors/presenters/apply/ClientDet
 import { ConfirmationAdaptor } from "#src/adaptors/presenters/apply/Confirmation/Confirmation.adaptor.js";
 import { DeceasedDetailsAdaptor } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.adaptor.js";
 import { DeceasedDetailsValidator } from "#src/adaptors/presenters/apply/DeceasedDetails/DeceasedDetails.validator.js";
-import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceeding/Proceedings.adaptor.js";
+import { ProceedingsAdaptor } from "#src/adaptors/presenters/apply/Proceedings/Proceedings.adaptor.js";
 import { createProceedingsRouter } from "./apply/proceedings.router.js";
-import { ProceedingValidator } from "#src/adaptors/presenters/apply/Proceeding/Proceeding.validator.js";
+import { ProceedingsValidator } from "#src/adaptors/presenters/apply/Proceedings/Proceedings.validator.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import { ClientDetailsFormatter } from "#src/adaptors/presenters/apply/ClientDetails/ClientDetails.formatter.js";
 import { PublicAuthorityAdaptor } from "#src/adaptors/presenters/apply/PublicAuthority/PublicAuthority.adaptor.js";
@@ -74,7 +75,7 @@ import { AuthAdaptor } from "#src/adaptors/presenters/auth/Auth.adaptor.js";
 import { EntraAuthAdaptor } from "#src/adaptors/source/auth/EntraAuth.adaptor.js";
 import { createCoronersLetterRouter } from "./apply/coronersLetter.router.js";
 import { CoronersLetterAdaptor } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.adaptor.js";
-import { UploadCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/UploadCoronersLetterAdaptor.js";
+import { UploadCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/UploadCoronersLetter/UploadCoronersLetter.adaptor.js";
 import { GetPublicAuthoritiesAdaptor } from "#src/adaptors/source/inquests-api/apply/GetPublicAuthorities/GetPublicAuthorities.adaptor.js";
 import { GetProviderOfficesAdaptor } from "#src/adaptors/source/inquests-api/apply/GetProviderOffices/GetProviderOffices.adaptor.js";
 import { OfficeAccountsAdaptor } from "#src/adaptors/presenters/apply/OfficeAccounts/OfficeAccounts.adaptor.js";
@@ -91,16 +92,17 @@ import { HelpAdaptor } from "#src/adaptors/presenters/footer/Help.adaptor.js";
 import axios from "axios";
 
 import config from "#src/infrastructure/config/config.js";
-import { SessionHelper } from "../session/sessionHelpers.js";
 import { HomeAdaptor } from "#src/adaptors/presenters/home/Home.adaptor.js";
 import { requireAuth } from "../middleware/auth/requireAuth.js";
 import { UploadCoronersLetterValidator } from "#src/adaptors/presenters/apply/CoronersLetter/CoronersLetter.validator.js";
 import { UploadCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/UploadCoronersLetter.useCase.js";
 import { DeleteCoronersLetterAdaptor } from "#src/adaptors/source/inquests-api/apply/DeleteCoronersLetter/DeleteCoronersLetter.adaptor.js";
+import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/DeleteEvidence/DeleteEvidence.adaptor.js";
+import { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
+import { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
 import { UploadEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
-import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/DeleteEvidence/DeleteEvidence.adaptor.js";
 import { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import { DownloadEvidenceAdaptor as DownloadEvidenceSource } from "#src/adaptors/source/inquests-api/claim/DownloadEvidence/DownloadEvidence.adaptor.js";
 import { DownloadEvidenceUseCase } from "#src/use-cases/claim/DownloadEvidence.useCase.js";
@@ -112,7 +114,10 @@ import { RedisSubmissionLockAdaptor } from "#src/adaptors/source/redis/Submissio
 import { InMemorySubmissionLockAdaptor } from "#src/adaptors/source/memory/SubmissionLock.adaptor.js";
 import { getSharedRedisClient } from "#src/infrastructure/express/session/redisClient.js";
 import { SubmitApplicationUseCase } from "#src/use-cases/apply/confirmation/SubmitApplication.useCase.js";
-import { SUBMISSION_LOCK_TTL_MS } from "#src/infrastructure/locales/constants.js";
+import {
+  INQUESTS_API_DELETE_TIMEOUT_MS,
+  SUBMISSION_LOCK_TTL_MS,
+} from "#src/infrastructure/locales/constants.js";
 
 const DEV_AUTH_BYPASS_MODULE_PATH =
   "#public/src/infrastructure/express/middleware/auth/devAuthBypass.js";
@@ -157,11 +162,29 @@ function createAuthSource(): EntraAuthAdaptor {
   return new EntraAuthAdaptor(entraClient, config.AUTH_TOKEN_DEBUG_ENABLED);
 }
 
+const deleteCoronersLetterSource = new DeleteCoronersLetterAdaptor(
+  axios.create({ timeout: INQUESTS_API_DELETE_TIMEOUT_MS }),
+  config.INQUESTS_API_URL,
+);
+const deleteEvidenceSource = new DeleteEvidenceAdaptor(
+  axios.create({ timeout: INQUESTS_API_DELETE_TIMEOUT_MS }),
+  config.INQUESTS_API_URL,
+);
+const sessionHelper = new SessionHelper(
+  new DeleteUnsubmittedEvidenceFilesUseCase(
+    deleteCoronersLetterSource,
+    deleteEvidenceSource,
+  ),
+);
+
 const authAdaptor = new AuthAdaptor(
   createAuthSource(),
-  config.AUTH_REDIRECT_URI,
-  config.AUTH_POST_LOGOUT_URI,
-  config.AUTH_SCOPES,
+  {
+    redirectUri: config.AUTH_REDIRECT_URI,
+    postLogoutUri: config.AUTH_POST_LOGOUT_URI,
+    authScopes: config.AUTH_SCOPES,
+  },
+  sessionHelper,
 );
 
 indexRouter.use("/auth", createAuthRouter(express.Router(), authAdaptor));
@@ -213,11 +236,11 @@ indexRouter.use(
 
 indexRouter.use(requireAuth);
 
-const homeAdaptor = new HomeAdaptor(new SessionHelper());
+const homeAdaptor = new HomeAdaptor(sessionHelper);
 
 /* GET home page. */
-indexRouter.get("/", (req: Request, res: Response): void => {
-  homeAdaptor.renderHome(req, res);
+indexRouter.get("/", async (req: Request, res: Response): Promise<void> => {
+  await homeAdaptor.renderHome(req, res);
 });
 indexRouter.post("/", (req: Request, res: Response): void => {
   homeAdaptor.processForm(req, res);
@@ -225,7 +248,7 @@ indexRouter.post("/", (req: Request, res: Response): void => {
 
 const applicationDeclarationAdaptor = new ApplicationDeclarationAdaptor(
   new ValidateBeforeYouStartDeclarationUseCase(),
-  new SessionHelper(),
+  sessionHelper,
 );
 
 const clientDetailsFormValidator = new ClientDetailsValidator();
@@ -241,7 +264,7 @@ const deceasedDetailsAdaptor = new DeceasedDetailsAdaptor(
 );
 
 const proceedingsFormatter = new Formatter();
-const proceedingValidator = new ProceedingValidator();
+const proceedingValidator = new ProceedingsValidator();
 const proceedingsAdaptor = new ProceedingsAdaptor(
   proceedingValidator,
   proceedingsFormatter,
@@ -272,7 +295,6 @@ const submissionLock =
     : new RedisSubmissionLockAdaptor(sharedRedisClient, SUBMISSION_LOCK_TTL_MS);
 
 const confirmationFormatter = new Formatter();
-const sessionHelper = new SessionHelper();
 const submitApplicationUseCase = new SubmitApplicationUseCase(
   submitApplicationSource,
   submissionLock,
@@ -291,10 +313,6 @@ const uploadCoronersLetterUseCase = new UploadCoronersLetterUseCase(
   uploadCoronersLetterSource,
 );
 const uploadCoronersLetterValidator = new UploadCoronersLetterValidator();
-const deleteCoronersLetterSource = new DeleteCoronersLetterAdaptor(
-  axios.create(),
-  config.INQUESTS_API_URL,
-);
 const deleteCoronersLetterUseCase = new DeleteCoronersLetterUseCase(
   deleteCoronersLetterSource,
 );
@@ -305,6 +323,7 @@ const coronersLetterAdaptor = new CoronersLetterAdaptor(
 );
 const claimDeclarationAdaptor = new ClaimDeclarationAdaptor(
   new ValidateBeforeYouStartDeclarationUseCase(),
+  sessionHelper,
 );
 const caseSearchValidator = new CaseSearchValidator();
 const searchCasesSource = new SearchCasesAdaptor(
@@ -319,6 +338,7 @@ const caseSearchAdaptor = new CaseSearchAdaptor(
   caseSearchValidator,
   searchCasesSource,
   listClaimsSource,
+  sessionHelper,
 );
 
 const cannotClaimAdaptor = new CannotClaimAdaptor();
@@ -339,6 +359,7 @@ const confirmAndSubmitFormatter = new Formatter();
 const confirmAndSubmitAdaptor = new ConfirmAndSubmitAdaptor(
   confirmAndSubmitFormatter,
   submitClaimSource,
+  sessionHelper,
 );
 
 const totalClaimCostAdaptor = new TotalClaimCostAdaptor();
@@ -387,10 +408,6 @@ const uploadEvidenceSource = new UploadEvidenceAdaptor(
   config.INQUESTS_API_URL,
 );
 const uploadEvidenceUseCase = new UploadEvidenceUseCase(uploadEvidenceSource);
-const deleteEvidenceSource = new DeleteEvidenceAdaptor(
-  axios.create(),
-  config.INQUESTS_API_URL,
-);
 const deleteEvidenceUseCase = new DeleteEvidenceUseCase(deleteEvidenceSource);
 const uploadEvidenceValidator = new UploadEvidenceValidator();
 const evidenceAdaptor = new EvidenceAdaptor(

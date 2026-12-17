@@ -11,6 +11,7 @@ import type { SearchCasesPort } from "#src/ports/source/inquests-api/SearchCases
 import { SearchCasesUseCase } from "#src/use-cases/claim/SearchCases.useCase.js";
 import { ListClaimsPort } from "#src/ports/source/inquests-api/ListClaims.port.js";
 import { SelectCaseUseCase } from "#src/use-cases/claim/SelectCase.useCase.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 function stubRequest(): StubbedInstance<Request> {
   const requestStub = stubInterface<Request>();
@@ -24,6 +25,7 @@ function buildAdaptor(
   searchCasesPort?: SearchCasesPort,
   listClaimsPort?: ListClaimsPort,
   selectCaseUseCase?: SelectCaseUseCase,
+  sessionHelper: SessionHelper = stubInterface<SessionHelper>(),
 ) {
   const validator = new CaseSearchValidator();
   const searchCasesPortInstance =
@@ -37,6 +39,7 @@ function buildAdaptor(
     validator,
     searchCasesPortInstance,
     listClaimsPortInstance,
+    sessionHelper,
     caseSearchFormatter,
     undefined,
     selectCaseUseCaseInstance,
@@ -137,6 +140,7 @@ describe("CaseSearch adaptor", () => {
         validator,
         searchCasesPort,
         listCasesPort,
+        stubInterface<SessionHelper>(),
         formatter,
         searchCasesUseCase,
       );
@@ -180,6 +184,7 @@ describe("CaseSearch adaptor", () => {
         new CaseSearchValidator(),
         stubInterface<SearchCasesPort>(),
         stubInterface<ListClaimsPort>(),
+        stubInterface<SessionHelper>(),
         new CaseSearchFormatter(),
         searchCasesUseCase,
       );
@@ -210,6 +215,7 @@ describe("CaseSearch adaptor", () => {
         new CaseSearchValidator(),
         stubInterface<SearchCasesPort>(),
         stubInterface<ListClaimsPort>(),
+        stubInterface<SessionHelper>(),
         new CaseSearchFormatter(),
         searchCasesUseCase,
       );
@@ -235,6 +241,7 @@ describe("CaseSearch adaptor", () => {
         new CaseSearchValidator(),
         stubInterface<SearchCasesPort>(),
         stubInterface<ListClaimsPort>(),
+        stubInterface<SessionHelper>(),
         new CaseSearchFormatter(),
         searchCasesUseCase,
       );
@@ -258,6 +265,7 @@ describe("CaseSearch adaptor", () => {
         new CaseSearchValidator(),
         stubInterface<SearchCasesPort>(),
         stubInterface<ListClaimsPort>(),
+        stubInterface<SessionHelper>(),
         new CaseSearchFormatter(),
         searchCasesUseCase,
       );
@@ -291,6 +299,7 @@ describe("CaseSearch adaptor", () => {
         validator,
         searchCasesPort,
         listClaimsPort,
+        stubInterface<SessionHelper>(),
         new CaseSearchFormatter(),
         searchCasesUseCase,
       );
@@ -333,6 +342,7 @@ describe("CaseSearch adaptor", () => {
         validator,
         searchCasesPort,
         listClaimsPort,
+        stubInterface<SessionHelper>(),
         formatter,
         searchCasesUseCase,
       );
@@ -362,6 +372,7 @@ describe("CaseSearch adaptor", () => {
         validator,
         searchCasesPort,
         listClaimsPort,
+        stubInterface<SessionHelper>(),
         new CaseSearchFormatter(),
         searchCasesUseCase,
       );
@@ -493,6 +504,130 @@ describe("CaseSearch adaptor", () => {
       await adaptor.selectCase(requestStub, responseStub);
 
       assert.deepEqual(calls, ["save", "redirect"]);
+    });
+
+    describe("when the provider has uploaded claim files", () => {
+      const uploadedFiles = {
+        evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
+        finalBillCostTemplate: {
+          costTemplateId: "template-id-1",
+          costTemplateFilename: "template.xlsx",
+        },
+      };
+
+      const selectCaseWithUploads = async (
+        result: Awaited<ReturnType<SelectCaseUseCase["execute"]>>,
+        previouslySelectedReference?: string,
+      ): Promise<{
+        requestStub: StubbedInstance<Request>;
+        responseStub: StubbedInstance<Response>;
+        sessionHelper: StubbedInstance<SessionHelper>;
+      }> => {
+        const selectCaseUseCase = stubInterface<SelectCaseUseCase>();
+        selectCaseUseCase.execute.resolves(result);
+        const sessionHelper = stubInterface<SessionHelper>();
+        sessionHelper.removeJourneyFiles.callsFake(async (req: Request) => {
+          req.session.claim = {
+            ...req.session.claim,
+            evidenceFiles: undefined,
+            finalBillCostTemplate: undefined,
+          };
+          await Promise.resolve();
+        });
+        const adaptor = buildAdaptor(
+          stubInterface<SearchCasesPort>(),
+          stubInterface<ListClaimsPort>(),
+          selectCaseUseCase,
+          sessionHelper,
+        );
+        const responseStub = stubInterface<Response>();
+        const requestStub = stubRequest();
+        requestStub.params = { reference: "12345" };
+        requestStub.session.claim = {
+          searchResults: [storedSearchResult],
+          client:
+            previouslySelectedReference === undefined
+              ? undefined
+              : { ...storedClient, reference: previouslySelectedReference },
+          ...uploadedFiles,
+        };
+
+        await adaptor.selectCase(requestStub, responseStub);
+
+        return { requestStub, responseStub, sessionHelper };
+      };
+
+      [
+        {
+          status: "ALLOWED" as const,
+          redirectUrl: "/claim/type",
+        },
+        {
+          status: "BLOCKED" as const,
+          redirectUrl: "/claim/cannot-claim",
+        },
+      ].forEach(({ status, redirectUrl }) => {
+        it(`deletes the uploads of the previously selected case when a different case is selected and is ${status}`, async () => {
+          const { requestStub, responseStub, sessionHelper } =
+            await selectCaseWithUploads(
+              { status, client: storedClient, officeId: "0U651L" },
+              "OTHER-CASE",
+            );
+
+          assert.ok(
+            sessionHelper.removeJourneyFiles.calledOnceWithExactly(
+              requestStub,
+              "CLAIM",
+            ),
+          );
+          assert.equal(requestStub.session.claim?.evidenceFiles, undefined);
+          assert.equal(
+            requestStub.session.claim?.finalBillCostTemplate,
+            undefined,
+          );
+          assert.equal(requestStub.session.claim?.caseReference, "12345");
+          assert.deepEqual(responseStub.redirect.firstCall.args, [redirectUrl]);
+        });
+      });
+
+      [
+        {
+          description: "the same case is selected again",
+          result: {
+            status: "ALLOWED" as const,
+            client: storedClient,
+            officeId: "0U651L",
+          },
+          previouslySelectedReference: "12345",
+        },
+        {
+          description: "no case had been selected before",
+          result: {
+            status: "ALLOWED" as const,
+            client: storedClient,
+            officeId: "0U651L",
+          },
+          previouslySelectedReference: undefined,
+        },
+        {
+          description: "the selected case is not found",
+          result: { status: "NOT_FOUND" as const },
+          previouslySelectedReference: "OTHER-CASE",
+        },
+      ].forEach(({ description, result, previouslySelectedReference }) => {
+        it(`keeps the uploads when ${description}`, async () => {
+          const { requestStub, sessionHelper } = await selectCaseWithUploads(
+            result,
+            previouslySelectedReference,
+          );
+
+          assert.equal(sessionHelper.removeJourneyFiles.callCount, 0);
+          assert.deepEqual(
+            requestStub.session.claim?.evidenceFiles,
+            uploadedFiles.evidenceFiles,
+          );
+        });
+      });
     });
 
     it("does not save client details when the selected case is not found", async () => {

@@ -103,6 +103,38 @@ test.describe("Client details - name and dob", () => {
     await expect(page.url()).toContain("apply/client-details/nino");
   });
 
+  test("strips spaces from date of birth parts", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await page.goto("/apply/client-details/name-and-dob");
+
+    await getAndUpdateFormFields(
+      page,
+      {
+        "First name": "Testuser",
+        "Last name": "Surname",
+        Day: "1 ",
+        Month: " 1",
+        Year: "2000",
+        No: "",
+      },
+      ["Last name"],
+    );
+
+    await page
+      .getByTestId("client-details-form")
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
+    await expect(page).toHaveURL(/\/apply\/client-details\/nino$/v);
+
+    await page.goto("/apply/client-details/name-and-dob");
+    await expect(page.locator("#dob-day")).toHaveValue("1");
+    await expect(page.locator("#dob-month")).toHaveValue("1");
+
+    await checkAccessibility();
+  });
+
   test("includes the revealed field in the yes radio's accessible name", async ({
     page,
     checkAccessibility,
@@ -344,7 +376,7 @@ test.describe("Client details - name and dob", () => {
           "Last name": "Test",
           Day: "1",
           Month: "1",
-          Year: "2000 ",
+          Year: "20000",
           No: "",
         },
         ["Last name"],

@@ -16,18 +16,21 @@ import { logger } from "#src/infrastructure/logging/logger.js";
 import { saveSession } from "#src/infrastructure/express/session/sessionConcurrency.js";
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 export class CaseSearchAdaptor {
   formValidator: CaseSearchValidator;
   formatter: CaseSearchFormatter;
   searchCasesUseCase: SearchCasesUseCase;
   selectCaseUseCase: SelectCaseUseCase;
+  readonly #sessionHelper: SessionHelper;
 
   // eslint-disable-next-line @typescript-eslint/max-params -- ideally refactor to bundle ports and use cases in constructor
   constructor(
     formValidator: CaseSearchValidator,
     searchCasesPort: SearchCasesPort,
     listClaimsPort: ListClaimsPort,
+    sessionHelper: SessionHelper,
     formatter: CaseSearchFormatter = new CaseSearchFormatter(),
     searchCasesUseCase: SearchCasesUseCase = new SearchCasesUseCase(
       searchCasesPort,
@@ -40,6 +43,7 @@ export class CaseSearchAdaptor {
     this.formatter = formatter;
     this.searchCasesUseCase = searchCasesUseCase;
     this.selectCaseUseCase = selectCaseUseCase;
+    this.#sessionHelper = sessionHelper;
   }
 
   renderForm(req: Request, res: Response): void {
@@ -158,8 +162,9 @@ export class CaseSearchAdaptor {
         JOURNEY_TYPES.CLAIM,
       );
     } else if (result.status === "BLOCKED") {
+      await this.#removeFilesFromPreviousCase(req, selectedReference);
       session.claim = {
-        ...claim,
+        ...session.claim,
         caseReference: selectedReference,
         client: result.client,
         claimBlocked: true,
@@ -181,14 +186,28 @@ export class CaseSearchAdaptor {
         JOURNEY_TYPES.CLAIM,
       );
     } else {
+      await this.#removeFilesFromPreviousCase(req, selectedReference);
       session.claim = {
-        ...claim,
+        ...session.claim,
         caseReference: selectedReference,
         officeId: result.officeId,
         client: result.client,
       };
       await saveSession(req);
       completeStepAndRedirect(req, res, "/claim/type", JOURNEY_TYPES.CLAIM);
+    }
+  }
+
+  async #removeFilesFromPreviousCase(
+    req: Request,
+    selectedReference: string,
+  ): Promise<void> {
+    const previousReference = req.session.claim?.client?.reference;
+    if (
+      previousReference !== undefined &&
+      previousReference !== selectedReference
+    ) {
+      await this.#sessionHelper.removeJourneyFiles(req, "CLAIM");
     }
   }
 }

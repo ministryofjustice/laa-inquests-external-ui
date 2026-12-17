@@ -184,14 +184,16 @@
       },
       "applicationDeclaration": {
         "heading": "Before you start your application",
-        "cannotSave": "You can't save your application as you go, so please ensure you have all the information you need before you start.",
-        "needFollowing": "To complete your inquest legal aid application, you'll need the following:",
-        "clientDetails": "details of your client, including their national insurance number",
+        "intro": "Use this form to apply for legal aid for an inquest if your client is a family member of the deceased.",
+        "whatYouWillNeedHeading": "What you will need",
+        "cannotSave": "You cannot save your application and return to it later. Make sure you have all the information you need before you start:",
+        "clientDetails": "details of your client, including their National Insurance number",
         "deceasedDetails": "details of the deceased, including their date of birth and death",
         "coronerInformation": "information from the coroner, including:",
         "coronerCorrespondence": "a digital copy of correspondence that references one or more public authorities as interested parties",
         "matterType": "the matter type this inquest relates to",
         "civilContract": "Your firm must hold an appropriate civil contract for the subject matter for your inquest.",
+        "declarationHeading": "Declaration",
         "confirmIntro": "By submitting this application, you confirm that:",
         "confirmAuthorised": "you are authorised to make this application on behalf of your client",
         "confirmGoThroughWithClient": "you'll go through all parts of this application with your client",
@@ -404,7 +406,9 @@
           "definitionIntro": "A family member is defined as:",
           "relative": "a relative by either full or half blood, marriage, or civil partnership",
           "parentalResponsibility": "someone with parental responsibility",
-          "cohabitant": "a cohabitant as defined in the Family Law Act 1996"
+          "cohabitant": "a cohabitant as defined in the Family Law Act 1996",
+          "notFamilyMember": "If your client is not a family member, you must apply using the {link}.",
+          "ecfLinkText": "Exceptional Case Funding (ECF) process"
         },
         "clientRelationship": {
           "heading": "Is your client a family member of the deceased?",
@@ -415,10 +419,10 @@
           "noLabel": "No, my client has a different relationship"
         },
         "furtherInformation": {
-          "heading": "Are there any other inquests relating to this incident?",
-          "detailsLabel": "Enter details of any linked or bridged inquests you are aware of (optional)",
-          "dontKnow": "Don't know",
-          "yesRevealHint": "Selecting this option will reveal a field for details of linked or bridged inquests."
+          "heading": "Are there any inquests being held alongside the one in your application?",
+          "hint": "For example, an inquest for another person who died in the same incident, or a related event.",
+          "detailsLabel": "If your client is related to the deceased in any of these inquests, enter the relative's name. If not, please answer N/A.",
+          "yesRevealHint": "Selecting this option will reveal a field for the relative's name."
         },
         "notEligible": {
           "heading": "Your client does not qualify for inquest legal aid",
@@ -1023,7 +1027,8 @@
         "RELATIONSHIP_INVALID_CHARACTERS": "Relationship must only include letters, spaces, hyphens and apostrophes",
         "CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Coroner reference must be {max} characters or less",
         "CORONER_REFERENCE_INVALID_CHARACTERS": "Coroner reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
-        "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any other applications for legal aid being made by family members for an inquest arising from this same incident",
+        "FURTHER_INFORMATION_SELECTION_REQUIRED": "Select yes if there are any inquests being held alongside the one in your application",
+        "FURTHER_INFORMATION_REQUIRED": "Enter the relative’s name, or N/A",
         "FURTHER_INFORMATION_MIN_MAX": "Linked case details must be between {min} and {max} characters",
         "FURTHER_INFORMATION_INVALID_CHARACTERS": "Linked case details must not include < or > or control characters"
       }

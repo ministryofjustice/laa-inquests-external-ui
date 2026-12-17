@@ -35,8 +35,8 @@ export function createConfirmationRouter(
 
   confirmationRouter.get(
     "/confirmation/success",
-    (req: Request, res: Response): void => {
-      confirmationAdaptor.renderConfirmSuccess(req, res);
+    async (req: Request, res: Response): Promise<void> => {
+      await confirmationAdaptor.renderConfirmSuccess(req, res);
     },
   );
 

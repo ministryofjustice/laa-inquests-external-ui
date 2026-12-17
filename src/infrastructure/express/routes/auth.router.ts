@@ -88,8 +88,8 @@ export function createAuthRouter(
 
   authRouter.get(
     "/logout",
-    (req: Request, res: Response, next: NextFunction): void => {
-      authAdaptor.logout(req, res, next);
+    async (req: Request, res: Response): Promise<void> => {
+      await authAdaptor.logout(req, res);
     },
   );
 
@@ -119,7 +119,7 @@ export function createAuthRouter(
 
         if (!Number.isNaN(stepIndex) && !Number.isNaN(journeyType)) {
           const {
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion, @typescript-eslint/no-unsafe-enum-assignment -- it's necessary
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- it's necessary
             [journeyType as keyof typeof JOURNEYS]: journeyArray,
           } = JOURNEYS;
 

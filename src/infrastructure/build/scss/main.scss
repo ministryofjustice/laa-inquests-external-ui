@@ -48,6 +48,11 @@ body.js-enabled {
   border-bottom: 0;
 }
 
+// Signed-in user's name in the header is plain text, not a link
+.app-header__account-name {
+  color: govuk.govuk-colour("white");
+}
+
 .moj-multi-file-upload__dropzone:focus-within {
   outline: 3px solid govuk.govuk-functional-colour("focus");
   box-shadow: inset 0 0 0 4px govuk.govuk-functional-colour("focus-text");

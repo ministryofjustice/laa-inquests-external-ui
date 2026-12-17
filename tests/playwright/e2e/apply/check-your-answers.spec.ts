@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../../fixtures/index.js";
-import { coronersLetterUpload } from "../../utils/coroners-letter-upload.js";
+import { test, expect, type AuthorizeStep } from "../../fixtures/index.js";
+import { coronersLetterUpload } from "../../utils/uploads/index.js";
 import { validateBackButton } from "../../utils/govuk-validators.js";
 import {
   copy,
@@ -593,7 +593,7 @@ test.describe("Apply - check your answers", () => {
 
     const goToCheckYourAnswers = async (
       page: Page,
-      authorizeStep: (pageUrl: string) => Promise<void>,
+      authorizeStep: AuthorizeStep,
     ): Promise<Locator> => {
       await authorizeStep("/apply/check-your-answers");
       await page.goto("/apply/check-your-answers");

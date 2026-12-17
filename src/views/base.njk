@@ -28,7 +28,7 @@
 {% set navigationListOpeningTag = '<ul class="moj-header__navigation-list">' %}
 {% set accountNameItem %}
 <li class="moj-header__navigation-item">
-  <span class="moj-header__navigation-link">{{ userName if userName else t('navigation.header.defaultAccountName') }}</span>
+  <span class="app-header__account-name">{{ userName if userName else t('navigation.header.defaultAccountName') }}</span>
 </li>
 {% endset %}
 {% set headerHtml %}

@@ -6,12 +6,14 @@
  */
 
 import { delay, http, HttpResponse, passthrough } from "msw";
+import { extractTrackedUploadFileId } from "#tests/playwright/utils/uploads/tracked-uploads.js";
 
 // This is a UUID that exists in the coroners_letter table in the dev database
 // It can be recreated by using the /applications/upload-coroners-letter endpoint in the dev environment
 const coronersLetterId = "1c84c788-23c4-49e7-a07e-6b391f09c116";
 
 const SUBMIT_APPLICATION_DELAY_MS = 500;
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/v;
 const coronersLetterFileName = "test_coroners_letter.pdf";
 const evidenceFileId = "2f76cf9d-a90f-4f9c-8f27-bf22312c7138";
 const evidenceFileName = "test-evidence.pdf";
@@ -51,6 +53,15 @@ const FILE_CHECK_REJECTIONS: Record<string, { code: string; message: string }> =
       message: "File content does not match its file extension",
     },
   };
+
+const fileIdsDeletedByTheApp = new Set<string>();
+
+const recordDeletedFile = (fileId: string): void => {
+  fileIdsDeletedByTheApp.add(fileId);
+};
+
+export const wasFileDeleted = (fileId: string): boolean =>
+  fileIdsDeletedByTheApp.has(fileId);
 
 export const apiHandlers = [
   http.get("*/applications/public-bodies", ({ request }) => {
@@ -224,10 +235,23 @@ export const apiHandlers = [
         );
       }
 
+      const trackedFileId =
+        uploaded instanceof File
+          ? extractTrackedUploadFileId(uploaded.name)
+          : undefined;
+
       if (uploaded instanceof File && uploaded.name === VIRUS_FILE_NAME) {
         return HttpResponse.json(
           { errorCode: "FILE_SCAN_FOUND_VIRUS" },
           { status: 422 },
+        );
+      } else if (trackedFileId !== undefined && uploaded instanceof File) {
+        return HttpResponse.json(
+          {
+            coronersLetterId: trackedFileId,
+            coronersLetterFileName: uploaded.name,
+          },
+          { status: 201 },
         );
       } else {
         return HttpResponse.json(
@@ -245,7 +269,10 @@ export const apiHandlers = [
   ),
   http.delete(
     `${process.env.INQUESTS_API_URL}/applications/coroners-letter/:coronersLetterId`,
-    () => new HttpResponse(null, { status: 204 }),
+    ({ params }) => {
+      recordDeletedFile(String(params.coronersLetterId));
+      return new HttpResponse(null, { status: 204 });
+    },
   ),
 
   http.post(
@@ -285,7 +312,8 @@ export const apiHandlers = [
       const claimEvidenceId =
         claimEvidenceFileName === evidenceFileName
           ? evidenceFileId
-          : crypto.randomUUID();
+          : (extractTrackedUploadFileId(claimEvidenceFileName) ??
+            crypto.randomUUID());
 
       return HttpResponse.json(
         {
@@ -298,7 +326,10 @@ export const apiHandlers = [
   ),
   http.delete(
     `${process.env.INQUESTS_API_URL}/claims/:claimEvidenceId`,
-    () => new HttpResponse(null, { status: 204 }),
+    ({ params }) => {
+      recordDeletedFile(String(params.claimEvidenceId));
+      return new HttpResponse(null, { status: 204 });
+    },
   ),
   http.get(
     `${process.env.INQUESTS_API_URL}/claims/:evidenceId`,
@@ -324,9 +355,34 @@ export const apiHandlers = [
       });
     },
   ),
-  http.post("*/applications", async () => {
+  http.post("*/applications", async ({ request }) => {
     if (bypassCreateApplicationMocks) {
       return passthrough();
+    }
+
+    const body = (await request.json()) as {
+      client?: { dateOfBirth?: unknown };
+      deceased?: {
+        deceasedDateOfBirth?: unknown;
+        deceasedDateOfDeath?: unknown;
+      };
+    };
+
+    // Matches the API: dates must be YYYY-MM-DD.
+    const dates = [
+      body.client?.dateOfBirth,
+      body.deceased?.deceasedDateOfBirth,
+      body.deceased?.deceasedDateOfDeath,
+    ];
+    if (
+      dates.some(
+        (date) => typeof date !== "string" || !ISO_DATE_PATTERN.test(date),
+      )
+    ) {
+      return HttpResponse.json(
+        { errorCode: "INVALID_DATE_FORMAT" },
+        { status: 422 },
+      );
     }
 
     await delay(SUBMIT_APPLICATION_DELAY_MS);
@@ -347,9 +403,11 @@ export const apiHandlers = [
       lastWorkingDate?: unknown;
     };
 
+    // Matches the API: a nil bill has no evidence, every other claim type needs some.
     if (
-      !Array.isArray(body.claimEvidenceIds) ||
-      body.claimEvidenceIds.length === 0
+      body.claimType !== "NIL_BILL" &&
+      (!Array.isArray(body.claimEvidenceIds) ||
+        body.claimEvidenceIds.length === 0)
     ) {
       return HttpResponse.json(
         { errorCode: "MISSING_CLAIM_EVIDENCE" },

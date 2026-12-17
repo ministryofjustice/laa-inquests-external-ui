@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import { promisify } from "node:util";
 import type { AuthPort } from "#src/ports/auth/Auth.port.js";
 import { startSessionLifetime } from "#src/infrastructure/express/session/sessionExpiry.js";
@@ -14,25 +14,32 @@ import { hashSessionId } from "#src/infrastructure/express/session/sessionHash.j
 import {
   AUTH_FAILURE_REASONS,
   HTTP_BAD_REQUEST,
+  MICROSOFT_POST_LOGOUT_REDIRECT_URI,
   SESSION_TERMINATION_REASONS,
 } from "#src/infrastructure/locales/constants.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 const CALLBACK_FUNCTION_NAME = "auth_adaptor_callback";
 const LOGOUT_FUNCTION_NAME = "auth_adaptor_logout";
 
+export interface AuthRedirectSettings {
+  redirectUri: string;
+  postLogoutUri: string;
+  authScopes: string[];
+}
+
 export class AuthAdaptor {
   constructor(
     private readonly authPort: AuthPort,
-    private readonly redirectUri: string,
-    private readonly postLogoutUri: string,
-    private readonly authScopes: string[],
+    private readonly redirectSettings: AuthRedirectSettings,
+    private readonly sessionHelper: SessionHelper,
   ) {}
 
   async login(_req: Request, res: Response): Promise<void> {
     const url = await this.authPort.getAuthCodeUrl(
-      this.authScopes,
-      this.redirectUri,
+      this.redirectSettings.authScopes,
+      this.redirectSettings.redirectUri,
     );
     res.redirect(url);
   }
@@ -59,8 +66,8 @@ export class AuthAdaptor {
       async () =>
         await this.authPort.acquireTokenByCode(
           code,
-          this.authScopes,
-          this.redirectUri,
+          this.redirectSettings.authScopes,
+          this.redirectSettings.redirectUri,
         ),
     );
     const previousSessionHash = hashSessionId(req.sessionID);
@@ -100,28 +107,27 @@ export class AuthAdaptor {
     res.redirect("/");
   }
 
-  logout(req: Request, res: Response, next: NextFunction): void {
+  async logout(req: Request, res: Response): Promise<void> {
     const wasAuthenticated = req.session.userId !== undefined;
     const sessionHash = hashSessionId(req.sessionID);
-    req.session.destroy((err) => {
+    try {
+      await this.sessionHelper.destroySession(req);
+    } finally {
       res.clearCookie(config.session.name);
-      if (err !== undefined && err !== null) {
-        next(err);
-        return;
-      }
+    }
 
-      if (wasAuthenticated) {
-        logSessionTerminated(
-          req,
-          LOGOUT_FUNCTION_NAME,
-          sessionHash,
-          SESSION_TERMINATION_REASONS.USER_LOGOUT,
-        );
-      }
+    if (wasAuthenticated) {
+      logSessionTerminated(
+        req,
+        LOGOUT_FUNCTION_NAME,
+        sessionHash,
+        SESSION_TERMINATION_REASONS.USER_LOGOUT,
+      );
+    }
 
-      const url = `https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${this.postLogoutUri}`;
-      res.redirect(url);
-    });
+    res.redirect(
+      `${MICROSOFT_POST_LOGOUT_REDIRECT_URI}${this.redirectSettings.postLogoutUri}`,
+    );
   }
 
   // Records the audit failure and rethrows so the error middleware still owns the response.

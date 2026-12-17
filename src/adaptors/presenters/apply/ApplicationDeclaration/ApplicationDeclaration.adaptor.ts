@@ -6,7 +6,7 @@ import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyS
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 import type { ValidateBeforeYouStartDeclarationUseCase } from "#src/use-cases/common/validateDeclaration/ValidateBeforeYouStartDeclaration.useCase.js";
 import type { ApplicationDeclarationFormData } from "#src/adaptors/presenters/apply/ApplicationDeclaration/models/ApplicationDeclaration.types.js";
-import type { SessionHelper } from "#src/infrastructure/express/session/sessionHelpers.js";
+import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 export class ApplicationDeclarationAdaptor {
   validateBeforeYouStartDeclarationUseCase: ValidateBeforeYouStartDeclarationUseCase;
@@ -20,8 +20,8 @@ export class ApplicationDeclarationAdaptor {
     this.#sessionHelper = sessionHelper;
   }
 
-  startNewApplication(req: Request, res: Response): void {
-    this.#sessionHelper.clearFormData(req);
+  async startNewApplication(req: Request, res: Response): Promise<void> {
+    await this.#sessionHelper.clearFormData(req);
     res.redirect("/apply");
   }
 
