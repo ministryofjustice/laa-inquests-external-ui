@@ -5,6 +5,7 @@ import { PublicAuthorityAdaptor } from "#src/adaptors/presenters/apply/PublicAut
 import { PublicAuthorityValidator } from "#src/adaptors/presenters/apply/PublicAuthority/PublicAuthority.validator.js";
 import { Formatter } from "#src/utils/Formatter.js";
 import type { GetPublicAuthoritiesPort } from "#src/ports/source/inquests-api/GetPublicAuthorities.port.js";
+import { copy } from "#tests/unit/helpers/copy.js";
 
 const PUBLIC_BODIES = [
   {
@@ -316,7 +317,7 @@ describe("PublicAuthority adaptor", () => {
         backHref: "/apply/deceased-details/further-information",
         errorSummaries: {
           noPublicAuthoritySelected: {
-            text: "Please select at least one interested party",
+            text: copy("forms.publicAuthority.errors.NO_SELECTION"),
           },
         },
       });

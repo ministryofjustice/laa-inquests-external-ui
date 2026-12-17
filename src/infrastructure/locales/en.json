@@ -814,7 +814,7 @@
     },
     "clientDeclaration": {
       "errors": {
-        "NO_CONFIRMATION": "You need to confirm the declaration to submit this application"
+        "NO_CONFIRMATION": "Select that you have read and agree to the declaration to continue"
       }
     },
     "validateApplication": {
@@ -938,7 +938,7 @@
         "NON_NUMERIC_DATE": "Please enter date of birth in the format expected",
         "NOT_WHOLE_NUMBER_DATE": "Date of birth must be made up of whole numbers",
         "INVALID_YEAR": "Year of birth must include 4 numbers",
-        "MISSING_DOB_INPUT": "Please enter date of birth",
+        "MISSING_DOB_INPUT": "Enter date of birth",
         "FUTURE_DATE": "Date of birth must not be in the future",
         "FIRST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "First name(s) cannot exceed {max} characters",
         "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Last name cannot exceed {max} characters",
@@ -948,14 +948,14 @@
         "LAST_NAME_AT_BIRTH_INVALID_CHARACTERS": "Last name at birth must only include letters, spaces, hyphens and apostrophes",
         "MISSING_FIRST_NAME": "Please enter your client's first name",
         "MISSING_LAST_NAME": "Please enter your client's last name",
-        "MISSING_LAST_NAME_AT_BIRTH": "Please enter the client's birth name",
+        "MISSING_LAST_NAME_AT_BIRTH": "Client's birth name cannot be blank",
         "NAME_CHANGE_NOT_SELECTED": "Select yes if your client has ever changed their last name",
         "HAS_NINO_NOT_SELECTED": "Select yes if your client has a National Insurance number",
-        "HAS_PREV_APPLICATION_NOT_SELECTED": "Select whether your client has applied for legal aid for an inquest before",
+        "HAS_PREV_APPLICATION_NOT_SELECTED": "Select yes if your client has applied for legal aid for an inquest before",
         "CORRESPONDENCE_ADDRESS_SOURCE_NOT_SELECTED": "Select where we should send your client's correspondence",
         "CORRESPONDENCE_RECIPIENT_NOT_SELECTED": "Select if you want to add a 'care of' recipient for your client's mail",
-        "MISSING_NINO": "You must enter the client's National Insurance Number",
-        "INVALID_NINO": "You must enter a valid National Insurance Number",
+        "MISSING_NINO": "National Insurance number cannot be blank",
+        "INVALID_NINO": "Enter a National Insurance number in the correct format",
         "APPLICATION_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Application cannot exceed {max} characters",
         "APPLICATION_REFERENCE_INVALID_CHARACTERS": "Reference must start with a letter or number and only include letters, numbers, spaces, full stops, forward slashes and hyphens",
         "CONFLICTING_NO_FIXED_ABODE_AND_HOME_ADDRESS": "Either select if your client has no fixed abode or enter the client's home address",
@@ -976,26 +976,26 @@
         "HOME_POSTCODE_INVALID_CHARACTERS": "Postcode must only include letters, numbers and spaces",
         "INVALID_HOME_POSTCODE": "Please enter a valid UK postcode",
         "INVALID_CORRESPONDENCE_SOURCE_FOR_NO_FIXED_ABODE": "You cannot select your client's UK home address when they have no fixed abode",
-        "MISSING_CORRESPONDENCE_ADDRESS_LINE_1": "Please enter address line 1",
+        "MISSING_CORRESPONDENCE_ADDRESS_LINE_1": "Enter address line 1, typically the building and street",
         "CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH": "Address line 1 must be between {min} and {max} characters",
         "CORRESPONDENCE_ADDRESS_LINE_1_REQUIRES_ALPHANUMERIC_CHARACTER": "Address line 1 must include at least 1 letter or number",
         "CORRESPONDENCE_ADDRESS_LINE_1_INVALID_CHARACTERS": "Address line 1 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
         "CORRESPONDENCE_ADDRESS_LINE_2_MIN_MAX_LENGTH": "Address line 2 must be between {min} and {max} characters",
         "CORRESPONDENCE_ADDRESS_LINE_2_REQUIRES_ALPHANUMERIC_CHARACTER": "Address line 2 must include at least 1 letter or number",
         "CORRESPONDENCE_ADDRESS_LINE_2_INVALID_CHARACTERS": "Address line 2 must only include letters, numbers, spaces, hyphens, apostrophes, commas, full stops, forward slashes and ampersands",
-        "MISSING_CORRESPONDENCE_TOWN_OR_CITY": "Please enter town or city",
+        "MISSING_CORRESPONDENCE_TOWN_OR_CITY": "Enter town or city",
         "CORRESPONDENCE_TOWN_OR_CITY_MIN_MAX_LENGTH": "Town or city must be between {min} and {max} characters",
         "CORRESPONDENCE_TOWN_OR_CITY_INVALID_CHARACTERS": "Town or city must only include letters, spaces, hyphens and apostrophes",
         "CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH": "County must be between {min} and {max} characters",
         "CORRESPONDENCE_COUNTY_INVALID_CHARACTERS": "County must only include letters, spaces, hyphens and apostrophes",
-        "MISSING_CORRESPONDENCE_POSTCODE": "Please enter postcode",
+        "MISSING_CORRESPONDENCE_POSTCODE": "Enter postcode",
         "CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH": "Postcode must be between {min} and {max} characters",
         "CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS": "Postcode must only include letters, numbers and spaces",
         "INVALID_CORRESPONDENCE_POSTCODE": "Please enter a valid UK postcode",
-        "MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME": "Please enter the person's name",
+        "MISSING_CORRESPONDENCE_RECIPIENT_PERSON_NAME": "Person's name cannot be blank",
         "CORRESPONDENCE_RECIPIENT_PERSON_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Person's name must be {max} characters or less",
         "CORRESPONDENCE_RECIPIENT_PERSON_NAME_INVALID_CHARACTERS": "Person's name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands",
-        "MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME": "Please enter the organisation name",
+        "MISSING_CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME": "Organisation's name cannot be blank",
         "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Organisation name must be {max} characters or less",
         "CORRESPONDENCE_RECIPIENT_ORGANISATION_NAME_INVALID_CHARACTERS": "Organisation name must include a letter or number, and only use letters, numbers, spaces, apostrophes, commas, full stops, hyphens and ampersands"
       }
@@ -1008,12 +1008,12 @@
         "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH": "Last name must be {max} characters or less",
         "FIRST_NAME_INVALID_CHARACTERS": "First name must only include letters, spaces, hyphens and apostrophes",
         "LAST_NAME_INVALID_CHARACTERS": "Last name must only include letters, spaces, hyphens and apostrophes",
-        "MISSING_DATE_OF_DEATH_INPUT": "Please enter date of death",
+        "MISSING_DATE_OF_DEATH_INPUT": "Enter the deceased's date of death",
         "NON_NUMERIC_DATE_OF_DEATH": "Please enter date of death in the format expected",
         "NOT_WHOLE_NUMBER_DATE_OF_DEATH": "Date of death must be made up of whole numbers",
         "INVALID_YEAR_OF_DEATH": "Year of death must include 4 numbers",
         "FUTURE_DATE_OF_DEATH": "Date of death must not be in the future",
-        "MISSING_DATE_OF_BIRTH_INPUT": "Please enter date of birth",
+        "MISSING_DATE_OF_BIRTH_INPUT": "Enter the deceased's date of birth",
         "NON_NUMERIC_DATE_OF_BIRTH": "Please enter date of birth in the format expected",
         "NOT_WHOLE_NUMBER_DATE_OF_BIRTH": "Date of birth must be made up of whole numbers",
         "INVALID_YEAR_OF_BIRTH": "Year of birth must include 4 numbers",
@@ -1021,7 +1021,7 @@
         "DATE_OF_BIRTH_AFTER_DATE_OF_DEATH": "Date of birth must not be after date of death",
         "DATE_OF_DEATH_BEFORE_DATE_OF_BIRTH": "Date of death must not be before date of birth",
         "INVALID_DATE": "Please enter a valid date",
-        "RELATIONSHIP_SELECTION_REQUIRED": "Select yes if your client meets the definition of a family member",
+        "RELATIONSHIP_SELECTION_REQUIRED": "Select yes if your client is a family member of the deceased",
         "RELATIONSHIP_REQUIRED_MIN_MAX": "Relationship to deceased must be a maximum of {max} characters and a minimum of 1.",
         "RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH": "Relationship must be {max} characters or less",
         "RELATIONSHIP_INVALID_CHARACTERS": "Relationship must only include letters, spaces, hyphens and apostrophes",
@@ -1141,7 +1141,7 @@
     },
     "publicAuthority": {
       "errors": {
-        "NO_SELECTION": "Please select at least one interested party"
+        "NO_SELECTION": "Select at least one public authority"
       }
     },
     "coronersLetter": {

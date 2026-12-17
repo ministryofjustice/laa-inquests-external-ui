@@ -612,7 +612,7 @@ describe("Confirmation adaptor", () => {
         },
         errorSummaries: {
           noDeclarationConfirmation: {
-            text: "You need to confirm the declaration to submit this application",
+            text: copy("forms.clientDeclaration.errors.NO_CONFIRMATION"),
           },
         },
       });
