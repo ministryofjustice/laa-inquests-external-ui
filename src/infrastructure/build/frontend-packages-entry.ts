@@ -17,6 +17,7 @@ import {
 import { escapeHtml } from "#src/utils/html.js";
 import { initialiseCoronersLetterUpload } from "#src/infrastructure/build/coronersLetterUpload.js";
 import { initialiseUploadContinueGuard } from "#src/infrastructure/build/uploadContinueGuard.js";
+import { updateUploadFileGroups } from "#src/infrastructure/build/uploadFileGroups.js";
 
 const COPY_RESET_DELAY_MS = 10000;
 const DELETE_ANNOUNCEMENT_DELAY_MS = 250;
@@ -63,6 +64,18 @@ interface ContinueGuardElements {
   waitMessage: string;
 }
 
+function updateFileGroups(root: Element): void {
+  if (!root.hasAttribute("data-evidence-file-groups")) {
+    return;
+  }
+  const uploaded = root.querySelector("[data-uploaded-files-group]");
+  const unsuccessful = root.querySelector("[data-unsuccessful-files-group]");
+  if (uploaded === null || unsuccessful === null) {
+    throw new Error("Missing upload file groups");
+  }
+  updateUploadFileGroups(uploaded, unsuccessful);
+}
+
 function getContinueGuardElements(): ContinueGuardElements {
   const form = document.querySelector<HTMLFormElement>(
     "[data-upload-continue-form]",
@@ -98,6 +111,7 @@ function renderClientSideUploadError(
   upload.$feedbackContainer
     .querySelector(".moj-multi-file-upload__list")
     ?.append($row);
+  updateFileGroups(upload.$root);
   upload.$status.textContent = message;
 }
 
@@ -189,6 +203,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
       };
       hooks.deleteHook = (upload, file, xhr, textStatus): void => {
         originalDeleteHook?.(upload, file, xhr, textStatus);
+        updateFileGroups(this.$root);
         this.#onDeleteComplete();
       };
     }
@@ -234,6 +249,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
   override uploadFiles(files: FileList): void {
     if (this.#clearFailedRowsOnNewAttempt) {
       this.#clearFailedUploadRows();
+      updateFileGroups(this.$root);
     }
     this.#pendingFiles.push(...Array.from(files));
     this.#processNextFile();
@@ -272,6 +288,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
   }
 
   #onUploadComplete(): void {
+    updateFileGroups(this.$root);
     this.#isUploading = false;
     this.#processNextFile();
   }
@@ -348,6 +365,7 @@ class SizeValidatedMultiFileUpload extends MultiFileUpload {
       this.#onUploadComplete();
     } else {
       super.uploadFile(file);
+      updateFileGroups(this.$root);
     }
   }
 }
