@@ -632,14 +632,16 @@
         "backToSearch": "Back to search"
       },
       "totalCost": {
-        "defaultHeading": "What is your total claim cost?",
         "finalBill": {
-          "grossTotalInputHint": "Enter '0' if there is no claim cost (nil bill).",
-          "grossTotalInputLabel": "Enter the total gross amount",
-          "paragraph": "A complete breakdown of your costs will be validated during your claim assessment. This includes disbursement, VAT, and other costs."
+          "heading": "How much do you want to claim for your final bill?",
+          "paragraph": "Enter the gross total amount you want to claim for your final bill. Include any profit costs, disbursements, and VAT. You'll upload the breakdown of these costs in your claims cost spreadsheet in the next step.",
+          "grossTotal": {
+            "grossTotalInputHint": "The gross total for your claim in pounds and pence. If you have a nil bill, enter 0.",
+            "grossTotalInputLabel": "Enter total claim amount"
+          }
         },
         "poa": {
-          "disbursement":{
+          "disbursement": {
             "heading": "What is the total of your disbursements claim?",
             "paragraph": "You can claim for all of your disbursement costs at once. You'll upload any receipts on the next step.",
             "costsAtZeroVat": {
@@ -658,7 +660,7 @@
               "subheading": "Step 3: The total of all your costs, including VAT"
             }
           },
-          "profitCost":{
+          "profitCost": {
             "heading": "What is the total of your profit costs claim?",
             "paragraph": "Your client's VAT status will determine whether you can add VAT to your claim.",
             "clientEligibleForVat": {

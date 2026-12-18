@@ -1,6 +1,6 @@
 {% extends "base.njk" %}
 {% if isFinalBill %}
-  {% set pageHeading = t("pages.claim.totalCost.defaultHeading") %}
+  {% set pageHeading = t("pages.claim.totalCost.finalBill.heading") %}
 {% elif isProfitCost %}
   {% set pageHeading = t("pages.claim.totalCost.poa.profitCost.heading") %}
 {% else %}

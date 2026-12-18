@@ -101,7 +101,7 @@ async function enterFinalBillCostAndTemplate(page: Page): Promise<void> {
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await page
-    .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotalInputLabel"))
+    .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotal.grossTotalInputLabel"))
     .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");
@@ -492,7 +492,7 @@ test.describe("Claim - confirm and submit", () => {
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
     await page
-      .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotalInputLabel"))
+      .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotal.grossTotalInputLabel"))
       .fill("0");
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/inquest-outcome");

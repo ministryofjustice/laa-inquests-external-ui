@@ -11,13 +11,13 @@ import type { Page } from "@playwright/test";
 const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 const TOTAL_COST = "pages.claim.totalCost";
-const finalBillHeading = (): string => copy(`${TOTAL_COST}.defaultHeading`);
+const finalBillHeading = (): string => copy(`${TOTAL_COST}.finalBill.heading`);
 const finalBillParagraph = (): string =>
   copy(`${TOTAL_COST}.finalBill.paragraph`);
 const grossTotalInputLabel = (): string =>
-  copy(`${TOTAL_COST}.finalBill.grossTotalInputLabel`);
+  copy(`${TOTAL_COST}.finalBill.grossTotal.grossTotalInputLabel`);
 const grossTotalInputHint = (): string =>
-  copy(`${TOTAL_COST}.finalBill.grossTotalInputHint`);
+  copy(`${TOTAL_COST}.finalBill.grossTotal.grossTotalInputHint`);
 
 const missingAmountError = TOTAL_CLAIM_ERROR.MISSING_FINAL_BILL_GROSS_TOTAL;
 const invalidAmountError = TOTAL_CLAIM_ERROR.INVALID_FINAL_BILL_GROSS_TOTAL;
