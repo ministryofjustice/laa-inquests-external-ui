@@ -34,7 +34,9 @@ export async function goToFinalBillTemplate(page: Page): Promise<void> {
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await page
-    .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotal.grossTotalInputLabel"))
+    .getByLabel(
+      copy("pages.claim.totalCost.finalBill.grossTotal.grossTotalInputLabel"),
+    )
     .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");

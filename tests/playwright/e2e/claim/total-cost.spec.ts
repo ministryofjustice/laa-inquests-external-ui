@@ -30,7 +30,10 @@ const poaLabel = (): string =>
 const subtype = (code: string): string =>
   copy(`pages.claim.claimSubtype.options.${code}`);
 
-async function goToPoaTotalCost(page: Page, subtypeCode: string): Promise<void> {
+async function goToPoaTotalCost(
+  page: Page,
+  subtypeCode: string,
+): Promise<void> {
   await page.goto("/claim/type");
   await page.getByLabel(poaLabel()).check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
@@ -46,9 +49,7 @@ test.describe("Claim - total cost", () => {
   });
 
   test("sets the browser tab title from the page heading", async ({ page }) => {
-    await expect(page).toHaveTitle(
-      pageTitle(copy(`${DISBURSEMENT}.heading`)),
-    );
+    await expect(page).toHaveTitle(pageTitle(copy(`${DISBURSEMENT}.heading`)));
   });
 
   for (const subtypeCode of ["EXPERT_COST", "NON_EXPERT_DISBURSEMENT"]) {
@@ -103,13 +104,17 @@ test.describe("Claim - total cost", () => {
       }),
     ).toBeVisible();
     await expect(page).toHaveTitle(pageTitle(copy(`${PROFIT_COST}.heading`)));
-    await expect(page.getByText(copy(`${PROFIT_COST}.paragraph`))).toBeVisible();
+    await expect(
+      page.getByText(copy(`${PROFIT_COST}.paragraph`)),
+    ).toBeVisible();
 
     const eligibleGroup = page.getByRole("group", {
       name: copy(`${PROFIT_COST}.clientEligibleForVat.subheading`),
     });
     await expect(
-      eligibleGroup.getByText(copy(`${PROFIT_COST}.clientEligibleForVat.paragraph`)),
+      eligibleGroup.getByText(
+        copy(`${PROFIT_COST}.clientEligibleForVat.paragraph`),
+      ),
     ).toBeVisible();
     await expect(eligibleGroup.getByLabel(profitNetTotalLabel())).toBeVisible();
     await expect(
