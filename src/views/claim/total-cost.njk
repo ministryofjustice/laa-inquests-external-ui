@@ -1,5 +1,5 @@
 {% extends "base.njk" %}
-{% set pageHeading = t("pages.claim.totalCost.heading") %}
+{% set pageHeading = t("pages.claim.totalCost.poa.heading") if isProfitCost else t("pages.claim.totalCost.defaultHeading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref %}

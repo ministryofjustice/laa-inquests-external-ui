@@ -101,7 +101,7 @@ async function enterFinalBillCostAndTemplate(page: Page): Promise<void> {
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
   await page
-    .getByLabel(copy("pages.claim.totalCost.finalBill.grossAmountLabel"))
+    .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotalInputLabel"))
     .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/final-bill-template");
@@ -213,13 +213,13 @@ test.describe("Claim - confirm and submit", () => {
   }) => {
     await page.goto("/claim/total-cost");
     await page
-      .getByLabel(copy("pages.claim.totalCost.poa.zeroVatTotalLabel"))
+      .getByLabel(copy("pages.claim.totalCost.poa.clientIneligibleForVat.zeroVatTotalInputLabel"))
       .fill("10");
     await page
-      .getByLabel(copy("pages.claim.totalCost.poa.netTotalLabel"))
+      .getByLabel(copy("pages.claim.totalCost.poa.clientEligibleForVat.netTotalInputLabel"))
       .fill("111.11");
     await page
-      .getByLabel(copy("pages.claim.totalCost.poa.grossTotalLabel"))
+      .getByLabel(copy("pages.claim.totalCost.poa.clientEligibleForVat.grossTotalInputLabel"))
       .fill("133.33");
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/evidence");
@@ -492,7 +492,7 @@ test.describe("Claim - confirm and submit", () => {
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/total-cost");
     await page
-      .getByLabel(copy("pages.claim.totalCost.finalBill.grossAmountLabel"))
+      .getByLabel(copy("pages.claim.totalCost.finalBill.grossTotalInputLabel"))
       .fill("0");
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await expect(page).toHaveURL("/claim/inquest-outcome");

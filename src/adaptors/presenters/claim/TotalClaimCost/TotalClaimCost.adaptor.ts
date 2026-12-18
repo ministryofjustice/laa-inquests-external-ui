@@ -40,6 +40,7 @@ export class TotalClaimCostAdaptor {
     res.render("claim/total-cost", {
       csrfToken,
       isFinalBill: claim?.type === CLAIM_TYPE_VALUE.FINAL_BILL,
+      isProfitCost: this.#isProfitCost(claim),
       backHref:
         req.session.claim?.returnToCheckYourAnswers === true
           ? "/claim/check-your-answers"
@@ -77,6 +78,7 @@ export class TotalClaimCostAdaptor {
         res.render("claim/total-cost", {
           csrfToken,
           backHref: this.#getBackHref(req.session.claim?.type),
+          isProfitCost: this.#isProfitCost(req.session.claim),
           zeroVatTotal,
           netTotal,
           grossTotal,
@@ -156,6 +158,13 @@ export class TotalClaimCostAdaptor {
     return claimType === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT
       ? "/claim/subtype"
       : "/claim/type";
+  }
+
+  #isProfitCost(claim: Request["session"]["claim"]): boolean {
+    return (
+      claim?.type === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT &&
+      claim.subtype === "PROFIT_COST"
+    );
   }
 
   #normaliseForSession(inputValue: string | undefined): string | undefined {
