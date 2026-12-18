@@ -206,8 +206,10 @@ uploaded template.
 On the claims evidence and final-bill template pages, selecting Continue while
 files are uploading shows a waiting message. Once the upload queue has finished,
 the user selects Continue again; the page does not proceed automatically. Upload
-errors remain visible. The coroner's letter upload disables Continue while its
-full-page upload is in progress.
+errors remain visible. On the evidence page, upload results appear below the
+upload field, with successful and unsuccessful files in separate groups. The
+coroner's letter upload disables Continue while its full-page upload is in
+progress.
 
 ### GitHub Actions
 

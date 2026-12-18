@@ -1,7 +1,6 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
-{% from "moj/components/multi-file-upload/macro.njk" import mojMultiFileUpload %}
 {%- from "govuk/components/error-summary/macro.njk" import govukErrorSummary -%}
 {% set pageHeading = t("pages.claim.evidence.heading") %}
 {% set pageTitle = pageHeading %}
@@ -71,14 +70,35 @@
             }) }}
           {% endset %}
 
-            {{ mojMultiFileUpload({
-              uploadedFiles: {
-              heading: { text: t("pages.claim.upload.uploadedFiles") },
-              items: uploadedFiles
-            },
-            uploadHtml: uploadHtml,
-            attributes: uploadCopyAttributes
-          }) }}
+          <div class="moj-multi-file-upload" data-module="moj-multi-file-upload" data-evidence-file-groups
+            {%- for attribute, value in uploadCopyAttributes %} {{ attribute }}="{{ value }}"{% endfor %}>
+            <div class="moj-multi-file-upload__upload">
+              {{ uploadHtml | safe }}
+            </div>
+            <div class="moj-multi-file__uploaded-files">
+              <section data-testid="uploaded-files" data-uploaded-files-group {% if not uploadedFiles.length %}class="moj-hidden"{% endif %}>
+                <h3 class="govuk-heading-s">{{ t("pages.claim.upload.uploadedFiles") }}</h3>
+                <div class="govuk-summary-list moj-multi-file-upload__list">
+                  {% for item in uploadedFiles %}
+                    <div class="govuk-summary-list__row moj-multi-file-upload__row">
+                      <div class="govuk-summary-list__value moj-multi-file-upload__message">
+                        {{ item.message.text }}
+                      </div>
+                      <div class="govuk-summary-list__actions moj-multi-file-upload__actions">
+                        <button type="submit" name="delete" class="moj-multi-file-upload__delete govuk-button govuk-button--secondary govuk-!-margin-bottom-0" value="{{ item.fileName }}">
+                          {{ item.deleteButton.text }} <span class="govuk-visually-hidden">{{ item.originalFileName }}</span>
+                        </button>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </section>
+              <section data-testid="unsuccessful-files" data-unsuccessful-files-group class="moj-hidden">
+                <h3 class="govuk-heading-s">{{ t("pages.claim.upload.unsuccessfulFiles") }}</h3>
+                <div class="govuk-summary-list moj-multi-file-upload__list"></div>
+              </section>
+            </div>
+          </div>
         </form>
 
         <form data-testid="evidence-form" data-upload-continue-form action="/claim/evidence" method="post">

@@ -44,6 +44,90 @@ test.describe("Claim - evidence", () => {
     mimeType: "application/pdf",
   });
 
+  test("groups upload results below the upload field", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    const uploaded = page.getByTestId("uploaded-files");
+    const unsuccessful = page.getByTestId("unsuccessful-files");
+    const upload = evidenceUpload(page);
+    await expect(uploaded).toBeHidden();
+    await expect(unsuccessful).toBeHidden();
+
+    await page.setInputFiles("#documents", {
+      name: "too-big.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.alloc(11 * 1024 * 1024),
+    });
+    await expect(unsuccessful).toContainText(tooLarge("too-big.pdf"));
+    await expect(uploaded).toBeHidden();
+
+    await upload.upload("test-evidence.pdf");
+    await page.setInputFiles("#documents", {
+      name: "mismatch-evidence.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("file the API rejects"),
+    });
+    await expect(unsuccessful).toContainText(
+      copy(`${EVIDENCE_ERRORS}.INVALID_FILE_TYPE`, {
+        filename: "mismatch-evidence.pdf",
+      }),
+    );
+
+    await expect(
+      uploaded.getByRole("heading", {
+        level: 3,
+        name: copy(`${UPLOAD}.uploadedFiles`),
+      }),
+    ).toBeVisible();
+    await expect(
+      unsuccessful.getByRole("heading", {
+        level: 3,
+        name: copy(`${UPLOAD}.unsuccessfulFiles`),
+      }),
+    ).toBeVisible();
+    await expect(uploaded).toContainText("test-evidence.pdf");
+    await expect(uploaded.locator(".moj-multi-file-upload__error")).toHaveCount(
+      0,
+    );
+    await expect(unsuccessful).not.toContainText("test-evidence.pdf");
+    const ordered = await page
+      .locator(".moj-multi-file-upload")
+      .evaluate((root) => {
+        const uploadField = root.querySelector(
+          ".moj-multi-file-upload__dropzone",
+        );
+        const success = root.querySelector('[data-testid="uploaded-files"]');
+        const failure = root.querySelector(
+          '[data-testid="unsuccessful-files"]',
+        );
+        return (
+          uploadField !== null &&
+          success !== null &&
+          failure !== null &&
+          Boolean(
+            uploadField.compareDocumentPosition(success) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          ) &&
+          Boolean(
+            success.compareDocumentPosition(failure) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          )
+        );
+      });
+    expect(ordered).toBe(true);
+    await checkAccessibility();
+
+    await upload.remove("test-evidence.pdf");
+    await expect(uploaded).toBeHidden();
+    await expect(unsuccessful).toContainText(tooLarge("too-big.pdf"));
+
+    await upload.upload("test-evidence.pdf");
+    await page.reload();
+    await expect(uploaded).toContainText("test-evidence.pdf");
+    await expect(unsuccessful).toBeHidden();
+  });
+
   test("keeps Continue waiting until every queued file finishes", async ({
     page,
   }) => {
