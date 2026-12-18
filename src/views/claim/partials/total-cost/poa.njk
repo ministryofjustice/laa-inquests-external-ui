@@ -1,4 +1,5 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% if errors.zeroVatTotalInputError or errors.netTotalInputError or errors.grossTotalInputError %}
@@ -7,11 +8,6 @@
     <h2 class="govuk-error-summary__title">{{ t("common.errorSummaryTitle") }}</h2>
     <div class="govuk-error-summary__body">
       <ul class="govuk-list govuk-error-summary__list">
-        {% if errors.zeroVatTotalInputError %}
-        <li>
-          <a href="#zero-vat-total">{{ errors.zeroVatTotalInputError.text }}</a>
-        </li>
-        {% endif %}
         {% if errors.netTotalInputError %}
         <li>
           <a href="#net-total">{{ errors.netTotalInputError.text }}</a>
@@ -20,6 +16,11 @@
         {% if errors.grossTotalInputError %}
         <li>
           <a href="#gross-total">{{ errors.grossTotalInputError.text }}</a>
+        </li>
+        {% endif %}
+        {% if errors.zeroVatTotalInputError %}
+        <li>
+          <a href="#zero-vat-total">{{ errors.zeroVatTotalInputError.text }}</a>
         </li>
         {% endif %}
       </ul>
@@ -33,47 +34,71 @@
 <form data-testid="total-cost-form" action="/claim/total-cost" method="post">
   <input type="hidden" name="_csrf" value="{{csrfToken}}" />
 
-  {{ govukInput({
-    label: {
-      html: (t("pages.claim.totalCost.poa.zeroVatTotalLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
-      classes: "govuk-label--s"
-    },
-    id: "zero-vat-total",
-    name: "zero-vat-total",
-    value: zeroVatTotal,
-    classes: "govuk-input--width-10",
-    prefix: { text: "£" },
-    inputmode: "decimal",
-    errorMessage: errors.zeroVatTotalInputError
-  }) }}
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.clientEligibleForVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.clientEligibleForVat.paragraph") }}</p>
 
-  {{ govukInput({
-    label: {
-      html: (t("pages.claim.totalCost.poa.netTotalLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
-      classes: "govuk-label--s"
-    },
-    id: "net-total",
-    name: "net-total",
-    value: netTotal,
-    classes: "govuk-input--width-10",
-    prefix: { text: "£" },
-    inputmode: "decimal",
-    errorMessage: errors.netTotalInputError
-  }) }}
+    {{ govukInput({
+      label: {
+        html: (t("pages.claim.totalCost.poa.clientEligibleForVat.netTotalInputLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
+        classes: "govuk-label--s"
+      },
+      hint: {
+        text: t("pages.claim.totalCost.poa.clientEligibleForVat.netTotalInputHint")
+      },
+      id: "net-total",
+      name: "net-total",
+      value: netTotal,
+      classes: "govuk-input--width-10",
+      prefix: { text: "£" },
+      inputmode: "decimal",
+      errorMessage: errors.netTotalInputError
+    }) }}
 
-  {{ govukInput({
-    label: {
-      html: (t("pages.claim.totalCost.poa.grossTotalLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
-      classes: "govuk-label--s"
-    },
-    id: "gross-total",
-    name: "gross-total",
-    value: grossTotal,
-    classes: "govuk-input--width-10",
-    prefix: { text: "£" },
-    inputmode: "decimal",
-    errorMessage: errors.grossTotalInputError
-  }) }}
+    {{ govukInput({
+      label: {
+        html: (t("pages.claim.totalCost.poa.clientEligibleForVat.grossTotalInputLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
+        classes: "govuk-label--s"
+      },
+      hint: {
+        text: t("pages.claim.totalCost.poa.clientEligibleForVat.grossTotalInputHint")
+      },
+      id: "gross-total",
+      name: "gross-total",
+      value: grossTotal,
+      classes: "govuk-input--width-10",
+      prefix: { text: "£" },
+      inputmode: "decimal",
+      errorMessage: errors.grossTotalInputError
+    }) }}
+  {% endcall %}
+
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.clientIneligibleForVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.clientIneligibleForVat.paragraph") }}</p>
+
+    {{ govukInput({
+      label: {
+        html: (t("pages.claim.totalCost.poa.clientIneligibleForVat.zeroVatTotalInputLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
+        classes: "govuk-label--s"
+      },
+      id: "zero-vat-total",
+      name: "zero-vat-total",
+      value: zeroVatTotal,
+      classes: "govuk-input--width-10",
+      prefix: { text: "£" },
+      inputmode: "decimal",
+      errorMessage: errors.zeroVatTotalInputError
+    }) }}
+  {% endcall %}
 
   {{ govukButton({
     text: t("common.continue"),

@@ -10,9 +10,13 @@ import { MAX_MONETARY_INPUT_LENGTH } from "#src/infrastructure/locales/constants
 const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 const TOTAL_COST = "pages.claim.totalCost";
-const zeroVatLabel = (): string => copy(`${TOTAL_COST}.poa.zeroVatTotalLabel`);
-const netTotalLabel = (): string => copy(`${TOTAL_COST}.poa.netTotalLabel`);
-const grossTotalLabel = (): string => copy(`${TOTAL_COST}.poa.grossTotalLabel`);
+const VAT_ELIGIBLE = `${TOTAL_COST}.poa.clientEligibleForVat`;
+const VAT_INELIGIBLE = `${TOTAL_COST}.poa.clientIneligibleForVat`;
+const zeroVatLabel = (): string =>
+  copy(`${VAT_INELIGIBLE}.zeroVatTotalInputLabel`);
+const netTotalLabel = (): string => copy(`${VAT_ELIGIBLE}.netTotalInputLabel`);
+const grossTotalLabel = (): string =>
+  copy(`${VAT_ELIGIBLE}.grossTotalInputLabel`);
 const poaLabel = (): string =>
   copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT");
 const subtype = (code: string): string =>
@@ -23,11 +27,14 @@ test.describe("Claim - total cost", () => {
     await page.goto("/claim/total-cost");
   });
 
-  test("renders page heading", async ({ page, checkAccessibility }) => {
+  test("renders the default page heading", async ({
+    page,
+    checkAccessibility,
+  }) => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: copy(`${TOTAL_COST}.heading`),
+        name: copy(`${TOTAL_COST}.defaultHeading`),
       }),
     ).toBeVisible();
 
@@ -35,7 +42,79 @@ test.describe("Claim - total cost", () => {
   });
 
   test("sets the browser tab title from the page heading", async ({ page }) => {
-    await expect(page).toHaveTitle(pageTitle(copy(`${TOTAL_COST}.heading`)));
+    await expect(page).toHaveTitle(
+      pageTitle(copy(`${TOTAL_COST}.defaultHeading`)),
+    );
+  });
+
+  test("renders the profit costs heading for a profit cost POA", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await page.goto("/claim/type");
+    await page.getByLabel(poaLabel()).check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
+    await page.waitForURL("**/claim/subtype");
+    await page.getByLabel(subtype("PROFIT_COST")).check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
+    await page.waitForURL("**/claim/total-cost");
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: copy(`${TOTAL_COST}.poa.heading`),
+      }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(pageTitle(copy(`${TOTAL_COST}.poa.heading`)));
+
+    await checkAccessibility();
+  });
+
+  test("renders the default heading for a non-profit cost POA", async ({
+    page,
+  }) => {
+    await page.goto("/claim/type");
+    await page.getByLabel(poaLabel()).check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
+    await page.waitForURL("**/claim/subtype");
+    await page.getByLabel(subtype("EXPERT_COST")).check();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
+    await page.waitForURL("**/claim/total-cost");
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: copy(`${TOTAL_COST}.defaultHeading`),
+      }),
+    ).toBeVisible();
+  });
+
+  test("renders the VAT sections with their paragraphs and hints", async ({
+    page,
+  }) => {
+    const eligibleGroup = page.getByRole("group", {
+      name: copy(`${VAT_ELIGIBLE}.subheading`),
+    });
+    const ineligibleGroup = page.getByRole("group", {
+      name: copy(`${VAT_INELIGIBLE}.subheading`),
+    });
+
+    await expect(
+      eligibleGroup.getByText(copy(`${VAT_ELIGIBLE}.paragraph`)),
+    ).toBeVisible();
+    await expect(eligibleGroup.getByLabel(netTotalLabel())).toBeVisible();
+    await expect(
+      eligibleGroup.getByText(copy(`${VAT_ELIGIBLE}.netTotalInputHint`)),
+    ).toBeVisible();
+    await expect(eligibleGroup.getByLabel(grossTotalLabel())).toBeVisible();
+    await expect(
+      eligibleGroup.getByText(copy(`${VAT_ELIGIBLE}.grossTotalInputHint`)),
+    ).toBeVisible();
+
+    await expect(
+      ineligibleGroup.getByText(copy(`${VAT_INELIGIBLE}.paragraph`)),
+    ).toBeVisible();
+    await expect(ineligibleGroup.getByLabel(zeroVatLabel())).toBeVisible();
   });
 
   test("renders continue button", async ({ page }) => {
@@ -187,20 +266,16 @@ test.describe("Claim - total cost", () => {
     await page.getByLabel(subtype("EXPERT_COST")).check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
-    await page
-      .getByLabel("Net total excluding VAT, for costs where VAT can be charged")
-      .fill("1");
-    await page
-      .getByLabel(
-        "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)",
-      )
-      .fill("9".repeat(36));
+    await page.getByLabel(netTotalLabel()).fill("1");
+    await page.getByLabel(grossTotalLabel()).fill("9".repeat(36));
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
     await expect(page.locator("#gross-total-error")).toContainText(
-      "35 characters or fewer",
+      copy("forms.totalClaim.errors.GROSS_TOTAL_TOO_LONG", {
+        max: MAX_MONETARY_INPUT_LENGTH,
+      }),
     );
   });
 

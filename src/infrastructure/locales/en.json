@@ -632,16 +632,27 @@
         "backToSearch": "Back to search"
       },
       "totalCost": {
-        "heading": "What is your total claim cost?",
+        "defaultHeading": "What is your total claim cost?",
         "finalBill": {
-          "paragraph": "A complete breakdown of your costs will be validated during your claim assessment. This includes disbursement, VAT, and other costs.",
-          "grossAmountLabel": "Enter the total gross amount",
-          "grossAmountHint": "Enter '0' if there is no claim cost (nil bill)."
+          "grossTotalInputHint": "Enter '0' if there is no claim cost (nil bill).",
+          "grossTotalInputLabel": "Enter the total gross amount",
+          "paragraph": "A complete breakdown of your costs will be validated during your claim assessment. This includes disbursement, VAT, and other costs."
         },
         "poa": {
-          "zeroVatTotalLabel": "Total for costs charged at 0% VAT",
-          "netTotalLabel": "Net total excluding VAT, for costs where VAT can be charged",
-          "grossTotalLabel": "Gross total of the claim including VAT (calculated by adding the net total plus 20% vat, with the zero% VAT total)"
+          "heading": "What is the total of your profit costs claim?",
+          "clientEligibleForVat": {
+            "grossTotalInputHint": "Enter your profit costs including VAT",
+            "grossTotalInputLabel": "Gross total",
+            "netTotalInputHint": "Enter your profit costs before VAT is added",
+            "netTotalInputLabel": "Net total",
+            "paragraph": "Enter both the net profit costs before VAT is added, and the gross total for your profit costs with VAT included. You'll upload your evidence in the next step.",
+            "subheading": "My client is subject to UK VAT"
+          },
+          "clientIneligibleForVat": {
+            "paragraph": "If your client is out of the scope of UK VAT, enter the profit costs with no VAT added. You'll upload your evidence in the next step.",
+            "subheading": "My client is not subject to UK VAT",
+            "zeroVatTotalInputLabel": "Total for profit costs at 0% VAT"
+          }
         }
       },
       "preCertCosts": {

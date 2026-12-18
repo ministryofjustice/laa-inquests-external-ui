@@ -11,13 +11,13 @@ import type { Page } from "@playwright/test";
 const TOTAL_CLAIM_ERROR = copyGroup("forms.totalClaim.errors");
 
 const TOTAL_COST = "pages.claim.totalCost";
-const finalBillHeading = (): string => copy(`${TOTAL_COST}.heading`);
+const finalBillHeading = (): string => copy(`${TOTAL_COST}.defaultHeading`);
 const finalBillParagraph = (): string =>
   copy(`${TOTAL_COST}.finalBill.paragraph`);
-const grossAmountLabel = (): string =>
-  copy(`${TOTAL_COST}.finalBill.grossAmountLabel`);
-const grossAmountHint = (): string =>
-  copy(`${TOTAL_COST}.finalBill.grossAmountHint`);
+const grossTotalInputLabel = (): string =>
+  copy(`${TOTAL_COST}.finalBill.grossTotalInputLabel`);
+const grossTotalInputHint = (): string =>
+  copy(`${TOTAL_COST}.finalBill.grossTotalInputHint`);
 
 const missingAmountError = TOTAL_CLAIM_ERROR.MISSING_FINAL_BILL_GROSS_TOTAL;
 const invalidAmountError = TOTAL_CLAIM_ERROR.INVALID_FINAL_BILL_GROSS_TOTAL;
@@ -46,11 +46,11 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     await expect(page.getByText(finalBillParagraph())).toBeVisible();
 
     const form = page.getByTestId("total-cost-form");
-    await expect(form.getByLabel(grossAmountLabel())).toBeVisible();
+    await expect(form.getByLabel(grossTotalInputLabel())).toBeVisible();
     await expect(form.getByRole("textbox")).toHaveAccessibleName(
       new RegExp(`${escapeRegExp(copy("common.inPounds"))}$`),
     );
-    await expect(page.getByText(grossAmountHint())).toBeVisible();
+    await expect(page.getByText(grossTotalInputHint())).toBeVisible();
 
     const continueButton = form.getByRole("button", {
       name: copy("common.continue"),
@@ -63,10 +63,10 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
 
   test("does not render the POA cost inputs", async ({ page }) => {
     await expect(
-      page.getByLabel(copy(`${TOTAL_COST}.poa.zeroVatTotalLabel`)),
+      page.getByLabel(copy(`${TOTAL_COST}.poa.clientIneligibleForVat.zeroVatTotalInputLabel`)),
     ).toHaveCount(0);
     await expect(
-      page.getByLabel(copy(`${TOTAL_COST}.poa.netTotalLabel`)),
+      page.getByLabel(copy(`${TOTAL_COST}.poa.clientEligibleForVat.netTotalInputLabel`)),
     ).toHaveCount(0);
   });
 
@@ -99,7 +99,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     );
   });
   test("rejects an amount longer than 35 characters", async ({ page }) => {
-    await page.getByLabel(grossAmountLabel()).fill("1".repeat(36));
+    await page.getByLabel(grossTotalInputLabel()).fill("1".repeat(36));
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
@@ -113,7 +113,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
   test("shows a validation error when the amount is not a number", async ({
     page,
   }) => {
-    await page.getByLabel(grossAmountLabel()).fill("abc");
+    await page.getByLabel(grossTotalInputLabel()).fill("abc");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
@@ -128,7 +128,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
   test("redirects to /claim/inquest-outcome when the amount is 0 (nil bill)", async ({
     page,
   }) => {
-    await page.getByLabel(grossAmountLabel()).fill("0");
+    await page.getByLabel(grossTotalInputLabel()).fill("0");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome");
@@ -137,7 +137,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
   test("redirects to /claim/inquest-outcome when the amount is 0.00 (nil bill)", async ({
     page,
   }) => {
-    await page.getByLabel(grossAmountLabel()).fill("0.00");
+    await page.getByLabel(grossTotalInputLabel()).fill("0.00");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/inquest-outcome");
@@ -146,7 +146,7 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
   test("redirects to /claim/final-bill-template when the amount is greater than 0", async ({
     page,
   }) => {
-    await page.getByLabel(grossAmountLabel()).fill("1250.50");
+    await page.getByLabel(grossTotalInputLabel()).fill("1250.50");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/final-bill-template");

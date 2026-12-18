@@ -23,11 +23,11 @@
 
   {{ govukInput({
     label: {
-      html: (t("pages.claim.totalCost.finalBill.grossAmountLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
+      html: (t("pages.claim.totalCost.finalBill.grossTotalInputLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
       classes: "govuk-label--s"
     },
     hint: {
-      text: t("pages.claim.totalCost.finalBill.grossAmountHint")
+      text: t("pages.claim.totalCost.finalBill.grossTotalInputHint")
     },
     id: "gross-total",
     name: "gross-total",
