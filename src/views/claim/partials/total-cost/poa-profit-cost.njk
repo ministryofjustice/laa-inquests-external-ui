@@ -1,0 +1,63 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "claim/partials/total-cost/macros.njk" import moneyInput, errorSummary %}
+
+{{ errorSummary([
+  { id: "net-total", error: errors.netTotalInputError },
+  { id: "gross-total", error: errors.grossTotalInputError },
+  { id: "zero-vat-total", error: errors.zeroVatTotalInputError }
+]) }}
+
+<h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+
+<p class="govuk-body">{{ t("pages.claim.totalCost.poa.profitCost.paragraph") }}</p>
+
+<form data-testid="total-cost-form" action="/claim/total-cost" method="post">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}" />
+
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.profitCost.clientEligibleForVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.profitCost.clientEligibleForVat.paragraph") }}</p>
+
+    {{ moneyInput({
+      label: t("pages.claim.totalCost.poa.profitCost.clientEligibleForVat.netTotalInputLabel"),
+      hint: t("pages.claim.totalCost.poa.profitCost.clientEligibleForVat.netTotalInputHint"),
+      id: "net-total",
+      value: netTotal,
+      errorMessage: errors.netTotalInputError
+    }) }}
+
+    {{ moneyInput({
+      label: t("pages.claim.totalCost.poa.profitCost.clientEligibleForVat.grossTotalInputLabel"),
+      hint: t("pages.claim.totalCost.poa.profitCost.clientEligibleForVat.grossTotalInputHint"),
+      id: "gross-total",
+      value: grossTotal,
+      errorMessage: errors.grossTotalInputError
+    }) }}
+  {% endcall %}
+
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.profitCost.clientIneligibleForVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.profitCost.clientIneligibleForVat.paragraph") }}</p>
+
+    {{ moneyInput({
+      label: t("pages.claim.totalCost.poa.profitCost.clientIneligibleForVat.zeroVatTotalInputLabel"),
+      id: "zero-vat-total",
+      value: zeroVatTotal,
+      errorMessage: errors.zeroVatTotalInputError
+    }) }}
+  {% endcall %}
+
+  {{ govukButton({
+    text: t("common.continue"),
+    type: "submit"
+  }) }}
+</form>

@@ -1,5 +1,11 @@
 {% extends "base.njk" %}
-{% set pageHeading = t("pages.claim.totalCost.heading") %}
+{% if isFinalBill %}
+  {% set pageHeading = t("pages.claim.totalCost.finalBill.heading") %}
+{% elif isProfitCost %}
+  {% set pageHeading = t("pages.claim.totalCost.poa.profitCost.heading") %}
+{% else %}
+  {% set pageHeading = t("pages.claim.totalCost.poa.disbursement.heading") %}
+{% endif %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref %}
@@ -10,8 +16,10 @@
     <div class="govuk-grid-column-two-thirds">
       {% if isFinalBill %}
         {% include "claim/partials/total-cost/final-bill.njk" %}
+      {% elif isProfitCost %}
+        {% include "claim/partials/total-cost/poa-profit-cost.njk" %}
       {% else %}
-        {% include "claim/partials/total-cost/poa.njk" %}
+        {% include "claim/partials/total-cost/poa-disbursement.njk" %}
       {% endif %}
     </div>
   </div>
