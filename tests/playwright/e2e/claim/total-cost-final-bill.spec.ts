@@ -63,10 +63,10 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
 
   test("does not render the POA cost inputs", async ({ page }) => {
     await expect(
-      page.getByLabel(copy(`${TOTAL_COST}.poa.clientIneligibleForVat.zeroVatTotalInputLabel`)),
+      page.getByLabel(copy(`${TOTAL_COST}.poa.disbursement.costsAtZeroVat.zeroVatTotalInputLabel`)),
     ).toHaveCount(0);
     await expect(
-      page.getByLabel(copy(`${TOTAL_COST}.poa.clientEligibleForVat.netTotalInputLabel`)),
+      page.getByLabel(copy(`${TOTAL_COST}.poa.disbursement.costsIncludingVatBeforeVat.netTotalInputLabel`)),
     ).toHaveCount(0);
   });
 

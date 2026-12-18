@@ -639,20 +639,41 @@
           "paragraph": "A complete breakdown of your costs will be validated during your claim assessment. This includes disbursement, VAT, and other costs."
         },
         "poa": {
-          "heading": "What is the total of your profit costs claim?",
-          "paragraph": "Your client's VAT status will determine whether you can add VAT to your claim.",
-          "clientEligibleForVat": {
-            "grossTotalInputHint": "Enter your profit costs including VAT",
-            "grossTotalInputLabel": "Gross total",
-            "netTotalInputHint": "Enter your profit costs before VAT is added",
-            "netTotalInputLabel": "Net total",
-            "paragraph": "Enter both the net profit costs before VAT is added, and the gross total for your profit costs with VAT included. You'll upload your evidence in the next step.",
-            "subheading": "My client is subject to UK VAT"
+          "disbursement":{
+            "heading": "What is the total of your disbursements claim?",
+            "paragraph": "You can claim for all of your disbursement costs at once. You'll upload any receipts on the next step.",
+            "costsAtZeroVat": {
+              "paragraph": "Add together any costs that are outside of the scope of VAT. If you don't have any of these costs to claim, enter 0.",
+              "zeroVatTotalInputLabel": "Enter costs at 0% VAT",
+              "subheading": "Step 1: Costs at 0% VAT"
+            },
+            "costsIncludingVatBeforeVat": {
+              "paragraph": "Next, add together the net value of your VATAble costs, before VAT is added. If you don't have any of these costs to claim, enter 0.",
+              "netTotalInputLabel": "Enter your net costs before VAT is added",
+              "subheading": "Step 2: Costs that include VAT, before VAT is added"
+            },
+            "grossTotalIncludingVat": {
+              "paragraph": "Add together the amount you entered for costs at 0% VAT, the amount you entered for your net costs, and the amount of VAT that applies to your net costs.",
+              "grossTotalInputLabel": "Enter your gross total, including VAT",
+              "subheading": "Step 3: The total of all your costs, including VAT"
+            }
           },
-          "clientIneligibleForVat": {
-            "paragraph": "If your client is out of the scope of UK VAT, enter the profit costs with no VAT added. You'll upload your evidence in the next step.",
-            "subheading": "My client is not subject to UK VAT",
-            "zeroVatTotalInputLabel": "Total for profit costs at 0% VAT"
+          "profitCost":{
+            "heading": "What is the total of your profit costs claim?",
+            "paragraph": "Your client's VAT status will determine whether you can add VAT to your claim.",
+            "clientEligibleForVat": {
+              "grossTotalInputHint": "Enter your profit costs including VAT",
+              "grossTotalInputLabel": "Gross total",
+              "netTotalInputHint": "Enter your profit costs before VAT is added",
+              "netTotalInputLabel": "Net total",
+              "paragraph": "Enter both the net profit costs before VAT is added, and the gross total for your profit costs with VAT included. You'll upload your evidence in the next step.",
+              "subheading": "My client is subject to UK VAT"
+            },
+            "clientIneligibleForVat": {
+              "paragraph": "If your client is out of the scope of UK VAT, enter the profit costs with no VAT added. You'll upload your evidence in the next step.",
+              "subheading": "My client is not subject to UK VAT",
+              "zeroVatTotalInputLabel": "Total for profit costs at 0% VAT"
+            }
           }
         }
       },

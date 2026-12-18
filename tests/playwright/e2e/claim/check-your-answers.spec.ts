@@ -213,13 +213,13 @@ test.describe("Claim - confirm and submit", () => {
   }) => {
     await page.goto("/claim/total-cost");
     await page
-      .getByLabel(copy("pages.claim.totalCost.poa.clientIneligibleForVat.zeroVatTotalInputLabel"))
+      .getByLabel(copy("pages.claim.totalCost.poa.disbursement.costsAtZeroVat.zeroVatTotalInputLabel"))
       .fill("10");
     await page
-      .getByLabel(copy("pages.claim.totalCost.poa.clientEligibleForVat.netTotalInputLabel"))
+      .getByLabel(copy("pages.claim.totalCost.poa.disbursement.costsIncludingVatBeforeVat.netTotalInputLabel"))
       .fill("111.11");
     await page
-      .getByLabel(copy("pages.claim.totalCost.poa.clientEligibleForVat.grossTotalInputLabel"))
+      .getByLabel(copy("pages.claim.totalCost.poa.disbursement.grossTotalIncludingVat.grossTotalInputLabel"))
       .fill("133.33");
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/evidence");
