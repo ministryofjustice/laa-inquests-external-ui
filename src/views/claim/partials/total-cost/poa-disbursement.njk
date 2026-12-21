@@ -1,0 +1,70 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "claim/partials/total-cost/macros.njk" import moneyInput, errorSummary %}
+
+{{ errorSummary([
+  { id: "zero-vat-total", error: errors.zeroVatTotalInputError },
+  { id: "net-total", error: errors.netTotalInputError },
+  { id: "gross-total", error: errors.grossTotalInputError }
+]) }}
+
+<h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+
+<p class="govuk-body">{{ t("pages.claim.totalCost.poa.disbursement.paragraph") }}</p>
+
+<form data-testid="total-cost-form" action="/claim/total-cost" method="post">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}" />
+
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.disbursement.costsAtZeroVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.disbursement.costsAtZeroVat.paragraph") }}</p>
+
+    {{ moneyInput({
+      label: t("pages.claim.totalCost.poa.disbursement.costsAtZeroVat.zeroVatTotalInputLabel"),
+      id: "zero-vat-total",
+      value: zeroVatTotal,
+      errorMessage: errors.zeroVatTotalInputError
+    }) }}
+  {% endcall %}
+
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.disbursement.costsIncludingVatBeforeVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.disbursement.costsIncludingVatBeforeVat.paragraph") }}</p>
+
+    {{ moneyInput({
+      label: t("pages.claim.totalCost.poa.disbursement.costsIncludingVatBeforeVat.netTotalInputLabel"),
+      id: "net-total",
+      value: netTotal,
+      errorMessage: errors.netTotalInputError
+    }) }}
+  {% endcall %}
+
+  {% call govukFieldset({
+    legend: {
+      text: t("pages.claim.totalCost.poa.disbursement.grossTotalIncludingVat.subheading"),
+      classes: "govuk-fieldset__legend--m"
+    }
+  }) %}
+    <p class="govuk-body">{{ t("pages.claim.totalCost.poa.disbursement.grossTotalIncludingVat.paragraph") }}</p>
+
+    {{ moneyInput({
+      label: t("pages.claim.totalCost.poa.disbursement.grossTotalIncludingVat.grossTotalInputLabel"),
+      id: "gross-total",
+      value: grossTotal,
+      errorMessage: errors.grossTotalInputError
+    }) }}
+  {% endcall %}
+
+  {{ govukButton({
+    text: t("common.continue"),
+    type: "submit"
+  }) }}
+</form>

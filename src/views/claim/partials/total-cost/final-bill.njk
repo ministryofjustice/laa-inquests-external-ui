@@ -1,18 +1,9 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "govuk/components/input/macro.njk" import govukInput %}
-{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "claim/partials/total-cost/macros.njk" import moneyInput, errorSummary %}
 
-{% if errors.grossTotalInputError %}
-    {{ govukErrorSummary({
-      titleText: t("common.errorSummaryTitle"),
-      errorList: [
-        {
-          text: errors.grossTotalInputError.text,
-          href: "#gross-total"
-        }
-      ]
-    }) }}
-{% endif %}
+{{ errorSummary([
+  { id: "gross-total", error: errors.grossTotalInputError }
+]) }}
 
 <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
@@ -21,20 +12,11 @@
 <form data-testid="total-cost-form" action="/claim/total-cost" method="post">
   <input type="hidden" name="_csrf" value="{{csrfToken}}" />
 
-  {{ govukInput({
-    label: {
-      html: (t("pages.claim.totalCost.finalBill.grossAmountLabel") | escape) ~ '<span class="govuk-visually-hidden">' ~ (t('common.inPounds') | escape) ~ '</span>',
-      classes: "govuk-label--s"
-    },
-    hint: {
-      text: t("pages.claim.totalCost.finalBill.grossAmountHint")
-    },
+  {{ moneyInput({
+    label: t("pages.claim.totalCost.finalBill.grossTotal.grossTotalInputLabel"),
+    hint: t("pages.claim.totalCost.finalBill.grossTotal.grossTotalInputHint"),
     id: "gross-total",
-    name: "gross-total",
     value: grossTotal,
-    classes: "govuk-input--width-10",
-    prefix: { text: "£" },
-    inputmode: "decimal",
     errorMessage: errors.grossTotalInputError
   }) }}
 

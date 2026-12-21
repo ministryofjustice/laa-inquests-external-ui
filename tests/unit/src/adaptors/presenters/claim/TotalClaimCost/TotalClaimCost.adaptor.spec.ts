@@ -71,6 +71,44 @@ describe("TotalClaim adaptor", () => {
       ];
       assert.equal(viewModel.backHref, "/claim/check-your-answers");
     });
+
+    it("flags the view as profit cost when the claim is a POA with the profit cost subtype", () => {
+      const adaptor = new TotalClaimCostAdaptor();
+      const requestStub = stubInterface<Request>();
+      const responseStub = stubInterface<Response>();
+
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session = {
+        claim: { type: "PAYMENT_ON_ACCOUNT", subtype: "PROFIT_COST" },
+      } as Request["session"];
+
+      adaptor.renderForm(requestStub, responseStub);
+
+      const [, viewModel] = responseStub.render.getCall(0).args as unknown as [
+        string,
+        Record<string, unknown>,
+      ];
+      assert.equal(viewModel.isProfitCost, true);
+    });
+
+    it("does not flag the view as profit cost when the claim is a POA with a disbursement subtype", () => {
+      const adaptor = new TotalClaimCostAdaptor();
+      const requestStub = stubInterface<Request>();
+      const responseStub = stubInterface<Response>();
+
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session = {
+        claim: { type: "PAYMENT_ON_ACCOUNT", subtype: "EXPERT_COST" },
+      } as Request["session"];
+
+      adaptor.renderForm(requestStub, responseStub);
+
+      const [, viewModel] = responseStub.render.getCall(0).args as unknown as [
+        string,
+        Record<string, unknown>,
+      ];
+      assert.equal(viewModel.isProfitCost, false);
+    });
   });
 
   describe("processForm", () => {
@@ -131,6 +169,7 @@ describe("TotalClaim adaptor", () => {
         .args as unknown as [string, Record<string, unknown>];
 
       assert.equal(viewName, "claim/total-cost");
+      assert.equal(viewModel.isProfitCost, true);
       assert.deepEqual(viewModel.errorSummaries, {
         zeroVatTotalInputError: {
           text: TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT,
