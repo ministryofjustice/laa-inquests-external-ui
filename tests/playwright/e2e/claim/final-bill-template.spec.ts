@@ -130,7 +130,9 @@ test.describe("Claim - final bill template", () => {
       level: 2,
       name: copy("common.fileUpload.claimEvidence.uploadedFiles.heading"),
     });
-    const guidance = page.getByText(copy("common.fileUpload.claimEvidence.uploadedFiles.placeholder"));
+    const guidance = page.getByText(
+      copy("common.fileUpload.claimEvidence.uploadedFiles.placeholder"),
+    );
 
     await expect(uploadedFilesHeading).toHaveCount(1);
     await expect(guidance).toBeVisible();
@@ -164,9 +166,7 @@ test.describe("Claim - final bill template", () => {
           r.request().method() === "POST" &&
           r.status() === 200,
       ),
-      page
-        .getByRole("button", { name: /Delete cost-template\.xlsx/i })
-        .click(),
+      page.getByRole("button", { name: /Delete cost-template\.xlsx/i }).click(),
     ]);
 
     await expect(guidance).toBeVisible();

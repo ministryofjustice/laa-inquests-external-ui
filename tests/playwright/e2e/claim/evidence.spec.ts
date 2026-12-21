@@ -229,7 +229,9 @@ test.describe("Claim - evidence", () => {
   test("renders upload requirements and file naming guidance", async ({
     page,
   }) => {
-    await expect(page.getByText(copy(`${EVIDENCE}.intro.default`))).toBeVisible();
+    await expect(
+      page.getByText(copy(`${EVIDENCE}.intro.default`)),
+    ).toBeVisible();
     await expect(
       page.getByText(
         copy(`${EVIDENCE}.fileLimits`, {
@@ -298,9 +300,9 @@ test.describe("Claim - evidence", () => {
     await expect(
       page.getByText(copy(`${EVIDENCE}.intro.finalBill`)),
     ).toBeVisible();
-    await expect(
-      page.getByText(copy(`${EVIDENCE}.intro.default`)),
-    ).toHaveCount(0);
+    await expect(page.getByText(copy(`${EVIDENCE}.intro.default`))).toHaveCount(
+      0,
+    );
   });
 
   test("renders the upload section with MOJ multi file upload", async ({
