@@ -2,7 +2,7 @@ import { test, expect } from "../../fixtures/index.js";
 import type { Page } from "@playwright/test";
 import assert from "assert";
 import {
-  goToClaimEvidence,
+  goToUploadEvidence,
   searchAndSelectCase,
 } from "../../utils/claim-journey.js";
 import { copy, copyGroup, pageTitle } from "../../utils/copy.js";
@@ -61,7 +61,7 @@ async function attachEvidenceFile(page: Page): Promise<void> {
   await Promise.all([
     page.waitForResponse(
       (response) =>
-        response.url().includes("/claim/evidence/upload") &&
+        response.url().includes("/claim/upload-evidence/upload") &&
         response.request().method() === "POST" &&
         response.status() === 201,
     ),
@@ -74,15 +74,15 @@ async function attachEvidenceFile(page: Page): Promise<void> {
 }
 
 async function uploadEvidence(page: Page): Promise<void> {
-  await page.goto("/claim/evidence");
+  await page.goto("/claim/upload-evidence");
   await attachEvidenceFile(page);
 }
 
-async function attachFinalBillTemplate(page: Page): Promise<void> {
+async function attachClaimCostTemplate(page: Page): Promise<void> {
   await Promise.all([
     page.waitForResponse(
       (response) =>
-        response.url().includes("/claim/final-bill-template/upload") &&
+        response.url().includes("/claim/upload-claim-cost-template/upload") &&
         response.request().method() === "POST" &&
         response.status() === 201,
     ),
@@ -106,8 +106,8 @@ async function enterFinalBillCostAndTemplate(page: Page): Promise<void> {
     )
     .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
-  await page.waitForURL("**/claim/final-bill-template");
-  await attachFinalBillTemplate(page);
+  await page.waitForURL("**/claim/upload-claim-cost-template");
+  await attachClaimCostTemplate(page);
 }
 
 async function answerFunding(page: Page, answer: "YES" | "NO"): Promise<void> {
@@ -144,7 +144,7 @@ test.describe("Claim - confirm and submit", () => {
     });
 
     await expect(backLink).toBeVisible();
-    await expect(backLink).toHaveAttribute("href", "/claim/evidence");
+    await expect(backLink).toHaveAttribute("href", "/claim/upload-evidence");
     await checkAccessibility();
   });
 
@@ -236,7 +236,7 @@ test.describe("Claim - confirm and submit", () => {
       )
       .fill("133.33");
     await page.getByRole("button", { name: copy("common.continue") }).click();
-    await page.waitForURL("**/claim/evidence");
+    await page.waitForURL("**/claim/upload-evidence");
 
     await attachEvidenceFile(page);
 
@@ -276,7 +276,7 @@ test.describe("Claim - confirm and submit", () => {
 
     await expect(viewLink).toHaveAttribute(
       "href",
-      `/claim/evidence/${EVIDENCE_FILE_ID}/view`,
+      `/claim/upload-evidence/${EVIDENCE_FILE_ID}/view`,
     );
     await expect(viewLink).not.toHaveAttribute("target", "_blank");
   });
@@ -293,7 +293,7 @@ test.describe("Claim - confirm and submit", () => {
 
     await expect(downloadLink).toHaveAttribute(
       "href",
-      `/claim/evidence/${EVIDENCE_FILE_ID}/download`,
+      `/claim/upload-evidence/${EVIDENCE_FILE_ID}/download`,
     );
     await expect(downloadLink).not.toHaveAttribute("target", "_blank");
   });
@@ -304,7 +304,7 @@ test.describe("Claim - confirm and submit", () => {
     await uploadEvidence(page);
 
     const response = await page.request.get(
-      `/claim/evidence/${EVIDENCE_FILE_ID}/view`,
+      `/claim/upload-evidence/${EVIDENCE_FILE_ID}/view`,
     );
 
     expect(response.status()).toBe(200);
@@ -318,7 +318,7 @@ test.describe("Claim - confirm and submit", () => {
     await uploadEvidence(page);
 
     const response = await page.request.get(
-      `/claim/evidence/${EVIDENCE_FILE_ID}/download`,
+      `/claim/upload-evidence/${EVIDENCE_FILE_ID}/download`,
     );
 
     expect(response.status()).toBe(200);
@@ -329,7 +329,7 @@ test.describe("Claim - confirm and submit", () => {
     page,
   }) => {
     const response = await page.request.get(
-      `/claim/evidence/${NOT_FOUND_EVIDENCE_ID}/view`,
+      `/claim/upload-evidence/${NOT_FOUND_EVIDENCE_ID}/view`,
     );
 
     expect(response.status()).toBe(404);
@@ -361,7 +361,7 @@ test.describe("Claim - confirm and submit", () => {
     const evidence = page.getByTestId("evidence-summary-list");
     await expect(
       evidence.getByRole("link", { name: changeLink("supportingFiles") }),
-    ).toHaveAttribute("href", "/claim/evidence?from=check-your-answers");
+    ).toHaveAttribute("href", "/claim/upload-evidence?from=check-your-answers");
   });
 
   test("renders the finish and submit button", async ({ page }) => {
@@ -413,7 +413,7 @@ test.describe("Claim - confirm and submit", () => {
     page,
     authorizeStep,
   }) => {
-    await goToClaimEvidence(page, authorizeStep);
+    await goToUploadEvidence(page, authorizeStep);
     await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/check-your-answers");
@@ -450,8 +450,8 @@ test.describe("Claim - confirm and submit", () => {
   }) => {
     await startClaimAndSelectCase(page, "force-422");
 
-    await authorizeStep("/claim/evidence");
-    await page.goto("/claim/evidence");
+    await authorizeStep("/claim/upload-evidence");
+    await page.goto("/claim/upload-evidence");
     await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/check-your-answers");
@@ -527,7 +527,7 @@ test.describe("Claim - confirm and submit", () => {
     await enterFinalBillCostAndTemplate(page);
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
-    await expect(page).toHaveURL("/claim/evidence");
+    await expect(page).toHaveURL("/claim/upload-evidence");
     await checkAccessibility();
   });
 
@@ -947,7 +947,7 @@ test.describe("Claim - confirm and submit a final bill", () => {
     await searchAndSelectCase(page, "INQ-YYY-001");
     await enterFinalBillCostAndTemplate(page);
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/evidence");
+    await page.waitForURL("**/claim/upload-evidence");
     await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/counsel-number");

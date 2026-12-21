@@ -100,7 +100,7 @@ export class TotalClaimCostAdaptor {
           res,
           returnToCheckYourAnswers === true
             ? "/claim/check-your-answers"
-            : "/claim/evidence",
+            : "/claim/upload-evidence",
           JOURNEY_TYPES.CLAIM,
         );
       }
@@ -148,7 +148,7 @@ export class TotalClaimCostAdaptor {
       completeStepAndRedirect(
         req as Request,
         res,
-        "/claim/final-bill-template",
+        "/claim/upload-claim-cost-template",
         JOURNEY_TYPES.CLAIM,
       );
     }

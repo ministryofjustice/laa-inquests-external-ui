@@ -1,30 +1,30 @@
 import { strict as assert } from "assert";
-import { FinalBillTemplateValidator } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.validator.js";
-import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
+import { UploadClaimCostTemplateValidator } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.validator.js";
+import { CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 
-const CLAIM_FINAL_BILL_TEMPLATE_ERROR = copyGroup(
-  "forms.finalBillTemplate.errors",
+const CLAIM_COST_TEMPLATE_ERROR = copyGroup(
+  "forms.uploadClaimCostTemplate.errors",
 );
 const templateError = (code: string, filename: string): string =>
-  copy(`forms.finalBillTemplate.errors.${code}`, { filename });
+  copy(`forms.uploadClaimCostTemplate.errors.${code}`, { filename });
 
-describe("FinalBillTemplateValidator", () => {
+describe("UploadClaimCostTemplateValidator", () => {
   describe("validateTemplateSelection", () => {
     it("returns error when no template has been uploaded", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateSelection(undefined);
 
       assert.deepEqual(result, {
         templateError: {
-          text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED,
+          text: CLAIM_COST_TEMPLATE_ERROR.FILE_REQUIRED,
         },
       });
     });
 
     it("returns no error when a template has been uploaded", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateSelection({
         costTemplateId: "template-id-123",
@@ -37,17 +37,17 @@ describe("FinalBillTemplateValidator", () => {
 
   describe("validateTemplateUploadFile", () => {
     it("returns error when no file is chosen", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile(undefined);
 
       assert.deepEqual(result, {
-        templateError: { text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.NO_FILE_CHOSEN },
+        templateError: { text: CLAIM_COST_TEMPLATE_ERROR.NO_FILE_CHOSEN },
       });
     });
 
     it("returns error when the file type is not an excel spreadsheet", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile({
         mimetype: "application/pdf",
@@ -63,7 +63,7 @@ describe("FinalBillTemplateValidator", () => {
     });
 
     it("returns error when the file is larger than 10MB", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile({
         mimetype:
@@ -74,16 +74,16 @@ describe("FinalBillTemplateValidator", () => {
 
       assert.deepEqual(result, {
         templateError: {
-          text: copy("forms.finalBillTemplate.errors.FILE_TOO_LARGE", {
+          text: copy("forms.uploadClaimCostTemplate.errors.FILE_TOO_LARGE", {
             filename: "cost-template.xlsx",
-            maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
+            maxSize: CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB,
           }),
         },
       });
     });
 
     it("returns error when the file is empty", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile({
         mimetype:
@@ -100,7 +100,7 @@ describe("FinalBillTemplateValidator", () => {
     });
 
     it("returns no error for a valid xlsx file", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile({
         mimetype:
@@ -112,7 +112,7 @@ describe("FinalBillTemplateValidator", () => {
     });
 
     it("returns an invalid file type error for a legacy xls file", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile({
         mimetype: "application/vnd.ms-excel",
@@ -128,7 +128,7 @@ describe("FinalBillTemplateValidator", () => {
     });
 
     it("returns error when a template has already been uploaded", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
 
       const result = validator.validateTemplateUploadFile(
         {
@@ -144,13 +144,13 @@ describe("FinalBillTemplateValidator", () => {
 
       assert.deepEqual(result, {
         templateError: {
-          text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.ONLY_ONE_FILE_ALLOWED,
+          text: CLAIM_COST_TEMPLATE_ERROR.ONLY_ONE_FILE_ALLOWED,
         },
       });
     });
 
     it("rejects a template whose file name contains HTML even though the request bypassed the browser", () => {
-      const validator = new FinalBillTemplateValidator();
+      const validator = new UploadClaimCostTemplateValidator();
       const originalname = "<img src=x onerror=alert(1)>.xlsx";
 
       const result = validator.validateTemplateUploadFile({

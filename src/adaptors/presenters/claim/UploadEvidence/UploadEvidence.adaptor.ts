@@ -13,7 +13,7 @@ import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import type { UploadEvidenceResponse } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/models/UploadEvidence.types.js";
-import type { UploadEvidenceValidator } from "./Evidence.validator.js";
+import type { UploadEvidenceValidator } from "./UploadEvidence.validator.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { reportClientError } from "#src/infrastructure/logging/reportClientError.js";
@@ -34,7 +34,7 @@ import { escapeHtml } from "#src/utils/html.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 const HTTP_SUCCESS = 200;
 
-export class EvidenceAdaptor {
+export class UploadEvidenceAdaptor {
   formValidator: UploadEvidenceValidator;
   uploadEvidenceUseCase: UploadEvidenceUseCase;
   deleteEvidenceUseCase: DeleteEvidenceUseCase;
@@ -59,7 +59,7 @@ export class EvidenceAdaptor {
 
     this.navigationHelper.captureCheckYourAnswersEntry(req);
 
-    res.render("claim/evidence", {
+    res.render("claim/upload-evidence", {
       csrfToken,
       isFinalBill: this.#isFinalBill(req),
       uploadedFiles: this.#buildUploadedFiles(req),
@@ -75,7 +75,7 @@ export class EvidenceAdaptor {
     if (req.session.claim?.returnToCheckYourAnswers === true) {
       return "/claim/check-your-answers";
     } else if (req.session.claim?.type === CLAIM_TYPE_VALUE.FINAL_BILL) {
-      return "/claim/final-bill-template";
+      return "/claim/upload-claim-cost-template";
     } else {
       return "/claim/total-cost";
     }
@@ -87,7 +87,7 @@ export class EvidenceAdaptor {
     );
 
     if (Object.keys(errors).length > EMPTY_ARR_LENGTH) {
-      res.render("claim/evidence", {
+      res.render("claim/upload-evidence", {
         csrfToken: res.locals.csrfToken,
         errorSummaries: errors,
         isFinalBill: this.#isFinalBill(req),
@@ -129,7 +129,7 @@ export class EvidenceAdaptor {
     const errors = this.formValidator.validateEvidenceUploadFile(file);
     if (Object.keys(errors).length > EMPTY_ARR_LENGTH) {
       logger.logWarn({
-        functionName: "evidenceAdaptor_processEvidenceUpload",
+        functionName: "uploadEvidenceAdaptor_processEvidenceUpload",
         message: "Evidence upload validation failed",
         request: req,
         extraContext: {
@@ -143,7 +143,7 @@ export class EvidenceAdaptor {
       const officeId = req.session.claim?.officeId;
       if (officeId === undefined || officeId === "") {
         logger.logWarn({
-          functionName: "evidenceAdaptor_processEvidenceUpload",
+          functionName: "uploadEvidenceAdaptor_processEvidenceUpload",
           message: "Evidence upload blocked: no claim case office in session",
           request: req,
           extraContext: {
@@ -181,7 +181,7 @@ export class EvidenceAdaptor {
         });
       } else {
         logger.logWarn({
-          functionName: "evidenceAdaptor_processEvidenceUpload",
+          functionName: "uploadEvidenceAdaptor_processEvidenceUpload",
           message: "Evidence upload did not complete successfully",
           request: req,
           extraContext: {
@@ -198,7 +198,7 @@ export class EvidenceAdaptor {
     const evidenceFileId = extractFileId(req.body as Record<string, unknown>);
     if (typeof evidenceFileId !== "string" || evidenceFileId === "") {
       logger.logWarn({
-        functionName: "evidenceAdaptor_processEvidenceDelete",
+        functionName: "uploadEvidenceAdaptor_processEvidenceDelete",
         message: "Evidence delete request missing file identifier",
         request: req,
         extraContext: {
@@ -209,7 +209,7 @@ export class EvidenceAdaptor {
         message: "Evidence delete request missing file identifier",
         statusCode: HTTP_BAD_REQUEST,
         event: "claim_evidence_delete_missing_file_id",
-        route: "/claim/evidence/delete",
+        route: "/claim/upload-evidence/delete",
         tags: { no_js_upload: false },
       });
       res.status(HTTP_BAD_REQUEST).json({
@@ -225,7 +225,7 @@ export class EvidenceAdaptor {
 
     if (result.status !== "SUCCESS") {
       logger.logWarn({
-        functionName: "evidenceAdaptor_processEvidenceDelete",
+        functionName: "uploadEvidenceAdaptor_processEvidenceDelete",
         message: "Evidence delete failed",
         request: req,
         extraContext: {
@@ -247,7 +247,7 @@ export class EvidenceAdaptor {
     const evidenceFileId = extractFileId(req.body as Record<string, unknown>);
     if (typeof evidenceFileId !== "string" || evidenceFileId === "") {
       logger.logWarn({
-        functionName: "evidenceAdaptor_processEvidenceDeleteNoJs",
+        functionName: "uploadEvidenceAdaptor_processEvidenceDeleteNoJs",
         message: "No-js evidence delete request missing file identifier",
         request: req,
         extraContext: {
@@ -259,7 +259,7 @@ export class EvidenceAdaptor {
         message: "No-js evidence delete request missing file identifier",
         statusCode: HTTP_BAD_REQUEST,
         event: "claim_evidence_delete_missing_file_id",
-        route: "/claim/evidence/upload",
+        route: "/claim/upload-evidence/upload",
         tags: { no_js_upload: true },
       });
       this.#renderNoJsError(
@@ -278,7 +278,7 @@ export class EvidenceAdaptor {
 
     if (result.status !== "SUCCESS") {
       logger.logWarn({
-        functionName: "evidenceAdaptor_processEvidenceDeleteNoJs",
+        functionName: "uploadEvidenceAdaptor_processEvidenceDeleteNoJs",
         message: "No-js evidence delete failed",
         request: req,
         extraContext: {
@@ -297,12 +297,12 @@ export class EvidenceAdaptor {
 
     this.#removeEvidenceFileFromSession(req, evidenceFileId);
     this.#logDeleteSuccess(req, evidenceFileId);
-    res.redirect("/claim/evidence");
+    res.redirect("/claim/upload-evidence");
   }
 
   #logDeleteSuccess(req: Request, evidenceFileId: string): void {
     logger.logInfo({
-      functionName: "evidenceAdaptor_processEvidenceDelete",
+      functionName: "uploadEvidenceAdaptor_processEvidenceDelete",
       message: "Evidence deleted successfully",
       request: req,
       extraContext: {
@@ -341,7 +341,7 @@ export class EvidenceAdaptor {
     errorText: string,
     statusCode: number,
   ): void {
-    res.status(statusCode).render("claim/evidence", {
+    res.status(statusCode).render("claim/upload-evidence", {
       csrfToken: res.locals.csrfToken,
       errorSummaries: {
         evidenceError: { text: errorText },
@@ -376,7 +376,7 @@ export class EvidenceAdaptor {
       message: "Evidence upload validation failed",
       statusCode: isNoJsUpload ? HTTP_BAD_REQUEST : HTTP_UNPROCESSABLE_CONTENT,
       event: "claim_evidence_upload_validation_failed",
-      route: "/claim/evidence/upload",
+      route: "/claim/upload-evidence/upload",
       tags: { no_js_upload: isNoJsUpload },
     });
 
@@ -457,7 +457,7 @@ export class EvidenceAdaptor {
     });
 
     if (isNoJsUpload) {
-      res.redirect("/claim/evidence");
+      res.redirect("/claim/upload-evidence");
       this.#logUploadSuccess(req, isNoJsUpload, data.evidenceFileId);
       return;
     }
@@ -508,7 +508,7 @@ export class EvidenceAdaptor {
     } catch (err) {
       // Fall back to the in-request session snapshot; still persisted under the lock below.
       logger.logError({
-        functionName: "evidenceAdaptor_appendUploadedFileToSession",
+        functionName: "uploadEvidenceAdaptor_appendUploadedFileToSession",
         message: "Failed to reload session before appending evidence",
         request: req,
         err,
@@ -519,7 +519,7 @@ export class EvidenceAdaptor {
 
   #logUploadSuccess(req: Request, isNoJsUpload: boolean, fileId: string): void {
     logger.logInfo({
-      functionName: "evidenceAdaptor_handleUploadSuccess",
+      functionName: "uploadEvidenceAdaptor_handleUploadSuccess",
       message: "Evidence upload completed successfully",
       request: req,
       extraContext: {

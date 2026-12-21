@@ -197,13 +197,13 @@ Authenticated access is enforced centrally and default-deny at the page level.
 ### Claim type changes
 
 Changing the claim type from Check your answers resumes the selected claim journey
-rather than returning immediately to the summary. Final-bill cost templates are
+rather than returning immediately to the summary. Claim cost templates are
 shown in the summary only for final bills. Switching to a POA does not delete the
 uploaded template.
 
 ### Continuing during file uploads
 
-On the claims evidence and final-bill template pages, selecting Continue while
+On the claim upload evidence and upload claim cost template pages, selecting Continue while
 files are uploading shows a waiting message. Once the upload queue has finished,
 the user selects Continue again; the page does not proceed automatically. Upload
 errors remain visible. The coroner's letter upload disables Continue while its

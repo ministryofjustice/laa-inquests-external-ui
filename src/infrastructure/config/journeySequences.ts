@@ -34,8 +34,8 @@ export const CLAIM_JOURNEY_SEQUENCE = [
   "/claim/type", // claim type (POA/Final bill) (branching paths will continue to POA, or final bill sequence and meetup and check your answers)
   "/claim/subtype", // POA subtype
   "/claim/total-cost",
-  "/claim/final-bill-template",
-  "/claim/evidence",
+  "/claim/upload-claim-cost-template",
+  "/claim/upload-evidence",
   //Final Bill sequence
   "/claim/counsel-number",
   "/claim/counsel-pay-confirmation",

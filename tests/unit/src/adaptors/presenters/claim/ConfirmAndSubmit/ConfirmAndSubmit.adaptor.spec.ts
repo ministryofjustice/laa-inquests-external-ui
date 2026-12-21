@@ -346,7 +346,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       ]);
     });
 
-    it("returns undefined costTemplateFile when no final bill template is in session", () => {
+    it("returns undefined costTemplateFile when no claim cost template is in session", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
@@ -366,7 +366,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(viewModel.costTemplateFile, undefined);
     });
 
-    it("omits the final bill cost template from the POA summary", () => {
+    it("omits the claim cost template from the POA summary", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
@@ -380,7 +380,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       requestStub.session.claim = {
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "EXPERT_COST",
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "cost-template.xlsx",
           costTemplateFileSize: 4096,
@@ -395,7 +395,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(viewModel.costTemplateFile, undefined);
     });
 
-    it("maps the uploaded final bill template from session to a view model row", () => {
+    it("maps the uploaded claim cost template from session to a view model row", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
@@ -408,7 +408,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "FINAL_BILL",
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "cost-template.xlsx",
           costTemplateFileSize: 4096,
@@ -671,7 +671,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         netTotal: "",
         grossTotal: "1200",
         evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "cost-template.xlsx",
         },
@@ -1008,7 +1008,7 @@ describe("ConfirmAndSubmit adaptor", () => {
     [
       {
         description:
-          "a payment on account keeps its evidence and deletes a final bill template left over from changing the claim type",
+          "a payment on account keeps its evidence and deletes a claim cost template left over from changing the claim type",
         claim: {
           type: "PAYMENT_ON_ACCOUNT",
           subtype: "PROFIT_COST",
@@ -1046,7 +1046,7 @@ describe("ConfirmAndSubmit adaptor", () => {
           caseReference: "1",
           ...claim,
           evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
-          finalBillCostTemplate: {
+          claimCostTemplate: {
             costTemplateId: "template-id-1",
             costTemplateFilename: "cost-template.xlsx",
           },

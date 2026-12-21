@@ -13,8 +13,8 @@ import {
   submitClientDeclaration,
 } from "../utils/apply-journey.js";
 import {
-  goToClaimEvidence,
-  goToFinalBillTemplate,
+  goToUploadEvidence,
+  goToUploadClaimCostTemplate,
   searchAndSelectCase,
   submitPoaClaimWithEvidence,
 } from "../utils/claim-journey.js";
@@ -53,22 +53,22 @@ const CORONERS_LETTER_UPLOAD: UploadJourney = {
 const CLAIM_EVIDENCE_UPLOAD: UploadJourney = {
   name: "claim evidence file",
   extension: "pdf",
-  goToUploadPage: goToClaimEvidence,
+  goToUploadPage: goToUploadEvidence,
   uploadFile: async (page, fileName) => {
     await multiFileUpload(page, {
-      routeBase: "/claim/evidence",
+      routeBase: "/claim/upload-evidence",
       mimeType: PDF_MIME_TYPE,
     }).upload(fileName);
   },
 };
 
-const FINAL_BILL_TEMPLATE_UPLOAD: UploadJourney = {
-  name: "final bill template",
+const CLAIM_COST_TEMPLATE_UPLOAD: UploadJourney = {
+  name: "claim cost template",
   extension: "xlsx",
-  goToUploadPage: goToFinalBillTemplate,
+  goToUploadPage: goToUploadClaimCostTemplate,
   uploadFile: async (page, fileName) => {
     await multiFileUpload(page, {
-      routeBase: "/claim/final-bill-template",
+      routeBase: "/claim/upload-claim-cost-template",
       mimeType: XLSX_MIME_TYPE,
     }).upload(fileName);
   },
@@ -78,7 +78,7 @@ const FINAL_BILL_TEMPLATE_UPLOAD: UploadJourney = {
 const JOURNEY_EXITS: JourneyExit[] = [
   {
     description: "goes to the home page",
-    upload: FINAL_BILL_TEMPLATE_UPLOAD,
+    upload: CLAIM_COST_TEMPLATE_UPLOAD,
     leaveJourney: async (page) => {
       await page.goto("/");
     },
@@ -143,25 +143,25 @@ test.describe("Submitted claim evidence uploads", () => {
 });
 
 test.describe("Claim uploads that are not part of the submitted claim", () => {
-  const uploadFinalBillTemplate = async (
+  const uploadClaimCostTemplate = async (
     page: Page,
     fileName: string,
   ): Promise<void> => {
-    await goToFinalBillTemplate(page);
+    await goToUploadClaimCostTemplate(page);
     await multiFileUpload(page, {
-      routeBase: "/claim/final-bill-template",
+      routeBase: "/claim/upload-claim-cost-template",
       mimeType: XLSX_MIME_TYPE,
     }).upload(fileName);
   };
 
-  test("a final bill template is deleted when the claim is submitted as a payment on account, and the evidence is kept", async ({
+  test("a claim cost template is deleted when the claim is submitted as a payment on account, and the evidence is kept", async ({
     page,
     authorizeStep,
   }) => {
     const template = createTrackedUpload("xlsx");
     const evidence = createTrackedUpload("pdf");
 
-    await uploadFinalBillTemplate(page, template.fileName);
+    await uploadClaimCostTemplate(page, template.fileName);
     await submitPoaClaimWithEvidence(page, authorizeStep, {
       caseReference: "INQ-YYY-001",
       fileName: evidence.fileName,
@@ -179,9 +179,9 @@ test.describe("Claim evidence uploads when the provider selects a case again", (
     authorizeStep: AuthorizeStep,
     fileName: string,
   ): Promise<void> => {
-    await goToClaimEvidence(page, authorizeStep);
+    await goToUploadEvidence(page, authorizeStep);
     await multiFileUpload(page, {
-      routeBase: "/claim/evidence",
+      routeBase: "/claim/upload-evidence",
       mimeType: PDF_MIME_TYPE,
     }).upload(fileName);
   };

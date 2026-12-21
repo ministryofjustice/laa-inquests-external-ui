@@ -59,12 +59,12 @@ import { SubmitClaimAdaptor } from "#src/adaptors/source/inquests-api/claim/Subm
 import { createTotalClaimCostRouter } from "./claim/totalClaimCost.router.js";
 import { TotalClaimCostAdaptor } from "#src/adaptors/presenters/claim/TotalClaimCost/TotalClaimCost.adaptor.js";
 import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavigation.helper.js";
-import { createEvidenceRouter } from "./claim/evidence.router.js";
-import { EvidenceAdaptor } from "#src/adaptors/presenters/claim/Evidence/Evidence.adaptor.js";
-import { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/Evidence/Evidence.validator.js";
-import { createFinalBillTemplateRouter } from "./claim/finalBillTemplate.router.js";
-import { FinalBillTemplateAdaptor } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.adaptor.js";
-import { FinalBillTemplateValidator } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.validator.js";
+import { createUploadEvidenceRouter } from "./claim/uploadEvidence.router.js";
+import { UploadEvidenceAdaptor } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.adaptor.js";
+import { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.validator.js";
+import { createUploadClaimCostTemplateRouter } from "./claim/uploadClaimCostTemplate.router.js";
+import { UploadClaimCostTemplateAdaptor } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.adaptor.js";
+import { UploadClaimCostTemplateValidator } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.validator.js";
 import { createCounselRouter } from "./claim/counsel.router.js";
 import { CounselNumberAdaptor } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.adaptor.js";
 import { CounselNumberValidator } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.validator.js";
@@ -101,7 +101,7 @@ import { DeleteEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/D
 import { DeleteUnsubmittedEvidenceFilesUseCase } from "#src/use-cases/common/deleteEvidenceFiles/DeleteUnsubmittedEvidenceFiles.useCase.js";
 import { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 import { DeleteCoronersLetterUseCase } from "#src/use-cases/apply/coronersLetter/DeleteCoronersLetter.useCase.js";
-import { UploadEvidenceAdaptor } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/UploadEvidence.adaptor.js";
+import { UploadEvidenceAdaptor as UploadEvidenceSource } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import { DownloadEvidenceAdaptor as DownloadEvidenceSource } from "#src/adaptors/source/inquests-api/claim/DownloadEvidence/DownloadEvidence.adaptor.js";
@@ -145,8 +145,8 @@ const inquestOutcomeRecoveryRouter = express.Router();
 const recoveryCostsRouter = express.Router();
 const preCertCostsRouter = express.Router();
 const payingPartyRouter = express.Router();
-const evidenceRouter = express.Router();
-const finalBillTemplateRouter = express.Router();
+const uploadEvidenceRouter = express.Router();
+const uploadClaimCostTemplateRouter = express.Router();
 const counselRouter = express.Router();
 
 const SUCCESSFUL_REQUEST = 200;
@@ -403,23 +403,23 @@ const payingPartyAdaptor = new PayingPartyAdaptor(
   claimNavigationHelper,
 );
 
-const uploadEvidenceSource = new UploadEvidenceAdaptor(
+const uploadEvidenceSource = new UploadEvidenceSource(
   axios.create(),
   config.INQUESTS_API_URL,
 );
 const uploadEvidenceUseCase = new UploadEvidenceUseCase(uploadEvidenceSource);
 const deleteEvidenceUseCase = new DeleteEvidenceUseCase(deleteEvidenceSource);
 const uploadEvidenceValidator = new UploadEvidenceValidator();
-const evidenceAdaptor = new EvidenceAdaptor(
+const uploadEvidenceAdaptor = new UploadEvidenceAdaptor(
   uploadEvidenceValidator,
   uploadEvidenceUseCase,
   deleteEvidenceUseCase,
   claimNavigationHelper,
 );
 
-const finalBillTemplateValidator = new FinalBillTemplateValidator();
-const finalBillTemplateAdaptor = new FinalBillTemplateAdaptor(
-  finalBillTemplateValidator,
+const uploadClaimCostTemplateValidator = new UploadClaimCostTemplateValidator();
+const uploadClaimCostTemplateAdaptor = new UploadClaimCostTemplateAdaptor(
+  uploadClaimCostTemplateValidator,
   uploadEvidenceUseCase,
   deleteEvidenceUseCase,
 );
@@ -453,13 +453,13 @@ indexRouter.use(
   createCannotClaimRouter(cannotClaimRouter, cannotClaimAdaptor),
   createClaimTypeRouter(claimTypeRouter, claimTypeAdaptor),
   createTotalClaimCostRouter(totalClaimRouter, totalClaimCostAdaptor),
-  createFinalBillTemplateRouter(
-    finalBillTemplateRouter,
-    finalBillTemplateAdaptor,
+  createUploadClaimCostTemplateRouter(
+    uploadClaimCostTemplateRouter,
+    uploadClaimCostTemplateAdaptor,
   ),
-  createEvidenceRouter(
-    evidenceRouter,
-    evidenceAdaptor,
+  createUploadEvidenceRouter(
+    uploadEvidenceRouter,
+    uploadEvidenceAdaptor,
     downloadEvidenceAdaptor,
   ),
   createCounselRouter(

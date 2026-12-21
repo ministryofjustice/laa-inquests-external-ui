@@ -26,7 +26,7 @@ describe("CounselNumber adaptor", () => {
       const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
       assert.equal(viewModel.csrfToken, "test-token");
       assert.equal(viewModel.counselNumber, "2");
-      assert.equal(viewModel.backHref, "/claim/evidence");
+      assert.equal(viewModel.backHref, "/claim/upload-evidence");
     });
 
     it("sets returnToCheckYourAnswers flag and back link when from=check-your-answers is present", () => {

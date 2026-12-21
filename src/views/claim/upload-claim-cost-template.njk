@@ -33,7 +33,7 @@
           iconFallbackText: t("common.warning")
         }) }}
 
-        <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.fileLimits", { maxSize: limits.claimFinalBillTemplateMaxFileSizeMb }) }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.fileLimits", { maxSize: limits.claimCostTemplateMaxFileSizeMb }) }}</p>
         <ul class="govuk-list govuk-list--bullet">
           <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.letters") }}</li>
           <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.numbers") }}</li>
@@ -43,11 +43,11 @@
 
         <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.invalidCharactersWarning") }}</p>
 
-        <form action="/claim/final-bill-template/upload" method="post" enctype="multipart/form-data">
+        <form action="/claim/upload-claim-cost-template/upload" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <input type="hidden" name="uploadMode" value="html" />
           {% set uploadCopyAttributes = {
-            "data-file-too-large-message": t("forms.finalBillTemplate.errors.FILE_TOO_LARGE", { filename: "{filename}", maxSize: limits.claimFinalBillTemplateMaxFileSizeMb }),
+            "data-file-too-large-message": t("forms.uploadClaimCostTemplate.errors.FILE_TOO_LARGE", { filename: "{filename}", maxSize: limits.claimCostTemplateMaxFileSizeMb }),
             "data-invalid-file-name-message": t("common.fileUpload.invalidFileName", { filename: "{filename}" }),
             "data-file-deleted-message": t("common.fileUpload.deleted", { filename: "{filename}" }),
             "data-error-title-prefix": t("common.titleWithError", { title: "" }),
@@ -91,7 +91,7 @@
           }) }}
         </form>
 
-        <form data-testid="final-bill-template-form" data-upload-continue-form action="/claim/final-bill-template" method="post">
+        <form data-testid="upload-claim-cost-template-form" data-upload-continue-form action="/claim/upload-claim-cost-template" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <p class="govuk-body" data-upload-status data-wait-message="{{ t('common.uploadInProgress') }}" role="status" aria-live="polite"></p>
           {{ govukButton({

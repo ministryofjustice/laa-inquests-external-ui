@@ -1159,7 +1159,7 @@
         "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus"
       }
     },
-    "finalBillTemplate": {
+    "uploadClaimCostTemplate": {
       "errors": {
         "NO_FILE_CHOSEN": "Select a file",
         "FILE_REQUIRED": "Upload the LAA cost claim evidence template",

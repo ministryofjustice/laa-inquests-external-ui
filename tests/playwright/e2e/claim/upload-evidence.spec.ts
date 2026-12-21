@@ -7,8 +7,8 @@ import {
   testContinueDuringUpload,
 } from "../../utils/uploads/index.js";
 import {
-  goToClaimEvidence,
-  goToFinalBillTemplate,
+  goToUploadEvidence,
+  goToUploadClaimCostTemplate,
 } from "../../utils/claim-journey.js";
 import {
   copy,
@@ -28,13 +28,13 @@ const tooLarge = (filename: string): string =>
 
 const evidenceUpload = (page: Page) =>
   multiFileUpload(page, {
-    routeBase: "/claim/evidence",
+    routeBase: "/claim/upload-evidence",
     mimeType: "application/pdf",
   });
 
-test.describe("Claim - evidence", () => {
+test.describe("Claim - upload evidence", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
-    await goToClaimEvidence(page, authorizeStep);
+    await goToUploadEvidence(page, authorizeStep);
   });
 
   testFilenameUploadErrors(
@@ -45,8 +45,8 @@ test.describe("Claim - evidence", () => {
   );
 
   testContinueDuringUpload({
-    routeBase: "/claim/evidence",
-    formTestId: "evidence-form",
+    routeBase: "/claim/upload-evidence",
+    formTestId: "upload-evidence-form",
     nextUrl: "/claim/check-your-answers",
     fileName: "test-evidence.pdf",
     mimeType: "application/pdf",
@@ -61,7 +61,7 @@ test.describe("Claim - evidence", () => {
     const releaseSecond = Promise.withResolvers<void>();
     let uploadCount = 0;
 
-    await page.route("**/claim/evidence/upload*", async (route) => {
+    await page.route("**/claim/upload-evidence/upload*", async (route) => {
       uploadCount += 1;
       if (uploadCount === 1) {
         firstStarted.resolve();
@@ -73,7 +73,7 @@ test.describe("Claim - evidence", () => {
       await route.continue();
     });
 
-    const form = page.getByTestId("evidence-form");
+    const form = page.getByTestId("upload-evidence-form");
     const status = form.getByRole("status");
     const continueButton = form.getByRole("button", { name: "Continue" });
 
@@ -98,11 +98,11 @@ test.describe("Claim - evidence", () => {
       await secondStarted.promise;
       await expect(status).toContainText("Your files are still uploading");
       await continueButton.click();
-      await expect(page).toHaveURL("/claim/evidence");
+      await expect(page).toHaveURL("/claim/upload-evidence");
 
       const secondResponse = page.waitForResponse(
         (response) =>
-          response.url().includes("/claim/evidence/upload") &&
+          response.url().includes("/claim/upload-evidence/upload") &&
           response.request().method() === "POST",
       );
       releaseSecond.resolve();
@@ -111,7 +111,7 @@ test.describe("Claim - evidence", () => {
         page.getByRole("button", { name: "Delete second-evidence.pdf" }),
       ).toBeVisible();
       await expect(status).toBeEmpty();
-      await expect(page).toHaveURL("/claim/evidence");
+      await expect(page).toHaveURL("/claim/upload-evidence");
       await continueButton.click();
       await expect(page).toHaveURL("/claim/check-your-answers");
     } finally {
@@ -127,13 +127,13 @@ test.describe("Claim - evidence", () => {
 
     const uploadStarted = Promise.withResolvers<void>();
     const releaseUpload = Promise.withResolvers<void>();
-    await page.route("**/claim/evidence/upload*", async (route) => {
+    await page.route("**/claim/upload-evidence/upload*", async (route) => {
       uploadStarted.resolve();
       await releaseUpload.promise;
       await route.continue();
     });
 
-    const form = page.getByTestId("evidence-form");
+    const form = page.getByTestId("upload-evidence-form");
     const continueButton = form.getByRole("button", { name: "Continue" });
 
     try {
@@ -146,7 +146,7 @@ test.describe("Claim - evidence", () => {
       await continueButton.focus();
       await page.keyboard.press("Enter");
 
-      await expect(page).toHaveURL("/claim/evidence");
+      await expect(page).toHaveURL("/claim/upload-evidence");
       await expect(form.getByRole("status")).toContainText(
         "Your files are still uploading",
       );
@@ -156,7 +156,7 @@ test.describe("Claim - evidence", () => {
         page.getByRole("button", { name: "Delete additional-evidence.pdf" }),
       ).toBeVisible();
       await expect(form.getByRole("status")).toBeEmpty();
-      await expect(page).toHaveURL("/claim/evidence");
+      await expect(page).toHaveURL("/claim/upload-evidence");
       await continueButton.click();
       await expect(page).toHaveURL("/claim/check-your-answers");
     } finally {
@@ -169,13 +169,13 @@ test.describe("Claim - evidence", () => {
   }) => {
     const uploadStarted = Promise.withResolvers<void>();
     const releaseUpload = Promise.withResolvers<void>();
-    await page.route("**/claim/evidence/upload*", async (route) => {
+    await page.route("**/claim/upload-evidence/upload*", async (route) => {
       uploadStarted.resolve();
       await releaseUpload.promise;
       await route.continue();
     });
 
-    const form = page.getByTestId("evidence-form");
+    const form = page.getByTestId("upload-evidence-form");
     const status = form.getByRole("status");
 
     try {
@@ -193,7 +193,7 @@ test.describe("Claim - evidence", () => {
         "mismatch-evidence.pdf must be a JPG, PNG, BMP or PDF",
       );
       await expect(status).toBeEmpty();
-      await expect(page).toHaveURL("/claim/evidence");
+      await expect(page).toHaveURL("/claim/upload-evidence");
     } finally {
       releaseUpload.resolve();
     }
@@ -276,11 +276,11 @@ test.describe("Claim - evidence", () => {
   test("shows the final bill intro when the claim is a final bill", async ({
     page,
   }) => {
-    await goToFinalBillTemplate(page);
+    await goToUploadClaimCostTemplate(page);
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -292,10 +292,10 @@ test.describe("Claim - evidence", () => {
       }),
     ]);
     await page
-      .getByTestId("final-bill-template-form")
+      .getByTestId("upload-claim-cost-template-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
-    await page.waitForURL("**/claim/evidence");
+    await page.waitForURL("**/claim/upload-evidence");
 
     await expect(
       page.getByText(copy(`${EVIDENCE}.intro.finalBill`)),
@@ -342,7 +342,7 @@ test.describe("Claim - evidence", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/upload") &&
+          r.url().includes("/claim/upload-evidence/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -373,7 +373,7 @@ test.describe("Claim - evidence", () => {
   });
 
   test("renders continue button", async ({ page }) => {
-    const form = page.getByTestId("evidence-form");
+    const form = page.getByTestId("upload-evidence-form");
     const continueButton = form.getByRole("button", {
       name: copy("common.continue"),
     });
@@ -386,11 +386,11 @@ test.describe("Claim - evidence", () => {
     page,
   }) => {
     await page
-      .getByTestId("evidence-form")
+      .getByTestId("upload-evidence-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
 
-    await expect(page).toHaveURL("/claim/evidence");
+    await expect(page).toHaveURL("/claim/upload-evidence");
     await expect(page.locator(".govuk-error-summary")).toContainText(
       copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`),
     );
@@ -400,7 +400,7 @@ test.describe("Claim - evidence", () => {
     page,
   }) => {
     await page
-      .getByTestId("evidence-form")
+      .getByTestId("upload-evidence-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
 
@@ -412,7 +412,7 @@ test.describe("Claim - evidence", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/upload") &&
+          r.url().includes("/claim/upload-evidence/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -435,7 +435,7 @@ test.describe("Claim - evidence", () => {
     const [response] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/upload") &&
+          r.url().includes("/claim/upload-evidence/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -464,7 +464,7 @@ test.describe("Claim - evidence", () => {
     const [response] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/upload") &&
+          r.url().includes("/claim/upload-evidence/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -489,7 +489,7 @@ test.describe("Claim - evidence", () => {
     await Promise.all([
       page.waitForResponse(
         (response) =>
-          response.url().includes("/claim/evidence/upload") &&
+          response.url().includes("/claim/upload-evidence/upload") &&
           response.request().method() === "POST" &&
           response.status() === 201,
       ),
@@ -501,7 +501,7 @@ test.describe("Claim - evidence", () => {
     ]);
 
     await page
-      .getByTestId("evidence-form")
+      .getByTestId("upload-evidence-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
 
@@ -514,7 +514,7 @@ test.describe("Claim - evidence", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/upload") &&
+          r.url().includes("/claim/upload-evidence/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -532,7 +532,7 @@ test.describe("Claim - evidence", () => {
     const [deleteResponse] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/delete") &&
+          r.url().includes("/claim/upload-evidence/delete") &&
           r.request().method() === "POST",
       ),
       deleteButton.click(),
@@ -577,7 +577,7 @@ test.describe("Claim - evidence", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/evidence/upload") &&
+          r.url().includes("/claim/upload-evidence/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),

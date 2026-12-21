@@ -24,7 +24,7 @@ test.describe("Claim - counsel number", () => {
     });
 
     await expect(backLink).toBeVisible();
-    await expect(backLink).toHaveAttribute("href", "/claim/evidence");
+    await expect(backLink).toHaveAttribute("href", "/claim/upload-evidence");
 
     await checkAccessibility();
   });

@@ -26,7 +26,7 @@ export async function searchAndSelectCase(
   await page.waitForURL("**/claim/type");
 }
 
-export async function goToFinalBillTemplate(page: Page): Promise<void> {
+export async function goToUploadClaimCostTemplate(page: Page): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
   await page
     .getByLabel(copy("pages.claim.claimType.options.FINAL_BILL"))
@@ -39,16 +39,16 @@ export async function goToFinalBillTemplate(page: Page): Promise<void> {
     )
     .fill("1250.50");
   await page.getByRole("button", { name: copy("common.continue") }).click();
-  await page.waitForURL("**/claim/final-bill-template");
+  await page.waitForURL("**/claim/upload-claim-cost-template");
 }
 
-export async function goToClaimEvidence(
+export async function goToUploadEvidence(
   page: Page,
   authorizeStep: AuthorizeStep,
 ): Promise<void> {
   await searchAndSelectCase(page, "INQ-YYY-001");
-  await authorizeStep("/claim/evidence");
-  await page.goto("/claim/evidence");
+  await authorizeStep("/claim/upload-evidence");
+  await page.goto("/claim/upload-evidence");
 }
 
 export async function submitPoaClaimWithEvidence(
@@ -67,10 +67,10 @@ export async function submitPoaClaimWithEvidence(
     .check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");
-  await authorizeStep("/claim/evidence");
-  await page.goto("/claim/evidence");
+  await authorizeStep("/claim/upload-evidence");
+  await page.goto("/claim/upload-evidence");
   await multiFileUpload(page, {
-    routeBase: "/claim/evidence",
+    routeBase: "/claim/upload-evidence",
     mimeType: "application/pdf",
   }).upload(fileName);
   await submitClaimFromCheckYourAnswers(page, authorizeStep);

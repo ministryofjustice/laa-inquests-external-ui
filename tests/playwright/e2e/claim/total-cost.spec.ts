@@ -364,7 +364,7 @@ test.describe("Claim - total cost", () => {
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
-    await expect(page).toHaveURL("/claim/evidence");
+    await expect(page).toHaveURL("/claim/upload-evidence");
   });
 
   test("allows 0% VAT field only for non-profit POA", async ({ page }) => {
@@ -380,10 +380,10 @@ test.describe("Claim - total cost", () => {
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
-    await expect(page).toHaveURL("/claim/evidence");
+    await expect(page).toHaveURL("/claim/upload-evidence");
   });
 
-  test("redirects to /claim/evidence when valid values are submitted", async ({
+  test("redirects to /claim/upload-evidence when valid values are submitted", async ({
     page,
   }) => {
     await page.getByLabel(zeroVatLabel()).fill("100");
@@ -392,6 +392,6 @@ test.describe("Claim - total cost", () => {
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
-    await expect(page).toHaveURL("/claim/evidence");
+    await expect(page).toHaveURL("/claim/upload-evidence");
   });
 });

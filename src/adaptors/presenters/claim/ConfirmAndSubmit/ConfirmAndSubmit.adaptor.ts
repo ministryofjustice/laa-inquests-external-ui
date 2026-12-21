@@ -179,7 +179,7 @@ export class ConfirmAndSubmitAdaptor {
       netTotal,
       grossTotal,
       evidenceFiles,
-      finalBillCostTemplate,
+      claimCostTemplate,
     } = claim;
 
     const isPoa = type === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT;
@@ -206,11 +206,11 @@ export class ConfirmAndSubmitAdaptor {
         : (evidenceFiles ?? []).map((file) => file.id),
       claimCostTemplateFile: isNilBill
         ? undefined
-        : isFinalOrNilBill && finalBillCostTemplate !== undefined
+        : isFinalOrNilBill && claimCostTemplate !== undefined
           ? {
-              claimCostTemplateFileId: finalBillCostTemplate.costTemplateId,
+              claimCostTemplateFileId: claimCostTemplate.costTemplateId,
               claimCostTemplateFileName:
-                finalBillCostTemplate.costTemplateFilename,
+                claimCostTemplate.costTemplateFilename,
             }
           : null,
       ...this.#buildFinalBillFields(claim, isFinalOrNilBill, isNilBill),
@@ -416,7 +416,7 @@ export class ConfirmAndSubmitAdaptor {
   #buildCostTemplateFile(
     claim?: ClaimSession,
   ): { id: string; name: string; type: string; fileSize: string } | undefined {
-    const template = claim?.finalBillCostTemplate;
+    const template = claim?.claimCostTemplate;
     if (claim?.type !== CLAIM_TYPE_VALUE.FINAL_BILL || template === undefined) {
       return undefined;
     }

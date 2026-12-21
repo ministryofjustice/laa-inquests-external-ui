@@ -197,7 +197,7 @@ describe("TotalClaim adaptor", () => {
       assert.equal(responseStub.render.callCount, 0);
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectPath] = responseStub.redirect.getCall(0).args;
-      assert.equal(redirectPath, "/claim/evidence");
+      assert.equal(redirectPath, "/claim/upload-evidence");
       assert.equal(requestStub.session.lastCompletedStepIndex, 7);
 
       assert.equal(requestStub.session.claim!.zeroVatTotal, "100.00");
@@ -298,7 +298,7 @@ describe("TotalClaim adaptor", () => {
       assert.equal(requestStub.session.claim!.subtype, undefined);
     });
 
-    it("redirects to /claim/final-bill-template without setting a subtype when the gross amount is greater than 0", () => {
+    it("redirects to /claim/upload-claim-cost-template without setting a subtype when the gross amount is greater than 0", () => {
       const adaptor = new TotalClaimCostAdaptor();
       const requestStub = stubInterface<Request>();
       const responseStub = stubInterface<Response>();
@@ -314,7 +314,7 @@ describe("TotalClaim adaptor", () => {
       assert.equal(responseStub.render.callCount, 0);
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectPath] = responseStub.redirect.getCall(0).args;
-      assert.equal(redirectPath, "/claim/final-bill-template");
+      assert.equal(redirectPath, "/claim/upload-claim-cost-template");
       assert.equal(requestStub.session.lastCompletedStepIndex, 6);
       assert.equal(requestStub.session.claim!.grossTotal, "1250.50");
       assert.equal(requestStub.session.claim!.subtype, undefined);

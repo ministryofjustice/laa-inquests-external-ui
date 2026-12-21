@@ -77,7 +77,7 @@ describe("ClaimNavigationHelper", () => {
       req.session.claim = { returnToCheckYourAnswers: true };
 
       assert.equal(
-        helper.resolveBackHref(req, "/claim/evidence"),
+        helper.resolveBackHref(req, "/claim/upload-evidence"),
         CLAIM_PATHS.CHECK_YOUR_ANSWERS,
       );
     });
@@ -87,8 +87,8 @@ describe("ClaimNavigationHelper", () => {
       const req = stubInterface<Request>();
 
       assert.equal(
-        helper.resolveBackHref(req, "/claim/evidence"),
-        "/claim/evidence",
+        helper.resolveBackHref(req, "/claim/upload-evidence"),
+        "/claim/upload-evidence",
       );
     });
   });

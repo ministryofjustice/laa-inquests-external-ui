@@ -46,7 +46,7 @@
 
         <p class="govuk-body">{{ t("pages.claim.uploadEvidence.fileNaming.invalidCharactersWarning") }}</p>
 
-        <form action="/claim/evidence/upload" method="post" enctype="multipart/form-data">
+        <form action="/claim/upload-evidence/upload" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <input type="hidden" name="uploadMode" value="html" />
           {% set uploadCopyAttributes = {
@@ -95,7 +95,7 @@
           }) }}
         </form>
 
-        <form data-testid="evidence-form" data-upload-continue-form action="/claim/evidence" method="post">
+        <form data-testid="upload-evidence-form" data-upload-continue-form action="/claim/upload-evidence" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <p class="govuk-body" data-upload-status data-wait-message="{{ t('common.uploadInProgress') }}" role="status" aria-live="polite"></p>
           {{ govukButton({
