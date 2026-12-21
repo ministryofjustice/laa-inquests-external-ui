@@ -22,11 +22,11 @@
       }) }}
     {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
-        {%- set guidanceLinkHtml -%}<a class="govuk-link" href="#">{{ t("pages.claim.upload.guidanceLinkText") }}</a>{%- endset %}
-        <p class="govuk-body">{{ t("pages.claim.upload.canUpload") }}</p>
+        {%- set guidanceLinkHtml -%}<a class="govuk-link" href="#">{{ t("pages.claim.uploadEvidence.guidanceLinkText") }}</a>{%- endset %}
+        <p class="govuk-body">{{ t("pages.claim.uploadEvidence.canUpload") }}</p>
         <ul class="govuk-list govuk-list--bullet">
           <li>{{ t("pages.claim.evidence.fileTypes") }}</li>
-          <li>{{ t("pages.claim.upload.maxSize", { maxSize: limits.claimEvidenceMaxFileSizeMb }) }}</li>
+          <li>{{ t("pages.claim.uploadEvidence.maxSize", { maxSize: limits.claimEvidenceMaxFileSizeMb }) }}</li>
         </ul>
 
         <p class="govuk-body">{{ t("pages.claim.evidence.examples") }}</p>
@@ -58,7 +58,7 @@
               classes: "moj-multi-file-upload__input",
               multiple: true,
               label: {
-                text: t("pages.claim.upload.uploadNewFiles"),
+                text: t("pages.claim.uploadEvidence.uploadNewFiles"),
                 classes: "govuk-label--m"
               },
               attributes: { accept: ".pdf,.jpg,.jpeg,.png,.bmp" },
@@ -66,14 +66,14 @@
             }) }}
 
             {{ govukButton({
-              text: t("pages.claim.upload.uploadFileButton"),
+              text: t("pages.claim.uploadEvidence.uploadFileButton"),
               classes: "govuk-button--secondary moj-multi-file-upload__button"
             }) }}
           {% endset %}
 
             {{ mojMultiFileUpload({
               uploadedFiles: {
-              heading: { text: t("pages.claim.upload.uploadedFiles") },
+              heading: { text: t("pages.claim.uploadEvidence.uploadedFiles") },
               items: uploadedFiles
             },
             uploadHtml: uploadHtml,

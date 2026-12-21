@@ -10,7 +10,7 @@ import { goToClaimEvidence } from "../../utils/claim-journey.js";
 import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
 
 const EVIDENCE = "pages.claim.evidence";
-const UPLOAD = "pages.claim.upload";
+const UPLOAD = "pages.claim.uploadEvidence";
 const EVIDENCE_ERRORS = "forms.claimEvidence.errors";
 const tooLarge = (filename: string): string =>
   copy(`${EVIDENCE_ERRORS}.FILE_TOO_LARGE`, {

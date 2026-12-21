@@ -6,11 +6,16 @@ import {
   testContinueDuringUpload,
 } from "../../utils/uploads/index.js";
 import { goToFinalBillTemplate } from "../../utils/claim-journey.js";
-import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
+import {
+  copy,
+  errorTitlePrefix,
+  escapeRegExp,
+  pageTitle,
+} from "../../utils/copy.js";
 import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 
-const TEMPLATE = "pages.claim.finalBillTemplate";
-const UPLOAD = "pages.claim.upload";
+const TEMPLATE = "pages.claim.uploadClaimCostTemplate";
+const UPLOAD = "pages.claim.uploadEvidence";
 const TEMPLATE_ERRORS = "forms.finalBillTemplate.errors";
 const templateError = (code: string, filename: string): string =>
   copy(`${TEMPLATE_ERRORS}.${code}`, { filename });
@@ -75,40 +80,35 @@ test.describe("Claim - final bill template", () => {
       }),
     ).toBeVisible();
 
-    await expect(page.getByText(copy(`${TEMPLATE}.breakdown`))).toBeVisible();
-
-    await expect(
-      page.getByText(copy(`${TEMPLATE}.mustUseTemplate`)),
-    ).toBeVisible();
-
+    for (const key of ["paragraphOne", "paragraphTwo", "paragraphFour"]) {
+      await expect(page.getByText(copy(`${TEMPLATE}.${key}`))).toBeVisible();
+    }
     await expect(
       page.getByText(
-        copy(`${TEMPLATE}.moreInfo`, {
-          link: copy(`${UPLOAD}.guidanceLinkText`),
-        }),
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", {
-        name: copy(`${UPLOAD}.guidanceLinkText`),
-      }),
-    ).toHaveAttribute("href", "#");
-
-    await expect(page.getByText(copy(`${UPLOAD}.canUpload`))).toBeVisible();
-    await expect(
-      page.getByText(copy(`${TEMPLATE}.fileTypes`), { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        copy(`${UPLOAD}.maxSize`, {
+        copy(`${TEMPLATE}.paragraphThree`, {
           maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
         }),
       ),
     ).toBeVisible();
+
+    for (const key of ["letters", "numbers", "spaces", "characters"]) {
+      await expect(
+        page.getByRole("listitem").filter({
+          hasText: new RegExp(
+            `^${escapeRegExp(copy(`${TEMPLATE}.listItems.${key}`))}$`,
+          ),
+        }),
+      ).toBeVisible();
+    }
+
+    await expect(page.locator(".govuk-warning-text")).toContainText(
+      copy(`${TEMPLATE}.warningText`),
+    );
+
     await expect(page.locator("#documents")).toHaveAttribute("accept", ".xlsx");
   });
 
-  test("renders upload new files section with MOJ multi file upload", async ({
+  test("renders the upload section with MOJ multi file upload", async ({
     page,
   }) => {
     const multiFileUpload = page.locator(
@@ -120,8 +120,58 @@ test.describe("Claim - final bill template", () => {
     await expect(
       page
         .locator("label[for='documents']")
-        .filter({ hasText: copy(`${UPLOAD}.uploadNewFiles`) }),
+        .filter({ hasText: copy(`${TEMPLATE}.subheadingOne`) }),
     ).toBeVisible();
+  });
+
+  test("shows the uploaded files guidance until a file is uploaded, and again once it is deleted", async ({
+    page,
+  }) => {
+    const uploadedFilesHeading = page.getByRole("heading", {
+      level: 2,
+      name: copy(`${TEMPLATE}.subheadingTwo`),
+    });
+    const guidance = page.getByText(copy(`${TEMPLATE}.guidanceText`));
+
+    await expect(uploadedFilesHeading).toHaveCount(1);
+    await expect(guidance).toBeVisible();
+
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/claim/final-bill-template/upload") &&
+          r.request().method() === "POST" &&
+          r.status() === 201,
+      ),
+      page.setInputFiles("#documents", {
+        name: "cost-template.xlsx",
+        mimeType: xlsxMimeType,
+        buffer: Buffer.from("fake spreadsheet content"),
+      }),
+    ]);
+
+    await expect(guidance).toBeHidden();
+    await expect(uploadedFilesHeading).toHaveCount(1);
+
+    await page.reload();
+
+    await expect(guidance).toBeHidden();
+    await expect(uploadedFilesHeading).toHaveCount(1);
+
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/claim/final-bill-template/delete") &&
+          r.request().method() === "POST" &&
+          r.status() === 200,
+      ),
+      page
+        .getByRole("button", { name: /Delete cost-template\.xlsx/i })
+        .click(),
+    ]);
+
+    await expect(guidance).toBeVisible();
+    await expect(uploadedFilesHeading).toHaveCount(1);
   });
 
   test("renders continue button", async ({ page }) => {

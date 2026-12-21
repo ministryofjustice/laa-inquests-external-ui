@@ -396,6 +396,31 @@ function resolveUploadConfig(): {
   }
 }
 
+/* Keeps the server-rendered "no files uploaded yet" guidance in step with the widget, which
+shows its uploaded-files container (by removing moj-hidden) once a row exists and hides it
+again when the last row is deleted */
+function initialiseUploadedFilesGuidance(root: Element): void {
+  const $guidance = document.querySelector<HTMLElement>(
+    "[data-uploaded-files-guidance]",
+  );
+  const $uploadedFiles = root.querySelector(".moj-multi-file__uploaded-files");
+  if ($guidance === null || $uploadedFiles === null) {
+    return;
+  }
+
+  const sync = (): void => {
+    $guidance.classList.toggle(
+      "moj-hidden",
+      !$uploadedFiles.classList.contains("moj-hidden"),
+    );
+  };
+  new MutationObserver(sync).observe($uploadedFiles, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  sync();
+}
+
 function initialiseMultiFileUpload(): void {
   const multiFileUploadElement = document.querySelector(
     '[data-module="moj-multi-file-upload"]',
@@ -444,6 +469,7 @@ function initialiseMultiFileUpload(): void {
       { ...behaviour, copy },
       getContinueGuardElements(),
     );
+    initialiseUploadedFilesGuidance(multiFileUploadElement);
   }
 }
 
