@@ -4,6 +4,7 @@ import {
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
   HTTP_INTERNAL_SERVER_ERROR,
+  HTTP_OK,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
   MACROS_NOT_ALLOWED_REJECTION_CODE,
@@ -25,7 +26,6 @@ import {
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { escapeHtml } from "#src/utils/html.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-const HTTP_SUCCESS = 200;
 
 export class UploadClaimCostTemplateAdaptor {
   formValidator: UploadClaimCostTemplateValidator;
@@ -77,18 +77,13 @@ export class UploadClaimCostTemplateAdaptor {
         uploadedFile: req.session.claim?.claimCostTemplate,
         uploadedFiles: this.#buildUploadedFiles(req),
       });
-    } else if (req.session.claim?.returnToCheckYourAnswers === true) {
-      completeStepAndRedirect(
-        req,
-        res,
-        "/claim/check-your-answers",
-        JOURNEY_TYPES.CLAIM,
-      );
     } else {
       completeStepAndRedirect(
         req,
         res,
-        "/claim/upload-evidence",
+        req.session.claim?.returnToCheckYourAnswers === true
+          ? "/claim/check-your-answers"
+          : "/claim/upload-evidence",
         JOURNEY_TYPES.CLAIM,
       );
     }
@@ -206,31 +201,29 @@ export class UploadClaimCostTemplateAdaptor {
           message: t("forms.uploadClaimCostTemplate.errors.NO_FILE_CHOSEN"),
         },
       });
-      return;
-    }
-
-    const result = await this.deleteEvidenceUseCase.execute({
-      evidenceFileId: fileId,
-      accessToken: req.session.accessToken,
-    });
-
-    if (result.status !== "SUCCESS") {
-      logger.logWarn({
-        functionName: "uploadClaimCostTemplateAdaptor_processTemplateDelete",
-        message: "Claim cost template delete failed",
-        request: req,
-        extraContext: {
-          event: "claim_cost_template_delete_failed",
-        },
+    } else {
+      const result = await this.deleteEvidenceUseCase.execute({
+        evidenceFileId: fileId,
+        accessToken: req.session.accessToken,
       });
-      res.status(HTTP_INTERNAL_SERVER_ERROR).json({
-        error: { message: t("pages.error.serviceUnavailable") },
-      });
-      return;
-    }
 
-    this.#removeTemplateFromSession(req);
-    res.status(HTTP_SUCCESS).json({ success: true });
+      if (result.status === "SUCCESS") {
+        this.#removeTemplateFromSession(req);
+        res.status(HTTP_OK).json({ success: true });
+      } else {
+        logger.logWarn({
+          functionName: "uploadClaimCostTemplateAdaptor_processTemplateDelete",
+          message: "Claim cost template delete failed",
+          request: req,
+          extraContext: {
+            event: "claim_cost_template_delete_failed",
+          },
+        });
+        res.status(HTTP_INTERNAL_SERVER_ERROR).json({
+          error: { message: t("pages.error.serviceUnavailable") },
+        });
+      }
+    }
   }
 
   async processTemplateDeleteNoJs(req: Request, res: Response): Promise<void> {
@@ -250,26 +243,24 @@ export class UploadClaimCostTemplateAdaptor {
         t("forms.uploadClaimCostTemplate.errors.NO_FILE_CHOSEN"),
         HTTP_BAD_REQUEST,
       );
-      return;
+    } else {
+      const result = await this.deleteEvidenceUseCase.execute({
+        evidenceFileId: fileId,
+        accessToken: req.session.accessToken,
+      });
+
+      if (result.status === "SUCCESS") {
+        this.#removeTemplateFromSession(req);
+        res.redirect("/claim/upload-claim-cost-template");
+      } else {
+        this.#renderNoJsError(
+          req,
+          res,
+          t("pages.error.serviceUnavailable"),
+          HTTP_SERVICE_UNAVAILABLE,
+        );
+      }
     }
-
-    const result = await this.deleteEvidenceUseCase.execute({
-      evidenceFileId: fileId,
-      accessToken: req.session.accessToken,
-    });
-
-    if (result.status !== "SUCCESS") {
-      this.#renderNoJsError(
-        req,
-        res,
-        t("pages.error.serviceUnavailable"),
-        HTTP_SERVICE_UNAVAILABLE,
-      );
-      return;
-    }
-
-    this.#removeTemplateFromSession(req);
-    res.redirect("/claim/upload-claim-cost-template");
   }
 
   #renderNoJsError(
@@ -419,36 +410,34 @@ export class UploadClaimCostTemplateAdaptor {
     if (isNoJsUpload) {
       res.redirect("/claim/upload-claim-cost-template");
       this.#logUploadSuccess(req, isNoJsUpload);
-      return;
-    }
+    } else {
+      req.session.save((err: unknown) => {
+        if (err !== null && err !== undefined) {
+          logger.logError({
+            functionName: "uploadClaimCostTemplateAdaptor_handleUploadSuccess",
+            message: "Failed to save session after claim cost template upload",
+            request: req,
+            err,
+          });
+        }
 
-    // ensure the session is persisted before the client's next request arrives
-    req.session.save((err: unknown) => {
-      if (err !== null && err !== undefined) {
-        logger.logError({
-          functionName: "uploadClaimCostTemplateAdaptor_handleUploadSuccess",
-          message: "Failed to save session after claim cost template upload",
-          request: req,
-          err,
+        res.status(HTTP_CREATED).json({
+          success: {
+            messageText: t("common.fileUpload.uploaded", {
+              filename: file.originalname,
+            }),
+            messageHtml: t("common.fileUpload.uploaded", {
+              filename: escapeHtml(file.originalname),
+            }),
+          },
+          file: {
+            filename: data.evidenceFileId,
+            originalname: file.originalname,
+          },
         });
-      }
-
-      res.status(HTTP_CREATED).json({
-        success: {
-          messageText: t("common.fileUpload.uploaded", {
-            filename: file.originalname,
-          }),
-          messageHtml: t("common.fileUpload.uploaded", {
-            filename: escapeHtml(file.originalname),
-          }),
-        },
-        file: {
-          filename: data.evidenceFileId,
-          originalname: file.originalname,
-        },
+        this.#logUploadSuccess(req, isNoJsUpload);
       });
-      this.#logUploadSuccess(req, isNoJsUpload);
-    });
+    }
   }
 
   #logUploadSuccess(req: Request, isNoJsUpload: boolean): void {
