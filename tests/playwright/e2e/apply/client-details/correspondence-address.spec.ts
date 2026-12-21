@@ -5,8 +5,6 @@ import {
   HOME_ADDRESS_MIN_LENGTH,
   HOME_COUNTY_MAX_LENGTH,
   HOME_COUNTY_MIN_LENGTH,
-  HOME_POSTCODE_MAX_LENGTH,
-  HOME_POSTCODE_MIN_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 
@@ -32,11 +30,6 @@ const countyLengthLimits = {
   min: HOME_COUNTY_MIN_LENGTH,
   max: HOME_COUNTY_MAX_LENGTH,
 };
-const postcodeLengthLimits = {
-  min: HOME_POSTCODE_MIN_LENGTH,
-  max: HOME_POSTCODE_MAX_LENGTH,
-};
-
 const expectedCorrespondenceAddressErrors = {
   addressLine1MinMax: copy(
     `${ERRORS}.CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH`,
@@ -69,13 +62,7 @@ const expectedCorrespondenceAddressErrors = {
   countyInvalidCharacters: copy(
     `${ERRORS}.CORRESPONDENCE_COUNTY_INVALID_CHARACTERS`,
   ),
-  postcodeMinMax: copy(
-    `${ERRORS}.CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH`,
-    postcodeLengthLimits,
-  ),
-  postcodeInvalidCharacters: copy(
-    `${ERRORS}.CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS`,
-  ),
+  postcodeInvalid: copy(`${ERRORS}.INVALID_CORRESPONDENCE_POSTCODE`),
 };
 
 test.describe("Client details - correspondence address", () => {
@@ -150,7 +137,7 @@ test.describe("Client details - correspondence address", () => {
       "Address line 1": "1A",
       "Town or city": "Ly",
       "County (optional)": "Ayr",
-      Postcode: "A1 1A",
+      Postcode: "M1 1AE",
     });
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
@@ -568,7 +555,7 @@ test.describe("Client details - correspondence address", () => {
         copy("common.errorSummaryTitle"),
       );
       await expect(errorSummary).toContainText(
-        expectedCorrespondenceAddressErrors.postcodeInvalidCharacters,
+        expectedCorrespondenceAddressErrors.postcodeInvalid,
       );
 
       const errorMessageElement = form.locator(
@@ -576,7 +563,7 @@ test.describe("Client details - correspondence address", () => {
       );
       await expect(errorMessageElement).toBeVisible();
       await expect(errorMessageElement).toContainText(
-        expectedCorrespondenceAddressErrors.postcodeInvalidCharacters,
+        expectedCorrespondenceAddressErrors.postcodeInvalid,
       );
     });
   });

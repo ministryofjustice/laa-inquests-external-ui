@@ -6,8 +6,6 @@ import {
   HOME_ADDRESS_MIN_LENGTH,
   HOME_COUNTY_MAX_LENGTH,
   HOME_COUNTY_MIN_LENGTH,
-  HOME_POSTCODE_MAX_LENGTH,
-  HOME_POSTCODE_MIN_LENGTH,
   HOME_TOWN_OR_CITY_MAX_LENGTH,
   MAX_CHARACTER_LENGTH,
   MAX_APP_REF_LENGTH,
@@ -24,10 +22,6 @@ const addressLength = {
 const countyLength = {
   min: HOME_COUNTY_MIN_LENGTH,
   max: HOME_COUNTY_MAX_LENGTH,
-};
-const postcodeLength = {
-  min: HOME_POSTCODE_MIN_LENGTH,
-  max: HOME_POSTCODE_MAX_LENGTH,
 };
 const maxLength = { max: MAX_CHARACTER_LENGTH };
 
@@ -75,10 +69,6 @@ const CLIENT_DETAILS_ERROR = {
     "HOME_COUNTY_MIN_MAX_LENGTH",
     countyLength,
   ),
-  HOME_POSTCODE_MIN_MAX_LENGTH: limited(
-    "HOME_POSTCODE_MIN_MAX_LENGTH",
-    postcodeLength,
-  ),
   CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH: limited(
     "CORRESPONDENCE_ADDRESS_LINE_1_MIN_MAX_LENGTH",
     addressLength,
@@ -97,10 +87,6 @@ const CLIENT_DETAILS_ERROR = {
   CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH: limited(
     "CORRESPONDENCE_COUNTY_MIN_MAX_LENGTH",
     countyLength,
-  ),
-  CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH: limited(
-    "CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH",
-    postcodeLength,
   ),
 };
 
@@ -1074,7 +1060,7 @@ describe("ClientDetailsValidator", () => {
         const errorSummaries = formValidator.validateHomeAddress(formBody);
         assert.deepEqual(errorSummaries, {
           postcodeInputError: {
-            text: CLIENT_DETAILS_ERROR.HOME_POSTCODE_MIN_MAX_LENGTH,
+            text: CLIENT_DETAILS_ERROR.INVALID_HOME_POSTCODE,
           },
         });
       });
@@ -1091,7 +1077,24 @@ describe("ClientDetailsValidator", () => {
         const errorSummaries = formValidator.validateHomeAddress(formBody);
         assert.deepEqual(errorSummaries, {
           postcodeInputError: {
-            text: CLIENT_DETAILS_ERROR.HOME_POSTCODE_INVALID_CHARACTERS,
+            text: CLIENT_DETAILS_ERROR.INVALID_HOME_POSTCODE,
+          },
+        });
+      });
+
+      it("adds error when postcode has an invalid UK postcode format", () => {
+        const formValidator = new ClientDetailsValidator();
+        const formBody = {
+          _csrf: "abcdefg",
+          "home-address-line-1": "4 Privet Drive",
+          "home-town-or-city": "London",
+          "home-postcode": "ABCDE",
+        };
+
+        const errorSummaries = formValidator.validateHomeAddress(formBody);
+        assert.deepEqual(errorSummaries, {
+          postcodeInputError: {
+            text: CLIENT_DETAILS_ERROR.INVALID_HOME_POSTCODE,
           },
         });
       });
@@ -1117,7 +1120,7 @@ describe("ClientDetailsValidator", () => {
           "home-address-line-2": "",
           "home-town-or-city": "Ly",
           "home-county": "",
-          "home-postcode": "A1 1A",
+          "home-postcode": "M1 1AE",
         };
 
         const errorSummaries = formValidator.validateHomeAddress(formBody);
@@ -1520,7 +1523,7 @@ describe("ClientDetailsValidator", () => {
           formValidator.validateCorrespondenceAddress(formBody);
         assert.deepEqual(errorSummaries, {
           postcodeInputError: {
-            text: CLIENT_DETAILS_ERROR.CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH,
+            text: CLIENT_DETAILS_ERROR.INVALID_CORRESPONDENCE_POSTCODE,
           },
         });
       });
@@ -1538,7 +1541,7 @@ describe("ClientDetailsValidator", () => {
           formValidator.validateCorrespondenceAddress(formBody);
         assert.deepEqual(errorSummaries, {
           postcodeInputError: {
-            text: CLIENT_DETAILS_ERROR.CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS,
+            text: CLIENT_DETAILS_ERROR.INVALID_CORRESPONDENCE_POSTCODE,
           },
         });
       });
@@ -1565,7 +1568,7 @@ describe("ClientDetailsValidator", () => {
           "correspondence-address-line-2": "",
           "correspondence-town-or-city": "Ly",
           "correspondence-county": "",
-          "correspondence-postcode": "A1 1A",
+          "correspondence-postcode": "M1 1AE",
         };
 
         const errorSummaries =

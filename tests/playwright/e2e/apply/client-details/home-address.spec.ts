@@ -5,8 +5,6 @@ import {
   HOME_ADDRESS_MIN_LENGTH,
   HOME_COUNTY_MAX_LENGTH,
   HOME_COUNTY_MIN_LENGTH,
-  HOME_POSTCODE_MAX_LENGTH,
-  HOME_POSTCODE_MIN_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import { copy, copyGroup, pageTitle } from "#tests/playwright/utils/copy.js";
 
@@ -31,11 +29,6 @@ const countyLengthLimits = {
   min: HOME_COUNTY_MIN_LENGTH,
   max: HOME_COUNTY_MAX_LENGTH,
 };
-const postcodeLengthLimits = {
-  min: HOME_POSTCODE_MIN_LENGTH,
-  max: HOME_POSTCODE_MAX_LENGTH,
-};
-
 const expectedHomeAddressErrors = {
   addressLine1MinMax: copy(
     `${ERRORS}.HOME_ADDRESS_LINE_1_MIN_MAX_LENGTH`,
@@ -66,11 +59,7 @@ const expectedHomeAddressErrors = {
     countyLengthLimits,
   ),
   countyInvalidCharacters: copy(`${ERRORS}.HOME_COUNTY_INVALID_CHARACTERS`),
-  postcodeMinMax: copy(
-    `${ERRORS}.HOME_POSTCODE_MIN_MAX_LENGTH`,
-    postcodeLengthLimits,
-  ),
-  postcodeInvalidCharacters: copy(`${ERRORS}.HOME_POSTCODE_INVALID_CHARACTERS`),
+  postcodeInvalid: copy(`${ERRORS}.INVALID_HOME_POSTCODE`),
 };
 
 test.describe("Client details - home address", () => {
@@ -158,7 +147,7 @@ test.describe("Client details - home address", () => {
       "Address line 1": "1A",
       "Town or city": "Ly",
       "County (optional)": "Ayr",
-      Postcode: "A1 1A",
+      Postcode: "M1 1AE",
     });
 
     await page.getByRole("button", { name: copy("common.continue") }).click();
@@ -835,13 +824,13 @@ test.describe("Client details - home address", () => {
         copy("common.errorSummaryTitle"),
       );
       await expect(errorSummary).toContainText(
-        expectedHomeAddressErrors.postcodeMinMax,
+        expectedHomeAddressErrors.postcodeInvalid,
       );
 
       const errorMessageElement = addressForm.locator("#home-postcode-error");
       await expect(errorMessageElement).toBeVisible();
       await expect(errorMessageElement).toContainText(
-        expectedHomeAddressErrors.postcodeMinMax,
+        expectedHomeAddressErrors.postcodeInvalid,
       );
     });
 
@@ -866,13 +855,13 @@ test.describe("Client details - home address", () => {
         copy("common.errorSummaryTitle"),
       );
       await expect(errorSummary).toContainText(
-        expectedHomeAddressErrors.postcodeMinMax,
+        expectedHomeAddressErrors.postcodeInvalid,
       );
 
       const errorMessageElement = addressForm.locator("#home-postcode-error");
       await expect(errorMessageElement).toBeVisible();
       await expect(errorMessageElement).toContainText(
-        expectedHomeAddressErrors.postcodeMinMax,
+        expectedHomeAddressErrors.postcodeInvalid,
       );
     });
 
@@ -897,13 +886,34 @@ test.describe("Client details - home address", () => {
         copy("common.errorSummaryTitle"),
       );
       await expect(errorSummary).toContainText(
-        expectedHomeAddressErrors.postcodeInvalidCharacters,
+        expectedHomeAddressErrors.postcodeInvalid,
       );
 
       const errorMessageElement = addressForm.locator("#home-postcode-error");
       await expect(errorMessageElement).toBeVisible();
       await expect(errorMessageElement).toContainText(
-        expectedHomeAddressErrors.postcodeInvalidCharacters,
+        expectedHomeAddressErrors.postcodeInvalid,
+      );
+    });
+
+    test("if postcode has invalid UK postcode format", async ({ page }) => {
+      await page.goto("/apply/client-details/home-address");
+      const addressForm = page.getByTestId("home-address-form");
+
+      await getAndUpdateFormFields(page, {
+        ...validHomeAddress,
+        Postcode: "ABCDE",
+      });
+
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
+
+      await expect(page.getByRole("alert")).toContainText(
+        expectedHomeAddressErrors.postcodeInvalid,
+      );
+      await expect(addressForm.locator("#home-postcode-error")).toContainText(
+        expectedHomeAddressErrors.postcodeInvalid,
       );
     });
   });
