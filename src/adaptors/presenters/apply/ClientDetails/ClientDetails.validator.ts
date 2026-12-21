@@ -226,10 +226,27 @@ export class ClientDetailsValidator extends FormValidator {
       );
     }
 
-    return validateAddressFields(
+    const addressErrors = validateAddressFields(
       addressValues,
       homeAddressValidationMessages(),
     );
+
+    const addressIsEmpty = Object.values(addressValues).every(
+      (value) => value === undefined || value === "",
+    );
+
+    if (addressIsEmpty) {
+      return {
+        noFixedAbodeInputError: {
+          text: t(
+            "forms.clientDetails.errors.MISSING_HOME_ADDRESS_OR_NO_FIXED_ABODE",
+          ),
+        },
+        ...addressErrors,
+      };
+    }
+
+    return addressErrors;
   }
 
   validateCorrespondenceAddressSource(

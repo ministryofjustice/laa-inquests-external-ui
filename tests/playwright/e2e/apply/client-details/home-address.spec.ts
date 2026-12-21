@@ -191,6 +191,39 @@ test.describe("Client details - home address", () => {
   });
 
   test.describe("render validation errors", () => {
+    test("if every address field is empty and no fixed abode is not selected", async ({
+      page,
+    }) => {
+      await page.goto("/apply/client-details/home-address");
+      const addressForm = page.getByTestId("home-address-form");
+      const errorSummary = page.getByRole("alert");
+
+      await addressForm
+        .getByRole("button", { name: copy("common.continue") })
+        .click();
+
+      const expectedErrors = [
+        CLIENT_DETAILS_ERROR.MISSING_HOME_ADDRESS_OR_NO_FIXED_ABODE,
+        CLIENT_DETAILS_ERROR.MISSING_HOME_ADDRESS_LINE_1,
+        CLIENT_DETAILS_ERROR.MISSING_HOME_TOWN_OR_CITY,
+        CLIENT_DETAILS_ERROR.MISSING_HOME_POSTCODE,
+      ];
+
+      await expect(errorSummary.getByRole("link")).toHaveText(expectedErrors);
+      await expect(
+        addressForm.locator("#has-no-fixed-abode-error"),
+      ).toContainText(expectedErrors[0]);
+      await expect(
+        addressForm.locator("#home-address-line-1-error"),
+      ).toContainText(expectedErrors[1]);
+      await expect(
+        addressForm.locator("#home-town-or-city-error"),
+      ).toContainText(expectedErrors[2]);
+      await expect(addressForm.locator("#home-postcode-error")).toContainText(
+        expectedErrors[3],
+      );
+    });
+
     test("if address line 1 is missing", async ({ page }) => {
       await page.goto("/apply/client-details/home-address");
       const addressForm = await page.getByTestId("home-address-form");

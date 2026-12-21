@@ -1124,6 +1124,29 @@ describe("ClientDetailsValidator", () => {
         assert.deepEqual(errorSummaries, {});
       });
 
+      it("adds a no fixed abode error when all address fields are empty and it is not selected", () => {
+        const formValidator = new ClientDetailsValidator();
+
+        const errorSummaries = formValidator.validateHomeAddress({
+          _csrf: "abcdefg",
+        });
+
+        assert.deepEqual(errorSummaries, {
+          noFixedAbodeInputError: {
+            text: CLIENT_DETAILS_ERROR.MISSING_HOME_ADDRESS_OR_NO_FIXED_ABODE,
+          },
+          addressLine1InputError: {
+            text: CLIENT_DETAILS_ERROR.MISSING_HOME_ADDRESS_LINE_1,
+          },
+          townOrCityInputError: {
+            text: CLIENT_DETAILS_ERROR.MISSING_HOME_TOWN_OR_CITY,
+          },
+          postcodeInputError: {
+            text: CLIENT_DETAILS_ERROR.MISSING_HOME_POSTCODE,
+          },
+        });
+      });
+
       it("adds a single checkbox conflict error when no fixed abode is selected and address line 1 is entered", () => {
         const formValidator = new ClientDetailsValidator();
         const formBody = {

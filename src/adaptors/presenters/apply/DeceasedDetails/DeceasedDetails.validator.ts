@@ -2,6 +2,7 @@ import {
   DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH,
   DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
   DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+  DECEASED_RELATIONSHIP_MIN_CHARACTER_LENGTH,
   DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
   MAX_CHARACTER_LENGTH,
   REFERENCE_TEXT_ALLOWED_CHARACTERS_REGEX,
@@ -84,7 +85,7 @@ export class DeceasedDetailsValidator extends FormValidator {
           "forms.deceasedDetails.errors.NOT_WHOLE_NUMBER_DATE_OF_DEATH",
         ),
         invalidYear: t("forms.deceasedDetails.errors.INVALID_YEAR_OF_DEATH"),
-        invalidDate: t("forms.deceasedDetails.errors.INVALID_DATE"),
+        invalidDate: t("forms.deceasedDetails.errors.INVALID_DATE_OF_DEATH"),
         futureDate: t("forms.deceasedDetails.errors.FUTURE_DATE_OF_DEATH"),
       },
     );
@@ -137,7 +138,7 @@ export class DeceasedDetailsValidator extends FormValidator {
           "forms.deceasedDetails.errors.NOT_WHOLE_NUMBER_DATE_OF_BIRTH",
         ),
         invalidYear: t("forms.deceasedDetails.errors.INVALID_YEAR_OF_BIRTH"),
-        invalidDate: t("forms.deceasedDetails.errors.INVALID_DATE"),
+        invalidDate: t("forms.deceasedDetails.errors.INVALID_DATE_OF_BIRTH"),
         futureDate: t("forms.deceasedDetails.errors.FUTURE_DATE_OF_BIRTH"),
       },
     );
@@ -193,18 +194,16 @@ export class DeceasedDetailsValidator extends FormValidator {
     const relationshipError = this.validateWordsInput(
       clientRelationship,
       {
-        missing: t(
-          "forms.deceasedDetails.errors.RELATIONSHIP_REQUIRED_MIN_MAX",
-          {
-            max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
-          },
-        ),
+        missing: t("forms.deceasedDetails.errors.MISSING_RELATIONSHIP"),
         invalidCharacters: t(
           "forms.deceasedDetails.errors.RELATIONSHIP_INVALID_CHARACTERS",
         ),
         exceedsMaxLength: t(
           "forms.deceasedDetails.errors.RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH",
-          { max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH },
+          {
+            min: DECEASED_RELATIONSHIP_MIN_CHARACTER_LENGTH,
+            max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+          },
         ),
       },
       DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
