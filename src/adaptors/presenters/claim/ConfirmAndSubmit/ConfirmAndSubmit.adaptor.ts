@@ -209,8 +209,7 @@ export class ConfirmAndSubmitAdaptor {
         : isFinalOrNilBill && claimCostTemplate !== undefined
           ? {
               claimCostTemplateFileId: claimCostTemplate.costTemplateId,
-              claimCostTemplateFileName:
-                claimCostTemplate.costTemplateFilename,
+              claimCostTemplateFileName: claimCostTemplate.costTemplateFilename,
             }
           : null,
       ...this.#buildFinalBillFields(claim, isFinalOrNilBill, isNilBill),

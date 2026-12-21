@@ -113,7 +113,10 @@ describe("UploadClaimCostTemplate adaptor", () => {
 
       adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(responseStub.redirect.getCall(0).args[0], "/claim/upload-evidence");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/claim/upload-evidence",
+      );
       assert.equal(requestStub.session.lastCompletedStepIndex, 7);
     });
 

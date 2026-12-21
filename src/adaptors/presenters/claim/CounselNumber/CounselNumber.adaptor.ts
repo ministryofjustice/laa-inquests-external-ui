@@ -41,7 +41,10 @@ export class CounselNumberAdaptor {
       csrfToken,
       counselNumber: req.session.claim?.counselNumber,
       counselOptions: this.formatter.formatCounselNumberOptions(),
-      backHref: this.navigationHelper.resolveBackHref(req, "/claim/upload-evidence"),
+      backHref: this.navigationHelper.resolveBackHref(
+        req,
+        "/claim/upload-evidence",
+      ),
     });
   }
 

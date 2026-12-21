@@ -43,7 +43,10 @@ describe("createUploadClaimCostTemplateRouter", () => {
 
     const router = express.Router();
     const app = createAppWithSession(
-      createUploadClaimCostTemplateRouter(router, uploadClaimCostTemplateAdaptor),
+      createUploadClaimCostTemplateRouter(
+        router,
+        uploadClaimCostTemplateAdaptor,
+      ),
       sharedSession,
     );
 

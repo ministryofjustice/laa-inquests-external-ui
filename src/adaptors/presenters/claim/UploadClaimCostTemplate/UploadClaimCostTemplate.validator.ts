@@ -53,7 +53,9 @@ export class UploadClaimCostTemplateValidator extends FormValidator {
       maxFileSizeBytes: CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_BYTES,
       emptyFileSizeBytes: CLAIM_COST_TEMPLATE_TOO_SMALL_FILE_SIZE_BYTES,
       invalidFileTypeMessage: (filename) =>
-        t("forms.uploadClaimCostTemplate.errors.INVALID_FILE_TYPE", { filename }),
+        t("forms.uploadClaimCostTemplate.errors.INVALID_FILE_TYPE", {
+          filename,
+        }),
       fileTooLargeMessage: (filename) =>
         t("forms.uploadClaimCostTemplate.errors.FILE_TOO_LARGE", {
           filename,

@@ -53,7 +53,6 @@ export const setupNunjucks = (app: Application): void => {
     maxCharacterLength: MAX_CHARACTER_LENGTH,
     coronersLetterMaxFileSizeMb: CORONERS_LETTER_MAX_FILE_SIZE_MB,
     claimEvidenceMaxFileSizeMb: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
-    claimCostTemplateMaxFileSizeMb:
-      CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB,
+    claimCostTemplateMaxFileSizeMb: CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB,
   });
 };

@@ -581,10 +581,7 @@ describe("CaseSearch adaptor", () => {
             ),
           );
           assert.equal(requestStub.session.claim?.evidenceFiles, undefined);
-          assert.equal(
-            requestStub.session.claim?.claimCostTemplate,
-            undefined,
-          );
+          assert.equal(requestStub.session.claim?.claimCostTemplate, undefined);
           assert.equal(requestStub.session.claim?.caseReference, "12345");
           assert.deepEqual(responseStub.redirect.firstCall.args, [redirectUrl]);
         });

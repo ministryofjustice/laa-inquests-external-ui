@@ -42,7 +42,11 @@ describe("createUploadEvidenceRouter", () => {
 
     const router = express.Router();
     const app = createAppWithSession(
-      createUploadEvidenceRouter(router, uploadEvidenceAdaptor, downloadEvidenceAdaptor),
+      createUploadEvidenceRouter(
+        router,
+        uploadEvidenceAdaptor,
+        downloadEvidenceAdaptor,
+      ),
       sharedSession,
     );
 

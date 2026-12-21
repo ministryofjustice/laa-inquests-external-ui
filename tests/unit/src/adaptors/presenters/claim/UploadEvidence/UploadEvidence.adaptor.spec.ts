@@ -688,7 +688,10 @@ describe("UploadEvidence adaptor", () => {
         { id: "file-id-456", fileName: "keep.pdf" },
       ]);
       assert.equal(responseStub.redirect.callCount, 1);
-      assert.equal(responseStub.redirect.getCall(0).args[0], "/claim/upload-evidence");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/claim/upload-evidence",
+      );
     });
 
     it("does not lose files when uploads for the same session overlap", async () => {

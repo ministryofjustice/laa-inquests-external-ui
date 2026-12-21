@@ -212,11 +212,15 @@ app.post(
   },
 );
 
-app.post("/claim/upload-claim-cost-template/delete", csrfProtection, (req, res) => {
-  indexRouter(req, res, () => {
-    res.status(HTTP_NOT_FOUND).end();
-  });
-});
+app.post(
+  "/claim/upload-claim-cost-template/delete",
+  csrfProtection,
+  (req, res) => {
+    indexRouter(req, res, () => {
+      res.status(HTTP_NOT_FOUND).end();
+    });
+  },
+);
 
 // Registered after the multipart upload routes so multer parses the request
 // body (containing the _csrf field) before CSRF validation runs.

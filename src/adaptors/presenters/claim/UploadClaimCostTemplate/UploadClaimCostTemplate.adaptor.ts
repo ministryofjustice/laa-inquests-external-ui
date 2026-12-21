@@ -85,7 +85,12 @@ export class UploadClaimCostTemplateAdaptor {
         JOURNEY_TYPES.CLAIM,
       );
     } else {
-      completeStepAndRedirect(req, res, "/claim/upload-evidence", JOURNEY_TYPES.CLAIM);
+      completeStepAndRedirect(
+        req,
+        res,
+        "/claim/upload-evidence",
+        JOURNEY_TYPES.CLAIM,
+      );
     }
   }
 
