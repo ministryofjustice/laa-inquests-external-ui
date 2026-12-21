@@ -4,8 +4,6 @@ import {
   HOME_ADDRESS_MIN_LENGTH,
   HOME_COUNTY_MAX_LENGTH,
   HOME_COUNTY_MIN_LENGTH,
-  HOME_POSTCODE_MAX_LENGTH,
-  HOME_POSTCODE_MIN_LENGTH,
   HOME_TOWN_OR_CITY_MAX_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
@@ -19,11 +17,6 @@ const COUNTY_LENGTH = {
   min: HOME_COUNTY_MIN_LENGTH,
   max: HOME_COUNTY_MAX_LENGTH,
 };
-const POSTCODE_LENGTH = {
-  min: HOME_POSTCODE_MIN_LENGTH,
-  max: HOME_POSTCODE_MAX_LENGTH,
-};
-
 // Built per call, not at module load, so each message is looked up when it is shown.
 export const homeAddressValidationMessages = (): AddressValidationMessages => ({
   line1Missing: t("forms.clientDetails.errors.MISSING_HOME_ADDRESS_LINE_1"),
@@ -63,13 +56,7 @@ export const homeAddressValidationMessages = (): AddressValidationMessages => ({
     "forms.clientDetails.errors.HOME_COUNTY_INVALID_CHARACTERS",
   ),
   postcodeMissing: t("forms.clientDetails.errors.MISSING_HOME_POSTCODE"),
-  postcodeMinMax: t(
-    "forms.clientDetails.errors.HOME_POSTCODE_MIN_MAX_LENGTH",
-    POSTCODE_LENGTH,
-  ),
-  postcodeInvalidCharacters: t(
-    "forms.clientDetails.errors.HOME_POSTCODE_INVALID_CHARACTERS",
-  ),
+  postcodeInvalid: t("forms.clientDetails.errors.INVALID_HOME_POSTCODE"),
 });
 
 export const correspondenceAddressValidationMessages =
@@ -120,11 +107,7 @@ export const correspondenceAddressValidationMessages =
     postcodeMissing: t(
       "forms.clientDetails.errors.MISSING_CORRESPONDENCE_POSTCODE",
     ),
-    postcodeMinMax: t(
-      "forms.clientDetails.errors.CORRESPONDENCE_POSTCODE_MIN_MAX_LENGTH",
-      POSTCODE_LENGTH,
-    ),
-    postcodeInvalidCharacters: t(
-      "forms.clientDetails.errors.CORRESPONDENCE_POSTCODE_INVALID_CHARACTERS",
+    postcodeInvalid: t(
+      "forms.clientDetails.errors.INVALID_CORRESPONDENCE_POSTCODE",
     ),
   });

@@ -7,11 +7,9 @@ import {
   HOME_ADDRESS_MIN_LENGTH,
   HOME_COUNTY_MAX_LENGTH,
   HOME_COUNTY_MIN_LENGTH,
-  HOME_POSTCODE_ALLOWED_CHARACTERS_REGEX,
-  HOME_POSTCODE_MAX_LENGTH,
-  HOME_POSTCODE_MIN_LENGTH,
   HOME_TOWN_OR_CITY_ALLOWED_CHARACTERS_REGEX,
   HOME_TOWN_OR_CITY_MAX_LENGTH,
+  UK_POSTCODE_REGEX,
 } from "#src/infrastructure/locales/constants.js";
 
 export interface AddressValidationMessages {
@@ -28,8 +26,7 @@ export interface AddressValidationMessages {
   countyMinMax: string;
   countyInvalidCharacters: string;
   postcodeMissing: string;
-  postcodeMinMax: string;
-  postcodeInvalidCharacters: string;
+  postcodeInvalid: string;
 }
 
 interface AddressValues {
@@ -205,24 +202,14 @@ function validatePostcode(
   values: AddressValues,
   messages: AddressValidationMessages,
 ): { text: string } | undefined {
-  if (isMissing(values.postcode)) {
+  if (values.postcode === undefined || values.postcode === "") {
     return { text: messages.postcodeMissing };
   }
 
-  if (
-    isOutsideLengthRange(
-      values.postcode,
-      HOME_POSTCODE_MIN_LENGTH,
-      HOME_POSTCODE_MAX_LENGTH,
-    )
-  ) {
-    return { text: messages.postcodeMinMax };
-  }
+  const normalisedPostcode = values.postcode.trim().replaceAll(/\s+/gv, " ");
 
-  if (
-    !matchesPattern(values.postcode, HOME_POSTCODE_ALLOWED_CHARACTERS_REGEX)
-  ) {
-    return { text: messages.postcodeInvalidCharacters };
+  if (!matchesPattern(normalisedPostcode, UK_POSTCODE_REGEX)) {
+    return { text: messages.postcodeInvalid };
   }
 
   return undefined;
