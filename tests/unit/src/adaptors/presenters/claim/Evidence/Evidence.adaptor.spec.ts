@@ -54,6 +54,46 @@ describe("Evidence adaptor", () => {
       assert.deepEqual(viewModel.uploadedFiles, []);
     });
 
+    it("flags the view as final bill when the claim is a final bill", () => {
+      const adaptor = new EvidenceAdaptor(
+        uploadEvidenceValidator,
+        uploadEvidenceUseCase,
+        deleteEvidenceUseCase,
+      );
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session = {
+        claim: { type: "FINAL_BILL" },
+      } as Request["session"];
+
+      adaptor.renderForm(requestStub, responseStub);
+
+      const viewModel = responseStub.render.getCall(0)
+        .args[1] as unknown as Record<string, unknown>;
+      assert.equal(viewModel.isFinalBill, true);
+    });
+
+    it("does not flag the view as final bill when the claim is a payment on account", () => {
+      const adaptor = new EvidenceAdaptor(
+        uploadEvidenceValidator,
+        uploadEvidenceUseCase,
+        deleteEvidenceUseCase,
+      );
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session = {
+        claim: { type: "PAYMENT_ON_ACCOUNT" },
+      } as Request["session"];
+
+      adaptor.renderForm(requestStub, responseStub);
+
+      const viewModel = responseStub.render.getCall(0)
+        .args[1] as unknown as Record<string, unknown>;
+      assert.equal(viewModel.isFinalBill, false);
+    });
+
     it("renders evidence file name from session after refresh", () => {
       const adaptor = new EvidenceAdaptor(
         uploadEvidenceValidator,
@@ -202,6 +242,7 @@ describe("Evidence adaptor", () => {
             text: "Minimum of one evidence file required",
           },
         },
+        isFinalBill: false,
         uploadedFiles: [],
       });
       assert.equal(responseStub.redirect.callCount, 0);
@@ -491,6 +532,7 @@ describe("Evidence adaptor", () => {
         errorSummaries: {
           evidenceError: { text: CLAIM_EVIDENCE_ERROR.FILE_TOO_LARGE },
         },
+        isFinalBill: false,
         uploadedFiles: [],
       });
     });
@@ -560,6 +602,7 @@ describe("Evidence adaptor", () => {
             }),
           },
         },
+        isFinalBill: false,
         uploadedFiles: [],
       });
     });

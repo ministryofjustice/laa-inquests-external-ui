@@ -15,7 +15,6 @@ import {
 import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 
 const TEMPLATE = "pages.claim.uploadClaimCostTemplate";
-const UPLOAD = "pages.claim.uploadEvidence";
 const TEMPLATE_ERRORS = "forms.finalBillTemplate.errors";
 const templateError = (code: string, filename: string): string =>
   copy(`${TEMPLATE_ERRORS}.${code}`, { filename });
@@ -80,12 +79,12 @@ test.describe("Claim - final bill template", () => {
       }),
     ).toBeVisible();
 
-    for (const key of ["paragraphOne", "paragraphTwo", "paragraphFour"]) {
+    for (const key of ["intro", "fileFormat", "invalidCharactersWarning"]) {
       await expect(page.getByText(copy(`${TEMPLATE}.${key}`))).toBeVisible();
     }
     await expect(
       page.getByText(
-        copy(`${TEMPLATE}.paragraphThree`, {
+        copy(`${TEMPLATE}.fileLimits`, {
           maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
         }),
       ),
@@ -95,14 +94,14 @@ test.describe("Claim - final bill template", () => {
       await expect(
         page.getByRole("listitem").filter({
           hasText: new RegExp(
-            `^${escapeRegExp(copy(`${TEMPLATE}.listItems.${key}`))}$`,
+            `^${escapeRegExp(copy(`common.fileUpload.claimEvidence.allowedCharacters.${key}`))}$`,
           ),
         }),
       ).toBeVisible();
     }
 
     await expect(page.locator(".govuk-warning-text")).toContainText(
-      copy(`${TEMPLATE}.warningText`),
+      copy(`${TEMPLATE}.rejectionWarning`),
     );
 
     await expect(page.locator("#documents")).toHaveAttribute("accept", ".xlsx");
@@ -120,7 +119,7 @@ test.describe("Claim - final bill template", () => {
     await expect(
       page
         .locator("label[for='documents']")
-        .filter({ hasText: copy(`${TEMPLATE}.subheadingOne`) }),
+        .filter({ hasText: copy(`${TEMPLATE}.uploadLabel`) }),
     ).toBeVisible();
   });
 
@@ -129,9 +128,9 @@ test.describe("Claim - final bill template", () => {
   }) => {
     const uploadedFilesHeading = page.getByRole("heading", {
       level: 2,
-      name: copy(`${TEMPLATE}.subheadingTwo`),
+      name: copy("common.fileUpload.claimEvidence.uploadedFiles.heading"),
     });
-    const guidance = page.getByText(copy(`${TEMPLATE}.guidanceText`));
+    const guidance = page.getByText(copy("common.fileUpload.claimEvidence.uploadedFiles.placeholder"));
 
     await expect(uploadedFilesHeading).toHaveCount(1);
     await expect(guidance).toBeVisible();
@@ -649,7 +648,7 @@ test.describe("Claim - final bill template", () => {
         ),
         page
           .getByRole("button", {
-            name: copy(`${UPLOAD}.uploadFileButton`),
+            name: copy("common.fileUpload.claimEvidence.uploadFileButton"),
             exact: true,
           })
           .click(),

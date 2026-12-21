@@ -6,11 +6,19 @@ import {
   multiFileUpload,
   testContinueDuringUpload,
 } from "../../utils/uploads/index.js";
-import { goToClaimEvidence } from "../../utils/claim-journey.js";
-import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
+import {
+  goToClaimEvidence,
+  goToFinalBillTemplate,
+} from "../../utils/claim-journey.js";
+import {
+  copy,
+  errorTitlePrefix,
+  escapeRegExp,
+  pageTitle,
+} from "../../utils/copy.js";
 
-const EVIDENCE = "pages.claim.evidence";
-const UPLOAD = "pages.claim.uploadEvidence";
+const EVIDENCE = "pages.claim.uploadEvidence";
+const SHARED_UPLOAD = "common.fileUpload.claimEvidence";
 const EVIDENCE_ERRORS = "forms.claimEvidence.errors";
 const tooLarge = (filename: string): string =>
   copy(`${EVIDENCE_ERRORS}.FILE_TOO_LARGE`, {
@@ -218,36 +226,84 @@ test.describe("Claim - evidence", () => {
     await expect(page).toHaveTitle(pageTitle(copy(`${EVIDENCE}.heading`)));
   });
 
-  test("renders upload requirements and guidance content", async ({ page }) => {
-    await expect(page.getByText(copy(`${UPLOAD}.canUpload`))).toBeVisible();
-    await expect(page.getByText(copy(`${EVIDENCE}.fileTypes`))).toBeVisible();
+  test("renders upload requirements and file naming guidance", async ({
+    page,
+  }) => {
+    await expect(page.getByText(copy(`${EVIDENCE}.intro.default`))).toBeVisible();
     await expect(
       page.getByText(
-        copy(`${UPLOAD}.maxSize`, { maxSize: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB }),
+        copy(`${EVIDENCE}.fileLimits`, {
+          maxSize: CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,
+        }),
       ),
     ).toBeVisible();
 
-    await expect(page.getByText(copy(`${EVIDENCE}.examples`))).toBeVisible();
+    const listItem = (text: string) =>
+      page.getByRole("listitem").filter({
+        hasText: new RegExp(`^${escapeRegExp(text)}$`),
+      });
+
+    for (const key of ["jpeg", "png", "pdf", "bmp"]) {
+      await expect(
+        listItem(copy(`${EVIDENCE}.acceptedFileTypes.${key}`)),
+      ).toBeVisible();
+    }
 
     await expect(
-      page.getByText(copy(`${EVIDENCE}.fileNameMatch`)),
-    ).toBeVisible();
-
-    await expect(
-      page.getByText(
-        copy(`${EVIDENCE}.help`, { link: copy(`${UPLOAD}.guidanceLinkText`) }),
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", {
-        name: copy(`${UPLOAD}.guidanceLinkText`),
+      page.getByRole("heading", {
+        level: 2,
+        name: copy(`${EVIDENCE}.fileNaming.heading`),
       }),
-    ).toHaveAttribute("href", "#");
-
-    await expect(page.getByText(copy(`${EVIDENCE}.uploadAll`))).toBeVisible();
+    ).toBeVisible();
+    for (const key of [
+      "descriptiveNames",
+      "allowedCharactersIntro",
+      "invalidCharactersWarning",
+    ]) {
+      await expect(
+        page.getByText(copy(`${EVIDENCE}.fileNaming.${key}`)),
+      ).toBeVisible();
+    }
+    for (const key of ["letters", "numbers", "spaces", "characters"]) {
+      await expect(
+        listItem(copy(`${SHARED_UPLOAD}.allowedCharacters.${key}`)),
+      ).toBeVisible();
+    }
   });
 
-  test("renders upload new files section with MOJ multi file upload", async ({
+  test("shows the final bill intro when the claim is a final bill", async ({
+    page,
+  }) => {
+    await goToFinalBillTemplate(page);
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/claim/final-bill-template/upload") &&
+          r.request().method() === "POST" &&
+          r.status() === 201,
+      ),
+      page.setInputFiles("#documents", {
+        name: "cost-template.xlsx",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        buffer: Buffer.from("fake spreadsheet content"),
+      }),
+    ]);
+    await page
+      .getByTestId("final-bill-template-form")
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
+    await page.waitForURL("**/claim/evidence");
+
+    await expect(
+      page.getByText(copy(`${EVIDENCE}.intro.finalBill`)),
+    ).toBeVisible();
+    await expect(
+      page.getByText(copy(`${EVIDENCE}.intro.default`)),
+    ).toHaveCount(0);
+  });
+
+  test("renders the upload section with MOJ multi file upload", async ({
     page,
   }) => {
     const multiFileUpload = page.locator(
@@ -263,8 +319,40 @@ test.describe("Claim - evidence", () => {
     await expect(
       page
         .locator("label[for='documents']")
-        .filter({ hasText: copy(`${UPLOAD}.uploadNewFiles`) }),
+        .filter({ hasText: copy(`${EVIDENCE}.uploadLabel`) }),
     ).toBeVisible();
+  });
+
+  test("shows the uploaded files placeholder until a file is uploaded", async ({
+    page,
+  }) => {
+    const uploadedFilesHeading = page.getByRole("heading", {
+      level: 2,
+      name: copy(`${SHARED_UPLOAD}.uploadedFiles.heading`),
+    });
+    const placeholder = page.getByText(
+      copy(`${SHARED_UPLOAD}.uploadedFiles.placeholder`),
+    );
+
+    await expect(uploadedFilesHeading).toHaveCount(1);
+    await expect(placeholder).toBeVisible();
+
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/claim/evidence/upload") &&
+          r.request().method() === "POST" &&
+          r.status() === 201,
+      ),
+      page.setInputFiles("#documents", {
+        name: "evidence.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("fake pdf content"),
+      }),
+    ]);
+
+    await expect(placeholder).toBeHidden();
+    await expect(uploadedFilesHeading).toHaveCount(1);
   });
 
   test("renders the drop zone texts the upload script adds", async ({

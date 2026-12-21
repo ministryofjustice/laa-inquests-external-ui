@@ -30,6 +30,19 @@
       "uploadingStatus": "Uploading files, please wait",
       "dropzoneHint": "Drag and drop files here or",
       "dropzoneButton": "Choose files",
+      "claimEvidence": {
+        "allowedCharacters": {
+          "letters": "uppercase and lower case letters a-z",
+          "numbers": "the numbers 0-9",
+          "spaces": "spaces",
+          "characters": "the characters .!()_-"
+        },
+        "uploadFileButton": "Upload file",
+        "uploadedFiles": {
+          "heading": "Uploaded files",
+          "placeholder": "Uploaded files will appear here."
+        }
+      },
       "chooseFile": "Choose file",
       "dropInstruction": "or drop file",
       "noFileChosen": "No file chosen",
@@ -493,37 +506,34 @@
         }
       },
       "uploadEvidence": {
-        "canUpload": "You can upload:",
-        "maxSize": "{maxSize}mb max",
-        "uploadNewFiles": "Upload new files",
-        "uploadFileButton": "Upload file",
-        "uploadedFiles": "Uploaded files",
-        "guidanceLinkText": "How to complete the LAA cost claim template and submit evidence"
-      },
-      "evidence": {
-        "heading": "Upload evidence",
-        "fileTypes": ".jpg, .png, .pdf, .bmp",
-        "examples": "Examples of evidence include: a court order, court attendance notes, an evidence bundle.",
-        "fileNameMatch": "When uploading evidence, make sure file names match the names used in the uploaded LAA cost claim evidence template",
-        "help": "For help and guidance, read {link}",
-        "uploadAll": "You can upload all your files at once, or one at a time."
+        "acceptedFileTypes": {
+          "jpeg": "JPEG, JPG",
+          "png": "PNG",
+          "pdf": "PDF",
+          "bmp": "BMP"
+        },
+        "fileLimits": "The maximum file size for each file is {maxSize}MB. We can accept these file types:",
+        "fileNaming": {
+          "heading": "Advice on naming your files",
+          "descriptiveNames": "It can help us to process your claim quicker if you use file names that clearly describe the document. For example: 'travel-receipt-26-may-2026.jpg'.",
+          "allowedCharactersIntro": "Filenames should only include these characters:",
+          "invalidCharactersWarning": "Using other characters in your filenames could cause the uploads to fail."
+        },
+        "heading": "Upload evidence for your claim",
+        "intro": {
+          "default": "You'll need to upload evidence to support your claim.",
+          "finalBill": "You'll need to upload evidence to support your final bill claim."
+        },
+        "uploadLabel": "Upload files"
       },
       "uploadClaimCostTemplate": {
+        "fileFormat": "Upload the claims cost spreadsheet as an XLSX file. You can upload your supporting evidence on the next screen.",
+        "fileLimits": "The maximum file size is {maxSize}MB. Your filename should only include these characters:",
         "heading": "Upload your claims cost spreadsheet",
-        "paragraphOne": "You must complete the claims cost spreadsheet before you submit your final bill. Add details of all the costs you want to claim for.",
-        "paragraphTwo": "Upload the claims cost spreadsheet as an XLSX file. You can upload your supporting evidence on the next screen.",
-        "paragraphThree": "The maximum file size is {maxSize}MB. Your filename should only include these characters:",
-        "paragraphFour": "Using other characters in your filename could cause the uploads to fail.",
-        "listItems": {
-          "letters": "uppercase and lower case letters a-z",
-          "numbers": "the numbers 0-9",
-          "spaces": "spaces",
-          "characters": "the characters .!()\\_-"
-        },
-        "warningText": "If you submit a final bill without using the claims cost spreadsheet, it will be rejected.",
-        "subheadingOne": "Upload your claims cost spreadsheet",
-        "subheadingTwo": "Uploaded files",
-        "guidanceText": "Uploaded files will appear here."
+        "intro": "You must complete the claims cost spreadsheet before you submit your final bill. Add details of all the costs you want to claim for.",
+        "invalidCharactersWarning": "Using other characters in your filename could cause the uploads to fail.",
+        "rejectionWarning": "If you submit a final bill without using the claims cost spreadsheet, it will be rejected.",
+        "uploadLabel": "Upload your claims cost spreadsheet"
       },
       "payingParty": {
         "heading": "Who is the paying party?",

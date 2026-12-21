@@ -61,9 +61,14 @@ export class EvidenceAdaptor {
 
     res.render("claim/evidence", {
       csrfToken,
+      isFinalBill: this.#isFinalBill(req),
       uploadedFiles: this.#buildUploadedFiles(req),
       backHref: this.#buildBackHref(req),
     });
+  }
+
+  #isFinalBill(req: Request): boolean {
+    return req.session.claim?.type === CLAIM_TYPE_VALUE.FINAL_BILL;
   }
 
   #buildBackHref(req: Request): string {
@@ -85,6 +90,7 @@ export class EvidenceAdaptor {
       res.render("claim/evidence", {
         csrfToken: res.locals.csrfToken,
         errorSummaries: errors,
+        isFinalBill: this.#isFinalBill(req),
         uploadedFiles: this.#buildUploadedFiles(req),
       });
     } else if (req.session.claim?.type === CLAIM_TYPE_VALUE.FINAL_BILL) {
@@ -340,6 +346,7 @@ export class EvidenceAdaptor {
       errorSummaries: {
         evidenceError: { text: errorText },
       },
+      isFinalBill: this.#isFinalBill(req),
       uploadedFiles: this.#buildUploadedFiles(req),
     });
   }
