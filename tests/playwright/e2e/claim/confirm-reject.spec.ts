@@ -73,18 +73,15 @@ test.describe("Claim - confirm reject", () => {
     ).toBeVisible();
 
     await expect(
-      page.getByText(copy(`${CONFIRM_REJECT}.cannotEdit`)),
-    ).toBeVisible();
-    await expect(
       page.getByText(copy(`${CONFIRM_REJECT}.makeNew`)),
     ).toBeVisible();
   });
 
-  test("renders a Make a new claim button linking to /claim", async ({
+  test("renders a Start a new claim button linking to /claim", async ({
     page,
   }) => {
     const button = page.getByRole("button", {
-      name: copy(`${CONFIRM_REJECT}.newClaimButton`),
+      name: copy(`${CONFIRM_REJECT}.startNewClaimButton`),
     });
 
     await expect(button).toBeVisible();

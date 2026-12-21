@@ -32,7 +32,7 @@ import {
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { escapeHtml } from "#src/utils/html.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-const HTTP_SUCCESS = 200;
+import { HTTP_OK } from "#tests/playwright/constants/httpStatus.js";
 
 export class UploadEvidenceAdaptor {
   formValidator: UploadEvidenceValidator;
@@ -240,7 +240,7 @@ export class UploadEvidenceAdaptor {
 
     this.#removeEvidenceFileFromSession(req, evidenceFileId);
     this.#logDeleteSuccess(req, evidenceFileId);
-    res.status(HTTP_SUCCESS).json({ success: true });
+    res.status(HTTP_OK).json({ success: true });
   }
 
   async processEvidenceDeleteNoJs(req: Request, res: Response): Promise<void> {

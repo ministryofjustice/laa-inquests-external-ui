@@ -22,13 +22,10 @@
 
       <h2 class="govuk-heading-l">{{ t("pages.claim.confirmReject.whatHappensNextHeading") }}</h2>
       <p class="govuk-body">
-        {{ t("pages.claim.confirmReject.cannotEdit") }}
-      </p>
-      <p class="govuk-body">
         {{ t("pages.claim.confirmReject.makeNew") }}
       </p>
       {{ govukButton({
-        text: t("pages.claim.confirmReject.newClaimButton"),
+        text: t("pages.claim.confirmReject.startNewClaimButton"),
         href: "/claim",
         classes: "govuk-!-margin-top-4"
       }) }}

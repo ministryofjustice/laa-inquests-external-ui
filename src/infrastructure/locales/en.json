@@ -493,8 +493,8 @@
           "FINAL_BILL": "Final bill"
         },
         "headingLabels": {
-          "PAYMENT_ON_ACCOUNT": "Payment on account",
-          "FINAL_BILL": "Final bill"
+          "PAYMENT_ON_ACCOUNT": "payment on account",
+          "FINAL_BILL": "final bill"
         },
         "claimSubtype": {
           "heading": "What type of POA are you claiming?",
@@ -621,17 +621,17 @@
         "startButton": "Start"
       },
       "confirmSuccess": {
-        "heading": "{claimType} claim has been submitted",
-        "referenceLabel": "Claim reference number",
+        "heading": "Your {claimType} claim has been submitted",
+        "referenceLabel": "Claim reference number:",
         "copyReferenceButton": "Copy reference number",
         "copiedButton": "Copied",
         "copiedAlert": "Reference copied",
         "whatHappensNextHeading": "What happens next",
-        "body": "Your claim has been successfully submitted, we will get back to you shortly with our decision and next steps.",
-        "newClaimButton": "Make a new claim"
+        "body": "We'll send you an email confirming the details of your claim. Our team will process your claim according to our current processing timescales. We'll email you again once your claim has been assessed.",
+        "newClaimButton": "Start a new claim"
       },
       "confirmReject": {
-        "heading": "{claimType} claim has been rejected",
+        "heading": "Your {claimType} claim has been rejected",
         "reasonsHeading": "Your claim has been rejected because:",
         "reasons": {
           "MAX_POA_CLAIMS_EXCEEDED": "Maximum number of POAs exceeded",
@@ -640,9 +640,8 @@
           "PROFIT_COST_POA_CLAIM_SUBMITTED_TOO_EARLY": "Submitted too early, claim is less than 3 calendar months after certificate was issued"
         },
         "whatHappensNextHeading": "What happens next",
-        "cannotEdit": "You cannot go back and edit your claim.",
-        "makeNew": "You need to make a new claim.",
-        "newClaimButton": "Make a new claim"
+        "makeNew": "We have not saved your claim details. If you are eligible, you can make another claim.",
+        "startNewClaimButton": "Start a new claim"
       },
       "cannotClaim": {
         "title": "You cannot make a claim against this certificate",

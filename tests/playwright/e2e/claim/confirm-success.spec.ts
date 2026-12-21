@@ -56,7 +56,7 @@ test.describe("Claim - confirm success", () => {
     await expect(page.getByText(copy(`${CONFIRM_SUCCESS}.body`))).toBeVisible();
   });
 
-  test("renders a Make a new claim button linking to /claim", async ({
+  test("renders a Start a new claim button linking to /claim", async ({
     page,
   }) => {
     const button = page.getByRole("button", {

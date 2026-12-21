@@ -7,6 +7,7 @@ import {
   EMPTY_ARR_LENGTH,
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
+  HTTP_OK,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
@@ -25,8 +26,6 @@ import {
 import { completeStepAndRedirect } from "#src/adaptors/presenters/utils/journeyStepHelper.js";
 import { escapeHtml } from "#src/utils/html.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-
-const HTTP_SUCCESS = 200;
 
 export class CoronersLetterAdaptor {
   formValidator: UploadCoronersLetterValidator;
@@ -199,7 +198,7 @@ export class CoronersLetterAdaptor {
     }
 
     this.#removeCoronersLetterFromSession(req);
-    res.status(HTTP_SUCCESS).json({ success: true });
+    res.status(HTTP_OK).json({ success: true });
   }
 
   async processCoronersLetterDeleteNoJs(
