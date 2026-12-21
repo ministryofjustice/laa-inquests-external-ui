@@ -138,7 +138,7 @@ export class Formatter {
     const known = CLAIM_SUBTYPE_VALUES.find((subtype) => subtype === value);
     return known === undefined
       ? value
-      : t(`pages.claim.claimSubtype.options.${known}`);
+      : t(`pages.claim.claimType.claimSubtype.options.${known}`);
   }
 
   formatFundingPostInquestOptions(): Option[] {

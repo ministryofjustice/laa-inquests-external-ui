@@ -28,7 +28,7 @@ const profitGrossTotalLabel = (): string =>
 const poaLabel = (): string =>
   copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT");
 const subtype = (code: string): string =>
-  copy(`pages.claim.claimSubtype.options.${code}`);
+  copy(`pages.claim.claimType.claimSubtype.options.${code}`);
 
 async function goToPoaTotalCost(
   page: Page,

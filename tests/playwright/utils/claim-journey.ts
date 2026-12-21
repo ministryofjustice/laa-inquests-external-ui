@@ -63,7 +63,7 @@ export async function submitPoaClaimWithEvidence(
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/subtype");
   await page
-    .getByLabel(copy("pages.claim.claimSubtype.options.PROFIT_COST"))
+    .getByLabel(copy("pages.claim.claimType.claimSubtype.options.PROFIT_COST"))
     .check();
   await page.getByRole("button", { name: copy("common.continue") }).click();
   await page.waitForURL("**/claim/total-cost");

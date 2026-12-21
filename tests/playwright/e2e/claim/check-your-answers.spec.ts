@@ -20,7 +20,7 @@ const downloadLabel = (type: string, fileSize: string): string =>
 const POA = "pages.claim.claimType.options.PAYMENT_ON_ACCOUNT";
 const FINAL_BILL = "pages.claim.claimType.options.FINAL_BILL";
 const subtype = (code: string): string =>
-  copy(`pages.claim.claimSubtype.options.${code}`);
+  copy(`pages.claim.claimType.claimSubtype.options.${code}`);
 const RECOVERY_COSTS = "pages.claim.recoveryCosts";
 const moneyLabel = (field: string): string =>
   `${copy(`${RECOVERY_COSTS}.${field}Label`)}${copy("common.inPounds")}`;

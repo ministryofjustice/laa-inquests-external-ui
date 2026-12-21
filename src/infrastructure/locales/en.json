@@ -482,14 +482,14 @@
         "headingLabels": {
           "PAYMENT_ON_ACCOUNT": "Payment on account",
           "FINAL_BILL": "Final bill"
-        }
-      },
-      "claimSubtype": {
-        "heading": "What type of POA are you claiming?",
-        "options": {
-          "PROFIT_COST": "Profit cost",
-          "EXPERT_COST": "Expert cost",
-          "NON_EXPERT_DISBURSEMENT": "Non-expert disbursement"
+        },
+        "claimSubtype": {
+          "heading": "What type of POA are you claiming?",
+          "options": {
+            "PROFIT_COST": "Profit cost",
+            "EXPERT_COST": "Expert cost",
+            "NON_EXPERT_DISBURSEMENT": "Non-expert disbursement"
+          }
         }
       },
       "uploadEvidence": {

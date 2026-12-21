@@ -85,7 +85,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       );
       assert.equal(
         viewModel.claimDetails.claimSubtype,
-        copy("pages.claim.claimSubtype.options.EXPERT_COST"),
+        copy("pages.claim.claimType.claimSubtype.options.EXPERT_COST"),
       );
     });
 

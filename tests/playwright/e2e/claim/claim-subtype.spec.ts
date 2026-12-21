@@ -5,7 +5,7 @@ import {
   pageTitle,
 } from "#tests/playwright/utils/copy.js";
 
-const CLAIM_SUBTYPE = "pages.claim.claimSubtype";
+const CLAIM_SUBTYPE = "pages.claim.claimType.claimSubtype";
 const MISSING_CLAIM_SUBTYPE = "forms.claimType.errors.MISSING_CLAIM_SUBTYPE";
 const option = (code: string): string =>
   copy(`${CLAIM_SUBTYPE}.options.${code}`);

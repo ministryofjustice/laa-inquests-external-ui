@@ -283,7 +283,7 @@ describe("Formatter", () => {
           copy("pages.claim.claimType.options.NIL_BILL"),
         );
         expect(formatter.formatClaimSubtype("PROFIT_COST")).to.equal(
-          copy("pages.claim.claimSubtype.options.PROFIT_COST"),
+          copy("pages.claim.claimType.claimSubtype.options.PROFIT_COST"),
         );
       });
 
