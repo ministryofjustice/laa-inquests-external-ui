@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     # Chromium and its system libraries are preinstalled. Keep the tag and digest in sync with @playwright/test.
     container:
-      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd
     strategy:
       fail-fast: false
       matrix:
@@ -231,7 +231,8 @@ jobs:
 
       - name: Notify on test failure
         if: failure()
-        run: echo "::error::Playwright tests failed! Check the test report for
+        run:
+          echo "::error::Playwright tests failed! Check the test report for
           details."
 
   # Single check that passes only when every shard passes. Mark this job as required for PR checks.
