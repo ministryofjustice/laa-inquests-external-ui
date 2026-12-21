@@ -198,11 +198,11 @@
         {% set counselRows = [
           {
             key: { text: t("pages.claim.checkYourAnswers.rows.counselInstructed") },
-            value: { text: counsel.counselNumber },
+            value: { text: counsel.numberOfCounsel },
             actions: {
               items: [
                 {
-                  href: "/claim/counsel-number?from=check-your-answers",
+                  href: "/claim/number-of-counsel?from=check-your-answers",
                   text: t("common.change"),
                   visuallyHiddenText: t("pages.claim.checkYourAnswers.changeHidden.counselInstructed")
                 }

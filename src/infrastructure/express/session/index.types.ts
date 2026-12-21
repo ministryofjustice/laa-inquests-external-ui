@@ -72,7 +72,7 @@ export interface ClaimSession {
   grossTotal?: string;
   evidenceFiles?: ClaimEvidenceFile[];
   claimCostTemplate?: ClaimCostTemplate;
-  counselNumber?: string;
+  numberOfCounsel?: string;
   counselBillsPaid?: boolean;
   returnToCheckYourAnswers?: boolean;
   lastWorkingDateDay?: string;

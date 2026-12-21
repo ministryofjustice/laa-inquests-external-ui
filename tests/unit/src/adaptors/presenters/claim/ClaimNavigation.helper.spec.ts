@@ -30,11 +30,11 @@ describe("ClaimNavigationHelper", () => {
       const helper = new ClaimNavigationHelper();
       const req = stubInterface<Request>();
       req.query = { from: "check-your-answers" };
-      req.session.claim = { counselNumber: "2" };
+      req.session.claim = { numberOfCounsel: "2" };
 
       helper.captureCheckYourAnswersEntry(req);
 
-      assert.equal(req.session.claim?.counselNumber, "2");
+      assert.equal(req.session.claim?.numberOfCounsel, "2");
       assert.equal(req.session.claim?.returnToCheckYourAnswers, true);
     });
 
@@ -98,14 +98,14 @@ describe("ClaimNavigationHelper", () => {
       const helper = new ClaimNavigationHelper();
       const req = stubInterface<Request>();
       req.session.claim = {
-        counselNumber: "2",
+        numberOfCounsel: "2",
         returnToCheckYourAnswers: true,
       };
 
       helper.clearReturnToCheckYourAnswersFlag(req);
 
       assert.equal(req.session.claim?.returnToCheckYourAnswers, undefined);
-      assert.equal(req.session.claim?.counselNumber, "2");
+      assert.equal(req.session.claim?.numberOfCounsel, "2");
     });
 
     it("does nothing when there is no claim in the session", () => {

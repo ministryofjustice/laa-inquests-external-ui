@@ -66,8 +66,8 @@ import { createUploadClaimCostTemplateRouter } from "./claim/uploadClaimCostTemp
 import { UploadClaimCostTemplateAdaptor } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.adaptor.js";
 import { UploadClaimCostTemplateValidator } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.validator.js";
 import { createCounselRouter } from "./claim/counsel.router.js";
-import { CounselNumberAdaptor } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.adaptor.js";
-import { CounselNumberValidator } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.validator.js";
+import { NumberOfCounselAdaptor } from "#src/adaptors/presenters/claim/NumberOfCounsel/NumberOfCounsel.adaptor.js";
+import { NumberOfCounselValidator } from "#src/adaptors/presenters/claim/NumberOfCounsel/NumberOfCounsel.validator.js";
 import { CounselPayConfirmationAdaptor } from "#src/adaptors/presenters/claim/CounselPayConfirmation/CounselPayConfirmation.adaptor.js";
 import { CounselPayConfirmationValidator } from "#src/adaptors/presenters/claim/CounselPayConfirmation/CounselPayConfirmation.validator.js";
 import { createAuthRouter } from "./auth.router.js";
@@ -435,8 +435,8 @@ const downloadEvidenceAdaptor = new DownloadEvidenceAdaptor(
   downloadEvidenceUseCase,
 );
 
-const counselNumberAdaptor = new CounselNumberAdaptor(
-  new CounselNumberValidator(),
+const numberOfCounselAdaptor = new NumberOfCounselAdaptor(
+  new NumberOfCounselValidator(),
   claimNavigationHelper,
   claimOptionsFormatter,
 );
@@ -464,7 +464,7 @@ indexRouter.use(
   ),
   createCounselRouter(
     counselRouter,
-    counselNumberAdaptor,
+    numberOfCounselAdaptor,
     counselPayConfirmationAdaptor,
   ),
   createConfirmAndSubmitClaimRouter(

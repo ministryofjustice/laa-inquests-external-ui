@@ -710,7 +710,7 @@
         "interestLabel": "Interest",
         "previousPreCertificateCostsLabel": "Previous pre-certificate costs"
       },
-      "counselNumber": {
+      "numberOfCounsel": {
         "heading": "How many counsel were instructed on this case?",
         "options": {
           "0": "0",
@@ -1101,9 +1101,9 @@
         "MISSING_CLAIM_SUBTYPE": "Please select a Payment on Account claim type"
       }
     },
-    "counselNumber": {
+    "numberOfCounsel": {
       "errors": {
-        "MISSING_COUNSEL_NUMBER": "Select how many counsel were instructed on this case"
+        "MISSING_NUMBER_OF_COUNSEL": "Select how many counsel were instructed on this case"
       }
     },
     "counselPayConfirmation": {

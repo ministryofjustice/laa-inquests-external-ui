@@ -624,10 +624,12 @@ test.describe("Claim - confirm and submit", () => {
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/total-cost");
 
-    await authorizeStep("/claim/counsel-number");
-    await page.goto("/claim/counsel-number");
+    await authorizeStep("/claim/number-of-counsel");
+    await page.goto("/claim/number-of-counsel");
     await page
-      .getByLabel(copy("pages.claim.counselNumber.options.2"), { exact: true })
+      .getByLabel(copy("pages.claim.numberOfCounsel.options.2"), {
+        exact: true,
+      })
       .check();
     await page.getByRole("button", { name: copy("common.continue") }).click();
     await page.waitForURL("**/claim/counsel-pay-confirmation");
@@ -950,9 +952,9 @@ test.describe("Claim - confirm and submit a final bill", () => {
     await page.waitForURL("**/claim/upload-evidence");
     await attachEvidenceFile(page);
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/claim/counsel-number");
+    await page.waitForURL("**/claim/number-of-counsel");
     await page
-      .getByTestId("counsel-number-form")
+      .getByTestId("number-of-counsel-form")
       .getByLabel("2", { exact: true })
       .check();
     await page.getByRole("button", { name: "Continue" }).click();

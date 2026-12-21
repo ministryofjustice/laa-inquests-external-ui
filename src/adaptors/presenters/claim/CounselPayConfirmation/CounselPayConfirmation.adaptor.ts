@@ -35,7 +35,7 @@ export class CounselPayConfirmationAdaptor {
       counselBillsPaid: req.session.claim?.counselBillsPaid === true,
       backHref: this.navigationHelper.resolveBackHref(
         req,
-        "/claim/counsel-number",
+        "/claim/number-of-counsel",
       ),
     });
   }

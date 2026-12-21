@@ -97,7 +97,7 @@ export class UploadEvidenceAdaptor {
       completeStepAndRedirect(
         req,
         res,
-        "/claim/counsel-number",
+        "/claim/number-of-counsel",
         JOURNEY_TYPES.CLAIM,
       );
     } else {

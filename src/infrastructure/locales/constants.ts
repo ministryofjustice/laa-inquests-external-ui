@@ -10,11 +10,11 @@ export const INQUESTS_API_DELETE_TIMEOUT_MS = 5000;
 
 export const CASE_REFERENCE_MAX_CHARACTER_LENGTH = 50;
 
-export const COUNSEL_NUMBER_ZERO = "0";
+export const NUMBER_OF_COUNSEL_ZERO = "0";
 
 export const CHECK_YOUR_ANSWERS_ORIGIN = "check-your-answers";
 
-export const COUNSEL_NUMBER_VALUES = [
+export const NUMBER_OF_COUNSEL_VALUES = [
   "0",
   "1",
   "2",

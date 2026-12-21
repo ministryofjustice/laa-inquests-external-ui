@@ -1,19 +1,25 @@
 import type { Request, Response, Router } from "express";
-import type { CounselNumberAdaptor } from "#src/adaptors/presenters/claim/CounselNumber/CounselNumber.adaptor.js";
+import type { NumberOfCounselAdaptor } from "#src/adaptors/presenters/claim/NumberOfCounsel/NumberOfCounsel.adaptor.js";
 import type { CounselPayConfirmationAdaptor } from "#src/adaptors/presenters/claim/CounselPayConfirmation/CounselPayConfirmation.adaptor.js";
 
 export function createCounselRouter(
   counselRouter: Router,
-  counselNumberAdaptor: CounselNumberAdaptor,
+  numberOfCounselAdaptor: NumberOfCounselAdaptor,
   counselPayConfirmationAdaptor: CounselPayConfirmationAdaptor,
 ): Router {
-  counselRouter.get("/counsel-number", (req: Request, res: Response): void => {
-    counselNumberAdaptor.renderForm(req, res);
-  });
+  counselRouter.get(
+    "/number-of-counsel",
+    (req: Request, res: Response): void => {
+      numberOfCounselAdaptor.renderForm(req, res);
+    },
+  );
 
-  counselRouter.post("/counsel-number", (req: Request, res: Response): void => {
-    counselNumberAdaptor.processForm(req, res);
-  });
+  counselRouter.post(
+    "/number-of-counsel",
+    (req: Request, res: Response): void => {
+      numberOfCounselAdaptor.processForm(req, res);
+    },
+  );
 
   counselRouter.get(
     "/counsel-pay-confirmation",

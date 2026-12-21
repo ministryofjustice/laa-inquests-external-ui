@@ -274,7 +274,7 @@ describe("UploadEvidence adaptor", () => {
       assert.equal(responseStub.render.callCount, 0);
     });
 
-    it("redirects to /claim/counsel-number when the claim type is a final bill", () => {
+    it("redirects to /claim/number-of-counsel when the claim type is a final bill", () => {
       const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
@@ -292,7 +292,7 @@ describe("UploadEvidence adaptor", () => {
 
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
-      assert.equal(redirectUrl, "/claim/counsel-number");
+      assert.equal(redirectUrl, "/claim/number-of-counsel");
       assert.equal(requestStub.session.lastCompletedStepIndex, 8);
       assert.equal(responseStub.render.callCount, 0);
     });

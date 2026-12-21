@@ -37,7 +37,7 @@ export const CLAIM_JOURNEY_SEQUENCE = [
   "/claim/upload-claim-cost-template",
   "/claim/upload-evidence",
   //Final Bill sequence
-  "/claim/counsel-number",
+  "/claim/number-of-counsel",
   "/claim/counsel-pay-confirmation",
   "/claim/last-working-date",
   "/claim/inquest-outcome",

@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
 import {
-  COUNSEL_NUMBER_ZERO,
+  NUMBER_OF_COUNSEL_ZERO,
   EMPTY_ARR_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import type {
@@ -111,8 +111,8 @@ export class LastWorkingDateAdaptor {
     if (req.session.claim?.returnToCheckYourAnswers === true) {
       return "/claim/check-your-answers";
     }
-    if (req.session.claim?.counselNumber === COUNSEL_NUMBER_ZERO) {
-      return "/claim/counsel-number";
+    if (req.session.claim?.numberOfCounsel === NUMBER_OF_COUNSEL_ZERO) {
+      return "/claim/number-of-counsel";
     }
     return "/claim/counsel-pay-confirmation";
   }

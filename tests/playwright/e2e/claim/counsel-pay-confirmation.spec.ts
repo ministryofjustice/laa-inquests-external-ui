@@ -12,7 +12,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     await page.goto("/claim/counsel-pay-confirmation");
   });
 
-  test("renders back link to counsel number", async ({
+  test("renders back link to number of counsel", async ({
     page,
     checkAccessibility,
   }) => {
@@ -22,7 +22,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     });
 
     await expect(backLink).toBeVisible();
-    await expect(backLink).toHaveAttribute("href", "/claim/counsel-number");
+    await expect(backLink).toHaveAttribute("href", "/claim/number-of-counsel");
 
     await checkAccessibility();
   });
