@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     # Chromium and its system libraries are preinstalled. Keep the tag and digest in sync with @playwright/test.
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     strategy:
       fail-fast: false
       matrix:
