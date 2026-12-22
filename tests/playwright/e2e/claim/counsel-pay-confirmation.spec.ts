@@ -64,18 +64,24 @@ test.describe("Claim - counsel pay confirmation", () => {
 
   test("shows validation error when submitted without ticking the checkbox", async ({
     page,
+    checkAccessibility,
   }) => {
     const form = page.getByTestId("counsel-pay-confirmation-form");
 
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/counsel-pay-confirmation");
-    await expect(
-      page.getByRole("link", {
-        name: copy("forms.counselPayConfirmation.errors.MISSING_CONFIRMATION"),
-      }),
-    ).toBeVisible();
+    const expectedError = copy(
+      "forms.counselPayConfirmation.errors.MISSING_CONFIRMATION",
+    );
+    const summaryLink = page.getByRole("link", { name: expectedError });
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#counsel-bills-paid");
+    await expect(page.locator("#counsel-bills-paid-error")).toContainText(
+      expectedError,
+    );
     await expect(page).toHaveTitle(errorTitlePrefix());
+    await checkAccessibility();
   });
 
   test("continues to the last working date page when the checkbox is ticked", async ({

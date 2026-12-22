@@ -864,15 +864,15 @@
     },
     "totalClaim": {
       "errors": {
-        "MISSING_TOTAL_CLAIM_COST": "Please complete the total value of your claim to continue",
-        "INVALID_ZERO_VAT_TOTAL": "Total for costs charged at 0% VAT must be a valid amount with up to 2 decimal places",
-        "INVALID_NET_TOTAL": "Net total excluding VAT must be a valid amount with up to 2 decimal places",
-        "INVALID_GROSS_TOTAL": "Gross total of claim including VAT must be a valid amount with up to 2 decimal places",
+        "MISSING_TOTAL_CLAIM_COST": "Enter your total claim cost",
+        "INVALID_ZERO_VAT_TOTAL": "Total costs at 0% VAT must be in pounds and pence, like 145.87",
+        "INVALID_NET_TOTAL": "Net total must be in pounds and pence, like 145.87",
+        "INVALID_GROSS_TOTAL": "Gross total must be in pounds and pence, like 145.87",
         "MISSING_GROSS_TOTAL_WHEN_NET_ENTERED": "Please complete the gross total value of your claim",
-        "PROFIT_COST_MIXED_VAT": "You cannot submit a profit cost claim with both 0% and 20% VAT",
-        "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL": "Net total cannot be higher than the gross total value",
+        "PROFIT_COST_MIXED_VAT": "Enter either your net and gross total, or total costs at 0% VAT",
+        "NET_TOTAL_HIGHER_THAN_GROSS_TOTAL": "Net total cannot be higher than gross total",
         "MISSING_FINAL_BILL_GROSS_TOTAL": "Enter the total gross amount",
-        "INVALID_FINAL_BILL_GROSS_TOTAL": "Total gross amount must be a number",
+        "INVALID_FINAL_BILL_GROSS_TOTAL": "Total claim amount must be in pounds and pence, like 145.87",
         "ZERO_VAT_TOTAL_TOO_LONG": "Total for costs charged at 0% VAT must be {max} characters or fewer",
         "NET_TOTAL_TOO_LONG": "Net total excluding VAT must be {max} characters or fewer",
         "GROSS_TOTAL_TOO_LONG": "Gross total of claim including VAT must be {max} characters or fewer",
@@ -1068,7 +1068,7 @@
     },
     "caseSearch": {
       "errors": {
-        "MISSING_CASE_REFERENCE": "Case reference is required",
+        "MISSING_CASE_REFERENCE": "Enter a legal aid reference",
         "CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Case reference must be {max} characters or less",
         "CASE_REFERENCE_INVALID_CHARACTERS": "Case reference must not contain line breaks or control characters",
         "SELECTION_FAILED": "There was a problem selecting the case. Select the case again."
@@ -1076,8 +1076,8 @@
     },
     "claimType": {
       "errors": {
-        "MISSING_CLAIM_TYPE": "Please select a claim type",
-        "MISSING_CLAIM_SUBTYPE": "Please select a Payment on Account claim type"
+        "MISSING_CLAIM_TYPE": "Select a claim type",
+        "MISSING_CLAIM_SUBTYPE": "Select a POA claim type"
       }
     },
     "counselNumber": {
@@ -1087,7 +1087,7 @@
     },
     "counselPayConfirmation": {
       "errors": {
-        "MISSING_CONFIRMATION": "Confirm that all counsel bills have been paid"
+        "MISSING_CONFIRMATION": "Select yes if all counsel bills have been claimed"
       }
     },
     "lastWorkingDate": {
@@ -1096,31 +1096,31 @@
         "NON_NUMERIC_LAST_WORKING_DATE": "Enter the last working date in the format expected",
         "NOT_WHOLE_NUMBER_LAST_WORKING_DATE": "Last working date must be made up of whole numbers",
         "INVALID_YEAR_LAST_WORKING_DATE": "Year of last working date must include 4 numbers",
-        "INVALID_LAST_WORKING_DATE": "Enter a valid last working date",
-        "FUTURE_LAST_WORKING_DATE": "Last working date must be today or in the past"
+        "INVALID_LAST_WORKING_DATE": "Last working date must be a real date",
+        "FUTURE_LAST_WORKING_DATE": "Last working date must be today, or in the past"
       }
     },
     "inquestOutcome": {
       "errors": {
-        "MISSING_SELECTION": "You must select at least one inquest outcome"
+        "MISSING_SELECTION": "Select the outcome of the inquest"
       }
     },
     "fundingPostInquest": {
       "errors": {
-        "MISSING_SELECTION": "Select whether the matter has progressed to alternate funding post-inquest"
+        "MISSING_SELECTION": "Select yes if the matter has progressed to alternate funding post-inquest"
       }
     },
     "recoveryCostMade": {
       "errors": {
-        "MISSING_SELECTION": "Select whether the recovery cost has been made"
+        "MISSING_SELECTION": "Select yes if the recovery cost has been made"
       }
     },
     "financialRecoveryCosts": {
       "errors": {
-        "INVALID_COSTS": "Costs must be a valid amount with up to 2 decimal places",
-        "INVALID_DAMAGES": "Damages must be a valid amount with up to 2 decimal places",
-        "INVALID_INTEREST": "Interest must be a valid amount with up to 2 decimal places",
-        "INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
+        "INVALID_COSTS": "Enter costs in pounds and pence, like 145.87",
+        "INVALID_DAMAGES": "Enter damages in pounds and pence, like 145.87",
+        "INVALID_INTEREST": "Enter interest in pounds and pence, like 145.87",
+        "INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS": "Enter pre-certificate costs in pounds and pence, like 145.87",
         "COSTS_TOO_LONG": "Costs must be {max} characters or fewer",
         "DAMAGES_TOO_LONG": "Damages must be {max} characters or fewer",
         "INTEREST_TOO_LONG": "Interest must be {max} characters or fewer",
@@ -1129,21 +1129,21 @@
     },
     "claimEvidence": {
       "errors": {
-        "NO_FILE_CHOSEN": "Select a file",
-        "MINIMUM_ONE_FILE_REQUIRED": "Minimum of one evidence file required",
-        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "NO_FILE_CHOSEN": "Select an evidence file to upload",
+        "MINIMUM_ONE_FILE_REQUIRED": "Select an evidence file to upload",
+        "FILE_TOO_LARGE": "The selected file must be smaller than {maxSize}MB",
         "FILE_IS_EMPTY": "{filename} is empty",
-        "INVALID_FILE_TYPE": "{filename} must be a JPG, PNG, BMP or PDF",
+        "INVALID_FILE_TYPE": "The selected file must be a PDF, JPG, JPEG, PNG, or BMP",
         "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus"
       }
     },
     "finalBillTemplate": {
       "errors": {
-        "NO_FILE_CHOSEN": "Select a file",
-        "FILE_REQUIRED": "Upload the LAA cost claim evidence template",
-        "FILE_TOO_LARGE": "{filename} must be smaller than {maxSize}MB",
+        "NO_FILE_CHOSEN": "Select a claims cost spreadsheet file to upload",
+        "FILE_REQUIRED": "Select a claims cost spreadsheet file to upload",
+        "FILE_TOO_LARGE": "The claims cost spreadsheet must be smaller than {maxSize}MB",
         "FILE_IS_EMPTY": "{filename} is empty",
-        "INVALID_FILE_TYPE": "{filename} must be a valid .xlsx file",
+        "INVALID_FILE_TYPE": "The claims cost spreadsheet must be in XLSX format",
         "FILE_SCAN_FOUND_VIRUS": "{filename} contains a virus",
         "MACROS_NOT_ALLOWED": "{filename} must not contain macros",
         "ONLY_ONE_FILE_ALLOWED": "You can only upload one file. Delete the existing file before uploading a new one"
@@ -1151,7 +1151,7 @@
     },
     "preCertificateCosts": {
       "errors": {
-        "INVALID": "Previous pre-certificate costs must be a valid amount with up to 2 decimal places",
+        "INVALID": "Enter previous pre-certificate costs in pounds and pence, like 145.87",
         "TOO_LONG": "Pre-certificate costs must be {max} characters or fewer"
       }
     },

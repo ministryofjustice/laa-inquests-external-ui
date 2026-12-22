@@ -182,7 +182,7 @@ test.describe("Claim - evidence", () => {
 
       releaseUpload.resolve();
       await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-        "mismatch-evidence.pdf must be a JPG, PNG, BMP or PDF",
+        copy(`${EVIDENCE_ERRORS}.INVALID_FILE_TYPE`),
       );
       await expect(status).toBeEmpty();
       await expect(page).toHaveURL("/claim/evidence");
@@ -294,6 +294,7 @@ test.describe("Claim - evidence", () => {
 
   test("stays on evidence page and shows error when continue is clicked without uploads", async ({
     page,
+    checkAccessibility,
   }) => {
     await page
       .getByTestId("evidence-form")
@@ -301,9 +302,10 @@ test.describe("Claim - evidence", () => {
       .click();
 
     await expect(page).toHaveURL("/claim/evidence");
-    await expect(page.locator(".govuk-error-summary")).toContainText(
-      copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`),
-    );
+    const expectedError = copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`);
+    await expect(page.getByRole("link", { name: expectedError })).toBeVisible();
+    await expect(page.locator("#documents-error")).toContainText(expectedError);
+    await checkAccessibility();
   });
 
   test("clears the minimum-upload error after a successful JS upload", async ({
@@ -385,11 +387,13 @@ test.describe("Claim - evidence", () => {
     ]);
 
     expect(response.status()).toBe(422);
-    await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
+    const uploadError = page.locator(".moj-multi-file-upload__error");
+    await expect(uploadError).toHaveText(
       copy(`${EVIDENCE_ERRORS}.INVALID_FILE_TYPE`, {
         filename: "mismatch-evidence.pdf",
       }),
     );
+    await expect(uploadError).not.toContainText("mismatch-evidence.pdf");
     await checkAccessibility();
   });
 
@@ -455,7 +459,7 @@ test.describe("Claim - evidence", () => {
         .filter({ hasText: "test-evidence.pdf" }),
     ).toHaveCount(0);
   });
-  test("identifies the filename when the file is too large", async ({
+  test("does not include the filename when the file is too large", async ({
     page,
     checkAccessibility,
   }) => {
@@ -470,6 +474,7 @@ test.describe("Claim - evidence", () => {
     const errorSummary = page.locator(".moj-multi-file-upload__error");
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toHaveText(tooLarge("test-evidence.pdf"));
+    await expect(errorSummary).not.toContainText("test-evidence.pdf");
     await checkAccessibility();
   });
   test("keeps a previous file's error visible after a different file uploads successfully for claims evidence uploads", async ({
@@ -580,6 +585,30 @@ test.describe("Claim - evidence", () => {
       await evidence.expectDeleteAnnounced(
         "test-evidence.pdf",
         page.locator("#documents"),
+      );
+    });
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("shows an error when upload is clicked without choosing a file", async ({
+      page,
+    }) => {
+      await page
+        .getByRole("button", {
+          name: copy(`${UPLOAD}.uploadFileButton`),
+          exact: true,
+        })
+        .click();
+
+      const expectedError = copy(`${EVIDENCE_ERRORS}.NO_FILE_CHOSEN`);
+      await expect(page).toHaveURL("/claim/evidence/upload");
+      await expect(
+        page.getByRole("link", { name: expectedError }),
+      ).toBeVisible();
+      await expect(page.locator("#documents-error")).toContainText(
+        expectedError,
       );
     });
   });

@@ -164,6 +164,7 @@ test.describe("Claim - pre-certificate costs", () => {
 
       test("shows a validation error when the field is not a valid amount", async ({
         page,
+        checkAccessibility,
       }) => {
         const form = page.getByTestId("pre-certificate-costs-form");
 
@@ -173,11 +174,18 @@ test.describe("Claim - pre-certificate costs", () => {
           .click();
 
         await expect(page).toHaveURL("/claim/pre-cert-costs");
+        const summaryLink = page.getByRole("link", {
+          name: PRE_CERTIFICATE_COSTS_ERROR.INVALID,
+        });
+        await expect(summaryLink).toBeVisible();
+        await expect(summaryLink).toHaveAttribute(
+          "href",
+          "#pre-certificate-costs",
+        );
         await expect(
-          page.getByRole("link", {
-            name: PRE_CERTIFICATE_COSTS_ERROR.INVALID,
-          }),
-        ).toBeVisible();
+          page.locator("#pre-certificate-costs-error"),
+        ).toContainText(PRE_CERTIFICATE_COSTS_ERROR.INVALID);
+        await checkAccessibility();
       });
 
       test("saves the entered value and continues to paying party", async ({

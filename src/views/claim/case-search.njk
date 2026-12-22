@@ -1,6 +1,7 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% set pageHeading = t("pages.claim.caseSearch.title") %}
 {% set pageTitle = pageHeading %}
 
@@ -9,6 +10,17 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
+      {% if errorSummaries.caseReferenceInputError %}
+        {{ govukErrorSummary({
+          titleText: t("common.errorSummaryTitle"),
+          errorList: [
+            {
+              text: errorSummaries.caseReferenceInputError.text,
+              href: "#case-reference"
+            }
+          ]
+        }) }}
+      {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
       <form data-testid="case-search-form" action="/claim/search" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />

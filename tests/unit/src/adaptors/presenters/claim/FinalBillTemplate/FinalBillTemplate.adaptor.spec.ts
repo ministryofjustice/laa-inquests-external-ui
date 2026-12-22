@@ -134,10 +134,10 @@ describe("FinalBillTemplate adaptor", () => {
   });
 
   describe("processTemplateUpload", () => {
-    it("returns a validation error as JSON when the file is invalid", async () => {
+    it("returns the no-file error as JSON when no file is selected", async () => {
       formValidator.validateTemplateUploadFile.returns({
         templateError: {
-          text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.INVALID_FILE_TYPE,
+          text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.NO_FILE_CHOSEN,
         },
       });
       const adaptor = buildAdaptor();
@@ -155,7 +155,7 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(
         (responseStub.json.getCall(0).args[0] as { error: { message: string } })
           .error.message,
-        CLAIM_FINAL_BILL_TEMPLATE_ERROR.INVALID_FILE_TYPE,
+        CLAIM_FINAL_BILL_TEMPLATE_ERROR.NO_FILE_CHOSEN,
       );
     });
 
