@@ -66,8 +66,11 @@ test.describe("Claim - case search", () => {
     await form.getByRole("button", { name: copy("common.continue") }).click();
 
     const expectedError = copy(`${CASE_SEARCH_ERRORS}.MISSING_CASE_REFERENCE`);
-    await expect(page.getByRole("link", { name: expectedError })).toBeVisible();
-    await expect(form.locator("#case-reference-error")).toContainText(
+    const summaryLink = page.getByRole("link", { name: expectedError });
+
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#laa-reference");
+    await expect(form.locator("#laa-reference-error")).toContainText(
       expectedError,
     );
   });

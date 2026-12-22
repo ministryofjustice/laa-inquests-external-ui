@@ -10,13 +10,13 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
-      {% if errorSummaries.caseReferenceInputError %}
+      {% if errorSummaries.laaReferenceInputError %}
         {{ govukErrorSummary({
           titleText: t("common.errorSummaryTitle"),
           errorList: [
             {
-              text: errorSummaries.caseReferenceInputError.text,
-              href: "#case-reference"
+              text: errorSummaries.laaReferenceInputError.text,
+              href: "#laa-reference"
             }
           ]
         }) }}
