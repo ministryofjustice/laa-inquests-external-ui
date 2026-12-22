@@ -625,7 +625,7 @@ describe("Evidence adaptor", () => {
       );
       assert.deepEqual(responseStub.json.getCall(0).args[0], {
         error: {
-          message: "test-evidence.pdf must be a JPG, PNG, BMP or PDF",
+          message: CLAIM_EVIDENCE_ERROR.INVALID_FILE_TYPE,
         },
         file: { filename: "", originalname: "test-evidence.pdf" },
       });

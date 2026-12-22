@@ -250,6 +250,27 @@ test.describe("Claim - total cost", () => {
     );
   });
 
+  test("shows an error when the 0% VAT total is not a valid amount", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await page.getByLabel(zeroVatLabel()).fill("not an amount");
+    await page
+      .getByTestId("total-cost-form")
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
+
+    const expectedError = TOTAL_CLAIM_ERROR.INVALID_ZERO_VAT_TOTAL;
+    const summaryLink = page.getByRole("link", { name: expectedError });
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#zero-vat-total");
+    await expect(page.locator("#zero-vat-total-error")).toContainText(
+      expectedError,
+    );
+    await checkAccessibility();
+  });
+
   test("rejects a net total longer than 35 characters", async ({ page }) => {
     await page.goto("/claim/type");
     await page.getByLabel(poaLabel()).check();
@@ -288,6 +309,26 @@ test.describe("Claim - total cost", () => {
     );
   });
 
+  test("shows an error when the net total is not a valid amount", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await page.getByLabel(netTotalLabel()).fill("not an amount");
+    await page.getByLabel(grossTotalLabel()).fill("145.87");
+    await page
+      .getByTestId("total-cost-form")
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
+
+    const expectedError = TOTAL_CLAIM_ERROR.INVALID_NET_TOTAL;
+    const summaryLink = page.getByRole("link", { name: expectedError });
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#net-total");
+    await expect(page.locator("#net-total-error")).toContainText(expectedError);
+    await checkAccessibility();
+  });
+
   test("rejects a gross total longer than 35 characters", async ({ page }) => {
     await page.goto("/claim/type");
     await page.getByLabel(poaLabel()).check();
@@ -306,6 +347,28 @@ test.describe("Claim - total cost", () => {
         max: MAX_MONETARY_INPUT_LENGTH,
       }),
     );
+  });
+
+  test("shows an error when the gross total is not a valid amount", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await page.getByLabel(netTotalLabel()).fill("100");
+    await page.getByLabel(grossTotalLabel()).fill("not an amount");
+    await page
+      .getByTestId("total-cost-form")
+      .getByRole("button", { name: copy("common.continue") })
+      .click();
+
+    const expectedError = TOTAL_CLAIM_ERROR.INVALID_GROSS_TOTAL;
+    const summaryLink = page.getByRole("link", { name: expectedError });
+    await expect(page).toHaveURL("/claim/total-cost");
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#gross-total");
+    await expect(page.locator("#gross-total-error")).toContainText(
+      expectedError,
+    );
+    await checkAccessibility();
   });
 
   test("shows validation error when net total is higher than gross total", async ({
@@ -329,6 +392,7 @@ test.describe("Claim - total cost", () => {
 
   test("shows validation error when profit cost claim has both 0% and 20% VAT entered", async ({
     page,
+    checkAccessibility,
   }) => {
     await goToPoaTotalCost(page, "PROFIT_COST");
 
@@ -339,14 +403,15 @@ test.describe("Claim - total cost", () => {
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
-    await expect(
-      page.getByRole("link", {
-        name: TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT,
-      }),
-    ).toBeVisible();
+    const summaryLink = page.getByRole("link", {
+      name: TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT,
+    });
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#zero-vat-total");
     await expect(page.locator("#zero-vat-total-error")).toContainText(
       TOTAL_CLAIM_ERROR.PROFIT_COST_MIXED_VAT,
     );
+    await checkAccessibility();
   });
 
   test("allows all three fields for non-profit POA", async ({ page }) => {

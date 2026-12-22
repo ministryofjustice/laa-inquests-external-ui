@@ -120,17 +120,19 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
 
   test("shows a validation error when the amount is not a number", async ({
     page,
+    checkAccessibility,
   }) => {
     await page.getByLabel(grossTotalInputLabel()).fill("abc");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
     await expect(page).toHaveURL("/claim/total-cost");
-    await expect(
-      page.getByRole("link", { name: invalidAmountError }),
-    ).toBeVisible();
+    const summaryLink = page.getByRole("link", { name: invalidAmountError });
+    await expect(summaryLink).toBeVisible();
+    await expect(summaryLink).toHaveAttribute("href", "#gross-total");
     await expect(page.locator("#gross-total-error")).toContainText(
       invalidAmountError,
     );
+    await checkAccessibility();
   });
 
   test("redirects to /claim/inquest-outcome when the amount is 0 (nil bill)", async ({

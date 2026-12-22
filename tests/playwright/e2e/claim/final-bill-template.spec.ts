@@ -422,7 +422,7 @@ test.describe("Claim - final bill template", () => {
       page.locator(".moj-multi-file-upload__error").last(),
     ).toContainText(copy(`${TEMPLATE_ERRORS}.ONLY_ONE_FILE_ALLOWED`));
   });
-  test("identifies the filename when the file exceeds 10MB", async ({
+  test("does not include the filename when the file exceeds 10MB", async ({
     page,
     checkAccessibility,
   }) => {
@@ -437,6 +437,7 @@ test.describe("Claim - final bill template", () => {
     const errorSummary = page.locator(".moj-multi-file-upload__error");
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toHaveText(tooLarge("cost-template.xlsx"));
+    await expect(errorSummary).not.toContainText("cost-template.xlsx");
     await checkAccessibility();
   });
 
@@ -458,9 +459,11 @@ test.describe("Claim - final bill template", () => {
     ]);
 
     expect(response.status()).toBe(422);
-    await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
+    const uploadError = page.locator(".moj-multi-file-upload__error");
+    await expect(uploadError).toHaveText(
       templateError("INVALID_FILE_TYPE", "cost-template.xls"),
     );
+    await expect(uploadError).not.toContainText("cost-template.xls");
     await checkAccessibility();
   });
 

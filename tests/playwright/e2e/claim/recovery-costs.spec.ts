@@ -170,21 +170,50 @@ test.describe("Claim - financial recovery costs", () => {
       );
     });
 
-    test("shows a validation error when a value is not a valid amount", async ({
-      page,
-    }) => {
-      const form = page.getByTestId("recovery-costs-form");
+    for (const { field, errorCode, inputId } of [
+      {
+        field: "costs",
+        errorCode: "INVALID_COSTS",
+        inputId: "costs",
+      },
+      {
+        field: "damages",
+        errorCode: "INVALID_DAMAGES",
+        inputId: "damages",
+      },
+      {
+        field: "interest",
+        errorCode: "INVALID_INTEREST",
+        inputId: "interest",
+      },
+      {
+        field: "previousPreCertificateCosts",
+        errorCode: "INVALID_PREVIOUS_PRE_CERTIFICATE_COSTS",
+        inputId: "previous-pre-certificate-costs",
+      },
+    ] as const) {
+      test(`shows a validation error when ${field} is not a valid amount`, async ({
+        page,
+        checkAccessibility,
+      }) => {
+        const form = page.getByTestId("recovery-costs-form");
+        const expectedError = FINANCIAL_RECOVERY_COSTS_ERROR[errorCode];
 
-      await form.getByLabel(moneyLabel("costs"), { exact: true }).fill("abc");
-      await form.getByRole("button", { name: copy("common.continue") }).click();
+        await form.getByLabel(moneyLabel(field), { exact: true }).fill("abc");
+        await form
+          .getByRole("button", { name: copy("common.continue") })
+          .click();
 
-      await expect(page).toHaveURL("/claim/recovery-costs");
-      await expect(
-        page.getByRole("link", {
-          name: FINANCIAL_RECOVERY_COSTS_ERROR.INVALID_COSTS,
-        }),
-      ).toBeVisible();
-    });
+        const summaryLink = page.getByRole("link", { name: expectedError });
+        await expect(page).toHaveURL("/claim/recovery-costs");
+        await expect(summaryLink).toBeVisible();
+        await expect(summaryLink).toHaveAttribute("href", `#${inputId}`);
+        await expect(page.locator(`#${inputId}-error`)).toContainText(
+          expectedError,
+        );
+        await checkAccessibility();
+      });
+    }
 
     test("saves the entered values and continues to paying party", async ({
       page,

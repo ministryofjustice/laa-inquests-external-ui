@@ -182,7 +182,7 @@ test.describe("Claim - evidence", () => {
 
       releaseUpload.resolve();
       await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
-        "mismatch-evidence.pdf must be a JPG, PNG, BMP or PDF",
+        copy(`${EVIDENCE_ERRORS}.INVALID_FILE_TYPE`),
       );
       await expect(status).toBeEmpty();
       await expect(page).toHaveURL("/claim/evidence");
@@ -387,11 +387,13 @@ test.describe("Claim - evidence", () => {
     ]);
 
     expect(response.status()).toBe(422);
-    await expect(page.locator(".moj-multi-file-upload__error")).toHaveText(
+    const uploadError = page.locator(".moj-multi-file-upload__error");
+    await expect(uploadError).toHaveText(
       copy(`${EVIDENCE_ERRORS}.INVALID_FILE_TYPE`, {
         filename: "mismatch-evidence.pdf",
       }),
     );
+    await expect(uploadError).not.toContainText("mismatch-evidence.pdf");
     await checkAccessibility();
   });
 
@@ -457,7 +459,7 @@ test.describe("Claim - evidence", () => {
         .filter({ hasText: "test-evidence.pdf" }),
     ).toHaveCount(0);
   });
-  test("identifies the filename when the file is too large", async ({
+  test("does not include the filename when the file is too large", async ({
     page,
     checkAccessibility,
   }) => {
@@ -472,6 +474,7 @@ test.describe("Claim - evidence", () => {
     const errorSummary = page.locator(".moj-multi-file-upload__error");
     await expect(errorSummary).toBeVisible();
     await expect(errorSummary).toHaveText(tooLarge("test-evidence.pdf"));
+    await expect(errorSummary).not.toContainText("test-evidence.pdf");
     await checkAccessibility();
   });
   test("keeps a previous file's error visible after a different file uploads successfully for claims evidence uploads", async ({
