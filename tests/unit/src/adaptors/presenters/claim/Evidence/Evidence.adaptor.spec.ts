@@ -182,7 +182,7 @@ describe("Evidence adaptor", () => {
 
       uploadEvidenceValidator.validateEvidenceSelection.returns({
         evidenceError: {
-          text: "Minimum of one evidence file required",
+          text: CLAIM_EVIDENCE_ERROR.MINIMUM_ONE_FILE_REQUIRED,
         },
       });
 
@@ -199,7 +199,7 @@ describe("Evidence adaptor", () => {
         csrfToken: "csrf-token",
         errorSummaries: {
           evidenceError: {
-            text: "Minimum of one evidence file required",
+            text: CLAIM_EVIDENCE_ERROR.MINIMUM_ONE_FILE_REQUIRED,
           },
         },
         uploadedFiles: [],
@@ -279,11 +279,13 @@ describe("Evidence adaptor", () => {
       return requestStub;
     };
 
-    it("reports a JS validation failure to Sentry with the 422 status", async () => {
+    it("returns the no-file error as JSON and reports the 422 status", async () => {
       const capturedEvents = initSentryWithCapturedEvents();
       uploadEvidenceValidator.validateEvidenceUploadFile.returns({
-        evidenceError: { text: "invalid" },
+        evidenceError: { text: CLAIM_EVIDENCE_ERROR.NO_FILE_CHOSEN },
       });
+      const requestStub = setupFileRequest();
+      requestStub.file = undefined;
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
       responseStub.status.returns(responseStub);
@@ -292,10 +294,19 @@ describe("Evidence adaptor", () => {
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
-      ).processEvidenceUpload(setupFileRequest(), responseStub);
+      ).processEvidenceUpload(requestStub, responseStub);
       await Sentry.flush();
       await Sentry.close();
 
+      assert.equal(
+        responseStub.status.getCall(0).args[0],
+        HTTP_UNPROCESSABLE_CONTENT,
+      );
+      assert.equal(
+        (responseStub.json.getCall(0).args[0] as { error: { message: string } })
+          .error.message,
+        CLAIM_EVIDENCE_ERROR.NO_FILE_CHOSEN,
+      );
       assert.equal(capturedEvents.length, 1);
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: 422,

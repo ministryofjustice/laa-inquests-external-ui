@@ -294,6 +294,7 @@ test.describe("Claim - evidence", () => {
 
   test("stays on evidence page and shows error when continue is clicked without uploads", async ({
     page,
+    checkAccessibility,
   }) => {
     await page
       .getByTestId("evidence-form")
@@ -301,9 +302,10 @@ test.describe("Claim - evidence", () => {
       .click();
 
     await expect(page).toHaveURL("/claim/evidence");
-    await expect(page.locator(".govuk-error-summary")).toContainText(
-      copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`),
-    );
+    const expectedError = copy(`${EVIDENCE_ERRORS}.MINIMUM_ONE_FILE_REQUIRED`);
+    await expect(page.getByRole("link", { name: expectedError })).toBeVisible();
+    await expect(page.locator("#documents-error")).toContainText(expectedError);
+    await checkAccessibility();
   });
 
   test("clears the minimum-upload error after a successful JS upload", async ({
@@ -580,6 +582,30 @@ test.describe("Claim - evidence", () => {
       await evidence.expectDeleteAnnounced(
         "test-evidence.pdf",
         page.locator("#documents"),
+      );
+    });
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("shows an error when upload is clicked without choosing a file", async ({
+      page,
+    }) => {
+      await page
+        .getByRole("button", {
+          name: copy(`${UPLOAD}.uploadFileButton`),
+          exact: true,
+        })
+        .click();
+
+      const expectedError = copy(`${EVIDENCE_ERRORS}.NO_FILE_CHOSEN`);
+      await expect(page).toHaveURL("/claim/evidence/upload");
+      await expect(
+        page.getByRole("link", { name: expectedError }),
+      ).toBeVisible();
+      await expect(page.locator("#documents-error")).toContainText(
+        expectedError,
       );
     });
   });
