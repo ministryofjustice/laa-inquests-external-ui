@@ -498,6 +498,7 @@
         "uploadNewFiles": "Upload new files",
         "uploadFileButton": "Upload file",
         "uploadedFiles": "Uploaded files",
+        "unsuccessfulFiles": "Unsuccessful files",
         "guidanceLinkText": "How to complete the LAA cost claim template and submit evidence"
       },
       "evidence": {
