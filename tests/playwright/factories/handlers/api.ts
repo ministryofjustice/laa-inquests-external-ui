@@ -341,14 +341,14 @@ export const apiHandlers = [
     },
   ),
   http.delete(
-    `${process.env.INQUESTS_API_URL}/claims/:claimEvidenceId`,
+    `${process.env.INQUESTS_API_URL}/claims/evidence/:claimEvidenceId`,
     ({ params }) => {
       recordDeletedFile(String(params.claimEvidenceId));
       return new HttpResponse(null, { status: 204 });
     },
   ),
   http.get(
-    `${process.env.INQUESTS_API_URL}/claims/:evidenceId`,
+    `${process.env.INQUESTS_API_URL}/claims/evidence/:evidenceId`,
     ({ request, params }) => {
       const { evidenceId } = params;
 
@@ -371,6 +371,12 @@ export const apiHandlers = [
       });
     },
   ),
+  http.delete(`${process.env.INQUESTS_API_URL}/claims/:claimEvidenceId`, () => {
+    return new HttpResponse(null, { status: 410 });
+  }),
+  http.get(`${process.env.INQUESTS_API_URL}/claims/:evidenceId`, () => {
+    return new HttpResponse(null, { status: 410 });
+  }),
   http.post("*/applications", async ({ request }) => {
     if (bypassCreateApplicationMocks) {
       return passthrough();

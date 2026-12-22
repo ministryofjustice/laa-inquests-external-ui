@@ -11,7 +11,7 @@ import { logger } from "#src/infrastructure/logging/logger.js";
 const HTTP_NO_CONTENT = 204;
 const OPERATION = "delete_evidence";
 const UPSTREAM_METHOD = "DELETE";
-const UPSTREAM_ROUTE = "/claims/:evidenceFileId";
+const UPSTREAM_ROUTE = "/claims/evidence/:evidenceFileId";
 
 export class DeleteEvidenceAdaptor implements DeleteEvidencePort {
   constructor(
@@ -29,7 +29,7 @@ export class DeleteEvidenceAdaptor implements DeleteEvidencePort {
       const response: AxiosResponse = await deleteFromInquestsApi({
         http: this.http,
         baseUrl: this.baseUrl,
-        path: `/claims/${body.evidenceFileId}`,
+        path: `/claims/evidence/${body.evidenceFileId}`,
         accessToken,
       });
 

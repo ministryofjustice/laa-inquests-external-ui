@@ -8,6 +8,10 @@ import {
 } from "../../utils/uploads/index.js";
 import { goToClaimEvidence } from "../../utils/claim-journey.js";
 import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
+import {
+  createTrackedUpload,
+  expectTrackedUploadDeleted,
+} from "../../utils/uploads/tracked-uploads.js";
 
 const EVIDENCE = "pages.claim.evidence";
 const UPLOAD = "pages.claim.upload";
@@ -425,6 +429,7 @@ test.describe("Claim - evidence", () => {
   test("deletes uploaded evidence using javascript multi-file uploader", async ({
     page,
   }) => {
+    const { fileId, fileName } = createTrackedUpload("pdf");
     await Promise.all([
       page.waitForResponse(
         (r) =>
@@ -433,14 +438,14 @@ test.describe("Claim - evidence", () => {
           r.status() === 201,
       ),
       page.setInputFiles("#documents", {
-        name: "test-evidence.pdf",
+        name: fileName,
         mimeType: "application/pdf",
         buffer: Buffer.from("fake evidence content"),
       }),
     ]);
 
     const deleteButton = page.getByRole("button", {
-      name: /Delete test-evidence\.pdf/i,
+      name: `${copy("common.delete")} ${fileName}`,
     });
 
     const [deleteResponse] = await Promise.all([
@@ -453,10 +458,11 @@ test.describe("Claim - evidence", () => {
     ]);
 
     expect(deleteResponse.status()).toBe(200);
+    await expectTrackedUploadDeleted(page.request, fileId);
     await expect(
       page
         .locator(".moj-multi-file-upload__message")
-        .filter({ hasText: "test-evidence.pdf" }),
+        .filter({ hasText: fileName }),
     ).toHaveCount(0);
   });
   test("does not include the filename when the file is too large", async ({

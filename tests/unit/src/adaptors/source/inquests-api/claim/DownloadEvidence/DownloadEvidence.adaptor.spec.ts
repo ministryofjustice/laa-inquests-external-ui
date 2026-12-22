@@ -128,7 +128,10 @@ describe("DownloadEvidenceAdaptor", () => {
     assert(axiosStub.get.calledOnce);
 
     const getCall = axiosStub.get.getCall(0);
-    assert.equal(getCall.args[0], `http://localhost/claims/${testEvidenceId}`);
+    assert.equal(
+      getCall.args[0],
+      `http://localhost/claims/evidence/${testEvidenceId}`,
+    );
 
     const config = getCall.args[1];
     assert.deepEqual(config?.params, { disposition: "attachment" });
