@@ -132,7 +132,7 @@ export class ConfirmationAdaptor {
     req: Request,
     res: Response,
   ): Promise<void> {
-    if (typeof req.session.applicationReferenceNumber === "string") {
+    if (typeof req.session.laaReference === "string") {
       res.redirect("/apply/confirmation/success");
       return;
     }
@@ -189,7 +189,8 @@ export class ConfirmationAdaptor {
     await this.sessionHelper.clearFormData(req, {
       keepFileIds: coronersLetterId === undefined ? [] : [coronersLetterId],
     });
-    session.applicationReferenceNumber = laaReference;
+
+    session.laaReference = laaReference;
     completeStepAndRedirect(
       req,
       res,
@@ -224,18 +225,16 @@ export class ConfirmationAdaptor {
     } = res;
     const { session } = req;
 
-    const applicationReferenceNumber =
-      typeof session.applicationReferenceNumber === "string"
-        ? session.applicationReferenceNumber
-        : "";
+    const laaReference =
+      typeof session.laaReference === "string" ? session.laaReference : "";
 
     res.render("apply/confirm-success", {
       csrfToken,
-      applicationReferenceNumber,
+      laaReference,
     });
     await this.sessionHelper.clearFormData(req);
-    if (applicationReferenceNumber !== "") {
-      session.applicationReferenceNumber = applicationReferenceNumber;
+    if (laaReference !== "") {
+      session.laaReference = laaReference;
     }
   }
 
@@ -250,7 +249,7 @@ export class ConfirmationAdaptor {
       await timersPromises.setTimeout(SUBMISSION_WAIT_POLL_INTERVAL_MS);
       // eslint-disable-next-line no-await-in-loop -- Each check must see the previous session save.
       await reloadSession(req);
-      if (typeof req.session.applicationReferenceNumber === "string") {
+      if (typeof req.session.laaReference === "string") {
         return true;
       }
     }

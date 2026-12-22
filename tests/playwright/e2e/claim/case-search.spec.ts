@@ -72,6 +72,18 @@ test.describe("Claim - case search", () => {
     );
   });
 
+  test("accepts the new application reference field", async ({ page }) => {
+    const form = page.getByTestId("case-search-form");
+    const input = form.getByLabel(copy(`${CASE_SEARCH}.caseReferenceLabel`));
+
+    await input.fill("INQ-YYY-001");
+    await expect(input).toHaveAttribute("name", "laa-reference");
+    await form.getByRole("button", { name: copy("common.continue") }).click();
+
+    await expect(page).toHaveURL("/claim/results");
+    await expect(page.getByRole("link", { name: "INQ-YYY-001" })).toBeVisible();
+  });
+
   test("submits form when case reference is provided and redirects to results", async ({
     page,
   }) => {

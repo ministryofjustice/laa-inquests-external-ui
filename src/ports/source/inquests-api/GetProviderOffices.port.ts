@@ -2,7 +2,7 @@ import type { GetProviderOfficesResponse } from "#src/adaptors/source/inquests-a
 
 export interface GetProviderOfficesPort {
   getProviderOffices: (
-    firmId: string,
+    firmCode: string,
     accessToken: string | undefined,
   ) => Promise<GetProviderOfficesResponse>;
 }

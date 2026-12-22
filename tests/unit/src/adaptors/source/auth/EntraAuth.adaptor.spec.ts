@@ -57,7 +57,7 @@ describe("EntraAuthAdaptor", () => {
 
   describe("acquireTokenByCode", () => {
     describe("identity and provider details", () => {
-      it("returns AuthTokenResult with userId, userName, firmId, userOfficeAccounts and providerEmail from token claims", async () => {
+      it("returns AuthTokenResult with userId, userName, firmCode, userOfficeIds and providerEmail from token claims", async () => {
         msalClient.acquireTokenByCode.resolves({
           account: {
             homeAccountId: "user-oid-123",
@@ -82,9 +82,9 @@ describe("EntraAuthAdaptor", () => {
         assert.deepEqual(result, {
           userId: "user-oid-123",
           userName: "Test User",
-          firmId: "123",
+          firmCode: "123",
           firmName: "Test Firm",
-          userOfficeAccounts: ["A001B"],
+          userOfficeIds: ["A001B"],
           providerEmail: "test@example.com",
           roles: ["Inquests - Provider Application User"],
           accessToken: "access-token-123",
@@ -121,9 +121,9 @@ describe("EntraAuthAdaptor", () => {
         assert.deepEqual(result, {
           userId: "user-oid-123",
           userName: undefined,
-          firmId: "123",
+          firmCode: "123",
           firmName: undefined,
-          userOfficeAccounts: ["A001B"],
+          userOfficeIds: ["A001B"],
           providerEmail: "test@example.com",
           roles: ["Inquests - Provider Application User"],
         });
@@ -152,7 +152,7 @@ describe("EntraAuthAdaptor", () => {
     });
 
     describe("office accounts", () => {
-      it("splits a comma-separated ACCOUNTS claim into userOfficeAccounts, trimming whitespace", async () => {
+      it("splits a comma-separated ACCOUNTS claim into userOfficeIds, trimming whitespace", async () => {
         msalClient.acquireTokenByCode.resolves({
           account: {
             homeAccountId: "user-oid-123",
@@ -170,7 +170,7 @@ describe("EntraAuthAdaptor", () => {
           REDIRECT_URI,
         );
 
-        assert.deepEqual(result.userOfficeAccounts, [
+        assert.deepEqual(result.userOfficeIds, [
           "2P223Y",
           "2N861E",
           "2P224Z",
@@ -178,7 +178,7 @@ describe("EntraAuthAdaptor", () => {
         ]);
       });
 
-      it("returns an empty userOfficeAccounts array when ACCOUNTS claim is missing", async () => {
+      it("returns an empty userOfficeIds array when ACCOUNTS claim is missing", async () => {
         msalClient.acquireTokenByCode.resolves({
           account: {
             homeAccountId: "user-oid-123",
@@ -195,10 +195,10 @@ describe("EntraAuthAdaptor", () => {
           REDIRECT_URI,
         );
 
-        assert.deepEqual(result.userOfficeAccounts, []);
+        assert.deepEqual(result.userOfficeIds, []);
       });
 
-      it("returns userOfficeAccounts from an array-valued ACCOUNTS claim", async () => {
+      it("returns userOfficeIds from an array-valued ACCOUNTS claim", async () => {
         msalClient.acquireTokenByCode.resolves({
           account: {
             homeAccountId: "user-oid-123",
@@ -216,7 +216,7 @@ describe("EntraAuthAdaptor", () => {
           REDIRECT_URI,
         );
 
-        assert.deepEqual(result.userOfficeAccounts, [
+        assert.deepEqual(result.userOfficeIds, [
           "2P223Y",
           "2N861E",
           "2P224Z",
@@ -226,7 +226,7 @@ describe("EntraAuthAdaptor", () => {
     });
 
     describe("firm code", () => {
-      it("returns undefined firmId when FIRM_CODE claim is missing", async () => {
+      it("returns undefined firmCode when FIRM_CODE claim is missing", async () => {
         msalClient.acquireTokenByCode.resolves({
           account: {
             homeAccountId: "user-oid-123",
@@ -243,7 +243,7 @@ describe("EntraAuthAdaptor", () => {
           REDIRECT_URI,
         );
 
-        assert.equal(result.firmId, undefined);
+        assert.equal(result.firmCode, undefined);
       });
     });
 

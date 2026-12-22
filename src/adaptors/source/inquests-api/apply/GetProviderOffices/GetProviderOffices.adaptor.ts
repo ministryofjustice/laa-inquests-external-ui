@@ -20,7 +20,7 @@ export class GetProviderOfficesAdaptor implements GetProviderOfficesPort {
   ) {}
 
   async getProviderOffices(
-    firmId: string,
+    firmCode: string,
     accessToken: string | undefined,
   ): Promise<GetProviderOfficesResponse> {
     const startedAt = Date.now();
@@ -30,10 +30,10 @@ export class GetProviderOfficesAdaptor implements GetProviderOfficesPort {
         throw new MissingAccessTokenError();
       }
 
-      const response = await getFromInquestsApi<GetProviderOfficesResponse>({
+      const response = await getFromInquestsApi<unknown>({
         http: this.http,
         baseUrl: this.baseUrl,
-        path: `/applications/provider-offices/${firmId}`,
+        path: `/applications/provider-offices/${firmCode}`,
         accessToken,
       });
 

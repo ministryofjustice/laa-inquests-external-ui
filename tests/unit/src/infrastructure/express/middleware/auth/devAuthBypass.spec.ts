@@ -56,8 +56,8 @@ describe("seedDevAuthSession", () => {
 
     assert.equal(req.session.userId, "dev-user-id");
     assert.deepEqual(req.session.user, { name: "Developer User" });
-    assert.equal(req.session.firmId, "123");
-    assert.deepEqual(req.session.userOfficeAccounts, ["A001B", "A002B"]);
+    assert.equal(req.session.firmCode, "123");
+    assert.deepEqual(req.session.userOfficeIds, ["A001B", "A002B"]);
     assert.equal(req.session.providerEmail, "developer@example.com");
     assert.equal(req.session.accessToken, "dev-access-token");
     assert.deepEqual(req.session.roles, [

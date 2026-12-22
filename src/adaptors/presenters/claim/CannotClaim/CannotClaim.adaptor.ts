@@ -11,7 +11,7 @@ export class CannotClaimAdaptor {
     if (claim?.claimBlocked === true) {
       res.render("claim/cannot-claim", {
         csrfToken: res.locals.csrfToken,
-        caseReference: claim.caseReference ?? "",
+        laaReference: claim.laaReference ?? "",
       });
     } else {
       completeStepAndRedirect(req, res, "/claim", JOURNEY_TYPES.CLAIM);

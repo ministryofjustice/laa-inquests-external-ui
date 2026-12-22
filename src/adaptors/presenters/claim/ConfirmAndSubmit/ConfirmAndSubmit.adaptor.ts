@@ -55,9 +55,9 @@ export class ConfirmAndSubmitAdaptor {
   }
 
   async processForm(req: Request, res: Response): Promise<void> {
-    const caseReference = req.session.claim?.caseReference;
+    const laaReference = req.session.claim?.laaReference;
 
-    if (caseReference === undefined || caseReference === "") {
+    if (laaReference === undefined || laaReference === "") {
       appLogger.logWarn({
         functionName: "confirm_and_submit_presenter",
         message: "Claim submission blocked because case reference was missing",
@@ -69,7 +69,7 @@ export class ConfirmAndSubmitAdaptor {
       });
       completeStepAndRedirect(req, res, "/claim", JOURNEY_TYPES.CLAIM);
     } else {
-      const submitClaimInput = this.#buildSubmitClaimInput(req, caseReference);
+      const submitClaimInput = this.#buildSubmitClaimInput(req, laaReference);
       const result = await this.submitClaimUseCase.execute(submitClaimInput);
 
       if (result.status === "VALIDATION_FAILED") {
@@ -166,10 +166,7 @@ export class ConfirmAndSubmitAdaptor {
     ];
   }
 
-  #buildSubmitClaimInput(
-    req: Request,
-    caseReference: string,
-  ): SubmitClaimInput {
+  #buildSubmitClaimInput(req: Request, laaReference: string): SubmitClaimInput {
     const { session } = req;
     const { claim = {}, providerEmail = "", accessToken } = session;
     const {
@@ -191,7 +188,7 @@ export class ConfirmAndSubmitAdaptor {
     const claimType = isNilBill ? CLAIM_TYPE_VALUE.NIL_BILL : type;
 
     return {
-      laaReference: caseReference,
+      laaReference,
       claimType,
       poaTypeId: isPoa ? (subtype ?? null) : undefined,
       claimantId: providerEmail,
@@ -584,14 +581,14 @@ export class ConfirmAndSubmitAdaptor {
   }
 
   #buildCaseDetails(claim?: ClaimSession): {
-    caseReference: string;
+    laaReference: string;
     clientFirstName: string;
     clientLastName: string;
     clientDateOfBirth: string;
   } {
     const client = claim?.client;
     return {
-      caseReference: claim?.caseReference ?? "",
+      laaReference: claim?.laaReference ?? "",
       clientFirstName: client?.clientFirstName ?? "",
       clientLastName: client?.clientLastName ?? "",
       clientDateOfBirth: client?.dateOfBirth ?? "",

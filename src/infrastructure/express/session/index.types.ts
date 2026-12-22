@@ -32,17 +32,18 @@ declare module "express-session" {
     clientHasNoFixedAbode?: boolean;
     userId?: string;
     user?: { name?: string };
-    firmId?: string;
+    firmCode?: string;
     firmName?: string;
     selectedOfficeId?: string;
     selectedOfficeAddress?: string;
-    userOfficeAccounts?: string[];
+    userOfficeIds?: string[];
     roles?: ProviderRole[];
     accessToken?: string;
     coronersLetterId?: string;
     coronersLetterFileName?: string;
     providerEmail?: string;
     applicationId?: string;
+    laaReference?: string;
     claimReferenceNumber?: string;
     claimRejectionReasons?: ClaimRejectionReasonCode[] | string[];
     submittedClaimType?: string;
@@ -60,7 +61,7 @@ interface FormError {
 }
 
 export interface ClaimSession {
-  caseReference?: string;
+  laaReference?: string;
   officeId?: string;
   client?: ClaimClientDetails;
   searchResults?: ClaimSearchResult[];
@@ -103,7 +104,7 @@ export interface ClaimFinalBillCostTemplate {
 }
 
 export interface ClaimClientDetails {
-  reference: string;
+  laaReference: string;
   clientName: string;
   clientFirstName: string;
   clientLastName: string;

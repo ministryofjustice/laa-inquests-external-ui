@@ -10,8 +10,8 @@ import {
 const DEV_SESSION_DATA = {
   userId: "dev-user-id",
   user: { name: "Developer User" },
-  firmId: "123",
-  userOfficeAccounts: ["A001B", "A002B"],
+  firmCode: "123",
+  userOfficeIds: ["A001B", "A002B"],
   providerEmail: "developer@example.com",
   accessToken: "dev-access-token",
   roles: [APP_ROLES.APPLICATION_USER, APP_ROLES.CLAIMS_USER],

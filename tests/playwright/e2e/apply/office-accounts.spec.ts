@@ -13,6 +13,17 @@ test.describe("Office accounts", () => {
     await checkAccessibility();
   });
 
+  test("shows offices returned with officeId", async ({ page }) => {
+    await loginAtStepWithParams(
+      page,
+      "/apply/office-accounts",
+      "accessToken=OFFICE_ID_RESPONSE",
+    );
+    await page.goto("/apply/office-accounts");
+
+    await expect(page.getByRole("radio").first()).toHaveValue("A001B");
+  });
+
   test("has the correct page heading", async ({ page }) => {
     await expect(
       page.getByRole("heading", {

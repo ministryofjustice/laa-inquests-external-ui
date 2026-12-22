@@ -9,7 +9,7 @@ const OFFICE_ACCOUNTS_ERROR = copyGroup("forms.officeAccounts.errors");
 
 const PROVIDER_OFFICES = [
   {
-    officeCode: "0A123A",
+    officeId: "0A123A",
     address: {
       addressLine1: "1 Test Street",
       addressLine2: "Suite 2",
@@ -19,7 +19,7 @@ const PROVIDER_OFFICES = [
     },
   },
   {
-    officeCode: "0A456A",
+    officeId: "0A456A",
     address: {
       addressLine1: "2 Test Street",
       addressLine2: "",
@@ -29,7 +29,7 @@ const PROVIDER_OFFICES = [
     },
   },
   {
-    officeCode: "0A789A",
+    officeId: "0A789A",
     address: {
       addressLine1: "3 Test Street",
       addressLine2: null,
@@ -41,10 +41,10 @@ const PROVIDER_OFFICES = [
 ];
 
 interface RenderFixturesOptions {
-  firmId?: string;
+  firmCode?: string;
   firmName?: string;
   accessToken?: string;
-  userOfficeAccounts?: string[];
+  userOfficeIds?: string[];
 }
 
 describe("OfficeAccounts adaptor", () => {
@@ -60,11 +60,11 @@ describe("OfficeAccounts adaptor", () => {
 
     const requestStub = stubInterface<Request>();
     requestStub.query = {};
-    requestStub.session.firmId = options?.firmId ?? "123";
+    requestStub.session.firmCode = options?.firmCode ?? "123";
     requestStub.session.firmName = options?.firmName;
     requestStub.session.accessToken =
       options?.accessToken ?? "access-token-123";
-    requestStub.session.userOfficeAccounts = options?.userOfficeAccounts ?? [
+    requestStub.session.userOfficeIds = options?.userOfficeIds ?? [
       "0A123A",
       "0A456A",
       "0A789A",
@@ -79,7 +79,7 @@ describe("OfficeAccounts adaptor", () => {
   describe("renderOfficeAccountsSelectForm", () => {
     it("renders office accounts selection form with options from API", async () => {
       const { adaptor, requestStub, responseStub } = createRenderFixtures({
-        firmId: "123",
+        firmCode: "123",
       });
 
       await adaptor.renderOfficeAccountsSelectForm(requestStub, responseStub);
@@ -125,10 +125,10 @@ describe("OfficeAccounts adaptor", () => {
       assert.equal(renderModel.selectedOfficeId, "0A456A");
     });
 
-    it("passes firmId from authenticated session and access token to provider offices port", async () => {
+    it("passes firmCode from authenticated session and access token to provider offices port", async () => {
       const { port, adaptor, requestStub, responseStub } = createRenderFixtures(
         {
-          firmId: "999",
+          firmCode: "999",
         },
       );
 
@@ -190,7 +190,7 @@ describe("OfficeAccounts adaptor", () => {
         createRenderFixtures();
       port.getProviderOffices.resolves([
         {
-          officeCode: "0A123A",
+          officeId: "0A123A",
           address: {
             addressLine1: "<img src=x>",
             addressLine2: "",
@@ -211,9 +211,9 @@ describe("OfficeAccounts adaptor", () => {
       );
     });
 
-    it("renders empty options when no firm id is available in session", async () => {
+    it("renders empty options when no firm code is available in session", async () => {
       const { port, adaptor, requestStub, responseStub } = createRenderFixtures(
-        { firmId: "" },
+        { firmCode: "" },
       );
 
       await adaptor.renderOfficeAccountsSelectForm(requestStub, responseStub);
@@ -226,7 +226,7 @@ describe("OfficeAccounts adaptor", () => {
 
     it("propagates the error unchanged when loading provider offices fails", async () => {
       const { port, requestStub, responseStub } = createRenderFixtures({
-        firmId: "123",
+        firmCode: "123",
       });
       const portError = new Error("Network error");
       port.getProviderOffices.rejects(portError);
@@ -245,10 +245,10 @@ describe("OfficeAccounts adaptor", () => {
       );
     });
 
-    it("only shows offices the logged-in user's userOfficeAccounts includes", async () => {
+    it("only shows offices the logged-in user's userOfficeIds includes", async () => {
       const { adaptor, requestStub, responseStub } = createRenderFixtures({
-        firmId: "123",
-        userOfficeAccounts: ["0A456A"],
+        firmCode: "123",
+        userOfficeIds: ["0A456A"],
       });
 
       await adaptor.renderOfficeAccountsSelectForm(requestStub, responseStub);
@@ -264,10 +264,10 @@ describe("OfficeAccounts adaptor", () => {
       ]);
     });
 
-    it("renders empty options when the session has no userOfficeAccounts", async () => {
+    it("renders empty options when the session has no userOfficeIds", async () => {
       const { adaptor, requestStub, responseStub } = createRenderFixtures({
-        firmId: "123",
-        userOfficeAccounts: [],
+        firmCode: "123",
+        userOfficeIds: [],
       });
 
       await adaptor.renderOfficeAccountsSelectForm(requestStub, responseStub);
@@ -279,8 +279,8 @@ describe("OfficeAccounts adaptor", () => {
 
     it("sets returnToCheckYourAnswers flag when from=check-your-answers query param is present", async () => {
       const { adaptor, requestStub, responseStub } = createRenderFixtures({
-        firmId: "123",
-        userOfficeAccounts: [],
+        firmCode: "123",
+        userOfficeIds: [],
       });
 
       responseStub.locals = { csrfToken: "test-token" };
@@ -359,7 +359,7 @@ describe("OfficeAccounts adaptor", () => {
 
     it("does not store an office in session when validation fails", async () => {
       const { adaptor, requestStub, responseStub } = createRenderFixtures({
-        userOfficeAccounts: ["0A123A"],
+        userOfficeIds: ["0A123A"],
       });
       requestStub.body = { "office-accounts": "0A999Z" };
 
@@ -373,7 +373,7 @@ describe("OfficeAccounts adaptor", () => {
 
     it("re-renders the form with office options and an error when no office is selected", async () => {
       const { adaptor, requestStub, responseStub } = createRenderFixtures({
-        userOfficeAccounts: ["0A456A"],
+        userOfficeIds: ["0A456A"],
       });
       requestStub.body = {};
 

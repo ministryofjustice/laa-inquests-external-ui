@@ -5,11 +5,11 @@ import type { UseCaseResult } from "#src/use-cases/common/useCaseResult.types.js
 export class ValidateOfficeAccountSelectionUseCase {
   execute(
     selectedOffice: string | undefined,
-    authorisedOfficeCodes: string[],
+    authorisedOfficeIds: string[],
   ): UseCaseResult<undefined, OfficeAccountsError> {
     if (
       typeof selectedOffice !== "string" ||
-      !authorisedOfficeCodes.includes(selectedOffice)
+      !authorisedOfficeIds.includes(selectedOffice)
     ) {
       return {
         status: "VALIDATION_FAILED",

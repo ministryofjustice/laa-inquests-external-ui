@@ -5,13 +5,13 @@ import { multiFileUpload } from "./uploads/index.js";
 
 export async function searchAndSelectCase(
   page: Page,
-  caseReference: string,
+  laaReference: string,
 ): Promise<void> {
   await page.goto("/claim/search");
   await page
     .getByTestId("case-search-form")
     .getByLabel(copy("pages.claim.caseSearch.caseReferenceLabel"))
-    .fill(caseReference);
+    .fill(laaReference);
   await page
     .getByTestId("case-search-form")
     .getByRole("button", { name: copy("common.continue") })
@@ -54,9 +54,9 @@ export async function goToClaimEvidence(
 export async function submitPoaClaimWithEvidence(
   page: Page,
   authorizeStep: AuthorizeStep,
-  { caseReference, fileName }: { caseReference: string; fileName: string },
+  { laaReference, fileName }: { laaReference: string; fileName: string },
 ): Promise<void> {
-  await searchAndSelectCase(page, caseReference);
+  await searchAndSelectCase(page, laaReference);
   await page
     .getByLabel(copy("pages.claim.claimType.options.PAYMENT_ON_ACCOUNT"))
     .check();

@@ -13,7 +13,7 @@ describe("CannotClaim adaptor", () => {
 
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
-        caseReference: "INQ-1",
+        laaReference: "INQ-1",
         claimBlocked: true,
       };
 
@@ -23,7 +23,7 @@ describe("CannotClaim adaptor", () => {
       const renderArgs = responseStub.render.getCall(0).args;
       assert.equal(renderArgs[0], "claim/cannot-claim");
       const data = renderArgs[1] as unknown as Record<string, unknown>;
-      assert.equal(data.caseReference, "INQ-1");
+      assert.equal(data.laaReference, "INQ-1");
       assert.equal(data.csrfToken, "test-token");
     });
 
@@ -34,7 +34,7 @@ describe("CannotClaim adaptor", () => {
       const requestStub = stubInterface<Request>();
 
       responseStub.locals = { csrfToken: "test-token" };
-      requestStub.session.claim = { caseReference: "INQ-1" };
+      requestStub.session.claim = { laaReference: "INQ-1" };
 
       adaptor.renderPage(requestStub, responseStub);
 

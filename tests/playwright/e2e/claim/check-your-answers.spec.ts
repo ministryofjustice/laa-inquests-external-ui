@@ -36,7 +36,7 @@ const NOT_FOUND_EVIDENCE_ID = "00000000-0000-0000-0000-000000000404";
 
 async function startClaimAndSelectCase(
   page: Page,
-  caseReference: string,
+  laaReference: string,
 ): Promise<void> {
   await page.goto("/claim");
   await page.getByLabel(copy("pages.claim.declaration.confirmLabel")).check();
@@ -44,7 +44,7 @@ async function startClaimAndSelectCase(
     .getByRole("button", { name: copy("pages.claim.declaration.startButton") })
     .click();
   await expect(page).toHaveURL("/claim/search");
-  await searchAndSelectCase(page, caseReference);
+  await searchAndSelectCase(page, laaReference);
 }
 
 async function selectPoaExpertCost(page: Page): Promise<void> {

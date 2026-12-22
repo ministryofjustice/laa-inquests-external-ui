@@ -11,15 +11,15 @@ const referenceTooLong = (): string =>
 
 describe("CaseSearchValidator", () => {
   describe("validateCaseSearch", () => {
-    it("returns error when case reference is empty", () => {
+    it("returns an error when the new reference field is empty", () => {
       const validator = new CaseSearchValidator();
 
       const errorSummaries = validator.validateCaseSearch({
-        "case-reference": "",
+        "laa-reference": "",
       });
 
       assert.deepEqual(errorSummaries, {
-        caseReferenceInputError: {
+        laaReferenceInputError: {
           text: CASE_SEARCH_ERROR.MISSING_CASE_REFERENCE,
         },
       });
@@ -29,7 +29,7 @@ describe("CaseSearchValidator", () => {
       const validator = new CaseSearchValidator();
 
       const errorSummaries = validator.validateCaseSearch({
-        "case-reference": "ABC-12345",
+        "laa-reference": "ABC-12345",
       });
 
       assert.deepEqual(errorSummaries, {});
@@ -39,11 +39,11 @@ describe("CaseSearchValidator", () => {
       const validator = new CaseSearchValidator();
 
       const errorSummaries = validator.validateCaseSearch({
-        "case-reference": "   ",
+        "laa-reference": "   ",
       });
 
       assert.deepEqual(errorSummaries, {
-        caseReferenceInputError: {
+        laaReferenceInputError: {
           text: CASE_SEARCH_ERROR.MISSING_CASE_REFERENCE,
         },
       });
@@ -54,7 +54,7 @@ describe("CaseSearchValidator", () => {
 
       ["inq abc 123!?#", "Zoë-1", "a".repeat(50)].forEach((value) => {
         assert.deepEqual(
-          validator.validateCaseSearch({ "case-reference": value }),
+          validator.validateCaseSearch({ "laa-reference": value }),
           {},
           JSON.stringify(value),
         );
@@ -65,11 +65,11 @@ describe("CaseSearchValidator", () => {
       const validator = new CaseSearchValidator();
 
       const errorSummaries = validator.validateCaseSearch({
-        "case-reference": "a".repeat(51),
+        "laa-reference": "a".repeat(51),
       });
 
       assert.deepEqual(errorSummaries, {
-        caseReferenceInputError: {
+        laaReferenceInputError: {
           text: referenceTooLong(),
         },
       });
@@ -79,11 +79,11 @@ describe("CaseSearchValidator", () => {
       const validator = new CaseSearchValidator();
 
       const errorSummaries = validator.validateCaseSearch({
-        "case-reference": `${"a".repeat(50)} `,
+        "laa-reference": `${"a".repeat(50)} `,
       });
 
       assert.deepEqual(errorSummaries, {
-        caseReferenceInputError: {
+        laaReferenceInputError: {
           text: referenceTooLong(),
         },
       });
@@ -100,11 +100,11 @@ describe("CaseSearchValidator", () => {
         const validator = new CaseSearchValidator();
 
         const errorSummaries = validator.validateCaseSearch({
-          "case-reference": value,
+          "laa-reference": value,
         });
 
         assert.deepEqual(errorSummaries, {
-          caseReferenceInputError: {
+          laaReferenceInputError: {
             text: CASE_SEARCH_ERROR.CASE_REFERENCE_INVALID_CHARACTERS,
           },
         });

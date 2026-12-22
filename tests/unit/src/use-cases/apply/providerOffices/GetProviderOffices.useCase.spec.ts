@@ -15,7 +15,7 @@ describe("GetProviderOfficesUseCase", () => {
   it("returns success with provider offices when the port responds", async () => {
     const offices = [
       {
-        officeCode: "0A123A",
+        officeId: "0A123A",
         address: {
           addressLine1: "1 Test Street",
           addressLine2: "Suite 2",
@@ -25,7 +25,7 @@ describe("GetProviderOfficesUseCase", () => {
         },
       },
       {
-        officeCode: "0A567A",
+        officeId: "0A567A",
         address: {
           addressLine1: "2 Test Street",
           addressLine2: "Suite 3",
@@ -42,7 +42,7 @@ describe("GetProviderOfficesUseCase", () => {
     assert.deepEqual(result, offices);
   });
 
-  it("passes the firm id and access token to the port", async () => {
+  it("passes the firm code and access token to the port", async () => {
     getProviderOfficesPort.getProviderOffices.resolves([]);
 
     await useCase.execute("123", "access-token-123");

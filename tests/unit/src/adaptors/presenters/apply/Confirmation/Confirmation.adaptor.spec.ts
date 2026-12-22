@@ -401,13 +401,13 @@ describe("Confirmation adaptor", () => {
     assert.equal(renderArgs[0], "apply/confirm-success");
     assert.deepEqual(renderArgs[1], {
       csrfToken: "abcdefg",
-      applicationReferenceNumber: "",
+      laaReference: "",
     });
     assert.equal(renderModel.backButtonUrl, undefined);
   });
 
   it("render confirm success page with application reference number", async () => {
-    requestStub.session.applicationReferenceNumber = "L-ABC-123";
+    requestStub.session.laaReference = "L-ABC-123";
 
     await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
     assert.equal(responseStub.render.callCount, 1);
@@ -415,27 +415,27 @@ describe("Confirmation adaptor", () => {
     assert.equal(renderArgs[0], "apply/confirm-success");
     assert.deepEqual(renderArgs[1], {
       csrfToken: "abcdefg",
-      applicationReferenceNumber: "L-ABC-123",
+      laaReference: "L-ABC-123",
     });
   });
 
   it("clears session data and deletes any leftover uploads after rendering confirm success page", async () => {
-    requestStub.session.applicationReferenceNumber = "L-ABC-123";
+    requestStub.session.laaReference = "L-ABC-123";
     await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
     assert.ok(sessionHelper.clearFormData.calledOnceWithExactly(requestStub));
     assert.ok(responseStub.render.calledBefore(sessionHelper.clearFormData));
   });
 
   it("keeps the application reference number after rendering confirm success page", async () => {
-    requestStub.session.applicationReferenceNumber = "L-ABC-123";
+    requestStub.session.laaReference = "L-ABC-123";
     sessionHelper.clearFormData.callsFake(async (req: Request) => {
-      req.session.applicationReferenceNumber = undefined;
+      req.session.laaReference = undefined;
       await Promise.resolve();
     });
 
     await confirmationAdaptor.renderConfirmSuccess(requestStub, responseStub);
 
-    assert.equal(requestStub.session.applicationReferenceNumber, "L-ABC-123");
+    assert.equal(requestStub.session.laaReference, "L-ABC-123");
   });
 
   describe("renderClientDeclarationForm", () => {
@@ -489,7 +489,7 @@ describe("Confirmation adaptor", () => {
 
     it("redirects to the success page without resubmitting when the application has already been submitted", async () => {
       requestStub.body["client-declaration-confirmation"] = "true";
-      requestStub.session.applicationReferenceNumber = "L-ABC-123";
+      requestStub.session.laaReference = "L-ABC-123";
 
       await confirmationAdaptor.processClientDeclarationForm(
         requestStub,
@@ -532,7 +532,7 @@ describe("Confirmation adaptor", () => {
       it("redirects to the success page once the first submission has saved its reference", async () => {
         reloadStub.onFirstCall().callsArg(0);
         reloadStub.onSecondCall().callsFake((callback: () => void) => {
-          requestStub.session.applicationReferenceNumber = "L-ABC-123";
+          requestStub.session.laaReference = "L-ABC-123";
           callback();
         });
 
@@ -574,7 +574,7 @@ describe("Confirmation adaptor", () => {
         (requestStub as { sessionID: string }).sessionID = "session-id";
         requestStub.session.applicationId = "application-id";
         reloadStub.callsFake((callback: () => void) => {
-          requestStub.session.applicationReferenceNumber = "L-ABC-123";
+          requestStub.session.laaReference = "L-ABC-123";
           callback();
         });
 
@@ -618,7 +618,7 @@ describe("Confirmation adaptor", () => {
       });
     });
 
-    it("submits application, saves applicationReferenceNumber and redirects on 201", async () => {
+    it("submits application, saves laaReference and redirects on 201", async () => {
       requestStub.body["client-declaration-confirmation"] = "true";
       requestStub.session.clientFirstName = "Client";
       requestStub.session.clientLastName = "One";
@@ -713,7 +713,7 @@ describe("Confirmation adaptor", () => {
         emailAddress: "test@example.com",
       });
 
-      assert.equal(requestStub.session.applicationReferenceNumber, "123");
+      assert.equal(requestStub.session.laaReference, "123");
 
       assert.equal(responseStub.redirect.callCount, 1);
       const redirectArgs = responseStub.redirect.getCall(0).args;
@@ -1037,7 +1037,7 @@ describe("Confirmation adaptor", () => {
       );
     });
 
-    it("calls clearFormData on successful submission and sets applicationReferenceNumber in session after", async () => {
+    it("calls clearFormData on successful submission and sets laaReference in session after", async () => {
       requestStub.body["client-declaration-confirmation"] = "true";
       requestStub.session.clientFirstName = "Client";
       requestStub.session.clientLastName = "One";
@@ -1088,7 +1088,7 @@ describe("Confirmation adaptor", () => {
           keepFileIds: [testCoronersLetterId],
         }),
       );
-      assert.equal(requestStub.session.applicationReferenceNumber, "123");
+      assert.equal(requestStub.session.laaReference, "123");
     });
   });
 });

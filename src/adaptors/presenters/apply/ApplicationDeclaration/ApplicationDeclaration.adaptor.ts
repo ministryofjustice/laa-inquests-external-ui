@@ -57,7 +57,7 @@ export class ApplicationDeclarationAdaptor {
       return;
     }
     req.session.applicationDeclaration = true;
-    req.session.applicationReferenceNumber = undefined;
+    req.session.laaReference = undefined;
     req.session.applicationId = randomUUID();
     logger.logInfo({
       functionName: "application_declaration",

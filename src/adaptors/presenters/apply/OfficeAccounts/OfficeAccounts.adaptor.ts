@@ -46,8 +46,8 @@ export class OfficeAccountsAdaptor {
       locals: { csrfToken },
     } = res;
 
-    const firmId = this.#resolveFirmId(req);
-    const officeOptions = await this.#getOfficeOptions(req, firmId);
+    const firmCode = this.#resolveFirmCode(req);
+    const officeOptions = await this.#getOfficeOptions(req, firmCode);
 
     res.render("apply/office-accounts/select-office-account", {
       csrfToken,
@@ -66,11 +66,11 @@ export class OfficeAccountsAdaptor {
     const { session } = req;
     const authorisedOffices = await this.#getAuthorisedOffices(
       req,
-      this.#resolveFirmId(req),
+      this.#resolveFirmCode(req),
     );
     const result = this.validateOfficeAccountSelectionUseCase.execute(
       selectedOffice,
-      authorisedOffices.map((office) => office.officeCode),
+      authorisedOffices.map((office) => office.officeId),
     );
 
     if (result.status === "VALIDATION_FAILED") {
@@ -89,7 +89,7 @@ export class OfficeAccountsAdaptor {
       });
     } else {
       const selectedOfficeDetails = authorisedOffices.find(
-        (office) => office.officeCode === selectedOffice,
+        (office) => office.officeId === selectedOffice,
       );
       session.selectedOfficeId = selectedOffice;
       const { firmName } = session;
@@ -120,9 +120,9 @@ export class OfficeAccountsAdaptor {
 
   async #getOfficeOptions(
     req: Request,
-    firmId: string,
+    firmCode: string,
   ): Promise<OfficeAccountsOption[]> {
-    const authorisedOffices = await this.#getAuthorisedOffices(req, firmId);
+    const authorisedOffices = await this.#getAuthorisedOffices(req, firmCode);
     return this.#formatOfficeOptions(authorisedOffices, req.session.firmName);
   }
 
@@ -135,14 +135,14 @@ export class OfficeAccountsAdaptor {
 
   async #getAuthorisedOffices(
     req: Request,
-    firmId: string,
+    firmCode: string,
   ): Promise<GetProviderOffice[]> {
-    if (firmId === "") {
+    if (firmCode === "") {
       return [];
     }
 
     const providerOffices = await this.getProviderOfficesUseCase.execute(
-      firmId,
+      firmCode,
       req.session.accessToken,
     );
 
@@ -154,12 +154,12 @@ export class OfficeAccountsAdaptor {
     offices: GetProviderOffice[],
   ): GetProviderOffice[] {
     const {
-      session: { userOfficeAccounts },
+      session: { userOfficeIds },
     } = req;
-    if (!Array.isArray(userOfficeAccounts)) {
+    if (!Array.isArray(userOfficeIds)) {
       logger.logDebug({
         functionName: "officeAccountsAdaptor_filterAuthorisedOffices",
-        message: "No userOfficeAccounts found in session; showing no offices",
+        message: "No userOfficeIds found in session; showing no offices",
         extraContext: {
           event: "office_accounts_filter",
           officesReturnedByApi: offices.length,
@@ -168,7 +168,7 @@ export class OfficeAccountsAdaptor {
       return [];
     }
     const authorisedOffices = offices.filter((office) =>
-      userOfficeAccounts.includes(office.officeCode),
+      userOfficeIds.includes(office.officeId),
     );
     logger.logDebug({
       functionName: "officeAccountsAdaptor_filterAuthorisedOffices",
@@ -176,7 +176,7 @@ export class OfficeAccountsAdaptor {
       extraContext: {
         event: "office_accounts_filter",
         officesReturnedByApi: offices.length,
-        userOfficeAccountsCount: userOfficeAccounts.length,
+        userOfficeIdsCount: userOfficeIds.length,
         authorisedOfficesCount: authorisedOffices.length,
       },
     });
@@ -191,9 +191,9 @@ export class OfficeAccountsAdaptor {
       typeof firmName === "string" && firmName !== "" ? `${firmName}, ` : "";
 
     return offices.map((office) => ({
-      value: office.officeCode,
+      value: office.officeId,
       html: `<strong>${escapeHtml(`${firmPrefix}${this.#formatAddress(office)}`)}</strong>`,
-      hint: { text: office.officeCode },
+      hint: { text: office.officeId },
     }));
   }
 
@@ -210,10 +210,10 @@ export class OfficeAccountsAdaptor {
       .join(", ");
   }
 
-  #resolveFirmId(req: Request): string {
+  #resolveFirmCode(req: Request): string {
     const {
-      session: { firmId },
+      session: { firmCode },
     } = req;
-    return typeof firmId === "string" && firmId !== "" ? firmId : "";
+    return typeof firmCode === "string" && firmCode !== "" ? firmCode : "";
   }
 }

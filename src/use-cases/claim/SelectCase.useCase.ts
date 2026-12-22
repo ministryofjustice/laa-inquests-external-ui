@@ -23,7 +23,7 @@ export class SelectCaseUseCase {
     accessToken: string | undefined,
   ): Promise<SelectCaseResult> {
     const selected = searchResults.find(
-      (result) => result.reference === laaReference,
+      (result) => result.laaReference === laaReference,
     );
 
     if (selected === undefined) {

@@ -10,7 +10,7 @@ import { SelectCaseUseCase } from "#src/use-cases/claim/SelectCase.useCase.js";
 import type { SessionHelper } from "#src/adaptors/presenters/utils/SessionHelper.js";
 
 const storedClient = {
-  reference: "12345",
+  laaReference: "12345",
   clientName: "Jane Smith",
   clientFirstName: "Jane",
   clientLastName: "Smith",
@@ -50,7 +50,7 @@ describe("CaseSearch adaptor - selectCase claim block", () => {
 
     const responseStub = stubInterface<Response>();
     const requestStub = stubRequest();
-    requestStub.params = { reference: "12345" };
+    requestStub.params = { laaReference: "12345" };
     requestStub.session.claim = { searchResults: [storedSearchResult] };
     requestStub.session.accessToken = "access-token-123";
 
@@ -82,13 +82,13 @@ describe("CaseSearch adaptor - selectCase claim block", () => {
 
     const responseStub = stubInterface<Response>();
     const requestStub = stubRequest();
-    requestStub.params = { reference: "12345" };
+    requestStub.params = { laaReference: "12345" };
     requestStub.session.claim = { searchResults: [storedSearchResult] };
     requestStub.session.accessToken = "access-token-123";
 
     await adaptor.selectCase(requestStub, responseStub);
 
-    assert.equal(requestStub.session.claim.caseReference, "12345");
+    assert.equal(requestStub.session.claim.laaReference, "12345");
     assert.equal(requestStub.session.claim.claimBlocked, true);
     assert.equal(responseStub.redirect.callCount, 1);
     const [redirectUrl] = responseStub.redirect.getCall(0).args;
@@ -111,7 +111,7 @@ describe("CaseSearch adaptor - selectCase claim block", () => {
       calls.push("redirect");
     });
     const requestStub = stubInterface<Request>();
-    requestStub.params = { reference: "12345" };
+    requestStub.params = { laaReference: "12345" };
     requestStub.session.claim = { searchResults: [storedSearchResult] };
     requestStub.session.save = ((callback: (err?: Error) => void): void => {
       calls.push("save");
@@ -130,7 +130,7 @@ describe("CaseSearch adaptor - selectCase claim block", () => {
 
     const responseStub = stubInterface<Response>();
     const requestStub = stubInterface<Request>();
-    requestStub.params = { reference: "does-not-exist" };
+    requestStub.params = { laaReference: "does-not-exist" };
     requestStub.session.claim = { searchResults: [] };
     requestStub.session.accessToken = "access-token-123";
 
@@ -150,7 +150,7 @@ describe("CaseSearch adaptor - selectCase claim block", () => {
 
     const responseStub = stubInterface<Response>();
     const requestStub = stubInterface<Request>();
-    requestStub.params = { reference: "12345" };
+    requestStub.params = { laaReference: "12345" };
     requestStub.session.claim = { searchResults: [storedSearchResult] };
     requestStub.session.accessToken = "access-token-123";
 
