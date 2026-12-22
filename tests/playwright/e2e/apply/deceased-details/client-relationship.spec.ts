@@ -1,6 +1,9 @@
 import { test, expect } from "../../../fixtures/index.js";
 import type { Locator } from "playwright-core";
-import { DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH } from "#src/infrastructure/locales/constants.js";
+import {
+  DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+  DECEASED_RELATIONSHIP_MIN_CHARACTER_LENGTH,
+} from "#src/infrastructure/locales/constants.js";
 import {
   copy,
   copyGroup,
@@ -239,11 +242,7 @@ test.describe("Provider can", () => {
       "/apply/deceased-details/client-relationship",
     );
     await expect(
-      form.getByText(
-        copy("forms.deceasedDetails.errors.RELATIONSHIP_REQUIRED_MIN_MAX", {
-          max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
-        }),
-      ),
+      form.getByText(copy("forms.deceasedDetails.errors.MISSING_RELATIONSHIP")),
     ).toBeVisible();
   });
 
@@ -267,7 +266,10 @@ test.describe("Provider can", () => {
       form.getByText(
         copy(
           "forms.deceasedDetails.errors.RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH",
-          { max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH },
+          {
+            min: DECEASED_RELATIONSHIP_MIN_CHARACTER_LENGTH,
+            max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+          },
         ),
       ),
     ).toBeVisible();

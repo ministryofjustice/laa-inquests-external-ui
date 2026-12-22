@@ -93,7 +93,7 @@ test.describe("Provider can", () => {
       const errorMessage = form.locator("#deceased-date-of-birth-error");
       await expect(errorMessage).toBeVisible();
       await expect(errorMessage).toContainText(
-        DECEASED_DETAILS_ERROR.INVALID_DATE,
+        DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
       );
     });
 

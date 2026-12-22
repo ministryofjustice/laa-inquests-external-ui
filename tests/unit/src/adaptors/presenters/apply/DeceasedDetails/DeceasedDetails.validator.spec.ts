@@ -4,6 +4,7 @@ import {
   DECEASED_CORONER_REFERENCE_MAX_CHARACTER_LENGTH,
   DECEASED_FURTHER_INFORMATION_MAX_CHARACTER_LENGTH,
   DECEASED_FURTHER_INFORMATION_MIN_CHARACTER_LENGTH,
+  DECEASED_RELATIONSHIP_MIN_CHARACTER_LENGTH,
   DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
   MAX_CHARACTER_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
@@ -25,12 +26,12 @@ const DECEASED_DETAILS_ERROR = {
     "LAST_NAME_EXCEEDS_MAX_CHARACTER_LENGTH",
     { max: MAX_CHARACTER_LENGTH },
   ),
-  RELATIONSHIP_REQUIRED_MIN_MAX: limited("RELATIONSHIP_REQUIRED_MIN_MAX", {
-    max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
-  }),
   RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
     "RELATIONSHIP_EXCEEDS_MAX_CHARACTER_LENGTH",
-    { max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH },
+    {
+      min: DECEASED_RELATIONSHIP_MIN_CHARACTER_LENGTH,
+      max: DECEASED_RELATIONSHIP_MAX_CHARACTER_LENGTH,
+    },
   ),
   CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH: limited(
     "CORONER_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH",
@@ -265,27 +266,27 @@ describe("DeceasedDetails.validator", () => {
       {
         testCase: "day is 32",
         date: "32/1/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
       },
       {
         testCase: "day is 0",
         date: "0/1/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
       },
       {
         testCase: "month is 0",
         date: "1/0/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
       },
       {
         testCase: "month is 13",
         date: "1/13/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
       },
       {
         testCase: "year is 0",
         date: "1/13/0",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
       },
     ] satisfies DateValidationTestCase[];
 
@@ -352,27 +353,27 @@ describe("DeceasedDetails.validator", () => {
       {
         testCase: "day is 32",
         date: "32/1/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
       },
       {
         testCase: "day is 0",
         date: "0/1/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
       },
       {
         testCase: "month is 0",
         date: "1/0/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
       },
       {
         testCase: "month is 13",
         date: "1/13/2000",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
       },
       {
         testCase: "year is 0",
         date: "1/13/0",
-        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE,
+        expectedError: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
       },
     ] satisfies DateValidationTestCase[];
 
@@ -473,7 +474,7 @@ describe("DeceasedDetails.validator", () => {
 
         assert.deepEqual(errorSummaries, {
           dateOfBirthInputError: {
-            text: DECEASED_DETAILS_ERROR.INVALID_DATE,
+            text: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_BIRTH,
           },
         });
       });
@@ -563,7 +564,7 @@ describe("DeceasedDetails.validator", () => {
 
         assert.deepEqual(errorSummaries, {
           dateOfDeathInputError: {
-            text: DECEASED_DETAILS_ERROR.INVALID_DATE,
+            text: DECEASED_DETAILS_ERROR.INVALID_DATE_OF_DEATH,
           },
         });
       });
@@ -618,7 +619,7 @@ describe("DeceasedDetails.validator", () => {
 
       assert.deepEqual(errorSummaries, {
         clientRelationshipInputError: {
-          text: DECEASED_DETAILS_ERROR.RELATIONSHIP_REQUIRED_MIN_MAX,
+          text: DECEASED_DETAILS_ERROR.MISSING_RELATIONSHIP,
         },
       });
     });
@@ -669,7 +670,7 @@ describe("DeceasedDetails.validator", () => {
 
       assert.deepEqual(errorSummaries, {
         clientRelationshipInputError: {
-          text: DECEASED_DETAILS_ERROR.RELATIONSHIP_REQUIRED_MIN_MAX,
+          text: DECEASED_DETAILS_ERROR.MISSING_RELATIONSHIP,
         },
       });
     });
