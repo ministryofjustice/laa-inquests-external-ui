@@ -3,10 +3,10 @@ import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { Request, Response } from "express";
 import * as Sentry from "@sentry/node";
 import { initSentryWithCapturedEvents } from "#tests/unit/helpers/sentryTestClient.js";
-import { FinalBillTemplateAdaptor } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.adaptor.js";
+import { UploadClaimCostTemplateAdaptor } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.adaptor.js";
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
-import type { FinalBillTemplateValidator } from "#src/adaptors/presenters/claim/FinalBillTemplate/FinalBillTemplate.validator.js";
+import type { UploadClaimCostTemplateValidator } from "#src/adaptors/presenters/claim/UploadClaimCostTemplate/UploadClaimCostTemplate.validator.js";
 import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import {
   HTTP_BAD_REQUEST,
@@ -15,27 +15,27 @@ import {
   HTTP_UNPROCESSABLE_CONTENT,
 } from "#src/infrastructure/locales/constants.js";
 
-const CLAIM_FINAL_BILL_TEMPLATE_ERROR = copyGroup(
-  "forms.finalBillTemplate.errors",
+const CLAIM_COST_TEMPLATE_ERROR = copyGroup(
+  "forms.uploadClaimCostTemplate.errors",
 );
 const templateError = (code: string, filename: string): string =>
-  copy(`forms.finalBillTemplate.errors.${code}`, { filename });
+  copy(`forms.uploadClaimCostTemplate.errors.${code}`, { filename });
 
-describe("FinalBillTemplate adaptor", () => {
+describe("UploadClaimCostTemplate adaptor", () => {
   let uploadEvidenceUseCase: StubbedInstance<UploadEvidenceUseCase>;
   let deleteEvidenceUseCase: StubbedInstance<DeleteEvidenceUseCase>;
-  let formValidator: StubbedInstance<FinalBillTemplateValidator>;
+  let formValidator: StubbedInstance<UploadClaimCostTemplateValidator>;
 
   beforeEach(() => {
     uploadEvidenceUseCase = stubInterface<UploadEvidenceUseCase>();
     deleteEvidenceUseCase = stubInterface<DeleteEvidenceUseCase>();
-    formValidator = stubInterface<FinalBillTemplateValidator>();
+    formValidator = stubInterface<UploadClaimCostTemplateValidator>();
     formValidator.validateTemplateSelection.returns({});
     formValidator.validateTemplateUploadFile.returns({});
   });
 
-  function buildAdaptor(): FinalBillTemplateAdaptor {
-    return new FinalBillTemplateAdaptor(
+  function buildAdaptor(): UploadClaimCostTemplateAdaptor {
+    return new UploadClaimCostTemplateAdaptor(
       formValidator,
       uploadEvidenceUseCase,
       deleteEvidenceUseCase,
@@ -43,7 +43,7 @@ describe("FinalBillTemplate adaptor", () => {
   }
 
   describe("renderForm", () => {
-    it("renders the final bill template view with no uploaded file", () => {
+    it("renders the claim cost template view with no uploaded file", () => {
       const adaptor = buildAdaptor();
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
@@ -54,7 +54,7 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(responseStub.render.callCount, 1);
       const [view, viewModel] = responseStub.render.getCall(0)
         .args as unknown as [string, Record<string, unknown>];
-      assert.equal(view, "claim/final-bill-template");
+      assert.equal(view, "claim/upload-claim-cost-template");
       assert.equal(viewModel.csrfToken, "test-token");
       assert.equal(viewModel.uploadedFile, undefined);
       assert.equal(viewModel.backHref, "/claim/total-cost");
@@ -66,7 +66,7 @@ describe("FinalBillTemplate adaptor", () => {
       const requestStub = stubInterface<Request>();
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-123",
           costTemplateFilename: "cost-template.xlsx",
         },
@@ -88,7 +88,7 @@ describe("FinalBillTemplate adaptor", () => {
   describe("processForm", () => {
     it("re-renders with errors when no template has been uploaded", () => {
       formValidator.validateTemplateSelection.returns({
-        templateError: { text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED },
+        templateError: { text: CLAIM_COST_TEMPLATE_ERROR.FILE_REQUIRED },
       });
       const adaptor = buildAdaptor();
       const responseStub = stubInterface<Response>();
@@ -100,20 +100,23 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(responseStub.render.callCount, 1);
       const [view, viewModel] = responseStub.render.getCall(0)
         .args as unknown as [string, Record<string, unknown>];
-      assert.equal(view, "claim/final-bill-template");
+      assert.equal(view, "claim/upload-claim-cost-template");
       assert.deepEqual(viewModel.errorSummaries, {
-        templateError: { text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.FILE_REQUIRED },
+        templateError: { text: CLAIM_COST_TEMPLATE_ERROR.FILE_REQUIRED },
       });
     });
 
-    it("redirects to /claim/evidence when a template has been uploaded", () => {
+    it("redirects to /claim/upload-evidence when a template has been uploaded", () => {
       const adaptor = buildAdaptor();
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
 
       adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(responseStub.redirect.getCall(0).args[0], "/claim/evidence");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/claim/upload-evidence",
+      );
       assert.equal(requestStub.session.lastCompletedStepIndex, 7);
     });
 
@@ -137,7 +140,7 @@ describe("FinalBillTemplate adaptor", () => {
     it("returns a validation error as JSON when the file is invalid", async () => {
       formValidator.validateTemplateUploadFile.returns({
         templateError: {
-          text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.INVALID_FILE_TYPE,
+          text: CLAIM_COST_TEMPLATE_ERROR.INVALID_FILE_TYPE,
         },
       });
       const adaptor = buildAdaptor();
@@ -155,7 +158,7 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(
         (responseStub.json.getCall(0).args[0] as { error: { message: string } })
           .error.message,
-        CLAIM_FINAL_BILL_TEMPLATE_ERROR.INVALID_FILE_TYPE,
+        CLAIM_COST_TEMPLATE_ERROR.INVALID_FILE_TYPE,
       );
     });
 
@@ -186,7 +189,7 @@ describe("FinalBillTemplate adaptor", () => {
 
       assert.equal(responseStub.status.getCall(0).args[0], HTTP_CREATED);
       assert.ok(requestStub.session.claim);
-      assert.deepEqual(requestStub.session.claim.finalBillCostTemplate, {
+      assert.deepEqual(requestStub.session.claim.claimCostTemplate, {
         costTemplateId: "template-id-123",
         costTemplateFilename: "cost-template.xlsx",
         costTemplateFileSize: 4,
@@ -348,7 +351,7 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(responseStub.status.getCall(0).args[0], HTTP_BAD_REQUEST);
       const [view, viewModel] = responseStub.render.getCall(0)
         .args as unknown as [string, { errorSummaries: unknown }];
-      assert.equal(view, "claim/final-bill-template");
+      assert.equal(view, "claim/upload-claim-cost-template");
       assert.deepEqual(viewModel.errorSummaries, {
         templateError: {
           text: templateError("MACROS_NOT_ALLOWED", "cost-template.xlsx"),
@@ -362,7 +365,7 @@ describe("FinalBillTemplate adaptor", () => {
       const capturedEvents = initSentryWithCapturedEvents();
       formValidator.validateTemplateUploadFile.returns({
         templateError: {
-          text: CLAIM_FINAL_BILL_TEMPLATE_ERROR.INVALID_FILE_TYPE,
+          text: CLAIM_COST_TEMPLATE_ERROR.INVALID_FILE_TYPE,
         },
       });
       const responseStub = stubInterface<Response>();
@@ -377,8 +380,8 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(capturedEvents.length, 1);
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: HTTP_UNPROCESSABLE_CONTENT,
-        event: "claim_final_bill_template_upload_validation_failed",
-        route: "/claim/final-bill-template/upload",
+        event: "claim_cost_template_upload_validation_failed",
+        route: "/claim/upload-claim-cost-template/upload",
         no_js_upload: false,
       });
     });
@@ -408,8 +411,8 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(capturedEvents.length, 1);
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: 400,
-        event: "claim_final_bill_template_delete_missing_file_id",
-        route: "/claim/final-bill-template/delete",
+        event: "claim_cost_template_delete_missing_file_id",
+        route: "/claim/upload-claim-cost-template/delete",
         no_js_upload: false,
       });
     });
@@ -425,8 +428,8 @@ describe("FinalBillTemplate adaptor", () => {
       assert.equal(capturedEvents.length, 1);
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: 400,
-        event: "claim_final_bill_template_delete_missing_file_id",
-        route: "/claim/final-bill-template/upload",
+        event: "claim_cost_template_delete_missing_file_id",
+        route: "/claim/upload-claim-cost-template/upload",
         no_js_upload: true,
       });
     });
@@ -453,7 +456,7 @@ describe("FinalBillTemplate adaptor", () => {
       responseStub.status.returns(responseStub);
       requestStub.body = { delete: "template-id-123" };
       requestStub.session.claim = {
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-123",
           costTemplateFilename: "cost-template.xlsx",
         },
@@ -461,7 +464,7 @@ describe("FinalBillTemplate adaptor", () => {
 
       await adaptor.processTemplateDelete(requestStub, responseStub);
 
-      assert.equal(requestStub.session.claim.finalBillCostTemplate, undefined);
+      assert.equal(requestStub.session.claim.claimCostTemplate, undefined);
       assert.equal(responseStub.json.getCall(0).args[0].success, true);
     });
   });

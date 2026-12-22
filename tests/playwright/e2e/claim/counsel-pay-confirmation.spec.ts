@@ -12,7 +12,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     await page.goto("/claim/counsel-pay-confirmation");
   });
 
-  test("renders back link to counsel number", async ({
+  test("renders back link to number of counsel", async ({
     page,
     checkAccessibility,
   }) => {
@@ -22,7 +22,7 @@ test.describe("Claim - counsel pay confirmation", () => {
     });
 
     await expect(backLink).toBeVisible();
-    await expect(backLink).toHaveAttribute("href", "/claim/counsel-number");
+    await expect(backLink).toHaveAttribute("href", "/claim/number-of-counsel");
 
     await checkAccessibility();
   });
@@ -40,7 +40,8 @@ test.describe("Claim - counsel pay confirmation", () => {
     await expect(page).toHaveTitle(pageTitle(copy(`${COUNSEL_PAY}.heading`)));
   });
 
-  test("renders the warning text", async ({ page }) => {
+  test("renders the intro and warning text", async ({ page }) => {
+    await expect(page.getByText(copy(`${COUNSEL_PAY}.intro`))).toBeVisible();
     await expect(page.getByText(copy(`${COUNSEL_PAY}.warning`))).toBeVisible();
   });
 

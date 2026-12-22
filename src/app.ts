@@ -185,7 +185,7 @@ app.post("/apply/upload-coroners-letter/delete", csrfProtection, (req, res) => {
 });
 
 app.post(
-  "/claim/evidence/upload",
+  "/claim/upload-evidence/upload",
   upload.single("documents"),
   csrfProtection,
   (req, res) => {
@@ -195,14 +195,14 @@ app.post(
   },
 );
 
-app.post("/claim/evidence/delete", csrfProtection, (req, res) => {
+app.post("/claim/upload-evidence/delete", csrfProtection, (req, res) => {
   indexRouter(req, res, () => {
     res.status(HTTP_NOT_FOUND).end();
   });
 });
 
 app.post(
-  "/claim/final-bill-template/upload",
+  "/claim/upload-claim-cost-template/upload",
   upload.single("documents"),
   csrfProtection,
   (req, res) => {
@@ -212,11 +212,15 @@ app.post(
   },
 );
 
-app.post("/claim/final-bill-template/delete", csrfProtection, (req, res) => {
-  indexRouter(req, res, () => {
-    res.status(HTTP_NOT_FOUND).end();
-  });
-});
+app.post(
+  "/claim/upload-claim-cost-template/delete",
+  csrfProtection,
+  (req, res) => {
+    indexRouter(req, res, () => {
+      res.status(HTTP_NOT_FOUND).end();
+    });
+  },
+);
 
 // Registered after the multipart upload routes so multer parses the request
 // body (containing the _csrf field) before CSRF validation runs.

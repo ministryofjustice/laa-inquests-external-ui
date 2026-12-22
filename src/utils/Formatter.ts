@@ -6,7 +6,7 @@ import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js
 import {
   CLAIM_SUBTYPE_VALUES,
   CLAIM_TYPE_VALUE,
-  COUNSEL_NUMBER_VALUES,
+  NUMBER_OF_COUNSEL_VALUES,
   FUNDING_POST_INQUEST_VALUE,
   INQUEST_OUTCOME_VALUES,
   RECOVERY_COST_VALUE,
@@ -21,7 +21,7 @@ const YES_NO_DONT_KNOW_COPY_KEYS: Record<string, string> = {
   NO: "common.no",
   DONT_KNOW: "common.dontKnow",
 };
-const COUNSEL_NUMBER_COPY_PREFIX = "pages.claim.counselNumber.options";
+const NUMBER_OF_COUNSEL_COPY_PREFIX = "pages.claim.numberOfCounsel.options";
 const INQUEST_OUTCOME_COPY_PREFIX = "pages.claim.inquestOutcome.options";
 
 interface InquestOutcomeOption extends Option {
@@ -103,18 +103,18 @@ export class Formatter {
     return formattedPublicAuthorities;
   }
 
-  formatCounselNumberOptions(): Option[] {
-    return COUNSEL_NUMBER_VALUES.map((value) => ({
+  formatNumberOfCounselOptions(): Option[] {
+    return NUMBER_OF_COUNSEL_VALUES.map((value) => ({
       value,
-      text: t(`${COUNSEL_NUMBER_COPY_PREFIX}.${value}`),
+      text: t(`${NUMBER_OF_COUNSEL_COPY_PREFIX}.${value}`),
     }));
   }
 
-  formatCounselNumber(value?: string): string {
-    const known = COUNSEL_NUMBER_VALUES.find((option) => option === value);
+  formatNumberOfCounsel(value?: string): string {
+    const known = NUMBER_OF_COUNSEL_VALUES.find((option) => option === value);
     return known === undefined
       ? ""
-      : t(`${COUNSEL_NUMBER_COPY_PREFIX}.${known}`);
+      : t(`${NUMBER_OF_COUNSEL_COPY_PREFIX}.${known}`);
   }
 
   // Unknown values are shown as they were stored
@@ -138,7 +138,7 @@ export class Formatter {
     const known = CLAIM_SUBTYPE_VALUES.find((subtype) => subtype === value);
     return known === undefined
       ? value
-      : t(`pages.claim.claimSubtype.options.${known}`);
+      : t(`pages.claim.claimType.claimSubtype.options.${known}`);
   }
 
   formatFundingPostInquestOptions(): Option[] {

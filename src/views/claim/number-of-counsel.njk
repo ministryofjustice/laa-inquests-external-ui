@@ -2,32 +2,32 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = t("pages.claim.counselNumber.heading") %}
+{% set pageHeading = t("pages.claim.numberOfCounsel.heading") %}
 {% set pageTitle = pageHeading %}
 
-{% set backLink = backHref or "/claim/evidence" %}
+{% set backLink = backHref or "/claim/upload-evidence" %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      {% if errorSummaries.counselNumberInputError %}
+      {% if errorSummaries.numberOfCounselInputError %}
           {{ govukErrorSummary({
             titleText: t("common.errorSummaryTitle"),
             errorList: [
               {
-                text: errorSummaries.counselNumberInputError.text,
-                href: "#counsel-number"
+                text: errorSummaries.numberOfCounselInputError.text,
+                href: "#number-of-counsel"
               }
             ]
           }) }}
       {% endif %}
-      <form data-testid="counsel-number-form" action="/claim/counsel-number" method="post">
+      <form data-testid="number-of-counsel-form" action="/claim/number-of-counsel" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
         {{ govukRadios({
-          name: "counsel-number",
-          id: "counsel-number",
-          value: counselNumber,
-          errorMessage: errorSummaries.counselNumberInputError,
+          name: "number-of-counsel",
+          id: "number-of-counsel",
+          value: numberOfCounsel,
+          errorMessage: errorSummaries.numberOfCounselInputError,
           fieldset: {
             legend: {
               text: pageHeading,

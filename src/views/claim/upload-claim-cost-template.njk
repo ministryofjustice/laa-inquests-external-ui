@@ -1,9 +1,10 @@
 {% extends "base.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 {% from "moj/components/multi-file-upload/macro.njk" import mojMultiFileUpload %}
 {%- from "govuk/components/error-summary/macro.njk" import govukErrorSummary -%}
-{% set pageHeading = t("pages.claim.finalBillTemplate.heading") %}
+{% set pageHeading = t("pages.claim.uploadClaimCostTemplate.heading") %}
 {% set pageTitle = pageHeading %}
 
 
@@ -23,25 +24,30 @@
         {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
 
-        {%- set guidanceLinkHtml -%}<a class="govuk-link" href="#">{{ t("pages.claim.upload.guidanceLinkText") }}</a>{%- endset %}
+        <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.intro") }}</p>
 
-        <p class="govuk-body">{{ t("pages.claim.finalBillTemplate.breakdown") }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.fileFormat") }}</p>
 
-        <p class="govuk-body">{{ t("pages.claim.finalBillTemplate.mustUseTemplate") }}</p>
+        {{ govukWarningText({
+          text: t("pages.claim.uploadClaimCostTemplate.rejectionWarning"),
+          iconFallbackText: t("common.warning")
+        }) }}
 
-        <p class="govuk-body">{{ t("pages.claim.finalBillTemplate.moreInfo", { link: guidanceLinkHtml }) | safe }}</p>
-
-        <p class="govuk-body">{{ t("pages.claim.upload.canUpload") }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.fileLimits", { maxSize: limits.claimCostTemplateMaxFileSizeMb }) }}</p>
         <ul class="govuk-list govuk-list--bullet">
-          <li>{{ t("pages.claim.finalBillTemplate.fileTypes") }}</li>
-          <li>{{ t("pages.claim.upload.maxSize", { maxSize: limits.claimFinalBillTemplateMaxFileSizeMb }) }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.letters") }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.numbers") }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.spaces") }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.characters") }}</li>
         </ul>
 
-        <form action="/claim/final-bill-template/upload" method="post" enctype="multipart/form-data">
+        <p class="govuk-body">{{ t("pages.claim.uploadClaimCostTemplate.invalidCharactersWarning") }}</p>
+
+        <form action="/claim/upload-claim-cost-template/upload" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <input type="hidden" name="uploadMode" value="html" />
           {% set uploadCopyAttributes = {
-            "data-file-too-large-message": t("forms.finalBillTemplate.errors.FILE_TOO_LARGE", { filename: "{filename}", maxSize: limits.claimFinalBillTemplateMaxFileSizeMb }),
+            "data-file-too-large-message": t("forms.uploadClaimCostTemplate.errors.FILE_TOO_LARGE", { filename: "{filename}", maxSize: limits.claimCostTemplateMaxFileSizeMb }),
             "data-invalid-file-name-message": t("common.fileUpload.invalidFileName", { filename: "{filename}" }),
             "data-file-deleted-message": t("common.fileUpload.deleted", { filename: "{filename}" }),
             "data-error-title-prefix": t("common.titleWithError", { title: "" }),
@@ -57,7 +63,7 @@
               name: "documents",
               classes: "moj-multi-file-upload__input",
               label: {
-                text: t("pages.claim.upload.uploadNewFiles"),
+                text: t("pages.claim.uploadClaimCostTemplate.uploadLabel"),
                 classes: "govuk-label--m"
               },
               attributes: { accept: ".xlsx" },
@@ -65,14 +71,19 @@
             }) }}
 
             {{ govukButton({
-              text: t("pages.claim.upload.uploadFileButton"),
+              text: t("common.fileUpload.claimEvidence.uploadFileButton"),
               classes: "govuk-button--secondary moj-multi-file-upload__button"
             }) }}
           {% endset %}
 
+          <div class="{{ 'moj-hidden' if uploadedFiles and uploadedFiles.length }}" data-uploaded-files-guidance>
+            <h2 class="govuk-heading-m">{{ t("common.fileUpload.claimEvidence.uploadedFiles.heading") }}</h2>
+            <p class="govuk-body">{{ t("common.fileUpload.claimEvidence.uploadedFiles.placeholder") }}</p>
+          </div>
+
             {{ mojMultiFileUpload({
               uploadedFiles: {
-              heading: { text: t("pages.claim.upload.uploadedFiles") },
+              heading: { text: t("common.fileUpload.claimEvidence.uploadedFiles.heading") },
               items: uploadedFiles
             },
             uploadHtml: uploadHtml,
@@ -80,7 +91,7 @@
           }) }}
         </form>
 
-        <form data-testid="final-bill-template-form" data-upload-continue-form action="/claim/final-bill-template" method="post">
+        <form data-testid="upload-claim-cost-template-form" data-upload-continue-form action="/claim/upload-claim-cost-template" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <p class="govuk-body" data-upload-status data-wait-message="{{ t('common.uploadInProgress') }}" role="status" aria-live="polite"></p>
           {{ govukButton({

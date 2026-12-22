@@ -1,12 +1,12 @@
 import type { Request, Response } from "express";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
 import type {
-  CounselNumberError,
-  CounselNumberFormData,
-  CounselNumberValidator,
-} from "./CounselNumber.validator.js";
+  NumberOfCounselError,
+  NumberOfCounselFormData,
+  NumberOfCounselValidator,
+} from "./NumberOfCounsel.validator.js";
 import {
-  COUNSEL_NUMBER_ZERO,
+  NUMBER_OF_COUNSEL_ZERO,
   EMPTY_ARR_LENGTH,
 } from "#src/infrastructure/locales/constants.js";
 import { Formatter } from "#src/utils/Formatter.js";
@@ -15,13 +15,13 @@ import { ClaimNavigationHelper } from "#src/adaptors/presenters/claim/ClaimNavig
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
 
-export class CounselNumberAdaptor {
-  formValidator: CounselNumberValidator;
+export class NumberOfCounselAdaptor {
+  formValidator: NumberOfCounselValidator;
   navigationHelper: ClaimNavigationHelper;
   formatter: Formatter;
 
   constructor(
-    formValidator: CounselNumberValidator,
+    formValidator: NumberOfCounselValidator,
     navigationHelper: ClaimNavigationHelper = new ClaimNavigationHelper(),
     formatter: Formatter = new Formatter(),
   ) {
@@ -37,33 +37,36 @@ export class CounselNumberAdaptor {
 
     this.navigationHelper.captureCheckYourAnswersEntry(req);
 
-    res.render("claim/counsel-number", {
+    res.render("claim/number-of-counsel", {
       csrfToken,
-      counselNumber: req.session.claim?.counselNumber,
-      counselOptions: this.formatter.formatCounselNumberOptions(),
-      backHref: this.navigationHelper.resolveBackHref(req, "/claim/evidence"),
+      numberOfCounsel: req.session.claim?.numberOfCounsel,
+      counselOptions: this.formatter.formatNumberOfCounselOptions(),
+      backHref: this.navigationHelper.resolveBackHref(
+        req,
+        "/claim/upload-evidence",
+      ),
     });
   }
 
   processForm(
-    req: TypedRequestBody<Partial<CounselNumberFormData>>,
+    req: TypedRequestBody<Partial<NumberOfCounselFormData>>,
     res: Response,
   ): void {
     const {
       locals: { csrfToken },
     } = res;
     const {
-      body: { "counsel-number": counselNumber },
+      body: { "number-of-counsel": numberOfCounsel },
     } = req;
 
-    const errorSummaries: Partial<CounselNumberError> =
-      this.formValidator.validateCounselNumber(req.body);
+    const errorSummaries: Partial<NumberOfCounselError> =
+      this.formValidator.validateNumberOfCounsel(req.body);
 
     if (Object.keys(errorSummaries).length > EMPTY_ARR_LENGTH) {
-      res.render("claim/counsel-number", {
+      res.render("claim/number-of-counsel", {
         csrfToken,
-        counselNumber,
-        counselOptions: this.formatter.formatCounselNumberOptions(),
+        numberOfCounsel,
+        counselOptions: this.formatter.formatNumberOfCounselOptions(),
         errorSummaries,
       });
     } else {
@@ -71,10 +74,10 @@ export class CounselNumberAdaptor {
         this.navigationHelper.isReturningToCheckYourAnswers(req);
       const counselBillsPaid = req.session.claim?.counselBillsPaid;
 
-      if (counselNumber === COUNSEL_NUMBER_ZERO) {
+      if (numberOfCounsel === NUMBER_OF_COUNSEL_ZERO) {
         req.session.claim = {
           ...req.session.claim,
-          counselNumber,
+          numberOfCounsel,
           counselBillsPaid: undefined,
         };
         if (returnToCheckYourAnswers) {
@@ -96,7 +99,7 @@ export class CounselNumberAdaptor {
       } else if (returnToCheckYourAnswers && counselBillsPaid === true) {
         req.session.claim = {
           ...req.session.claim,
-          counselNumber,
+          numberOfCounsel,
         };
         this.navigationHelper.clearReturnToCheckYourAnswersFlag(req);
         completeStepAndRedirect(
@@ -108,7 +111,7 @@ export class CounselNumberAdaptor {
       } else {
         req.session.claim = {
           ...req.session.claim,
-          counselNumber,
+          numberOfCounsel,
         };
         completeStepAndRedirect(
           req as Request,

@@ -21,7 +21,7 @@ const buildSessionWithEvidenceFilesInEveryJourney = (): Record<
   claim: {
     type: "FINAL_BILL",
     evidenceFiles: [{ id: "ev-1", fileName: "one.pdf" }],
-    finalBillCostTemplate: {
+    claimCostTemplate: {
       costTemplateId: "tpl-1",
       costTemplateFilename: "template.xlsx",
     },
@@ -210,7 +210,7 @@ describe("SessionHelper", () => {
       assert.deepEqual(req.session.claim, {
         type: "FINAL_BILL",
         evidenceFiles: undefined,
-        finalBillCostTemplate: undefined,
+        claimCostTemplate: undefined,
       });
       assert.equal(req.session.coronersLetterId, "cl-1");
       assert.equal(req.session.clientFirstName, "Client");

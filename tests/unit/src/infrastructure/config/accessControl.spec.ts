@@ -168,7 +168,7 @@ describe("accessControl config", () => {
     });
 
     it("matches /claim to the claims-user policy", () => {
-      const policy = findRoutePolicy("/claim/evidence");
+      const policy = findRoutePolicy("/claim/upload-evidence");
 
       assert.deepEqual(policy?.allowedRoles, [APP_ROLES.CLAIMS_USER]);
     });

@@ -5,19 +5,23 @@ import {
   multiFileUpload,
   testContinueDuringUpload,
 } from "../../utils/uploads/index.js";
-import { goToFinalBillTemplate } from "../../utils/claim-journey.js";
-import { copy, errorTitlePrefix, pageTitle } from "../../utils/copy.js";
-import { CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
+import { goToUploadClaimCostTemplate } from "../../utils/claim-journey.js";
+import {
+  copy,
+  errorTitlePrefix,
+  escapeRegExp,
+  pageTitle,
+} from "../../utils/copy.js";
+import { CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB } from "#src/infrastructure/locales/constants.js";
 
-const TEMPLATE = "pages.claim.finalBillTemplate";
-const UPLOAD = "pages.claim.upload";
-const TEMPLATE_ERRORS = "forms.finalBillTemplate.errors";
+const TEMPLATE = "pages.claim.uploadClaimCostTemplate";
+const TEMPLATE_ERRORS = "forms.uploadClaimCostTemplate.errors";
 const templateError = (code: string, filename: string): string =>
   copy(`${TEMPLATE_ERRORS}.${code}`, { filename });
 const tooLarge = (filename: string): string =>
   copy(`${TEMPLATE_ERRORS}.FILE_TOO_LARGE`, {
     filename,
-    maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
+    maxSize: CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB,
   });
 
 const xlsxMimeType =
@@ -25,13 +29,13 @@ const xlsxMimeType =
 
 const templateUpload = (page: Page) =>
   multiFileUpload(page, {
-    routeBase: "/claim/final-bill-template",
+    routeBase: "/claim/upload-claim-cost-template",
     mimeType: xlsxMimeType,
   });
 
-test.describe("Claim - final bill template", () => {
+test.describe("Claim - upload claim cost template", () => {
   test.beforeEach(async ({ page }) => {
-    await goToFinalBillTemplate(page);
+    await goToUploadClaimCostTemplate(page);
   });
 
   testFilenameUploadErrors(
@@ -42,9 +46,9 @@ test.describe("Claim - final bill template", () => {
   );
 
   testContinueDuringUpload({
-    routeBase: "/claim/final-bill-template",
-    formTestId: "final-bill-template-form",
-    nextUrl: "/claim/evidence",
+    routeBase: "/claim/upload-claim-cost-template",
+    formTestId: "upload-claim-cost-template-form",
+    nextUrl: "/claim/upload-evidence",
     fileName: "cost-template.xlsx",
     mimeType: xlsxMimeType,
   });
@@ -75,40 +79,35 @@ test.describe("Claim - final bill template", () => {
       }),
     ).toBeVisible();
 
-    await expect(page.getByText(copy(`${TEMPLATE}.breakdown`))).toBeVisible();
-
-    await expect(
-      page.getByText(copy(`${TEMPLATE}.mustUseTemplate`)),
-    ).toBeVisible();
-
+    for (const key of ["intro", "fileFormat", "invalidCharactersWarning"]) {
+      await expect(page.getByText(copy(`${TEMPLATE}.${key}`))).toBeVisible();
+    }
     await expect(
       page.getByText(
-        copy(`${TEMPLATE}.moreInfo`, {
-          link: copy(`${UPLOAD}.guidanceLinkText`),
+        copy(`${TEMPLATE}.fileLimits`, {
+          maxSize: CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_MB,
         }),
       ),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", {
-        name: copy(`${UPLOAD}.guidanceLinkText`),
-      }),
-    ).toHaveAttribute("href", "#");
 
-    await expect(page.getByText(copy(`${UPLOAD}.canUpload`))).toBeVisible();
-    await expect(
-      page.getByText(copy(`${TEMPLATE}.fileTypes`), { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        copy(`${UPLOAD}.maxSize`, {
-          maxSize: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_MB,
+    for (const key of ["letters", "numbers", "spaces", "characters"]) {
+      await expect(
+        page.getByRole("listitem").filter({
+          hasText: new RegExp(
+            `^${escapeRegExp(copy(`common.fileUpload.claimEvidence.allowedCharacters.${key}`))}$`,
+          ),
         }),
-      ),
-    ).toBeVisible();
+      ).toBeVisible();
+    }
+
+    await expect(page.locator(".govuk-warning-text")).toContainText(
+      copy(`${TEMPLATE}.rejectionWarning`),
+    );
+
     await expect(page.locator("#documents")).toHaveAttribute("accept", ".xlsx");
   });
 
-  test("renders upload new files section with MOJ multi file upload", async ({
+  test("renders the upload section with MOJ multi file upload", async ({
     page,
   }) => {
     const multiFileUpload = page.locator(
@@ -120,12 +119,62 @@ test.describe("Claim - final bill template", () => {
     await expect(
       page
         .locator("label[for='documents']")
-        .filter({ hasText: copy(`${UPLOAD}.uploadNewFiles`) }),
+        .filter({ hasText: copy(`${TEMPLATE}.uploadLabel`) }),
     ).toBeVisible();
   });
 
+  test("shows the uploaded files guidance until a file is uploaded, and again once it is deleted", async ({
+    page,
+  }) => {
+    const uploadedFilesHeading = page.getByRole("heading", {
+      level: 2,
+      name: copy("common.fileUpload.claimEvidence.uploadedFiles.heading"),
+    });
+    const guidance = page.getByText(
+      copy("common.fileUpload.claimEvidence.uploadedFiles.placeholder"),
+    );
+
+    await expect(uploadedFilesHeading).toHaveCount(1);
+    await expect(guidance).toBeVisible();
+
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
+          r.request().method() === "POST" &&
+          r.status() === 201,
+      ),
+      page.setInputFiles("#documents", {
+        name: "cost-template.xlsx",
+        mimeType: xlsxMimeType,
+        buffer: Buffer.from("fake spreadsheet content"),
+      }),
+    ]);
+
+    await expect(guidance).toBeHidden();
+    await expect(uploadedFilesHeading).toHaveCount(1);
+
+    await page.reload();
+
+    await expect(guidance).toBeHidden();
+    await expect(uploadedFilesHeading).toHaveCount(1);
+
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/claim/upload-claim-cost-template/delete") &&
+          r.request().method() === "POST" &&
+          r.status() === 200,
+      ),
+      page.getByRole("button", { name: /Delete cost-template\.xlsx/i }).click(),
+    ]);
+
+    await expect(guidance).toBeVisible();
+    await expect(uploadedFilesHeading).toHaveCount(1);
+  });
+
   test("renders continue button", async ({ page }) => {
-    const form = page.getByTestId("final-bill-template-form");
+    const form = page.getByTestId("upload-claim-cost-template-form");
     const continueButton = form.getByRole("button", {
       name: copy("common.continue"),
     });
@@ -134,15 +183,15 @@ test.describe("Claim - final bill template", () => {
     await expect(continueButton).toHaveAttribute("type", "submit");
   });
 
-  test("stays on final bill template page and shows error when continue is clicked without an upload", async ({
+  test("stays on claim cost template page and shows error when continue is clicked without an upload", async ({
     page,
   }) => {
     await page
-      .getByTestId("final-bill-template-form")
+      .getByTestId("upload-claim-cost-template-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
 
-    await expect(page).toHaveURL("/claim/final-bill-template");
+    await expect(page).toHaveURL("/claim/upload-claim-cost-template");
     await expect(page.locator(".govuk-error-summary")).toContainText(
       copy(`${TEMPLATE_ERRORS}.FILE_REQUIRED`),
     );
@@ -152,7 +201,7 @@ test.describe("Claim - final bill template", () => {
     page,
   }) => {
     await page
-      .getByTestId("final-bill-template-form")
+      .getByTestId("upload-claim-cost-template-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
 
@@ -164,7 +213,7 @@ test.describe("Claim - final bill template", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -189,7 +238,7 @@ test.describe("Claim - final bill template", () => {
     const [response] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -217,7 +266,7 @@ test.describe("Claim - final bill template", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -238,7 +287,7 @@ test.describe("Claim - final bill template", () => {
     const [uploadResponse] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -254,13 +303,13 @@ test.describe("Claim - final bill template", () => {
     ).toContainText(copy(`${TEMPLATE_ERRORS}.ONLY_ONE_FILE_ALLOWED`));
   });
 
-  test("redirects to /claim/evidence when continue is clicked with an uploaded file", async ({
+  test("redirects to /claim/upload-evidence when continue is clicked with an uploaded file", async ({
     page,
   }) => {
     await Promise.all([
       page.waitForResponse(
         (response) =>
-          response.url().includes("/claim/final-bill-template/upload") &&
+          response.url().includes("/claim/upload-claim-cost-template/upload") &&
           response.request().method() === "POST" &&
           response.status() === 201,
       ),
@@ -272,11 +321,11 @@ test.describe("Claim - final bill template", () => {
     ]);
 
     await page
-      .getByTestId("final-bill-template-form")
+      .getByTestId("upload-claim-cost-template-form")
       .getByRole("button", { name: copy("common.continue") })
       .click();
 
-    await expect(page).toHaveURL("/claim/evidence");
+    await expect(page).toHaveURL("/claim/upload-evidence");
   });
 
   test("deletes the uploaded template and shows the upload input again", async ({
@@ -285,7 +334,7 @@ test.describe("Claim - final bill template", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -303,7 +352,7 @@ test.describe("Claim - final bill template", () => {
     const [deleteResponse] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/delete") &&
+          r.url().includes("/claim/upload-claim-cost-template/delete") &&
           r.request().method() === "POST",
       ),
       deleteButton.click(),
@@ -328,7 +377,7 @@ test.describe("Claim - final bill template", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -348,7 +397,7 @@ test.describe("Claim - final bill template", () => {
     const [deleteResponse] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/delete") &&
+          r.url().includes("/claim/upload-claim-cost-template/delete") &&
           r.request().method() === "POST",
       ),
       deleteButton.click(),
@@ -391,7 +440,7 @@ test.describe("Claim - final bill template", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -405,7 +454,7 @@ test.describe("Claim - final bill template", () => {
     const [uploadResponse] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -445,7 +494,7 @@ test.describe("Claim - final bill template", () => {
     const [response] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -469,7 +518,7 @@ test.describe("Claim - final bill template", () => {
     const [response] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -492,7 +541,7 @@ test.describe("Claim - final bill template", () => {
     const [response] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -514,7 +563,7 @@ test.describe("Claim - final bill template", () => {
     const [rejected] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST",
       ),
       page.setInputFiles("#documents", {
@@ -531,7 +580,7 @@ test.describe("Claim - final bill template", () => {
     const [accepted] = await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -566,7 +615,7 @@ test.describe("Claim - final bill template", () => {
     await Promise.all([
       page.waitForResponse(
         (r) =>
-          r.url().includes("/claim/final-bill-template/upload") &&
+          r.url().includes("/claim/upload-claim-cost-template/upload") &&
           r.request().method() === "POST" &&
           r.status() === 201,
       ),
@@ -594,12 +643,12 @@ test.describe("Claim - final bill template", () => {
       const [response] = await Promise.all([
         page.waitForResponse(
           (r) =>
-            r.url().includes("/claim/final-bill-template/upload") &&
+            r.url().includes("/claim/upload-claim-cost-template/upload") &&
             r.request().method() === "POST",
         ),
         page
           .getByRole("button", {
-            name: copy(`${UPLOAD}.uploadFileButton`),
+            name: copy("common.fileUpload.claimEvidence.uploadFileButton"),
             exact: true,
           })
           .click(),

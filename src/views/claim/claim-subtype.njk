@@ -2,7 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% set pageHeading = t("pages.claim.claimSubtype.heading") %}
+{% set pageHeading = t("pages.claim.claimType.claimSubtype.heading") %}
 {% set pageTitle = pageHeading %}
 
 {% set backLink = backHref or "/claim/type" %}
@@ -38,15 +38,15 @@
           items: [
             {
               value: "PROFIT_COST",
-              text: t("pages.claim.claimSubtype.options.PROFIT_COST")
+              text: t("pages.claim.claimType.claimSubtype.options.PROFIT_COST")
             },
             {
               value: "EXPERT_COST",
-              text: t("pages.claim.claimSubtype.options.EXPERT_COST")
+              text: t("pages.claim.claimType.claimSubtype.options.EXPERT_COST")
             },
             {
               value: "NON_EXPERT_DISBURSEMENT",
-              text: t("pages.claim.claimSubtype.options.NON_EXPERT_DISBURSEMENT")
+              text: t("pages.claim.claimType.claimSubtype.options.NON_EXPERT_DISBURSEMENT")
             }
           ]
         }) }}

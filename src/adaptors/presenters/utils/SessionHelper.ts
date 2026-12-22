@@ -50,10 +50,10 @@ const SESSION_FILE_SOURCES: readonly SessionFileSource[] = [
   {
     journey: "CLAIM",
     kind: "CLAIM_EVIDENCE",
-    read: ({ claim }) => [claim?.finalBillCostTemplate?.costTemplateId],
+    read: ({ claim }) => [claim?.claimCostTemplate?.costTemplateId],
     remove: (session) => {
       if (session.claim !== undefined) {
-        session.claim = { ...session.claim, finalBillCostTemplate: undefined };
+        session.claim = { ...session.claim, claimCostTemplate: undefined };
       }
     },
   },

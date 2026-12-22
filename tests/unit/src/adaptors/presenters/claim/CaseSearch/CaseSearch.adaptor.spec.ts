@@ -509,7 +509,7 @@ describe("CaseSearch adaptor", () => {
     describe("when the provider has uploaded claim files", () => {
       const uploadedFiles = {
         evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "template.xlsx",
         },
@@ -530,7 +530,7 @@ describe("CaseSearch adaptor", () => {
           req.session.claim = {
             ...req.session.claim,
             evidenceFiles: undefined,
-            finalBillCostTemplate: undefined,
+            claimCostTemplate: undefined,
           };
           await Promise.resolve();
         });
@@ -581,10 +581,7 @@ describe("CaseSearch adaptor", () => {
             ),
           );
           assert.equal(requestStub.session.claim?.evidenceFiles, undefined);
-          assert.equal(
-            requestStub.session.claim?.finalBillCostTemplate,
-            undefined,
-          );
+          assert.equal(requestStub.session.claim?.claimCostTemplate, undefined);
           assert.equal(requestStub.session.claim?.caseReference, "12345");
           assert.deepEqual(responseStub.redirect.firstCall.args, [redirectUrl]);
         });

@@ -9,7 +9,7 @@ import {
 } from "@ministryofjustice/frontend/moj/components/multi-file-upload/multi-file-upload.mjs";
 import {
   CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
-  CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES,
+  CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_BYTES,
   CORONERS_LETTER_MAX_FILE_SIZE_BYTES,
   EMPTY_ARR_LENGTH,
   INVALID_FILE_NAME_REGEX,
@@ -356,19 +356,19 @@ function resolveUploadConfig(): {
   uploadRouteBase: string;
   behaviour: Omit<MultiFileUploadBehaviour, "copy">;
 } {
-  const isFinalBillTemplatePage = window.location.pathname.startsWith(
-    "/claim/final-bill-template",
+  const isUploadClaimCostTemplatePage = window.location.pathname.startsWith(
+    "/claim/upload-claim-cost-template",
   );
   const isCoronersLetterPage = window.location.pathname.startsWith(
     "/apply/upload-coroners-letter",
   );
 
-  if (isFinalBillTemplatePage) {
+  if (isUploadClaimCostTemplatePage) {
     return {
-      uploadRouteBase: "/claim/final-bill-template",
+      uploadRouteBase: "/claim/upload-claim-cost-template",
       behaviour: {
         sizeLimit: {
-          maxFileSizeBytes: CLAIM_FINAL_BILL_TEMPLATE_MAX_FILE_SIZE_BYTES,
+          maxFileSizeBytes: CLAIM_COST_TEMPLATE_MAX_FILE_SIZE_BYTES,
         },
         clearFailedRowsOnNewAttempt: true,
       },
@@ -385,7 +385,7 @@ function resolveUploadConfig(): {
     };
   } else {
     return {
-      uploadRouteBase: "/claim/evidence",
+      uploadRouteBase: "/claim/upload-evidence",
       behaviour: {
         sizeLimit: {
           maxFileSizeBytes: CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
@@ -394,6 +394,31 @@ function resolveUploadConfig(): {
       },
     };
   }
+}
+
+/* Keeps the server-rendered "no files uploaded yet" guidance in step with the widget, which
+shows its uploaded-files container (by removing moj-hidden) once a row exists and hides it
+again when the last row is deleted */
+function initialiseUploadedFilesGuidance(root: Element): void {
+  const $guidance = document.querySelector<HTMLElement>(
+    "[data-uploaded-files-guidance]",
+  );
+  const $uploadedFiles = root.querySelector(".moj-multi-file__uploaded-files");
+  if ($guidance === null || $uploadedFiles === null) {
+    return;
+  }
+
+  const sync = (): void => {
+    $guidance.classList.toggle(
+      "moj-hidden",
+      !$uploadedFiles.classList.contains("moj-hidden"),
+    );
+  };
+  new MutationObserver(sync).observe($uploadedFiles, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  sync();
 }
 
 function initialiseMultiFileUpload(): void {
@@ -444,6 +469,7 @@ function initialiseMultiFileUpload(): void {
       { ...behaviour, copy },
       getContinueGuardElements(),
     );
+    initialiseUploadedFilesGuidance(multiFileUploadElement);
   }
 }
 

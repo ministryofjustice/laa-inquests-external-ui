@@ -6,7 +6,7 @@ import {
   CLAIM_REJECTION_REASON_CODES,
   CLAIM_SUBMIT_ERROR_CODES,
   CLAIM_TYPE_VALUE,
-  COUNSEL_NUMBER_ZERO,
+  NUMBER_OF_COUNSEL_ZERO,
   FUNDING_POST_INQUEST_VALUE,
   MAX_MONETARY_INPUT_LENGTH,
   NIL_BILL_GROSS_TOTAL,
@@ -179,7 +179,7 @@ export class ConfirmAndSubmitAdaptor {
       netTotal,
       grossTotal,
       evidenceFiles,
-      finalBillCostTemplate,
+      claimCostTemplate,
     } = claim;
 
     const isPoa = type === CLAIM_TYPE_VALUE.PAYMENT_ON_ACCOUNT;
@@ -206,11 +206,10 @@ export class ConfirmAndSubmitAdaptor {
         : (evidenceFiles ?? []).map((file) => file.id),
       claimCostTemplateFile: isNilBill
         ? undefined
-        : isFinalOrNilBill && finalBillCostTemplate !== undefined
+        : isFinalOrNilBill && claimCostTemplate !== undefined
           ? {
-              claimCostTemplateFileId: finalBillCostTemplate.costTemplateId,
-              claimCostTemplateFileName:
-                finalBillCostTemplate.costTemplateFilename,
+              claimCostTemplateFileId: claimCostTemplate.costTemplateId,
+              claimCostTemplateFileName: claimCostTemplate.costTemplateFilename,
             }
           : null,
       ...this.#buildFinalBillFields(claim, isFinalOrNilBill, isNilBill),
@@ -260,7 +259,7 @@ export class ConfirmAndSubmitAdaptor {
       hasCounselBeenPaid: isNilBill
         ? undefined
         : (this.#mapHasCounselBeenPaid(
-            claim.counselNumber,
+            claim.numberOfCounsel,
             claim.counselBillsPaid,
           ) ?? false),
       hasAlternativeFunding:
@@ -287,7 +286,7 @@ export class ConfirmAndSubmitAdaptor {
       payingParty: this.#normaliseText(claim.payingParty) ?? "",
       numberOfCounselInstructed: isNilBill
         ? undefined
-        : (this.#mapCounselNumberForApi(claim.counselNumber) ?? "0"),
+        : (this.#mapNumberOfCounselForApi(claim.numberOfCounsel) ?? "0"),
       lastWorkingDate: isNilBill ? null : this.#lastWorkingDateForApi(claim),
     };
   }
@@ -322,23 +321,25 @@ export class ConfirmAndSubmitAdaptor {
     return trimmed.length > 0 ? trimmed : null;
   }
 
-  #mapCounselNumberForApi(counselNumber: string | undefined): string | null {
-    if (typeof counselNumber !== "string") {
+  #mapNumberOfCounselForApi(
+    numberOfCounsel: string | undefined,
+  ): string | null {
+    if (typeof numberOfCounsel !== "string") {
       return null;
     }
 
-    if (counselNumber === "6_OR_MORE") {
+    if (numberOfCounsel === "6_OR_MORE") {
       return "MORE_THAN_6";
     }
 
-    return counselNumber;
+    return numberOfCounsel;
   }
 
   #mapHasCounselBeenPaid(
-    counselNumber: string | undefined,
+    numberOfCounsel: string | undefined,
     counselBillsPaid: boolean | undefined,
   ): boolean | null {
-    if (counselNumber === COUNSEL_NUMBER_ZERO) {
+    if (numberOfCounsel === NUMBER_OF_COUNSEL_ZERO) {
       return false;
     }
     if (typeof counselBillsPaid === "boolean") {
@@ -416,7 +417,7 @@ export class ConfirmAndSubmitAdaptor {
   #buildCostTemplateFile(
     claim?: ClaimSession,
   ): { id: string; name: string; type: string; fileSize: string } | undefined {
-    const template = claim?.finalBillCostTemplate;
+    const template = claim?.claimCostTemplate;
     if (claim?.type !== CLAIM_TYPE_VALUE.FINAL_BILL || template === undefined) {
       return undefined;
     }
@@ -435,20 +436,20 @@ export class ConfirmAndSubmitAdaptor {
   ): {
     show: boolean;
     hasCounsel: boolean;
-    counselNumber: string;
+    numberOfCounsel: string;
     counselPaid: string;
     lastWorkingDate: string;
   } {
     const show = claim?.type === CLAIM_TYPE_VALUE.FINAL_BILL && !isNilBill;
-    const counselNumber = claim?.counselNumber;
+    const numberOfCounsel = claim?.numberOfCounsel;
     const hasCounsel =
       show &&
-      typeof counselNumber === "string" &&
-      counselNumber !== COUNSEL_NUMBER_ZERO;
+      typeof numberOfCounsel === "string" &&
+      numberOfCounsel !== NUMBER_OF_COUNSEL_ZERO;
     return {
       show,
       hasCounsel,
-      counselNumber: this.#counselNumberLabel(counselNumber),
+      numberOfCounsel: this.#numberOfCounselLabel(numberOfCounsel),
       counselPaid: t(
         claim?.counselBillsPaid === true ? "common.yes" : "common.no",
       ),
@@ -460,8 +461,8 @@ export class ConfirmAndSubmitAdaptor {
     };
   }
 
-  #counselNumberLabel(value?: string): string {
-    return this.formatter.formatCounselNumber(value);
+  #numberOfCounselLabel(value?: string): string {
+    return this.formatter.formatNumberOfCounsel(value);
   }
 
   #buildInquestDetails(claim?: ClaimSession): {

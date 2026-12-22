@@ -71,8 +71,8 @@ export interface ClaimSession {
   netTotal?: string;
   grossTotal?: string;
   evidenceFiles?: ClaimEvidenceFile[];
-  finalBillCostTemplate?: ClaimFinalBillCostTemplate;
-  counselNumber?: string;
+  claimCostTemplate?: ClaimCostTemplate;
+  numberOfCounsel?: string;
   counselBillsPaid?: boolean;
   returnToCheckYourAnswers?: boolean;
   lastWorkingDateDay?: string;
@@ -96,7 +96,7 @@ export interface ClaimEvidenceFile {
   fileSize?: number;
 }
 
-export interface ClaimFinalBillCostTemplate {
+export interface ClaimCostTemplate {
   costTemplateId: string;
   costTemplateFilename: string;
   costTemplateFileSize?: number;

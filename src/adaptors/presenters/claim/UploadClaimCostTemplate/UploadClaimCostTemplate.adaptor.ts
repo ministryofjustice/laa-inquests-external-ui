@@ -4,6 +4,7 @@ import {
   HTTP_BAD_REQUEST,
   HTTP_CREATED,
   HTTP_INTERNAL_SERVER_ERROR,
+  HTTP_OK,
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_UNPROCESSABLE_CONTENT,
   MACROS_NOT_ALLOWED_REJECTION_CODE,
@@ -12,7 +13,7 @@ import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import type { UploadEvidenceResponse } from "#src/adaptors/source/inquests-api/claim/UploadEvidence/models/UploadEvidence.types.js";
-import type { FinalBillTemplateValidator } from "./FinalBillTemplate.validator.js";
+import type { UploadClaimCostTemplateValidator } from "./UploadClaimCostTemplate.validator.js";
 import { logger } from "#src/infrastructure/logging/logger.js";
 import { reportClientError } from "#src/infrastructure/logging/reportClientError.js";
 import {
@@ -25,15 +26,14 @@ import {
 import { completeStepAndRedirect } from "../../utils/journeyStepHelper.js";
 import { escapeHtml } from "#src/utils/html.js";
 import { JOURNEY_TYPES } from "#src/infrastructure/config/journeySequences.js";
-const HTTP_SUCCESS = 200;
 
-export class FinalBillTemplateAdaptor {
-  formValidator: FinalBillTemplateValidator;
+export class UploadClaimCostTemplateAdaptor {
+  formValidator: UploadClaimCostTemplateValidator;
   uploadEvidenceUseCase: UploadEvidenceUseCase;
   deleteEvidenceUseCase: DeleteEvidenceUseCase;
 
   constructor(
-    formValidator: FinalBillTemplateValidator,
+    formValidator: UploadClaimCostTemplateValidator,
     uploadEvidenceUseCase: UploadEvidenceUseCase,
     deleteEvidenceUseCase: DeleteEvidenceUseCase,
   ) {
@@ -54,9 +54,9 @@ export class FinalBillTemplateAdaptor {
       };
     }
 
-    res.render("claim/final-bill-template", {
+    res.render("claim/upload-claim-cost-template", {
       csrfToken,
-      uploadedFile: req.session.claim?.finalBillCostTemplate,
+      uploadedFile: req.session.claim?.claimCostTemplate,
       uploadedFiles: this.#buildUploadedFiles(req),
       backHref:
         req.session.claim?.returnToCheckYourAnswers === true
@@ -67,25 +67,25 @@ export class FinalBillTemplateAdaptor {
 
   processForm(req: Request, res: Response): void {
     const errors = this.formValidator.validateTemplateSelection(
-      req.session.claim?.finalBillCostTemplate,
+      req.session.claim?.claimCostTemplate,
     );
 
     if (Object.keys(errors).length > EMPTY_ARR_LENGTH) {
-      res.render("claim/final-bill-template", {
+      res.render("claim/upload-claim-cost-template", {
         csrfToken: res.locals.csrfToken,
         errorSummaries: errors,
-        uploadedFile: req.session.claim?.finalBillCostTemplate,
+        uploadedFile: req.session.claim?.claimCostTemplate,
         uploadedFiles: this.#buildUploadedFiles(req),
       });
-    } else if (req.session.claim?.returnToCheckYourAnswers === true) {
+    } else {
       completeStepAndRedirect(
         req,
         res,
-        "/claim/check-your-answers",
+        req.session.claim?.returnToCheckYourAnswers === true
+          ? "/claim/check-your-answers"
+          : "/claim/upload-evidence",
         JOURNEY_TYPES.CLAIM,
       );
-    } else {
-      completeStepAndRedirect(req, res, "/claim/evidence", JOURNEY_TYPES.CLAIM);
     }
   }
 
@@ -107,15 +107,15 @@ export class FinalBillTemplateAdaptor {
 
     const errors = this.formValidator.validateTemplateUploadFile(
       file,
-      req.session.claim?.finalBillCostTemplate,
+      req.session.claim?.claimCostTemplate,
     );
     if (Object.keys(errors).length > EMPTY_ARR_LENGTH) {
       logger.logWarn({
-        functionName: "finalBillTemplateAdaptor_processTemplateUpload",
-        message: "Final bill template upload validation failed",
+        functionName: "uploadClaimCostTemplateAdaptor_processTemplateUpload",
+        message: "Claim cost template upload validation failed",
         request: req,
         extraContext: {
-          event: "claim_final_bill_template_upload_validation_failed",
+          event: "claim_cost_template_upload_validation_failed",
           no_js_upload: isNoJs,
           errors,
         },
@@ -125,12 +125,12 @@ export class FinalBillTemplateAdaptor {
       const officeId = req.session.claim?.officeId;
       if (officeId === undefined || officeId === "") {
         logger.logWarn({
-          functionName: "finalBillTemplateAdaptor_processTemplateUpload",
+          functionName: "uploadClaimCostTemplateAdaptor_processTemplateUpload",
           message:
-            "Final bill template upload blocked: no claim case office in session",
+            "Claim cost template upload blocked: no claim case office in session",
           request: req,
           extraContext: {
-            event: "claim_final_bill_template_upload_missing_office",
+            event: "claim_cost_template_upload_missing_office",
             no_js_upload: isNoJs,
           },
         });
@@ -164,11 +164,11 @@ export class FinalBillTemplateAdaptor {
         });
       } else {
         logger.logWarn({
-          functionName: "finalBillTemplateAdaptor_processTemplateUpload",
-          message: "Final bill template upload did not complete successfully",
+          functionName: "uploadClaimCostTemplateAdaptor_processTemplateUpload",
+          message: "Claim cost template upload did not complete successfully",
           request: req,
           extraContext: {
-            event: "claim_final_bill_template_upload_failed",
+            event: "claim_cost_template_upload_failed",
             no_js_upload: isNoJs,
           },
         });
@@ -182,50 +182,48 @@ export class FinalBillTemplateAdaptor {
 
     if (typeof fileId !== "string" || fileId === "") {
       logger.logWarn({
-        functionName: "finalBillTemplateAdaptor_processTemplateDelete",
-        message: "Final bill template delete request missing file identifier",
+        functionName: "uploadClaimCostTemplateAdaptor_processTemplateDelete",
+        message: "Claim cost template delete request missing file identifier",
         request: req,
         extraContext: {
-          event: "claim_final_bill_template_delete_failed",
+          event: "claim_cost_template_delete_failed",
         },
       });
       reportClientError({
-        message: "Final bill template delete request missing file identifier",
+        message: "Claim cost template delete request missing file identifier",
         statusCode: HTTP_BAD_REQUEST,
-        event: "claim_final_bill_template_delete_missing_file_id",
-        route: "/claim/final-bill-template/delete",
+        event: "claim_cost_template_delete_missing_file_id",
+        route: "/claim/upload-claim-cost-template/delete",
         tags: { no_js_upload: false },
       });
       res.status(HTTP_BAD_REQUEST).json({
         error: {
-          message: t("forms.finalBillTemplate.errors.NO_FILE_CHOSEN"),
+          message: t("forms.uploadClaimCostTemplate.errors.NO_FILE_CHOSEN"),
         },
       });
-      return;
-    }
-
-    const result = await this.deleteEvidenceUseCase.execute({
-      evidenceFileId: fileId,
-      accessToken: req.session.accessToken,
-    });
-
-    if (result.status !== "SUCCESS") {
-      logger.logWarn({
-        functionName: "finalBillTemplateAdaptor_processTemplateDelete",
-        message: "Final bill template delete failed",
-        request: req,
-        extraContext: {
-          event: "claim_final_bill_template_delete_failed",
-        },
+    } else {
+      const result = await this.deleteEvidenceUseCase.execute({
+        evidenceFileId: fileId,
+        accessToken: req.session.accessToken,
       });
-      res.status(HTTP_INTERNAL_SERVER_ERROR).json({
-        error: { message: t("pages.error.serviceUnavailable") },
-      });
-      return;
-    }
 
-    this.#removeTemplateFromSession(req);
-    res.status(HTTP_SUCCESS).json({ success: true });
+      if (result.status === "SUCCESS") {
+        this.#removeTemplateFromSession(req);
+        res.status(HTTP_OK).json({ success: true });
+      } else {
+        logger.logWarn({
+          functionName: "uploadClaimCostTemplateAdaptor_processTemplateDelete",
+          message: "Claim cost template delete failed",
+          request: req,
+          extraContext: {
+            event: "claim_cost_template_delete_failed",
+          },
+        });
+        res.status(HTTP_INTERNAL_SERVER_ERROR).json({
+          error: { message: t("pages.error.serviceUnavailable") },
+        });
+      }
+    }
   }
 
   async processTemplateDeleteNoJs(req: Request, res: Response): Promise<void> {
@@ -233,38 +231,36 @@ export class FinalBillTemplateAdaptor {
     if (typeof fileId !== "string" || fileId === "") {
       reportClientError({
         message:
-          "No-js final bill template delete request missing file identifier",
+          "No-js claim cost template delete request missing file identifier",
         statusCode: HTTP_BAD_REQUEST,
-        event: "claim_final_bill_template_delete_missing_file_id",
-        route: "/claim/final-bill-template/upload",
+        event: "claim_cost_template_delete_missing_file_id",
+        route: "/claim/upload-claim-cost-template/upload",
         tags: { no_js_upload: true },
       });
       this.#renderNoJsError(
         req,
         res,
-        t("forms.finalBillTemplate.errors.NO_FILE_CHOSEN"),
+        t("forms.uploadClaimCostTemplate.errors.NO_FILE_CHOSEN"),
         HTTP_BAD_REQUEST,
       );
-      return;
+    } else {
+      const result = await this.deleteEvidenceUseCase.execute({
+        evidenceFileId: fileId,
+        accessToken: req.session.accessToken,
+      });
+
+      if (result.status === "SUCCESS") {
+        this.#removeTemplateFromSession(req);
+        res.redirect("/claim/upload-claim-cost-template");
+      } else {
+        this.#renderNoJsError(
+          req,
+          res,
+          t("pages.error.serviceUnavailable"),
+          HTTP_SERVICE_UNAVAILABLE,
+        );
+      }
     }
-
-    const result = await this.deleteEvidenceUseCase.execute({
-      evidenceFileId: fileId,
-      accessToken: req.session.accessToken,
-    });
-
-    if (result.status !== "SUCCESS") {
-      this.#renderNoJsError(
-        req,
-        res,
-        t("pages.error.serviceUnavailable"),
-        HTTP_SERVICE_UNAVAILABLE,
-      );
-      return;
-    }
-
-    this.#removeTemplateFromSession(req);
-    res.redirect("/claim/final-bill-template");
   }
 
   #renderNoJsError(
@@ -273,12 +269,12 @@ export class FinalBillTemplateAdaptor {
     errorText: string,
     statusCode: number,
   ): void {
-    res.status(statusCode).render("claim/final-bill-template", {
+    res.status(statusCode).render("claim/upload-claim-cost-template", {
       csrfToken: res.locals.csrfToken,
       errorSummaries: {
         templateError: { text: errorText },
       },
-      uploadedFile: req.session.claim?.finalBillCostTemplate,
+      uploadedFile: req.session.claim?.claimCostTemplate,
       uploadedFiles: this.#buildUploadedFiles(req),
     });
   }
@@ -289,7 +285,7 @@ export class FinalBillTemplateAdaptor {
     originalFileName: string;
     deleteButton: { text: string };
   }> {
-    const template = req.session.claim?.finalBillCostTemplate;
+    const template = req.session.claim?.claimCostTemplate;
 
     return template === undefined
       ? []
@@ -322,13 +318,13 @@ export class FinalBillTemplateAdaptor {
   ): void {
     const message =
       errors.templateError?.text ??
-      t("forms.finalBillTemplate.errors.NO_FILE_CHOSEN");
+      t("forms.uploadClaimCostTemplate.errors.NO_FILE_CHOSEN");
 
     reportClientError({
-      message: "Final bill template upload validation failed",
+      message: "Claim cost template upload validation failed",
       statusCode: isNoJsUpload ? HTTP_BAD_REQUEST : HTTP_UNPROCESSABLE_CONTENT,
-      event: "claim_final_bill_template_upload_validation_failed",
-      route: "/claim/final-bill-template/upload",
+      event: "claim_cost_template_upload_validation_failed",
+      route: "/claim/upload-claim-cost-template/upload",
       tags: { no_js_upload: isNoJsUpload },
     });
 
@@ -373,8 +369,8 @@ export class FinalBillTemplateAdaptor {
     if (result.status === "FILE_REJECTED") {
       const rejectionKey =
         result.code === MACROS_NOT_ALLOWED_REJECTION_CODE
-          ? "forms.finalBillTemplate.errors.MACROS_NOT_ALLOWED"
-          : "forms.finalBillTemplate.errors.INVALID_FILE_TYPE";
+          ? "forms.uploadClaimCostTemplate.errors.MACROS_NOT_ALLOWED"
+          : "forms.uploadClaimCostTemplate.errors.INVALID_FILE_TYPE";
       return {
         message: t(rejectionKey, { filename: req.file!.originalname }),
         jsStatusCode: HTTP_UNPROCESSABLE_CONTENT,
@@ -384,7 +380,7 @@ export class FinalBillTemplateAdaptor {
       return {
         message: resolveUploadFailureMessage(
           result,
-          t("forms.finalBillTemplate.errors.FILE_SCAN_FOUND_VIRUS", {
+          t("forms.uploadClaimCostTemplate.errors.FILE_SCAN_FOUND_VIRUS", {
             filename: req.file!.originalname,
           }),
           t("pages.error.serviceUnavailable"),
@@ -412,47 +408,45 @@ export class FinalBillTemplateAdaptor {
     );
 
     if (isNoJsUpload) {
-      res.redirect("/claim/final-bill-template");
+      res.redirect("/claim/upload-claim-cost-template");
       this.#logUploadSuccess(req, isNoJsUpload);
-      return;
-    }
+    } else {
+      req.session.save((err: unknown) => {
+        if (err !== null && err !== undefined) {
+          logger.logError({
+            functionName: "uploadClaimCostTemplateAdaptor_handleUploadSuccess",
+            message: "Failed to save session after claim cost template upload",
+            request: req,
+            err,
+          });
+        }
 
-    // ensure the session is persisted before the client's next request arrives
-    req.session.save((err: unknown) => {
-      if (err !== null && err !== undefined) {
-        logger.logError({
-          functionName: "finalBillTemplateAdaptor_handleUploadSuccess",
-          message: "Failed to save session after final bill template upload",
-          request: req,
-          err,
+        res.status(HTTP_CREATED).json({
+          success: {
+            messageText: t("common.fileUpload.uploaded", {
+              filename: file.originalname,
+            }),
+            messageHtml: t("common.fileUpload.uploaded", {
+              filename: escapeHtml(file.originalname),
+            }),
+          },
+          file: {
+            filename: data.evidenceFileId,
+            originalname: file.originalname,
+          },
         });
-      }
-
-      res.status(HTTP_CREATED).json({
-        success: {
-          messageText: t("common.fileUpload.uploaded", {
-            filename: file.originalname,
-          }),
-          messageHtml: t("common.fileUpload.uploaded", {
-            filename: escapeHtml(file.originalname),
-          }),
-        },
-        file: {
-          filename: data.evidenceFileId,
-          originalname: file.originalname,
-        },
+        this.#logUploadSuccess(req, isNoJsUpload);
       });
-      this.#logUploadSuccess(req, isNoJsUpload);
-    });
+    }
   }
 
   #logUploadSuccess(req: Request, isNoJsUpload: boolean): void {
     logger.logInfo({
-      functionName: "finalBillTemplateAdaptor_handleUploadSuccess",
-      message: "Final bill template upload completed successfully",
+      functionName: "uploadClaimCostTemplateAdaptor_handleUploadSuccess",
+      message: "Claim cost template upload completed successfully",
       request: req,
       extraContext: {
-        event: "claim_final_bill_template_upload_completed",
+        event: "claim_cost_template_upload_completed",
         no_js_upload: isNoJsUpload,
       },
     });
@@ -470,7 +464,7 @@ export class FinalBillTemplateAdaptor {
     ) {
       req.session.claim = {
         ...req.session.claim,
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId,
           costTemplateFilename,
           costTemplateFileSize,
@@ -482,7 +476,7 @@ export class FinalBillTemplateAdaptor {
   #removeTemplateFromSession(req: Request): void {
     req.session.claim = {
       ...req.session.claim,
-      finalBillCostTemplate: undefined,
+      claimCostTemplate: undefined,
     };
   }
 }

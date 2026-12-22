@@ -1,5 +1,5 @@
 import { strict as assert } from "assert";
-import { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/Evidence/Evidence.validator.js";
+import { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.validator.js";
 import {
   CLAIM_EVIDENCE_MAX_FILE_SIZE_BYTES,
   CLAIM_EVIDENCE_MAX_FILE_SIZE_MB,

@@ -85,7 +85,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       );
       assert.equal(
         viewModel.claimDetails.claimSubtype,
-        copy("pages.claim.claimSubtype.options.EXPERT_COST"),
+        copy("pages.claim.claimType.claimSubtype.options.EXPERT_COST"),
       );
     });
 
@@ -186,7 +186,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "NIL_BILL",
-        counselNumber: "2",
+        numberOfCounsel: "2",
         counselBillsPaid: true,
       };
 
@@ -213,7 +213,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       requestStub.session.claim = {
         type: "FINAL_BILL",
         grossTotal: "0",
-        counselNumber: "2",
+        numberOfCounsel: "2",
         counselBillsPaid: true,
       };
 
@@ -240,7 +240,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "FINAL_BILL",
-        counselNumber: "2",
+        numberOfCounsel: "2",
         counselBillsPaid: true,
       };
 
@@ -251,7 +251,7 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       assert.equal(viewModel.counsel.show, true);
       assert.equal(viewModel.counsel.hasCounsel, true);
-      assert.equal(viewModel.counsel.counselNumber, "2");
+      assert.equal(viewModel.counsel.numberOfCounsel, "2");
       assert.equal(viewModel.counsel.counselPaid, copy("common.yes"));
       assert.equal(viewModel.isFinalBill, true);
     });
@@ -269,7 +269,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "FINAL_BILL",
-        counselNumber: "0",
+        numberOfCounsel: "0",
       };
 
       adaptor.renderForm(requestStub, responseStub);
@@ -279,7 +279,7 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       assert.equal(viewModel.counsel.show, true);
       assert.equal(viewModel.counsel.hasCounsel, false);
-      assert.equal(viewModel.counsel.counselNumber, "0");
+      assert.equal(viewModel.counsel.numberOfCounsel, "0");
     });
 
     it("maps the 6 or more counsel value to a friendly label", () => {
@@ -295,7 +295,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "FINAL_BILL",
-        counselNumber: "6_OR_MORE",
+        numberOfCounsel: "6_OR_MORE",
         counselBillsPaid: true,
       };
 
@@ -304,7 +304,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, Record<string, unknown>>;
 
-      assert.equal(viewModel.counsel.counselNumber, "6 or more");
+      assert.equal(viewModel.counsel.numberOfCounsel, "6 or more");
     });
 
     it("maps uploaded evidence files from the session to view model rows", () => {
@@ -346,7 +346,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       ]);
     });
 
-    it("returns undefined costTemplateFile when no final bill template is in session", () => {
+    it("returns undefined costTemplateFile when no claim cost template is in session", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
@@ -366,7 +366,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(viewModel.costTemplateFile, undefined);
     });
 
-    it("omits the final bill cost template from the POA summary", () => {
+    it("omits the claim cost template from the POA summary", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
@@ -380,7 +380,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       requestStub.session.claim = {
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "EXPERT_COST",
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "cost-template.xlsx",
           costTemplateFileSize: 4096,
@@ -395,7 +395,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       assert.equal(viewModel.costTemplateFile, undefined);
     });
 
-    it("maps the uploaded final bill template from session to a view model row", () => {
+    it("maps the uploaded claim cost template from session to a view model row", () => {
       const adaptor = new ConfirmAndSubmitAdaptor(
         formatter,
         claimSubmitPort,
@@ -408,7 +408,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
         type: "FINAL_BILL",
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "cost-template.xlsx",
           costTemplateFileSize: 4096,
@@ -671,12 +671,12 @@ describe("ConfirmAndSubmit adaptor", () => {
         netTotal: "",
         grossTotal: "1200",
         evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
-        finalBillCostTemplate: {
+        claimCostTemplate: {
           costTemplateId: "template-id-1",
           costTemplateFilename: "cost-template.xlsx",
         },
         inquestOutcomes: ["NATURAL_CAUSES"],
-        counselNumber: "6_OR_MORE",
+        numberOfCounsel: "6_OR_MORE",
         counselBillsPaid: true,
         fundingPostInquest: "YES",
         recoveryCostMade: "YES",
@@ -737,7 +737,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         caseReference: "1",
         type: "FINAL_BILL",
         grossTotal: "500",
-        counselNumber: "2",
+        numberOfCounsel: "2",
         counselBillsPaid: true,
         fundingPostInquest: "NO",
         inquestOutcomes: ["NATURAL_CAUSES"],
@@ -774,7 +774,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         netTotal: "1000",
         grossTotal: "500",
         evidenceFiles: [{ id: "e1", fileName: "a.pdf" }],
-        counselNumber: "2",
+        numberOfCounsel: "2",
         counselBillsPaid: true,
         fundingPostInquest: "NO",
         inquestOutcomes: ["NATURAL_CAUSES"],
@@ -852,7 +852,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         type: "FINAL_BILL",
         grossTotal: "500",
         evidenceFiles: [{ id: "e1", fileName: "a.pdf" }],
-        counselNumber: "2",
+        numberOfCounsel: "2",
         counselBillsPaid: true,
         fundingPostInquest: "NO",
         inquestOutcomes: ["NATURAL_CAUSES"],
@@ -1008,7 +1008,7 @@ describe("ConfirmAndSubmit adaptor", () => {
     [
       {
         description:
-          "a payment on account keeps its evidence and deletes a final bill template left over from changing the claim type",
+          "a payment on account keeps its evidence and deletes a claim cost template left over from changing the claim type",
         claim: {
           type: "PAYMENT_ON_ACCOUNT",
           subtype: "PROFIT_COST",
@@ -1046,7 +1046,7 @@ describe("ConfirmAndSubmit adaptor", () => {
           caseReference: "1",
           ...claim,
           evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
-          finalBillCostTemplate: {
+          claimCostTemplate: {
             costTemplateId: "template-id-1",
             costTemplateFilename: "cost-template.xlsx",
           },

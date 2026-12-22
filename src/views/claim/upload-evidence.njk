@@ -3,7 +3,7 @@
 {% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
 {% from "moj/components/multi-file-upload/macro.njk" import mojMultiFileUpload %}
 {%- from "govuk/components/error-summary/macro.njk" import govukErrorSummary -%}
-{% set pageHeading = t("pages.claim.evidence.heading") %}
+{% set pageHeading = t("pages.claim.uploadEvidence.heading") %}
 {% set pageTitle = pageHeading %}
 
 
@@ -22,22 +22,31 @@
       }) }}
     {% endif %}
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
-        {%- set guidanceLinkHtml -%}<a class="govuk-link" href="#">{{ t("pages.claim.upload.guidanceLinkText") }}</a>{%- endset %}
-        <p class="govuk-body">{{ t("pages.claim.upload.canUpload") }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadEvidence.intro.finalBill") if isFinalBill else t("pages.claim.uploadEvidence.intro.default") }}</p>
+
+        <p class="govuk-body">{{ t("pages.claim.uploadEvidence.fileLimits", { maxSize: limits.claimEvidenceMaxFileSizeMb }) }}</p>
         <ul class="govuk-list govuk-list--bullet">
-          <li>{{ t("pages.claim.evidence.fileTypes") }}</li>
-          <li>{{ t("pages.claim.upload.maxSize", { maxSize: limits.claimEvidenceMaxFileSizeMb }) }}</li>
+          <li>{{ t("pages.claim.uploadEvidence.acceptedFileTypes.jpeg") }}</li>
+          <li>{{ t("pages.claim.uploadEvidence.acceptedFileTypes.png") }}</li>
+          <li>{{ t("pages.claim.uploadEvidence.acceptedFileTypes.pdf") }}</li>
+          <li>{{ t("pages.claim.uploadEvidence.acceptedFileTypes.bmp") }}</li>
         </ul>
 
-        <p class="govuk-body">{{ t("pages.claim.evidence.examples") }}</p>
+        <h2 class="govuk-heading-m">{{ t("pages.claim.uploadEvidence.fileNaming.heading") }}</h2>
 
-        <p class="govuk-body">{{ t("pages.claim.evidence.fileNameMatch") }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadEvidence.fileNaming.descriptiveNames") }}</p>
 
-        <p class="govuk-body">{{ t("pages.claim.evidence.help", { link: guidanceLinkHtml }) | safe }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadEvidence.fileNaming.allowedCharactersIntro") }}</p>
+        <ul class="govuk-list govuk-list--bullet">
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.letters") }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.numbers") }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.spaces") }}</li>
+          <li>{{ t("common.fileUpload.claimEvidence.allowedCharacters.characters") }}</li>
+        </ul>
 
-        <p class="govuk-body">{{ t("pages.claim.evidence.uploadAll") }}</p>
+        <p class="govuk-body">{{ t("pages.claim.uploadEvidence.fileNaming.invalidCharactersWarning") }}</p>
 
-        <form action="/claim/evidence/upload" method="post" enctype="multipart/form-data">
+        <form action="/claim/upload-evidence/upload" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <input type="hidden" name="uploadMode" value="html" />
           {% set uploadCopyAttributes = {
@@ -58,7 +67,7 @@
               classes: "moj-multi-file-upload__input",
               multiple: true,
               label: {
-                text: t("pages.claim.upload.uploadNewFiles"),
+                text: t("pages.claim.uploadEvidence.uploadLabel"),
                 classes: "govuk-label--m"
               },
               attributes: { accept: ".pdf,.jpg,.jpeg,.png,.bmp" },
@@ -66,14 +75,19 @@
             }) }}
 
             {{ govukButton({
-              text: t("pages.claim.upload.uploadFileButton"),
+              text: t("common.fileUpload.claimEvidence.uploadFileButton"),
               classes: "govuk-button--secondary moj-multi-file-upload__button"
             }) }}
           {% endset %}
 
+          <div class="{{ 'moj-hidden' if uploadedFiles and uploadedFiles.length }}" data-uploaded-files-guidance>
+            <h2 class="govuk-heading-m">{{ t("common.fileUpload.claimEvidence.uploadedFiles.heading") }}</h2>
+            <p class="govuk-body">{{ t("common.fileUpload.claimEvidence.uploadedFiles.placeholder") }}</p>
+          </div>
+
             {{ mojMultiFileUpload({
               uploadedFiles: {
-              heading: { text: t("pages.claim.upload.uploadedFiles") },
+              heading: { text: t("common.fileUpload.claimEvidence.uploadedFiles.heading") },
               items: uploadedFiles
             },
             uploadHtml: uploadHtml,
@@ -81,7 +95,7 @@
           }) }}
         </form>
 
-        <form data-testid="evidence-form" data-upload-continue-form action="/claim/evidence" method="post">
+        <form data-testid="upload-evidence-form" data-upload-continue-form action="/claim/upload-evidence" method="post">
         <input type="hidden" name="_csrf" value="{{csrfToken}}" />
           <p class="govuk-body" data-upload-status data-wait-message="{{ t('common.uploadInProgress') }}" role="status" aria-live="polite"></p>
           {{ govukButton({

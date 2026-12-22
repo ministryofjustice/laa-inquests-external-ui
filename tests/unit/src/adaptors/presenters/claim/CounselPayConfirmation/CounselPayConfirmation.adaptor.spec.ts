@@ -30,7 +30,7 @@ describe("CounselPayConfirmation adaptor", () => {
       const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
       assert.equal(viewModel.csrfToken, "test-token");
       assert.equal(viewModel.counselBillsPaid, true);
-      assert.equal(viewModel.backHref, "/claim/counsel-number");
+      assert.equal(viewModel.backHref, "/claim/number-of-counsel");
     });
 
     it("sets returnToCheckYourAnswers flag and back link when from=check-your-answers is present", () => {

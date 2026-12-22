@@ -198,26 +198,26 @@ describe("Formatter", () => {
   });
 
   describe("claim option formatting", () => {
-    describe("formatCounselNumberOptions / formatCounselNumber", () => {
-      it("lists every counsel number with its en.json text", () => {
-        const options = new Formatter().formatCounselNumberOptions();
+    describe("formatNumberOfCounselOptions / formatNumberOfCounsel", () => {
+      it("lists every number of counsel with its en.json text", () => {
+        const options = new Formatter().formatNumberOfCounselOptions();
 
         expect(options).to.have.length(7);
         expect(options[0]).to.deep.equal({ value: "0", text: "0" });
         expect(options[6]).to.deep.equal({
           value: "6_OR_MORE",
-          text: copy("pages.claim.counselNumber.options.6_OR_MORE"),
+          text: copy("pages.claim.numberOfCounsel.options.6_OR_MORE"),
         });
       });
 
       it("returns the text for a known value and nothing for an unknown one", () => {
         const formatter = new Formatter();
 
-        expect(formatter.formatCounselNumber("6_OR_MORE")).to.equal(
-          copy("pages.claim.counselNumber.options.6_OR_MORE"),
+        expect(formatter.formatNumberOfCounsel("6_OR_MORE")).to.equal(
+          copy("pages.claim.numberOfCounsel.options.6_OR_MORE"),
         );
-        expect(formatter.formatCounselNumber("99")).to.equal("");
-        expect(formatter.formatCounselNumber(undefined)).to.equal("");
+        expect(formatter.formatNumberOfCounsel("99")).to.equal("");
+        expect(formatter.formatNumberOfCounsel(undefined)).to.equal("");
       });
     });
 
@@ -283,7 +283,7 @@ describe("Formatter", () => {
           copy("pages.claim.claimType.options.NIL_BILL"),
         );
         expect(formatter.formatClaimSubtype("PROFIT_COST")).to.equal(
-          copy("pages.claim.claimSubtype.options.PROFIT_COST"),
+          copy("pages.claim.claimType.claimSubtype.options.PROFIT_COST"),
         );
       });
 

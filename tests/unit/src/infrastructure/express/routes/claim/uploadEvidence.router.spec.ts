@@ -2,15 +2,15 @@ import { strict as assert } from "assert";
 import express from "express";
 import request from "supertest";
 import { stubInterface, type StubbedInstance } from "ts-sinon";
-import { createEvidenceRouter } from "#src/infrastructure/express/routes/claim/evidence.router.js";
-import { EvidenceAdaptor } from "#src/adaptors/presenters/claim/Evidence/Evidence.adaptor.js";
+import { createUploadEvidenceRouter } from "#src/infrastructure/express/routes/claim/uploadEvidence.router.js";
+import { UploadEvidenceAdaptor } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import type { DownloadEvidenceAdaptor } from "#src/adaptors/presenters/claim/DownloadEvidence/DownloadEvidence.adaptor.js";
-import type { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/Evidence/Evidence.validator.js";
+import type { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.validator.js";
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
 import { createAppWithSession } from "./routerTestUtils.js";
 
-describe("createEvidenceRouter", () => {
+describe("createUploadEvidenceRouter", () => {
   it("returns 200 and updates session evidenceFiles on /evidence/delete", async () => {
     const uploadEvidenceValidator = stubInterface<UploadEvidenceValidator>();
     const uploadEvidenceUseCase = stubInterface<UploadEvidenceUseCase>();
@@ -19,7 +19,7 @@ describe("createEvidenceRouter", () => {
 
     deleteEvidenceUseCase.execute.resolves({ status: "SUCCESS" });
 
-    const evidenceAdaptor = new EvidenceAdaptor(
+    const uploadEvidenceAdaptor = new UploadEvidenceAdaptor(
       uploadEvidenceValidator,
       uploadEvidenceUseCase,
       deleteEvidenceUseCase,
@@ -42,12 +42,16 @@ describe("createEvidenceRouter", () => {
 
     const router = express.Router();
     const app = createAppWithSession(
-      createEvidenceRouter(router, evidenceAdaptor, downloadEvidenceAdaptor),
+      createUploadEvidenceRouter(
+        router,
+        uploadEvidenceAdaptor,
+        downloadEvidenceAdaptor,
+      ),
       sharedSession,
     );
 
     const response = await request(app)
-      .post("/evidence/delete")
+      .post("/upload-evidence/delete")
       .set("Content-Type", "application/json")
       .send({ delete: "file-id-1" });
 

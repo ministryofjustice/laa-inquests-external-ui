@@ -151,12 +151,12 @@ test.describe("Claim - total cost (FINAL_BILL)", () => {
     await expect(page).toHaveURL("/claim/inquest-outcome");
   });
 
-  test("redirects to /claim/final-bill-template when the amount is greater than 0", async ({
+  test("redirects to /claim/upload-claim-cost-template when the amount is greater than 0", async ({
     page,
   }) => {
     await page.getByLabel(grossTotalInputLabel()).fill("1250.50");
     await page.getByRole("button", { name: copy("common.continue") }).click();
 
-    await expect(page).toHaveURL("/claim/final-bill-template");
+    await expect(page).toHaveURL("/claim/upload-claim-cost-template");
   });
 });

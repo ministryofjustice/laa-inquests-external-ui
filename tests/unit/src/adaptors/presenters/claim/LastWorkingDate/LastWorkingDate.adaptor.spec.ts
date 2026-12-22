@@ -48,7 +48,7 @@ describe("LastWorkingDate adaptor", () => {
       assert.equal(viewModel.backHref, "/claim/counsel-pay-confirmation");
     });
 
-    it("renders the form with the back link set to counsel-number when zero counsel was selected", () => {
+    it("renders the form with the back link set to number-of-counsel when zero counsel was selected", () => {
       const adaptor = new LastWorkingDateAdaptor(
         new LastWorkingDateValidator(),
       );
@@ -57,14 +57,14 @@ describe("LastWorkingDate adaptor", () => {
       const requestStub = stubInterface<Request>();
 
       responseStub.locals = { csrfToken: "test-token" };
-      requestStub.session.claim = { counselNumber: "0" };
+      requestStub.session.claim = { numberOfCounsel: "0" };
       requestStub.query = {};
 
       adaptor.renderForm(requestStub, responseStub);
 
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, unknown>;
-      assert.equal(viewModel.backHref, "/claim/counsel-number");
+      assert.equal(viewModel.backHref, "/claim/number-of-counsel");
     });
 
     it("renders the form with the back link set to check-your-answers when from=check-your-answers", () => {

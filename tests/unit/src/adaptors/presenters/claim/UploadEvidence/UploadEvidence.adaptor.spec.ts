@@ -3,10 +3,10 @@ import { stubInterface, type StubbedInstance } from "ts-sinon";
 import type { Request, Response } from "express";
 import * as Sentry from "@sentry/node";
 import { initSentryWithCapturedEvents } from "#tests/unit/helpers/sentryTestClient.js";
-import { EvidenceAdaptor } from "#src/adaptors/presenters/claim/Evidence/Evidence.adaptor.js";
+import { UploadEvidenceAdaptor } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.adaptor.js";
 import type { UploadEvidenceUseCase } from "#src/use-cases/claim/UploadEvidence.useCase.js";
 import type { DeleteEvidenceUseCase } from "#src/use-cases/claim/DeleteEvidence.useCase.js";
-import type { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/Evidence/Evidence.validator.js";
+import type { UploadEvidenceValidator } from "#src/adaptors/presenters/claim/UploadEvidence/UploadEvidence.validator.js";
 import { copy, copyGroup } from "#tests/unit/helpers/copy.js";
 import {
   HTTP_BAD_REQUEST,
@@ -18,7 +18,7 @@ import {
 
 const CLAIM_EVIDENCE_ERROR = copyGroup("forms.claimEvidence.errors");
 
-describe("Evidence adaptor", () => {
+describe("UploadEvidence adaptor", () => {
   let uploadEvidenceUseCase: StubbedInstance<UploadEvidenceUseCase>;
   let deleteEvidenceUseCase: StubbedInstance<DeleteEvidenceUseCase>;
   let uploadEvidenceValidator: StubbedInstance<UploadEvidenceValidator>;
@@ -33,7 +33,7 @@ describe("Evidence adaptor", () => {
 
   describe("renderForm", () => {
     it("renders the evidence view", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -48,14 +48,54 @@ describe("Evidence adaptor", () => {
 
       assert.equal(responseStub.render.callCount, 1);
       const renderArgs = responseStub.render.getCall(0).args;
-      assert.equal(renderArgs[0], "claim/evidence");
+      assert.equal(renderArgs[0], "claim/upload-evidence");
       const viewModel = renderArgs[1] as unknown as Record<string, unknown>;
       assert.equal(viewModel.csrfToken, "test-token");
       assert.deepEqual(viewModel.uploadedFiles, []);
     });
 
+    it("flags the view as final bill when the claim is a final bill", () => {
+      const adaptor = new UploadEvidenceAdaptor(
+        uploadEvidenceValidator,
+        uploadEvidenceUseCase,
+        deleteEvidenceUseCase,
+      );
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session = {
+        claim: { type: "FINAL_BILL" },
+      } as Request["session"];
+
+      adaptor.renderForm(requestStub, responseStub);
+
+      const viewModel = responseStub.render.getCall(0)
+        .args[1] as unknown as Record<string, unknown>;
+      assert.equal(viewModel.isFinalBill, true);
+    });
+
+    it("does not flag the view as final bill when the claim is a payment on account", () => {
+      const adaptor = new UploadEvidenceAdaptor(
+        uploadEvidenceValidator,
+        uploadEvidenceUseCase,
+        deleteEvidenceUseCase,
+      );
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.session = {
+        claim: { type: "PAYMENT_ON_ACCOUNT" },
+      } as Request["session"];
+
+      adaptor.renderForm(requestStub, responseStub);
+
+      const viewModel = responseStub.render.getCall(0)
+        .args[1] as unknown as Record<string, unknown>;
+      assert.equal(viewModel.isFinalBill, false);
+    });
+
     it("renders evidence file name from session after refresh", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -89,7 +129,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("sets returnToCheckYourAnswers flag when from=check-your-answers query param is present", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -109,7 +149,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("sets the back link to check-your-answers when returnToCheckYourAnswers is set", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -129,7 +169,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("sets the back link to the total cost page when not returning to check-your-answers", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -147,8 +187,8 @@ describe("Evidence adaptor", () => {
       assert.equal(viewModel.backHref, "/claim/total-cost");
     });
 
-    it("sets the back link to the final bill template page for final bill claims", () => {
-      const adaptor = new EvidenceAdaptor(
+    it("sets the back link to the claim cost template page for final bill claims", () => {
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -164,13 +204,13 @@ describe("Evidence adaptor", () => {
 
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, unknown>;
-      assert.equal(viewModel.backHref, "/claim/final-bill-template");
+      assert.equal(viewModel.backHref, "/claim/upload-claim-cost-template");
     });
   });
 
   describe("processForm", () => {
     it("re-renders evidence page with error summary when no evidence file is in session", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -194,7 +234,7 @@ describe("Evidence adaptor", () => {
       );
       assert.equal(responseStub.render.callCount, 1);
       const [view, viewModel] = responseStub.render.getCall(0).args;
-      assert.equal(view, "claim/evidence");
+      assert.equal(view, "claim/upload-evidence");
       assert.deepEqual(viewModel, {
         csrfToken: "csrf-token",
         errorSummaries: {
@@ -202,13 +242,14 @@ describe("Evidence adaptor", () => {
             text: "Minimum of one evidence file required",
           },
         },
+        isFinalBill: false,
         uploadedFiles: [],
       });
       assert.equal(responseStub.redirect.callCount, 0);
     });
 
     it("redirects to /claim/check-your-answers when at least one evidence file is in session", () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -233,8 +274,8 @@ describe("Evidence adaptor", () => {
       assert.equal(responseStub.render.callCount, 0);
     });
 
-    it("redirects to /claim/counsel-number when the claim type is a final bill", () => {
-      const adaptor = new EvidenceAdaptor(
+    it("redirects to /claim/number-of-counsel when the claim type is a final bill", () => {
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -251,7 +292,7 @@ describe("Evidence adaptor", () => {
 
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
-      assert.equal(redirectUrl, "/claim/counsel-number");
+      assert.equal(redirectUrl, "/claim/number-of-counsel");
       assert.equal(requestStub.session.lastCompletedStepIndex, 8);
       assert.equal(responseStub.render.callCount, 0);
     });
@@ -288,7 +329,7 @@ describe("Evidence adaptor", () => {
       responseStub.locals = { csrfToken: "test-token" };
       responseStub.status.returns(responseStub);
 
-      await new EvidenceAdaptor(
+      await new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -300,14 +341,14 @@ describe("Evidence adaptor", () => {
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: 422,
         event: "claim_evidence_upload_validation_failed",
-        route: "/claim/evidence/upload",
+        route: "/claim/upload-evidence/upload",
         no_js_upload: false,
       });
       assert.ok(!JSON.stringify(capturedEvents).includes(evidenceFileName));
     });
 
     it("redirects for no-js uploads and appends uploaded evidence metadata to claim session", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -346,12 +387,12 @@ describe("Evidence adaptor", () => {
       ]);
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
-      assert.equal(redirectUrl, "/claim/evidence");
+      assert.equal(redirectUrl, "/claim/upload-evidence");
       assert.equal(responseStub.json.callCount, 0);
     });
 
     it("returns 201 JSON for js uploads and appends uploaded evidence metadata to claim session", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -396,7 +437,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("HTML-escapes the file name in the JSON messageHtml for js uploads", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -424,7 +465,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("uploads the evidence against the office of the selected claim case", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -444,7 +485,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("does not upload and shows the upload error when no claim case office is in session", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -465,7 +506,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("re-renders the evidence page for no-js uploads with validation errors", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -485,18 +526,19 @@ describe("Evidence adaptor", () => {
       assert.equal(responseStub.status.calledWith(HTTP_BAD_REQUEST), true);
       assert.equal(responseStub.render.callCount, 1);
       const [view, viewModel] = responseStub.render.getCall(0).args;
-      assert.equal(view, "claim/evidence");
+      assert.equal(view, "claim/upload-evidence");
       assert.deepEqual(viewModel, {
         csrfToken: "csrf-token",
         errorSummaries: {
           evidenceError: { text: CLAIM_EVIDENCE_ERROR.FILE_TOO_LARGE },
         },
+        isFinalBill: false,
         uploadedFiles: [],
       });
     });
 
     it("returns json error for js upload validation failures", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -526,7 +568,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("re-renders no-js upload errors when upstream upload fails", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -550,7 +592,7 @@ describe("Evidence adaptor", () => {
       );
       assert.equal(responseStub.render.callCount, 1);
       const [view, viewModel] = responseStub.render.getCall(0).args;
-      assert.equal(view, "claim/evidence");
+      assert.equal(view, "claim/upload-evidence");
       assert.deepEqual(viewModel, {
         csrfToken: "csrf-token",
         errorSummaries: {
@@ -560,12 +602,13 @@ describe("Evidence adaptor", () => {
             }),
           },
         },
+        isFinalBill: false,
         uploadedFiles: [],
       });
     });
 
     it("returns the service unavailable message when the upload does not complete", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -591,7 +634,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("returns an invalid file type error with 422 when the API rejects the file content", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -621,7 +664,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("deletes evidence in no-js flow when delete input is posted via upload form", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -645,11 +688,14 @@ describe("Evidence adaptor", () => {
         { id: "file-id-456", fileName: "keep.pdf" },
       ]);
       assert.equal(responseStub.redirect.callCount, 1);
-      assert.equal(responseStub.redirect.getCall(0).args[0], "/claim/evidence");
+      assert.equal(
+        responseStub.redirect.getCall(0).args[0],
+        "/claim/upload-evidence",
+      );
     });
 
     it("does not lose files when uploads for the same session overlap", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -743,7 +789,7 @@ describe("Evidence adaptor", () => {
       const capturedEvents = initSentryWithCapturedEvents();
       const { requestStub, responseStub } = buildStubs();
 
-      await new EvidenceAdaptor(
+      await new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -755,7 +801,7 @@ describe("Evidence adaptor", () => {
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: 400,
         event: "claim_evidence_delete_missing_file_id",
-        route: "/claim/evidence/delete",
+        route: "/claim/upload-evidence/delete",
         no_js_upload: false,
       });
     });
@@ -764,7 +810,7 @@ describe("Evidence adaptor", () => {
       const capturedEvents = initSentryWithCapturedEvents();
       const { requestStub, responseStub } = buildStubs();
 
-      await new EvidenceAdaptor(
+      await new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -776,7 +822,7 @@ describe("Evidence adaptor", () => {
       assert.deepEqual(capturedEvents[0].tags, {
         status_code: 400,
         event: "claim_evidence_delete_missing_file_id",
-        route: "/claim/evidence/upload",
+        route: "/claim/upload-evidence/upload",
         no_js_upload: true,
       });
     });
@@ -784,7 +830,7 @@ describe("Evidence adaptor", () => {
 
   describe("processEvidenceDelete", () => {
     it("returns 200 and removes file from session when delete succeeds", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -812,7 +858,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("returns bad request when evidence file id is missing", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
@@ -829,7 +875,7 @@ describe("Evidence adaptor", () => {
     });
 
     it("returns internal server error when delete fails", async () => {
-      const adaptor = new EvidenceAdaptor(
+      const adaptor = new UploadEvidenceAdaptor(
         uploadEvidenceValidator,
         uploadEvidenceUseCase,
         deleteEvidenceUseCase,
