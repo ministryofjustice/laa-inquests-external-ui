@@ -108,11 +108,11 @@ describe("ApplicationDeclaration adaptor", () => {
       const requestStub = stubInterface<Request>();
 
       requestStub.body = { "application-declaration-confirmation": "true" };
-      requestStub.session.applicationReferenceNumber = "L-ABC-123";
+      requestStub.session.laaReference = "L-ABC-123";
 
       adaptor.processForm(requestStub, responseStub);
 
-      assert.equal(requestStub.session.applicationReferenceNumber, undefined);
+      assert.equal(requestStub.session.laaReference, undefined);
     });
 
     it("gives each new application its own id", () => {

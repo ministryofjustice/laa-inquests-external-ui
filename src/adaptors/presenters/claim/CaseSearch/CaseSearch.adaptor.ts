@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
 import type { TypedRequestBody } from "#src/infrastructure/express/index.types.js";
-import type {
-  CaseSearchError,
-  CaseSearchFormData,
-  CaseSearchValidator,
+import {
+  getCaseSearchReference,
+  type CaseSearchError,
+  type CaseSearchFormData,
+  type CaseSearchValidator,
 } from "./CaseSearch.validator.js";
 import { EMPTY_ARR_LENGTH } from "#src/infrastructure/locales/constants.js";
 import { t } from "#src/infrastructure/express/middleware/nunjucks/i18nLoader.js";
@@ -63,9 +64,7 @@ export class CaseSearchAdaptor {
     const {
       locals: { csrfToken },
     } = res;
-    const {
-      body: { "case-reference": caseReference },
-    } = req;
+    const laaReference = getCaseSearchReference(req.body);
 
     const errorSummaries: Partial<CaseSearchError> =
       this.formValidator.validateCaseSearch(req.body);
@@ -76,16 +75,17 @@ export class CaseSearchAdaptor {
         message: "Case search form validation failed",
         extraContext: {
           event: "claim_case_search_validation_failed",
-          laa_reference: caseReference,
+          laa_reference: laaReference,
         },
       });
       res.render("claim/case-search", {
         csrfToken,
-        caseReference,
+        laaReference,
         errorSummaries,
       });
     } else {
-      req.session.claim = { ...req.session.claim, caseReference };
+      const claim = { ...req.session.claim, laaReference };
+      req.session.claim = claim;
       completeStepAndRedirect(
         req as Request,
         res,
@@ -98,7 +98,7 @@ export class CaseSearchAdaptor {
   async renderResults(req: Request, res: Response): Promise<void> {
     const { session } = req;
     const { claim, accessToken } = session;
-    const laaReference = claim?.caseReference ?? "";
+    const laaReference = claim?.laaReference ?? "";
     const {
       locals: { csrfToken },
     } = res;
@@ -132,11 +132,11 @@ export class CaseSearchAdaptor {
 
   async selectCase(req: Request, res: Response): Promise<void> {
     const {
-      params: { reference },
+      params: { laaReference },
       session,
     } = req;
     const { claim, accessToken } = session;
-    const selectedReference = String(reference);
+    const selectedReference = String(laaReference);
 
     const result = await this.selectCaseUseCase.execute(
       selectedReference,
@@ -165,7 +165,7 @@ export class CaseSearchAdaptor {
       await this.#removeFilesFromPreviousCase(req, selectedReference);
       session.claim = {
         ...session.claim,
-        caseReference: selectedReference,
+        laaReference: selectedReference,
         client: result.client,
         claimBlocked: true,
       };
@@ -189,7 +189,7 @@ export class CaseSearchAdaptor {
       await this.#removeFilesFromPreviousCase(req, selectedReference);
       session.claim = {
         ...session.claim,
-        caseReference: selectedReference,
+        laaReference: selectedReference,
         officeId: result.officeId,
         client: result.client,
       };
@@ -202,7 +202,7 @@ export class CaseSearchAdaptor {
     req: Request,
     selectedReference: string,
   ): Promise<void> {
-    const previousReference = req.session.claim?.client?.reference;
+    const previousReference = req.session.claim?.client?.laaReference;
     if (
       previousReference !== undefined &&
       previousReference !== selectedReference

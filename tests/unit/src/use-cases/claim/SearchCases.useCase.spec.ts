@@ -21,7 +21,7 @@ describe("SearchCasesUseCase", () => {
         clientDateOfBirth: "2000-01-01",
         dateSubmitted: "2026-06-30T15:59:32.622897",
         firmName: "test firm",
-        firmNumber: "0A123B",
+        firmCode: "0A123B",
         overallDecision: "GRANTED",
         officeId: "0U651L",
       },

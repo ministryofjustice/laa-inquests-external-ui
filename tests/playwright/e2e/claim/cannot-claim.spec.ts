@@ -5,12 +5,12 @@ const CASE_SEARCH = "pages.claim.caseSearch";
 const CANNOT_CLAIM = "pages.claim.cannotClaim";
 import type { Page } from "@playwright/test";
 
-async function searchAndSelect(page: Page, caseReference: string) {
+async function searchAndSelect(page: Page, laaReference: string) {
   await page.goto("/claim/search");
   await page
     .getByTestId("case-search-form")
     .getByLabel(copy(`${CASE_SEARCH}.caseReferenceLabel`))
-    .fill(caseReference);
+    .fill(laaReference);
   await page
     .getByTestId("case-search-form")
     .getByRole("button", { name: copy("common.continue") })

@@ -34,8 +34,8 @@ function parseOfficeAccountsQueryParam(value: unknown): string[] {
   }
   return value
     .split(",")
-    .map((officeCode) => officeCode.trim())
-    .filter((officeCode) => officeCode !== "");
+    .map((officeId) => officeId.trim())
+    .filter((officeId) => officeId !== "");
 }
 
 function parseRolesQueryParam(value: unknown): ProviderRole[] {
@@ -102,9 +102,9 @@ export function createAuthRouter(
       };
       req.session.accessToken = resolveAccessToken(req.query.accessToken);
       req.session.userId = "test-provider";
-      req.session.firmId = "123";
+      req.session.firmCode = "123";
       req.session.firmName = "Test Firm";
-      req.session.userOfficeAccounts = parseOfficeAccountsQueryParam(
+      req.session.userOfficeIds = parseOfficeAccountsQueryParam(
         req.query.officeAccounts,
       );
       req.session.providerEmail = "test@example.com";

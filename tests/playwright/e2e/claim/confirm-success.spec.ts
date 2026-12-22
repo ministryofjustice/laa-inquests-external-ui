@@ -11,7 +11,7 @@ const POA_HEADING = (): string =>
 test.describe("Claim - confirm success", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
     await submitPoaClaimWithEvidence(page, authorizeStep, {
-      caseReference: "INQ-YYY-001",
+      laaReference: "INQ-YYY-001",
       fileName: "test-evidence.pdf",
     });
     await page.waitForURL("**/claim/confirmation/success");

@@ -135,9 +135,9 @@ describe("AuthAdaptor", () => {
         authPort.acquireTokenByCode.resolves({
           userId: "user-oid-abc",
           userName: "Test User",
-          firmId: "123",
+          firmCode: "123",
           firmName: "Test Firm",
-          userOfficeAccounts: ["A001B"],
+          userOfficeIds: ["A001B"],
           providerEmail: "test@example.com",
           accessToken: "access-token-123",
           accessTokenExpiresOn: new Date(NOW + ONE_HOUR_MS),
@@ -252,7 +252,7 @@ describe("AuthAdaptor", () => {
       it("logs an invalid_credential_expiry login failure and rethrows", async () => {
         authPort.acquireTokenByCode.resolves({
           userId: "user-oid-abc",
-          userOfficeAccounts: [],
+          userOfficeIds: [],
           accessToken: "access-token-123",
           roles: [APP_ROLES.APPLICATION_USER],
         });
@@ -370,9 +370,9 @@ describe("AuthAdaptor", () => {
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
         userName: "Test User",
-        firmId: "123",
+        firmCode: "123",
         firmName: "Test Firm",
-        userOfficeAccounts: ["A001B", "A002B"],
+        userOfficeIds: ["A001B", "A002B"],
         providerEmail: "test@example.com",
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(Date.now() + ONE_HOUR_MS),
@@ -391,9 +391,9 @@ describe("AuthAdaptor", () => {
       );
       assert.equal(req.session["userId"], "user-oid-abc");
       assert.deepEqual(req.session["user"], { name: "Test User" });
-      assert.equal(req.session["firmId"], "123");
+      assert.equal(req.session["firmCode"], "123");
       assert.equal(req.session["firmName"], "Test Firm");
-      assert.deepEqual(req.session["userOfficeAccounts"], ["A001B", "A002B"]);
+      assert.deepEqual(req.session["userOfficeIds"], ["A001B", "A002B"]);
       assert.equal(req.session["providerEmail"], "test@example.com");
       assert.equal(req.session["accessToken"], "access-token-123");
       assert.deepEqual(req.session["roles"], [
@@ -408,7 +408,7 @@ describe("AuthAdaptor", () => {
       req.query = { code: "auth-code-123" } as any;
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(NOW + ONE_HOUR_MS),
         roles: [APP_ROLES.APPLICATION_USER],
@@ -427,7 +427,7 @@ describe("AuthAdaptor", () => {
       stubRegenerate(new Error("store failure"));
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(NOW + ONE_HOUR_MS),
         roles: [APP_ROLES.APPLICATION_USER],
@@ -444,7 +444,7 @@ describe("AuthAdaptor", () => {
       req.query = { code: "auth-code-123" } as any;
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(NOW + ONE_HOUR_MS),
         roles: [APP_ROLES.APPLICATION_USER],
@@ -465,7 +465,7 @@ describe("AuthAdaptor", () => {
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
         userName: "Test User",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(NOW + ONE_HOUR_MS),
         roles: [APP_ROLES.APPLICATION_USER],
@@ -480,7 +480,7 @@ describe("AuthAdaptor", () => {
       req.query = { code: "auth-code-123" } as any;
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(NOW + TEN_MINUTES_MS),
         roles: [APP_ROLES.APPLICATION_USER],
@@ -498,7 +498,7 @@ describe("AuthAdaptor", () => {
       req.query = { code: "auth-code-123" } as any;
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         accessTokenExpiresOn: new Date(NOW - ONE_HOUR_MS),
         roles: [APP_ROLES.APPLICATION_USER],
@@ -513,7 +513,7 @@ describe("AuthAdaptor", () => {
       req.query = { code: "auth-code-123" } as any;
       authPort.acquireTokenByCode.resolves({
         userId: "user-oid-abc",
-        userOfficeAccounts: [],
+        userOfficeIds: [],
         accessToken: "access-token-123",
         roles: [APP_ROLES.APPLICATION_USER],
       });

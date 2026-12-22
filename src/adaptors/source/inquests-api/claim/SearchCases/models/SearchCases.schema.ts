@@ -7,7 +7,7 @@ export const SearchCaseSchema = z.object({
   clientDateOfBirth: z.string(),
   dateSubmitted: z.string(),
   firmName: z.string().nullable(),
-  firmNumber: z.string(),
+  firmCode: z.string(),
   overallDecision: z.string(),
   officeId: z.string(),
 });

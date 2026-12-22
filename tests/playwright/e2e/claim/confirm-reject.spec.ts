@@ -13,7 +13,7 @@ const reason = (code: string): string =>
 test.describe("Claim - confirm reject", () => {
   test.beforeEach(async ({ page, authorizeStep }) => {
     await submitPoaClaimWithEvidence(page, authorizeStep, {
-      caseReference: "force-rejected",
+      laaReference: "force-rejected",
       fileName: "test-evidence.pdf",
     });
     await page.waitForURL("**/claim/confirmation/reject");

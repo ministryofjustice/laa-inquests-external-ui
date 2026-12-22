@@ -33,11 +33,11 @@
         <tbody class="govuk-table__body">
           {% for case in cases %}
           <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a class="govuk-link" href="/claim/results/select/{{ case.reference }}">{{ case.reference }}</a></td>
+            <td class="govuk-table__cell"><a class="govuk-link" href="/claim/results/select/{{ case.laaReference }}">{{ case.laaReference }}</a></td>
             <td class="govuk-table__cell">{{ case.clientName }}</td>
             <td class="govuk-table__cell">{{ case.dateOfBirth }}</td>
             <td class="govuk-table__cell">{{ case.dateSubmitted }}</td>
-            <td class="govuk-table__cell">{{ case.firmNameAndNumber }}</td>
+            <td class="govuk-table__cell">{{ case.firmNameAndCode }}</td>
             <td class="govuk-table__cell">{{ meritsDecisionTag(case.overallDecision) }}</td>
           </tr>
           {% endfor %}

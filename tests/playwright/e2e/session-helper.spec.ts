@@ -131,7 +131,7 @@ test.describe("Submitted claim evidence uploads", () => {
     const { fileId, fileName } = createTrackedUpload("pdf");
 
     await submitPoaClaimWithEvidence(page, authorizeStep, {
-      caseReference: "INQ-YYY-001",
+      laaReference: "INQ-YYY-001",
       fileName,
     });
     await page.waitForURL("**/claim/confirmation/success");
@@ -163,7 +163,7 @@ test.describe("Claim uploads that are not part of the submitted claim", () => {
 
     await uploadFinalBillTemplate(page, template.fileName);
     await submitPoaClaimWithEvidence(page, authorizeStep, {
-      caseReference: "INQ-YYY-001",
+      laaReference: "INQ-YYY-001",
       fileName: evidence.fileName,
     });
     await page.waitForURL("**/claim/confirmation/success");

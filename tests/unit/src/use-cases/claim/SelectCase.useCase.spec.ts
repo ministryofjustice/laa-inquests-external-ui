@@ -4,7 +4,7 @@ import type { ListClaimsPort } from "#src/ports/source/inquests-api/ListClaims.p
 import { SelectCaseUseCase } from "#src/use-cases/claim/SelectCase.useCase.js";
 
 const storedClient = {
-  reference: "INQ-1",
+  laaReference: "INQ-1",
   clientName: "Jane Smith",
   clientFirstName: "Jane",
   clientLastName: "Smith",

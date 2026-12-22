@@ -58,9 +58,9 @@ describe("ConfirmAndSubmit adaptor", () => {
 
       responseStub.locals = { csrfToken: "test-token" };
       requestStub.session.claim = {
-        caseReference: "ABC-12345",
+        laaReference: "ABC-12345",
         client: {
-          reference: "ABC-12345",
+          laaReference: "ABC-12345",
           clientName: "Jane Smith",
           clientFirstName: "Jane",
           clientLastName: "Smith",
@@ -75,7 +75,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, Record<string, unknown>>;
 
-      assert.equal(viewModel.caseDetails.caseReference, "ABC-12345");
+      assert.equal(viewModel.caseDetails.laaReference, "ABC-12345");
       assert.equal(viewModel.caseDetails.clientFirstName, "Jane");
       assert.equal(viewModel.caseDetails.clientLastName, "Smith");
       assert.equal(viewModel.caseDetails.clientDateOfBirth, "01/01/2000");
@@ -106,7 +106,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const viewModel = responseStub.render.getCall(0)
         .args[1] as unknown as Record<string, Record<string, unknown>>;
 
-      assert.equal(viewModel.caseDetails.caseReference, "");
+      assert.equal(viewModel.caseDetails.laaReference, "");
       assert.equal(viewModel.caseDetails.clientFirstName, "");
       assert.equal(viewModel.caseDetails.clientLastName, "");
       assert.equal(viewModel.caseDetails.clientDateOfBirth, "");
@@ -605,7 +605,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.status.returns(responseStub);
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "PROFIT_COST",
         zeroVatTotal: "10",
@@ -665,7 +665,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.status.returns(responseStub);
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "FINAL_BILL",
         zeroVatTotal: "0",
         netTotal: "",
@@ -734,7 +734,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "FINAL_BILL",
         grossTotal: "500",
         counselNumber: "2",
@@ -768,7 +768,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "FINAL_BILL",
         zeroVatTotal: "10",
         netTotal: "1000",
@@ -806,7 +806,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "FINAL_BILL",
         grossTotal: "0",
         inquestOutcomes: ["NATURAL_CAUSES"],
@@ -848,7 +848,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "FINAL_BILL",
         grossTotal: "500",
         evidenceFiles: [{ id: "e1", fileName: "a.pdf" }],
@@ -889,7 +889,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.status.returns(responseStub);
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "PROFIT_COST",
       };
@@ -919,7 +919,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.status.returns(responseStub);
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "PAYMENT_ON_ACCOUNT",
       };
 
@@ -948,7 +948,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.status.returns(responseStub);
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "PROFIT_COST",
         zeroVatTotal: "0",
@@ -988,7 +988,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "PROFIT_COST",
       };
@@ -1043,7 +1043,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         );
         const requestStub = stubInterface<Request>();
         requestStub.session.claim = {
-          caseReference: "1",
+          laaReference: "1",
           ...claim,
           evidenceFiles: [{ id: "evidence-id-1", fileName: "a.pdf" }],
           finalBillCostTemplate: {
@@ -1087,7 +1087,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       );
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "FINAL_BILL",
         grossTotal: "0",
       };
@@ -1118,7 +1118,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       const responseStub = stubInterface<Response>();
       responseStub.locals = { csrfToken: "test-token" };
       const requestStub = stubInterface<Request>();
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
 
       await adaptor.processForm(requestStub, responseStub);
 
@@ -1143,7 +1143,7 @@ describe("ConfirmAndSubmit adaptor", () => {
         const responseStub = stubInterface<Response>();
         responseStub.locals = { csrfToken: "test-token" };
         const requestStub = stubInterface<Request>();
-        requestStub.session.claim = { caseReference: "1" };
+        requestStub.session.claim = { laaReference: "1" };
 
         await adaptor.processForm(requestStub, responseStub);
 
@@ -1251,7 +1251,7 @@ describe("ConfirmAndSubmit adaptor", () => {
       responseStub.status.returns(responseStub);
       const requestStub = stubInterface<Request>();
       requestStub.session.claim = {
-        caseReference: "1",
+        laaReference: "1",
         type: "PAYMENT_ON_ACCOUNT",
         subtype: "PROFIT_COST",
       };

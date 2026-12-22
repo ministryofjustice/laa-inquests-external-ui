@@ -76,7 +76,7 @@ describe("CaseSearch adaptor", () => {
       const requestStub = stubInterface<Request>();
 
       responseStub.locals = { csrfToken: "test-token" };
-      requestStub.body = { "case-reference": "" };
+      requestStub.body = { "laa-reference": "" };
 
       adaptor.processForm(requestStub, responseStub);
 
@@ -86,12 +86,26 @@ describe("CaseSearch adaptor", () => {
       assert.deepEqual(
         (renderArgs[1] as unknown as Record<string, unknown>).errorSummaries,
         {
-          caseReferenceInputError: {
+          laaReferenceInputError: {
             text: CASE_SEARCH_ERROR.MISSING_CASE_REFERENCE,
           },
         },
       );
       assert.equal(responseStub.redirect.callCount, 0);
+    });
+
+    it("saves the new reference field to the session", () => {
+      const adaptor = buildAdaptor();
+      const responseStub = stubInterface<Response>();
+      const requestStub = stubInterface<Request>();
+
+      responseStub.locals = { csrfToken: "test-token" };
+      requestStub.body = { "laa-reference": "ABC-12345" };
+      requestStub.session.claim = {};
+
+      adaptor.processForm(requestStub, responseStub);
+
+      assert.equal(requestStub.session.claim.laaReference, "ABC-12345");
     });
 
     it("saves case reference to session and redirects to /claim/results when valid", () => {
@@ -101,13 +115,13 @@ describe("CaseSearch adaptor", () => {
       const requestStub = stubInterface<Request>();
 
       responseStub.locals = { csrfToken: "test-token" };
-      requestStub.body = { "case-reference": "ABC-12345" };
+      requestStub.body = { "laa-reference": "ABC-12345" };
       requestStub.session.claim = {};
 
       adaptor.processForm(requestStub, responseStub);
 
       assert.ok(requestStub.session.claim);
-      assert.equal(requestStub.session.claim.caseReference, "ABC-12345");
+      assert.equal(requestStub.session.claim.laaReference, "ABC-12345");
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
       assert.equal(redirectUrl, "/claim/results");
@@ -125,7 +139,7 @@ describe("CaseSearch adaptor", () => {
         clientDateOfBirth: "2000-01-01",
         dateSubmitted: "2026-06-30T15:59:32.622897",
         firmName: "test firm",
-        firmNumber: "0A123B",
+        firmCode: "0A123B",
         overallDecision: "GRANTED",
         officeId: "0U651L",
       };
@@ -147,7 +161,7 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
       requestStub.session.accessToken = "access-token-123";
 
       await adaptor.renderResults(requestStub, responseStub);
@@ -165,6 +179,38 @@ describe("CaseSearch adaptor", () => {
       assert.equal(renderArgs[0], "claim/case-search-results");
     });
 
+    it("uses the LAA reference from the session when searching", async () => {
+      const searchCasesUseCase = stubInterface<SearchCasesUseCase>();
+      searchCasesUseCase.execute.resolves([]);
+
+      const adaptor = new CaseSearchAdaptor(
+        new CaseSearchValidator(),
+        stubInterface<SearchCasesPort>(),
+        stubInterface<ListClaimsPort>(),
+        stubInterface<SessionHelper>(),
+        new CaseSearchFormatter(),
+        searchCasesUseCase,
+      );
+
+      const requestStub = stubRequest();
+      const responseStub = stubInterface<Response>();
+      requestStub.session.claim = {
+        laaReference: "CURRENT",
+      };
+      requestStub.session.accessToken = "access-token-123";
+
+      await adaptor.renderResults(requestStub, responseStub);
+
+      assert.equal(
+        searchCasesUseCase.execute.calledOnceWith(
+          "CURRENT",
+          "access-token-123",
+          "GRANTED",
+        ),
+        true,
+      );
+    });
+
     it("stores the formatted client details in the session", async () => {
       const mockCase = {
         laaReference: "1",
@@ -173,7 +219,7 @@ describe("CaseSearch adaptor", () => {
         clientDateOfBirth: "2000-01-01",
         dateSubmitted: "2026-06-30T15:59:32.622897",
         firmName: "test firm",
-        firmNumber: "0A123B",
+        firmCode: "0A123B",
         overallDecision: "GRANTED",
         officeId: "0U651L",
       };
@@ -191,14 +237,14 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
       requestStub.session.accessToken = "access-token-123";
 
       await adaptor.renderResults(requestStub, responseStub);
 
       assert.deepEqual(requestStub.session.claim.searchResults, [
         {
-          reference: "1",
+          laaReference: "1",
           clientName: "Jane Smith",
           clientFirstName: "Jane",
           clientLastName: "Smith",
@@ -223,7 +269,7 @@ describe("CaseSearch adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
       requestStub.query = { selectionError: "true" };
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
 
       await adaptor.renderResults(requestStub, responseStub);
 
@@ -249,7 +295,7 @@ describe("CaseSearch adaptor", () => {
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
       requestStub.query = {};
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
 
       await adaptor.renderResults(requestStub, responseStub);
 
@@ -276,7 +322,7 @@ describe("CaseSearch adaptor", () => {
         calls.push("render");
       });
       const requestStub = stubInterface<Request>();
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
       requestStub.session.save = ((callback: (err?: Error) => void): void => {
         calls.push("save");
         callback();
@@ -306,7 +352,7 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
-      requestStub.session.claim = { caseReference: "1" };
+      requestStub.session.claim = { laaReference: "1" };
       requestStub.session.accessToken = "access-token-123";
 
       await assert.rejects(
@@ -327,7 +373,7 @@ describe("CaseSearch adaptor", () => {
         clientDateOfBirth: "1990-05-15",
         dateSubmitted: "2026-06-30T10:00:00.000000",
         firmName: null,
-        firmNumber: "0B456C",
+        firmCode: "0B456C",
         overallDecision: "GRANTED",
         officeId: "0U651L",
       };
@@ -349,16 +395,16 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.session.claim = { caseReference: "2" };
+      requestStub.session.claim = { laaReference: "2" };
       requestStub.session.accessToken = "access-token-123";
 
       await adaptor.renderResults(requestStub, responseStub);
 
       const renderArgs = responseStub.render.getCall(0).args;
       const rows = (
-        renderArgs[1] as unknown as { cases: { firmNameAndNumber: string }[] }
+        renderArgs[1] as unknown as { cases: { firmNameAndCode: string }[] }
       ).cases;
-      assert.equal(rows[0].firmNameAndNumber, "0B456C");
+      assert.equal(rows[0].firmNameAndCode, "0B456C");
     });
 
     it("renders results with empty cases array when API returns no results", async () => {
@@ -379,7 +425,7 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.session.claim = { caseReference: "UNKNOWN-123" };
+      requestStub.session.claim = { laaReference: "UNKNOWN-123" };
       requestStub.session.accessToken = "access-token-123";
 
       await adaptor.renderResults(requestStub, responseStub);
@@ -394,7 +440,7 @@ describe("CaseSearch adaptor", () => {
 
   describe("selectCase", () => {
     const storedClient = {
-      reference: "12345",
+      laaReference: "12345",
       clientName: "Jane Smith",
       clientFirstName: "Jane",
       clientLastName: "Smith",
@@ -417,12 +463,12 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.params = { reference: "12345" };
+      requestStub.params = { laaReference: "12345" };
       requestStub.session.claim = { searchResults: [storedSearchResult] };
 
       await adaptor.selectCase(requestStub, responseStub);
 
-      assert.equal(requestStub.session.claim.caseReference, "12345");
+      assert.equal(requestStub.session.claim.laaReference, "12345");
       assert.equal(responseStub.redirect.callCount, 1);
       const [redirectUrl] = responseStub.redirect.getCall(0).args;
       assert.equal(redirectUrl, "/claim/type");
@@ -444,7 +490,7 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.params = { reference: "12345" };
+      requestStub.params = { laaReference: "12345" };
       requestStub.session.claim = { searchResults: [storedSearchResult] };
 
       await adaptor.selectCase(requestStub, responseStub);
@@ -467,7 +513,7 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubRequest();
-      requestStub.params = { reference: "12345" };
+      requestStub.params = { laaReference: "12345" };
       requestStub.session.claim = { searchResults: [storedSearchResult] };
 
       await adaptor.selectCase(requestStub, responseStub);
@@ -494,7 +540,7 @@ describe("CaseSearch adaptor", () => {
         calls.push("redirect");
       });
       const requestStub = stubInterface<Request>();
-      requestStub.params = { reference: "12345" };
+      requestStub.params = { laaReference: "12345" };
       requestStub.session.claim = { searchResults: [storedSearchResult] };
       requestStub.session.save = ((callback: (err?: Error) => void): void => {
         calls.push("save");
@@ -542,13 +588,13 @@ describe("CaseSearch adaptor", () => {
         );
         const responseStub = stubInterface<Response>();
         const requestStub = stubRequest();
-        requestStub.params = { reference: "12345" };
+        requestStub.params = { laaReference: "12345" };
         requestStub.session.claim = {
           searchResults: [storedSearchResult],
           client:
             previouslySelectedReference === undefined
               ? undefined
-              : { ...storedClient, reference: previouslySelectedReference },
+              : { ...storedClient, laaReference: previouslySelectedReference },
           ...uploadedFiles,
         };
 
@@ -585,7 +631,7 @@ describe("CaseSearch adaptor", () => {
             requestStub.session.claim?.finalBillCostTemplate,
             undefined,
           );
-          assert.equal(requestStub.session.claim?.caseReference, "12345");
+          assert.equal(requestStub.session.claim?.laaReference, "12345");
           assert.deepEqual(responseStub.redirect.firstCall.args, [redirectUrl]);
         });
       });
@@ -641,13 +687,13 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
-      requestStub.params = { reference: "does-not-exist" };
+      requestStub.params = { laaReference: "does-not-exist" };
       requestStub.session.claim = { searchResults: [] };
 
       await adaptor.selectCase(requestStub, responseStub);
 
       assert.equal(requestStub.session.claim.client, undefined);
-      assert.equal(requestStub.session.claim.caseReference, undefined);
+      assert.equal(requestStub.session.claim.laaReference, undefined);
     });
 
     it("redirects to the results page with a selection error when the selected case is not found", async () => {
@@ -661,7 +707,7 @@ describe("CaseSearch adaptor", () => {
 
       const responseStub = stubInterface<Response>();
       const requestStub = stubInterface<Request>();
-      requestStub.params = { reference: "does-not-exist" };
+      requestStub.params = { laaReference: "does-not-exist" };
       requestStub.session.claim = { searchResults: [] };
 
       await adaptor.selectCase(requestStub, responseStub);

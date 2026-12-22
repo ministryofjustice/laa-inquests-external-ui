@@ -95,9 +95,9 @@ export class AuthAdaptor {
     );
     Object.assign(session, {
       userId: user.userId,
-      firmId: user.firmId,
+      firmCode: user.firmCode,
       firmName: user.firmName,
-      userOfficeAccounts: user.userOfficeAccounts,
+      userOfficeIds: user.userOfficeIds,
       providerEmail: user.providerEmail,
       accessToken: user.accessToken,
       roles: user.roles,

@@ -47,9 +47,9 @@ export class EntraAuthAdaptor implements AuthPort {
       return {
         userId: result.account?.homeAccountId ?? result.uniqueId,
         userName: result.account?.name ?? undefined,
-        firmId: this.#getClaim(claims, "FIRM_CODE"),
+        firmCode: this.#getClaim(claims, "FIRM_CODE"),
         firmName: this.#getClaim(claims, "FIRM_NAME"),
-        userOfficeAccounts: this.#extractUserOfficeAccounts(claims),
+        userOfficeIds: this.#extractUserOfficeIds(claims),
         providerEmail: result.account?.username ?? undefined,
         roles: this.#extractRoles(claims),
         ...this.#getAccessTokenField(result),
@@ -93,9 +93,7 @@ export class EntraAuthAdaptor implements AuthPort {
     return {};
   }
 
-  #extractUserOfficeAccounts(
-    claims: Record<string, unknown> | undefined,
-  ): string[] {
+  #extractUserOfficeIds(claims: Record<string, unknown> | undefined): string[] {
     const value = claims?.ACCOUNTS;
     const rawAccountCodes = Array.isArray(value)
       ? value.map((accountCode) => String(accountCode))

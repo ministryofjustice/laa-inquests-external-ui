@@ -30,7 +30,7 @@ describe("GetProviderOfficesAdaptor", () => {
       status: 200,
       data: [
         {
-          officeCode: "0A123A",
+          officeId: "0A123A",
           address: {
             addressLine1: "1 Test Street",
             addressLine2: "Suite 2",
@@ -45,9 +45,56 @@ describe("GetProviderOfficesAdaptor", () => {
     const result = await adaptor.getProviderOffices("123", "access-token-123");
 
     assert.equal(result.length, 1);
-    assert.equal(result[0].officeCode, "0A123A");
+    assert.equal(result[0].officeId, "0A123A");
     assert.equal(result[0].address.addressLine1, "1 Test Street");
     assert.equal(result[0].address.postcode, "SW1A 1AA");
+  });
+
+  it("rejects an office without officeId", async () => {
+    axiosStub.get.resolves({
+      status: 200,
+      data: [
+        {
+          address: {
+            addressLine1: "1 Test Street",
+            addressLine2: "Suite 2",
+            townOrCity: "London",
+            county: "Greater London",
+            postcode: "SW1A 1AA",
+          },
+        },
+      ],
+    });
+
+    await assert.rejects(
+      () => adaptor.getProviderOffices("123", "access-token-123"),
+      (error: unknown) => {
+        assert.ok(error instanceof ApplicationError);
+        assert.equal(
+          error.type,
+          APPLICATION_ERROR_TYPES.INVALID_UPSTREAM_RESPONSE,
+        );
+        return true;
+      },
+    );
+  });
+
+  it("accepts officeId from the API", async () => {
+    const address = {
+      addressLine1: "1 Test Street",
+      addressLine2: "Suite 2",
+      townOrCity: "London",
+      county: "Greater London",
+      postcode: "SW1A 1AA",
+    };
+    axiosStub.get.resolves({
+      status: 200,
+      data: [{ officeId: "0A123A", address }],
+    });
+
+    const result = await adaptor.getProviderOffices("123", "access-token-123");
+
+    assert.deepEqual(result, [{ officeId: "0A123A", address }]);
   });
 
   it("calls the correct API endpoint with auth header", async () => {
@@ -143,7 +190,7 @@ describe("GetProviderOfficesAdaptor", () => {
   it("throws INVALID_UPSTREAM_RESPONSE on a malformed payload", async () => {
     axiosStub.get.resolves({
       status: 200,
-      data: [{ officeCode: "0A123A" }],
+      data: [{ officeId: "0A123A" }],
     });
 
     await assert.rejects(

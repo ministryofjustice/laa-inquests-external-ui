@@ -21,7 +21,7 @@ export function createCaseSearchRouter(
   );
 
   caseSearchRouter.get(
-    "/results/select/:reference",
+    "/results/select/:laaReference",
     async (req: Request, res: Response): Promise<void> => {
       await caseSearchAdaptor.selectCase(req, res);
     },

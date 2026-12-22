@@ -66,9 +66,9 @@ describe("createAuthRouter", () => {
       assert.deepEqual(req.session.user, { name: "External Test [LAA]" });
       assert.equal(req.session.accessToken, "test-access-token");
       assert.equal(req.session.userId, "test-provider");
-      assert.equal(req.session.firmId, "123");
+      assert.equal(req.session.firmCode, "123");
       assert.equal(req.session.firmName, "Test Firm");
-      assert.deepEqual(req.session.userOfficeAccounts, ["A001B", "A002B"]);
+      assert.deepEqual(req.session.userOfficeIds, ["A001B", "A002B"]);
       assert.equal(req.session.providerEmail, "test@example.com");
       assert.equal(res.redirect.callCount, 1);
       assert.equal(res.redirect.firstCall.args[0], "/");
@@ -83,7 +83,7 @@ describe("createAuthRouter", () => {
       req.sessionID = "test-session-id";
       req.session = { cookie: {} } as never;
       req.session.claim = {
-        caseReference: "INQ-1",
+        laaReference: "INQ-1",
         type: "PAYMENT_ON_ACCOUNT",
       };
       req.query = { journeyStep: "17", journeyType: "2" };
@@ -91,7 +91,7 @@ describe("createAuthRouter", () => {
       route?.stack[0].handle(req, res);
 
       assert.deepEqual(req.session.claim, {
-        caseReference: "INQ-1",
+        laaReference: "INQ-1",
         type: "PAYMENT_ON_ACCOUNT",
       });
       assert.equal(
@@ -181,7 +181,7 @@ describe("createAuthRouter", () => {
       ]);
     });
 
-    it("overrides userOfficeAccounts from a comma-separated officeAccounts query param", () => {
+    it("overrides userOfficeIds from a comma-separated officeAccounts query param", () => {
       process.env.NODE_ENV = "test";
       const router = createAuthRouter(express.Router(), authAdaptor);
       const route = findRoute(router, "/test-login");
@@ -193,10 +193,10 @@ describe("createAuthRouter", () => {
 
       route?.stack[0].handle(req, res);
 
-      assert.deepEqual(req.session.userOfficeAccounts, ["A004B", "A005B"]);
+      assert.deepEqual(req.session.userOfficeIds, ["A004B", "A005B"]);
     });
 
-    it("seeds an empty userOfficeAccounts when officeAccounts query param is empty", () => {
+    it("seeds an empty userOfficeIds when officeAccounts query param is empty", () => {
       process.env.NODE_ENV = "test";
       const router = createAuthRouter(express.Router(), authAdaptor);
       const route = findRoute(router, "/test-login");
@@ -208,7 +208,7 @@ describe("createAuthRouter", () => {
 
       route?.stack[0].handle(req, res);
 
-      assert.deepEqual(req.session.userOfficeAccounts, []);
+      assert.deepEqual(req.session.userOfficeIds, []);
     });
 
     describe("session lifetime", () => {

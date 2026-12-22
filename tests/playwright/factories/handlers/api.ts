@@ -90,7 +90,7 @@ export const apiHandlers = [
       },
     ]);
   }),
-  http.get("*/applications/provider-offices/:firmId", ({ request }) => {
+  http.get("*/applications/provider-offices/:firmCode", ({ request }) => {
     const authorization = request.headers.get("authorization");
     if (authorization === "Bearer FORCE_401") {
       return new HttpResponse(null, { status: 401 });
@@ -101,9 +101,25 @@ export const apiHandlers = [
     if (authorization === "Bearer FORCE_500") {
       return new HttpResponse(null, { status: 500 });
     }
+
+    if (authorization === "Bearer OFFICE_ID_RESPONSE") {
+      return HttpResponse.json([
+        {
+          officeId: "A001B",
+          address: {
+            addressLine1: "1 Test Street",
+            addressLine2: "Suite 2",
+            townOrCity: "London",
+            county: "Greater London",
+            postcode: "SW1A 1AA",
+          },
+        },
+      ]);
+    }
+
     return HttpResponse.json([
       {
-        officeCode: "A001B",
+        officeId: "A001B",
         address: {
           addressLine1: "1 Test Street",
           addressLine2: "Suite 2",
@@ -113,7 +129,7 @@ export const apiHandlers = [
         },
       },
       {
-        officeCode: "A002B",
+        officeId: "A002B",
         address: {
           addressLine1: "2 Test Street",
           addressLine2: null,
@@ -123,7 +139,7 @@ export const apiHandlers = [
         },
       },
       {
-        officeCode: "A003B",
+        officeId: "A003B",
         address: {
           addressLine1: "3 Test Street",
           addressLine2: "Suite 4",
@@ -151,7 +167,7 @@ export const apiHandlers = [
           clientDateOfBirth: "01/01/2000",
           dateSubmitted: "2026-01-01T00:00:00",
           firmName: "Test Firm",
-          firmNumber: "123",
+          firmCode: "123",
           overallDecision: "GRANTED",
           officeId: "0U651L",
         },
@@ -167,7 +183,7 @@ export const apiHandlers = [
           clientDateOfBirth: "01/01/2000",
           dateSubmitted: "2026-01-01T00:00:00",
           firmName: "Test Firm",
-          firmNumber: "123",
+          firmCode: "123",
           overallDecision: "GRANTED",
           officeId: "0U651L",
         },
@@ -183,7 +199,7 @@ export const apiHandlers = [
           clientDateOfBirth: "01/01/2000",
           dateSubmitted: "2026-01-01T00:00:00",
           firmName: "Test Firm",
-          firmNumber: "123",
+          firmCode: "123",
           overallDecision: "GRANTED",
           officeId: "0U651L",
         },
@@ -199,7 +215,7 @@ export const apiHandlers = [
           clientDateOfBirth: "01-01-1990",
           dateSubmitted: "2026-08-06T13:41:38.089Z",
           firmName: "Seed",
-          firmNumber: "Seed",
+          firmCode: "Seed",
           overallDecision: "GRANTED",
           officeId: "0U651L",
         },

@@ -7,11 +7,11 @@ export class GetProviderOfficesUseCase {
   ) {}
 
   async execute(
-    firmId: string,
+    firmCode: string,
     accessToken: string | undefined,
   ): Promise<GetProviderOfficesResponse> {
     return await this.getProviderOfficesPort.getProviderOffices(
-      firmId,
+      firmCode,
       accessToken,
     );
   }

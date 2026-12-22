@@ -9,7 +9,7 @@ export const GetProviderOfficeAddressSchema = z.object({
 });
 
 export const GetProviderOfficeSchema = z.object({
-  officeCode: z.string(),
+  officeId: z.string(),
   address: GetProviderOfficeAddressSchema,
 });
 
