@@ -1068,7 +1068,7 @@
     },
     "caseSearch": {
       "errors": {
-        "MISSING_CASE_REFERENCE": "Case reference is required",
+        "MISSING_CASE_REFERENCE": "Enter a legal aid reference",
         "CASE_REFERENCE_EXCEEDS_MAX_CHARACTER_LENGTH": "Case reference must be {max} characters or less",
         "CASE_REFERENCE_INVALID_CHARACTERS": "Case reference must not contain line breaks or control characters",
         "SELECTION_FAILED": "There was a problem selecting the case. Select the case again."
@@ -1076,8 +1076,8 @@
     },
     "claimType": {
       "errors": {
-        "MISSING_CLAIM_TYPE": "Please select a claim type",
-        "MISSING_CLAIM_SUBTYPE": "Please select a Payment on Account claim type"
+        "MISSING_CLAIM_TYPE": "Select a claim type",
+        "MISSING_CLAIM_SUBTYPE": "Select a POA claim type"
       }
     },
     "counselNumber": {
@@ -1096,23 +1096,23 @@
         "NON_NUMERIC_LAST_WORKING_DATE": "Enter the last working date in the format expected",
         "NOT_WHOLE_NUMBER_LAST_WORKING_DATE": "Last working date must be made up of whole numbers",
         "INVALID_YEAR_LAST_WORKING_DATE": "Year of last working date must include 4 numbers",
-        "INVALID_LAST_WORKING_DATE": "Enter a valid last working date",
-        "FUTURE_LAST_WORKING_DATE": "Last working date must be today or in the past"
+        "INVALID_LAST_WORKING_DATE": "Last working date must be a real date",
+        "FUTURE_LAST_WORKING_DATE": "Last working date must be today, or in the past"
       }
     },
     "inquestOutcome": {
       "errors": {
-        "MISSING_SELECTION": "You must select at least one inquest outcome"
+        "MISSING_SELECTION": "Select the outcome of the inquest"
       }
     },
     "fundingPostInquest": {
       "errors": {
-        "MISSING_SELECTION": "Select whether the matter has progressed to alternate funding post-inquest"
+        "MISSING_SELECTION": "Select yes if the matter has progressed to alternate funding post-inquest"
       }
     },
     "recoveryCostMade": {
       "errors": {
-        "MISSING_SELECTION": "Select whether the recovery cost has been made"
+        "MISSING_SELECTION": "Select yes if the recovery cost has been made"
       }
     },
     "financialRecoveryCosts": {
