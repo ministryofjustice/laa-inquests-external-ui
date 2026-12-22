@@ -104,6 +104,18 @@ test.describe("Claim - financial recovery costs", () => {
       ).toBeVisible();
     });
 
+    test("describes the pre-certificate costs input with its hint", async ({
+      page,
+    }) => {
+      await expect(
+        page
+          .getByTestId("recovery-costs-form")
+          .getByLabel(moneyLabel("previousPreCertificateCosts")),
+      ).toHaveAccessibleDescription(
+        copy(`${RECOVERY_COSTS}.previousPreCertificateCostsHint`),
+      );
+    });
+
     test("announces the currency in the accessible name of every money input", async ({
       page,
     }) => {

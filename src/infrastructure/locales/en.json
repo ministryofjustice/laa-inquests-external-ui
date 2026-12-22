@@ -537,7 +537,7 @@
       },
       "payingParty": {
         "heading": "Who is the paying party?",
-        "hint": "Add the name of the organisation where the costs are being claimed back from"
+        "hint": "Enter the name of the organisation you are claiming costs from"
       },
       "checkYourAnswers": {
         "heading": "Check your answers",
@@ -704,11 +704,12 @@
         "amountLabel": "Enter the total amount"
       },
       "recoveryCosts": {
-        "heading": "What are the financial recovery costs?",
-        "costsLabel": "Costs",
-        "damagesLabel": "Damages",
-        "interestLabel": "Interest",
-        "previousPreCertificateCostsLabel": "Previous pre-certificate costs"
+        "heading": "Costs you have recovered",
+        "costsLabel": "Costs awarded by the court",
+        "damagesLabel": "Damages awarded by the court",
+        "interestLabel": "Interest on recoverable costs",
+        "previousPreCertificateCostsLabel": "Pre-certificate costs",
+        "previousPreCertificateCostsHint": "Any costs paid by the Legal Aid Agency before the certificate was issued"
       },
       "numberOfCounsel": {
         "heading": "How many counsel were instructed on this case?",
@@ -723,12 +724,13 @@
         }
       },
       "counselPayConfirmation": {
-        "heading": "Confirm all instructed counsel has billed and been paid on all outstanding claims",
-        "warning": "Before submitting your bill you must check all counsel fees are paid. If they have not been paid, your bill could be rejected.",
-        "confirmLabel": "Yes, all counsel bills have been paid."
+        "heading": "Confirm that all counsel claims have been paid",
+        "intro": "Before you submit your final bill you must make sure that all counsel claims have been paid.",
+        "warning": "If counsel have not been paid, your final bill may be rejected.",
+        "confirmLabel": "Yes, all counsel claims have been paid."
       },
       "lastWorkingDate": {
-        "heading": "What was the last working date?",
+        "heading": "What was the last working date on this inquest?",
         "legend": "Last working date",
         "hint": "For example, 21 3 2026"
       },
@@ -757,8 +759,8 @@
             "hint": "Death without outside triggers or suspicious circumstances."
           },
           "OPEN_CONCLUSION": {
-            "text": "Open conclusion",
-            "hint": "Used when there is insufficient evidence to safely conclude any other specific outcome."
+            "text": "Open",
+            "hint": "Used when there is insufficient evidence to reach any other conclusion."
           },
           "ROAD_TRAFFIC_COLLISION": {
             "text": "Road traffic collision",
@@ -779,12 +781,12 @@
         }
       },
       "fundingPostInquest": {
-        "heading": "Has the matter progressed to alternate funding post-inquest?",
-        "hint": "Only select 'Don't know' if you are waiting for confirmation on how this matter will progress, but still want to make a claim"
+        "heading": "Are there any alternative funding arrangements in place?",
+        "hint": "For example, conditional fee arrangements, or third-party funding. You should only answer 'Don't know' if you are waiting for confirmation on how this matter will progress."
       },
       "inquestOutcomeRecovery": {
-        "heading": "Has the recovery cost been made?",
-        "hint": "Only select 'yes' if your have recovered inquest costs from a paying party and won't be making a legal aid claim"
+        "heading": "Have you already recovered costs?",
+        "hint": "Select 'Yes' if you have recovered costs from a paying party and will not be claiming additional legal aid funds."
       }
     },
     "error": {

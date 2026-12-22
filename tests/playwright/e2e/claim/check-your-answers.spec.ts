@@ -960,7 +960,9 @@ test.describe("Claim - confirm and submit a final bill", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/counsel-pay-confirmation");
     const payForm = page.getByTestId("counsel-pay-confirmation-form");
-    await payForm.getByLabel("Yes, all counsel bills have been paid.").check();
+    await payForm
+      .getByLabel(copy("pages.claim.counselPayConfirmation.confirmLabel"))
+      .check();
     await payForm.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL("**/claim/last-working-date");
   }

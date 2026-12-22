@@ -40,7 +40,8 @@ test.describe("Claim - counsel pay confirmation", () => {
     await expect(page).toHaveTitle(pageTitle(copy(`${COUNSEL_PAY}.heading`)));
   });
 
-  test("renders the warning text", async ({ page }) => {
+  test("renders the intro and warning text", async ({ page }) => {
+    await expect(page.getByText(copy(`${COUNSEL_PAY}.intro`))).toBeVisible();
     await expect(page.getByText(copy(`${COUNSEL_PAY}.warning`))).toBeVisible();
   });
 
