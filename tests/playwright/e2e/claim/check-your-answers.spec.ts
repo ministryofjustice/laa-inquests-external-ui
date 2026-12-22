@@ -310,6 +310,7 @@ test.describe("Claim - confirm and submit", () => {
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("application/pdf");
     expect(response.headers()["content-disposition"]).toContain("inline");
+    expect(await response.text()).toBe("mock evidence file content");
   });
 
   test("requesting the download route streams the file with an attachment disposition", async ({
@@ -323,6 +324,7 @@ test.describe("Claim - confirm and submit", () => {
 
     expect(response.status()).toBe(200);
     expect(response.headers()["content-disposition"]).toContain("attachment");
+    expect(await response.text()).toBe("mock evidence file content");
   });
 
   test("renders the not found page when the evidence does not exist", async ({

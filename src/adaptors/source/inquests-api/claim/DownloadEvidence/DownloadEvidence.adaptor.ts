@@ -16,7 +16,7 @@ import { logger } from "#src/infrastructure/logging/logger.js";
 const DEFAULT_CONTENT_TYPE = "application/octet-stream";
 const OPERATION = "download_evidence";
 const UPSTREAM_METHOD = "GET";
-const UPSTREAM_ROUTE = "/claims/:claimEvidenceId";
+const UPSTREAM_ROUTE = "/claims/evidence/:claimEvidenceId";
 
 export class DownloadEvidenceAdaptor implements DownloadEvidencePort {
   constructor(
@@ -39,7 +39,7 @@ export class DownloadEvidenceAdaptor implements DownloadEvidencePort {
         await getFromInquestsApi<Readable>({
           http: this.http,
           baseUrl: this.baseUrl,
-          path: `/claims/${request.claimEvidenceId}`,
+          path: `/claims/evidence/${request.claimEvidenceId}`,
           params: { disposition: request.disposition },
           accessToken,
           responseType: "stream",

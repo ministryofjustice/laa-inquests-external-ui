@@ -63,7 +63,7 @@ describe("DeleteEvidenceAdaptor", () => {
 
     assert.equal(
       deleteCall.args[0],
-      `http://localhost/claims/${evidenceFileId}`,
+      `http://localhost/claims/evidence/${evidenceFileId}`,
     );
     assert.deepEqual(deleteCall.args[1], {
       headers: {
