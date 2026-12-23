@@ -20,7 +20,6 @@
                     ]
                 }) }}
             {% endif %}
-            <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
             <form data-testid="last-working-date-form" action="/claim/last-working-date" method="post">
                 <input type="hidden" name="_csrf" value={{csrfToken}} />
                 {{ govukDateInput({
@@ -28,8 +27,9 @@
                     namePrefix: "last-working-date",
                     fieldset: {
                         legend: {
-                            text: t("pages.claim.lastWorkingDate.legend"),
-                            classes: "govuk-fieldset__legend--s"
+                            text: pageHeading,
+                            isPageHeading: true,
+                            classes: "govuk-fieldset__legend--l"
                         }
                     },
                     hint: {

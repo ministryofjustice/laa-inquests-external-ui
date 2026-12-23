@@ -27,14 +27,17 @@ test.describe("Claim - last working date", () => {
     );
   });
 
-  test("renders the date legend, hint and continue button", async ({
+  test("labels the date group with the page heading and renders the hint and continue button", async ({
     page,
   }) => {
     const form = page.getByTestId("last-working-date-form");
 
     await expect(
-      form.getByRole("group", { name: copy(`${LAST_WORKING_DATE}.legend`) }),
+      form.getByRole("group", { name: copy(`${LAST_WORKING_DATE}.heading`) }),
     ).toBeVisible();
+    await expect(
+      form.getByText(copy(`${LAST_WORKING_DATE}.legend`), { exact: true }),
+    ).toHaveCount(0);
     await expect(
       form.getByText(copy(`${LAST_WORKING_DATE}.hint`)),
     ).toBeVisible();
