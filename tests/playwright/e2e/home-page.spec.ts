@@ -105,16 +105,20 @@ test.describe("Home page", () => {
     ).toHaveCount(0);
   });
 
-  test("navigation items should be in correct order", async ({ page }) => {
+  test("account name and sign out link should be in correct order", async ({
+    page,
+  }) => {
     const header = page.getByRole("banner");
     const navigation = header.getByRole("navigation", {
       name: "Account",
       exact: true,
     });
-    const navItems = navigation.getByRole("listitem");
+    const accountItems = navigation.locator(":scope > *");
 
-    await expect(navItems.nth(0)).toHaveText(PROVIDER_DISPLAY_NAME);
-    await expect(navItems.nth(1)).toHaveText(copy("navigation.header.signOut"));
+    await expect(accountItems.nth(0)).toHaveText(PROVIDER_DISPLAY_NAME);
+    await expect(accountItems.nth(1)).toHaveText(
+      copy("navigation.header.signOut"),
+    );
   });
 
   test("should display the authenticated user name in the header", async ({

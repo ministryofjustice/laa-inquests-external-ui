@@ -556,13 +556,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ministryofjustice/frontend@npm:^12.0.2":
-  version: 12.0.2
-  resolution: "@ministryofjustice/frontend@npm:12.0.2"
+"@ministryofjustice/frontend@npm:^13.1.0":
+  version: 13.1.0
+  resolution: "@ministryofjustice/frontend@npm:13.1.0"
   peerDependencies:
     govuk-frontend: ^6.2.0
     moment: ^2.31.0
-  checksum: 10c0/f8ff6d8f1302ac95e131cfc964b5e1f7cb511cc0a3559c1d006ed370f0771ed4ce692c0cbf1260bdbece73dd5494e299d932716a856a2a42c944fb8d1bcabf0b
+  checksum: 10c0/e62a748f1b5e9ab5960cdccd21c032c99a34c2dfd3e67d259c2939ac4b40df0a2c3058d33c125d40710205a40863b5d07539ae211698601042456d634990521b
   languageName: node
   linkType: hard
 
@@ -2246,7 +2246,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chokidar@npm:^4.0.0, chokidar@npm:^4.0.3":
+"chokidar@npm:^4.0.3":
   version: 4.0.3
   resolution: "chokidar@npm:4.0.3"
   dependencies:
@@ -4078,7 +4078,7 @@ __metadata:
     "@axe-core/playwright": "npm:^4.14.1"
     "@azure/msal-node": "npm:^7.2.5"
     "@eslint/js": "npm:^10.0.1"
-    "@ministryofjustice/frontend": "npm:^12.0.2"
+    "@ministryofjustice/frontend": "npm:^13.1.0"
     "@playwright/cli": "npm:^0.1.27"
     "@playwright/test": "npm:^1.66.1"
     "@redis/client": "npm:^6.4.0"
@@ -5429,7 +5429,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sass@npm:1.108.2, sass@npm:^1.108.2":
+"sass@npm:1.108.2, sass@npm:^1.108.2, sass@npm:^1.97.3":
   version: 1.108.2
   resolution: "sass@npm:1.108.2"
   dependencies:
@@ -5443,23 +5443,6 @@ __metadata:
   bin:
     sass: sass.js
   checksum: 10c0/957bc1d19bf06e2f5d9e6df3a6dc287aedc6b24ce5f343eaaba14a56c0fbe6c4fbfb536040a2e6b02076ccf0fc629c9c9947115157318c343ea416ad938012de
-  languageName: node
-  linkType: hard
-
-"sass@npm:^1.97.3":
-  version: 1.99.0
-  resolution: "sass@npm:1.99.0"
-  dependencies:
-    "@parcel/watcher": "npm:^2.4.1"
-    chokidar: "npm:^4.0.0"
-    immutable: "npm:^5.1.5"
-    source-map-js: "npm:>=0.6.2 <2.0.0"
-  dependenciesMeta:
-    "@parcel/watcher":
-      optional: true
-  bin:
-    sass: sass.js
-  checksum: 10c0/83c54a8c6decb79fff50dd9500d7932cf1cb7c5d9be4bc42bd3d537402c37bbee062aea6efdbdf9fb0b8697b18177d60c72bf101872336b93b1c27a2dc3621e1
   languageName: node
   linkType: hard
 
